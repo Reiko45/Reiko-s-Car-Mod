@@ -1,0 +1,88 @@
+{
+  "name": "Bikes of Your Own",
+  "icon": "reikocars:motorcycle_bench",
+  "category": "reikocars:custom",
+  "sortnum": 13,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Eight frames not enough? Draw $(l)your own$(): how far the fork leans, how long and low it is, and where every tube goes. Then make a $(l)gas tank$() and $(l)handlebars$() to go on it.$(br2)Frames are drawn at a $(item)Frame Table$(), as in $(l:custom/own_frame)A Frame of Your Own$(/l). Tanks and handlebars come off a $(item)Motorcycle Bench$()."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:motorcycle_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_bike_draw.png"
+      ],
+      "border": true,
+      "text": "A bobber, before it's a bobber."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The frame:$() on the table's $(l)Body$() page, set $(l)Kind$() to Bike and pick one of eight styles. Engine room, wheels, and whether it has springs behind are there too.$(br2)$(l)Sizes$() has the rest: the fork's lean, where the steering head is, how high and how long the seat is, and how far out the back wheel. The tubes come along, and every part bends to fit."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Start$() with one of five sorts:$(li)$(l)Loop$() and $(l)Cradle$(): one tube down the front, or two$(li)$(l)Spine$(): one fat tube the engine hangs from$(li)$(l)Trellis$(): thin tubes in triangles$(li)$(l)Twin Beam$(): two beams round the engine$(br2)$(l)Test$() also says how it'll $(l)steer$(). Lean the fork back and it's steady, but slow to turn. Stand it up and it's quick, and a bit twitchy."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cut the tubes, put the frame down and weld every joint, as with a car's: see $(l:custom/welding)Cutting and Welding$(/l). Then build it like any $(l:custom/bikes)custom motorcycle$(/l)."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_bike_weld.png"
+      ],
+      "border": true,
+      "text": "Fourteen to go."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The tank and the handlebars:$() use the $(item)Motorcycle Bench$(), and pick a tab. If one of your motorcycles is close by, it shows on that; or pick any other. $(l)Drag the dots$() to shape them. Eight of each are there to start from.$(br2)The bench says what they come to: how much gas a tank holds, and how somebody sits with bars that high."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_tank.png"
+      ],
+      "border": true,
+      "text": "Drag it till you like it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)A big tank$() goes further, but it's heavy up high. $(l)Dents for your knees$() help in corners, and leave less room for gas.$(br2)$(l)High handlebars$() put you out in the wind, and $(l)low ones$() tuck you in under it. Wide ones turn more easily. Whoever's riding $(l)reaches$() for them, wherever you put them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Making a tank:$()$(li)$(l)Beat$() the sheet down to the green line. Hold $(k:key.attack) to swing, and don't go too deep$(li)$(l)Weld$() the two halves. Go slowly along the seam till it's green all the way$(li)$(l)Dunk$() it in water, and hold the torch on any bubbles$(br2)If there aren't any, somebody's good at this."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_tank_making.png"
+      ],
+      "border": true,
+      "text": "Slow and steady."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Making handlebars:$()$(li)$(l)Bend$() them: hold $(k:key.attack) and let go a little past the green line, as they $(l)spring back$(). The right side has to match the left$(li)$(l)Wire$() them: hold to push the wires in, and steer them round the bends$(br2)A steady hand makes better ones, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Tanks and handlebars fit any custom motorcycle, yours or not. Painted ones take dyes, stripes, $(l:custom/wraps)wraps$(/l) and badges, and either can be $(l:custom/plating)plated$(/l).$(br2)$(l)Copy$() and $(l)Paste$() share designs, as they do at the Frame Table."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_bikes.png"
+      ],
+      "border": true,
+      "text": "Somebody's, all of them."
+    }
+  ]
+}

@@ -572,7 +572,10 @@ def sizes():
             "bike": True, "bay": f.bay, "wheels": [f.rf, f.rr], "axles": [f.a, f.b], "nose": f.nose, "tail": f.tail, "width": 4.2, "rake": f.rake, "head": round(f.face[1], 3),
             "neck": [round(q, 3) for q in f.on_fork(f.neck, B.OFF)], "pivot": [round(q, 3) for q in f.pivot], "belt": round(f.sy, 3), "roof": round(f.hips[0][0] + 12.0, 3), "floor": round(f.gear[0], 3),
             "seats": [[0, round(y, 3), round(z, 3)] for y, z in f.hips], "places": {k: spots(ps) for k, ps in bike_bits.places(f).items()},
-            "tips": {k: spots([(v, x, y, z, 0, 0, 0) for v, x, y, z in bike_bits.pipe_ends(f, k)]) for k in bike_engines.PARTS if k.startswith("pipes_")}}
+            "tips": {k: spots([(v, x, y, z, 0, 0, 0) for v, x, y, z in bike_bits.pipe_ends(f, k)]) for k in bike_engines.PARTS if k.startswith("pipes_")},
+            # What a frame of somebody's own starts from (see BikeStance.java).
+            "stance": {"front": f.front.id, "rear": f.rear.id, "neck": f.neck, "gear": list(f.gear), "spine": list(f.spine), "seat": [f.sy, f.s0, f.s1, f.climb], "tank": round(f.tank, 3),
+                       "hard": f.hard, "style": f.style} | ({"pillion": f.hips[1][1]} if len(f.hips) > 1 and f.s1 < f.hips[1][1] else {})}
     import toy_bits
     import toy_dims
     import toy_engines

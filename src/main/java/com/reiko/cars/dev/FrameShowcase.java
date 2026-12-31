@@ -131,11 +131,11 @@ final class FrameShowcase {
         return t + 6;
     }
 
-    private static void hold(int time, ItemStack stack) {
+    static void hold(int time, ItemStack stack) {
         at(time, mc -> server(mc, player -> player.setItemInHand(InteractionHand.MAIN_HAND, stack.copy())));
     }
 
-    private static void press(int from, int to) {
+    static void press(int from, int to) {
         at(from, mc -> mc.options.keyUse.setDown(true));
         at(from, mc -> net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey()));
         at(to, mc -> mc.options.keyUse.setDown(false));

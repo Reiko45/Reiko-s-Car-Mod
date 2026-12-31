@@ -26,6 +26,8 @@ import com.reiko.cars.grips.GripDesign;
 import com.reiko.cars.grips.GripPreset;
 import com.reiko.cars.headers.HeaderDesign;
 import com.reiko.cars.nitrous.NitrousSystems;
+import com.reiko.cars.bikeparts.BarsDesign;
+import com.reiko.cars.bikeparts.TankDesign;
 import com.reiko.cars.tune.EngineTune;
 import com.reiko.cars.tune.Harness;
 import com.reiko.cars.turbo.Turbos;
@@ -353,7 +355,7 @@ public final class Planner {
 
     // ---- what's drawn up already ----
 
-    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, dashboards, steering wheels, shift knobs, grilles, bumpers and spoilers. */
+    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, dashboards, steering wheels, shift knobs, grilles, bumpers and spoilers, and gas tanks and handlebars for motorcycles. */
     public static List<CustomPart> ready(Build build, PartKind kind) {
         CustomPart engine = build.part(PartSlot.ENGINE);
         if (kind == PartKind.HEADERS && engine != null && HeaderPipes.layout(engine) != null) {
@@ -363,7 +365,10 @@ public final class Planner {
         }
         if (kind == PartKind.STEERING_WHEEL || kind == PartKind.SHIFTER) {
             CustomPart plain = CustomParts.get(kind == PartKind.SHIFTER ? GripDesign.KNOB : GripDesign.WHEEL);
-            return GripPreset.of(kind == PartKind.STEERING_WHEEL).stream().map(preset -> plain.with(preset.design)).toList();
+            List<CustomPart> grips = GripPreset.of(kind == PartKind.STEERING_WHEEL).stream().map(preset -> plain.with(preset.design)).toList();
+            // (cars have no place for handlebars, and motorcycles none for steering wheels: that's up to the frame)
+            return kind == PartKind.SHIFTER ? grips : java.util.stream.Stream.concat(grips.stream(),
+                    java.util.Arrays.stream(BarsDesign.Preset.values()).map(preset -> CustomParts.get(BarsDesign.PART).with(preset.design))).toList();
         }
         if (kind == PartKind.ENGINE) {
             return java.util.Arrays.stream(BlockPreset.values()).map(preset -> CustomParts.get(BlockDesign.PART).with(preset.design)).toList();
@@ -372,14 +377,27 @@ public final class Planner {
         if (!kit.isEmpty()) {
             return kit;
         }
+        if (kind == PartKind.TANK) { // (cars have no place for one of these, either)
+            return java.util.Arrays.stream(TankDesign.Preset.values()).map(preset -> CustomParts.get(TankDesign.PART).with(preset.design)).toList();
+        }
         return kind != PartKind.DASHBOARD ? List.of() : java.util.Arrays.stream(DashPreset.values()).filter(preset -> preset != DashPreset.BLANK)
                 .map(preset -> CustomParts.get(DashDesign.PART).with(preset.design)).toList();
     }
 
-    /** What {@code part} is called: and if it's a set of headers or an engine block that was drawn up already, which. */
+    /** What {@code part} is called: and if it's a set of headers, an engine block, a gas tank or handlebars that were drawn up already, which. */
     public static Component name(Build build, CustomPart part) {
         if (part.design() instanceof BlockDesign design && BlockPreset.of(design) != null) {
             return Component.translatable("plan.reikocars.ready", BlockPreset.of(design).displayName(), part.displayName());
+        }
+        for (TankDesign.Preset each : part.design() instanceof TankDesign ? TankDesign.Preset.values() : new TankDesign.Preset[0]) {
+            if (each.design.equals(part.design())) {
+                return Component.translatable("plan.reikocars.ready", each.displayName(), part.displayName());
+            }
+        }
+        for (BarsDesign.Preset each : part.design() instanceof BarsDesign ? BarsDesign.Preset.values() : new BarsDesign.Preset[0]) {
+            if (each.design.equals(part.design())) {
+                return Component.translatable("plan.reikocars.ready", each.displayName(), part.displayName());
+            }
         }
         CustomPart engine = build.part(PartSlot.ENGINE);
         HeaderDesign.Preset preset = engine != null && part.design() instanceof HeaderDesign design ? HeaderPipes.preset(design, engine) : null;

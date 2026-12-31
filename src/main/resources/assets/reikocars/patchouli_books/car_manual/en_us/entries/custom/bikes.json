@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A $(l)custom motorcycle$() goes together by hand, as a $(l:custom/building)custom car$(/l) does: put down a bare frame, hold a part up to it, click $(k:key.use) where the ghost's green, and do its bolts up.$(br2)There are $(l)8 frames$() and 177 parts, behind $(l)Motorcycles$() at the top of the $(item)Parts Bench$(). Car parts don't go on bikes, but every bike part goes on $(l)every$() bike."
+      "text": "A $(l)custom motorcycle$() goes together by hand, as a $(l:custom/building)custom car$(/l) does: put down a bare frame, hold a part up to it, click $(k:key.use) where the ghost's green, and do its bolts up.$(br2)There are $(l)8 frames$() and 177 parts, behind $(l)Motorcycles$() at the top of the $(item)Parts Bench$(). Car parts don't go on bikes, but every bike part goes on $(l)every$() bike. You can also $(l:custom/own_bikes)draw your own$(/l)."
     },
     {
       "type": "patchouli:image",

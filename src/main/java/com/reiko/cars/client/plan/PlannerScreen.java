@@ -449,7 +449,7 @@ public final class PlannerScreen extends Screen {
         cards = new ArrayList<>();
         switch (shelf) {
             case IDEAS -> {
-                for (List<Examples.Wild> each : List.of(Examples.rods(), Examples.wild(), Examples.own(), Examples.weathered(), Examples.wired(), Examples.duty(), Examples.electric(), Examples.homes(),
+                for (List<Examples.Wild> each : List.of(Examples.rods(), Examples.wild(), Examples.own(), Examples.drawn(), Examples.weathered(), Examples.wired(), Examples.duty(), Examples.electric(), Examples.homes(),
                         Examples.trips(), Examples.service(), Examples.geared(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.sprayed(), Examples.cooled(), Examples.piped(), Examples.cast(), Examples.dashed(), Examples.held(), Examples.kitted(), Examples.axled(), Examples.together(), Examples.setUp(), Examples.braked(), Examples.light(), Examples.assisted(), Examples.handmade(), Examples.farm())) {
                     each.forEach(idea -> {
                         String key = "plan.reikocars.idea." + idea.id();

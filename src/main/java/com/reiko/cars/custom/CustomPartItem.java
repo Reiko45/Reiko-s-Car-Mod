@@ -41,7 +41,7 @@ public final class CustomPartItem extends Item {
     @org.jetbrains.annotations.Nullable
     private static PartDesign design(ItemStack stack) {
         for (var made : List.of(ModDataComponents.KIT_DESIGN, ModDataComponents.LAMP_DESIGN, ModDataComponents.BRAKE_DESIGN, ModDataComponents.DASH_DESIGN, ModDataComponents.HEADER_DESIGN, ModDataComponents.GRIP_DESIGN,
-                ModDataComponents.BLOCK_DESIGN, ModDataComponents.WHEEL_DESIGN)) {
+                ModDataComponents.BLOCK_DESIGN, ModDataComponents.BIKE_PART_DESIGN, ModDataComponents.WHEEL_DESIGN)) {
             PartDesign design = (PartDesign) stack.get(made.get());
             if (design != null) {
                 return design;
@@ -62,6 +62,8 @@ public final class CustomPartItem extends Item {
                 stack.set(ModDataComponents.BRAKE_DESIGN.get(), brake);
             } else if (part.design() instanceof com.reiko.cars.dashboard.DashDesign dash) {
                 stack.set(ModDataComponents.DASH_DESIGN.get(), dash);
+            } else if (part.design() instanceof com.reiko.cars.bikeparts.BikePartDesign bike) {
+                stack.set(ModDataComponents.BIKE_PART_DESIGN.get(), bike);
             } else if (part.design() instanceof com.reiko.cars.headers.HeaderDesign headers) {
                 stack.set(ModDataComponents.HEADER_DESIGN.get(), headers);
             } else if (part.design() instanceof com.reiko.cars.grips.GripDesign grip) {

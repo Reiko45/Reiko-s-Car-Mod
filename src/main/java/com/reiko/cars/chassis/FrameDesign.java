@@ -3,6 +3,7 @@ package com.reiko.cars.chassis;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.custom.BikeStance;
 import com.reiko.cars.custom.Shell;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -28,6 +29,9 @@ import org.jetbrains.annotations.Nullable;
  * half pixels (32 to a block): x out from the middle, y up from the ground, z back from the cowl, the wall in front of the driver.
  *
  * <p>The body over it is three ordinary frames' panels, one's nose, one's cabin and one's tail, made to these sizes by {@link Shell}.
+ *
+ * <p>Or it's a motorcycle's: those have one ordinary frame they start from, and sizes of their own ({@link Stance}), and z is measured back
+ * from the front of the gearbox.
  */
 public final class FrameDesign {
     /** The most joints and tubes one can have. */
@@ -130,8 +134,26 @@ public final class FrameDesign {
         }
     }
 
+    /** Something about how big it is that can be changed: a car's {@link Size}, or a motorcycle's {@link Stance}. */
+    public interface Measure {
+        int ordinal();
+
+        String name();
+
+        /** Whether it's which wheel, and so not more or less of something. */
+        boolean isWheel();
+
+        default String id() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+
+        default Component displayName() {
+            return Component.translatable("chassis.reikocars.size." + id());
+        }
+    }
+
     /** A size of the body that can be changed: by how much more or less than its nose, cabin and tail come with, but for the wheels', which are their radius. */
-    public enum Size {
+    public enum Size implements Measure {
         /** From the front wheels back to the doors, and from the nose to the front wheels. */
         DASH, OVERHANG,
         CABIN,
@@ -139,16 +161,40 @@ public final class FrameDesign {
         BACK, TAIL,
         WIDTH, BELT, GLASS, FRONT_TRACK, REAR_TRACK, RIDE, FRONT_WHEEL, REAR_WHEEL;
 
+        private static final List<Measure> ALL = List.of(values());
+
+        @Override
         public boolean isWheel() {
             return this == FRONT_WHEEL || this == REAR_WHEEL;
         }
+    }
 
-        public String id() {
-            return name().toLowerCase(Locale.ROOT);
+    /**
+     * How a motorcycle stands, by how much more or less that is than on the ordinary frame it started from: its fork's lean in degrees, and
+     * everything else in half pixels. The last few are which one of a few it has, counted on from the one it came with.
+     */
+    public enum Stance implements Measure {
+        /** How far its fork leans back. */
+        RAKE,
+        /** How high its steering head is, and how far out in front. */
+        HEAD, REACH,
+        /** How high its engine is, and its seat; how far back the seat starts, and how long that is. */
+        ENGINE, SEAT, PERCH, BENCH,
+        /** How far back its back wheel is. */
+        SWING,
+        /** How big an engine it has room for, which wheels it has, and whether its back end is the other way: rigid if it had springs, or sprung if it had none. */
+        ROOM, FRONT_WHEEL, REAR_WHEEL, RIGID;
+
+        private static final List<Measure> ALL = List.of(values());
+
+        @Override
+        public boolean isWheel() {
+            return ordinal() >= ROOM.ordinal();
         }
 
+        @Override
         public Component displayName() {
-            return Component.translatable("chassis.reikocars.size." + id());
+            return Component.translatable("chassis.reikocars.stance." + id());
         }
     }
 
@@ -159,6 +205,10 @@ public final class FrameDesign {
             CarType.ROADSTER_FRAME, CarType.HIGHBOY_FRAME, CarType.PICKUP_FRAME, CarType.OFF_ROAD_FRAME);
     public static final List<CarType> TAILS = List.of(CarType.MICRO_FRAME, CarType.HOT_ROD_FRAME, CarType.MIDSIZE_FRAME, CarType.CRUISER_FRAME, CarType.SPORT_FRAME, CarType.LOWRIDER_FRAME,
             CarType.ROADSTER_FRAME, CarType.HIGHBOY_FRAME, CarType.OFF_ROAD_FRAME, CarType.PICKUP_FRAME, CarType.HAULER_FRAME, CarType.VAN_FRAME);
+
+    /** The motorcycles there are to start from. */
+    public static final List<CarType> BIKES = List.of(CarType.CHOPPER_FRAME, CarType.BOBBER_FRAME, CarType.TOURER_FRAME, CarType.SUPERBIKE_FRAME, CarType.CAFE_FRAME, CarType.MOTOCROSS_FRAME,
+            CarType.ADVENTURE_FRAME, CarType.MINI_BIKE_FRAME);
 
     /** What its tubes are covered in: nothing, the car's own paint, or powder in one of the sixteen dyes' colors after that. */
     public static final int BARE = 0;
@@ -175,6 +225,9 @@ public final class FrameDesign {
     private final int[] sizes;
     public final List<Joint> joints;
     public final List<Tube> tubes;
+    /** Where everything is on it, if it's a motorcycle's; or null. */
+    @Nullable
+    public final BikeStance stance;
     private final byte[] bytes;
     private final int hash;
 
@@ -189,16 +242,19 @@ public final class FrameDesign {
         this.sizes = sizes;
         this.joints = joints;
         this.tubes = tubes;
+        this.stance = BIKES.contains(cabin) ? new BikeStance(cabin, sizes) : null;
         this.bytes = write();
         this.hash = Arrays.hashCode(bytes);
     }
 
     /** One with all of that, or as near to it as can be made: a size that's too much for its body is as much as there can be, and tubes to nowhere are left out. */
     public static FrameDesign of(String name, Metal metal, int finish, CarType nose, CarType cabin, CarType tail, boolean rearEngine, int[] sizes, List<Joint> joints, List<Tube> tubes) {
-        nose = NOSES.contains(nose) ? nose : CarType.MIDSIZE_FRAME;
-        cabin = CABINS.contains(cabin) ? cabin : CarType.MIDSIZE_FRAME;
-        tail = TAILS.contains(tail) ? tail : CarType.MIDSIZE_FRAME;
-        int[] fits = Shell.fitting(nose, cabin, tail, sizes);
+        boolean bike = BIKES.contains(cabin);
+        nose = bike ? cabin : NOSES.contains(nose) ? nose : CarType.MIDSIZE_FRAME;
+        cabin = bike || CABINS.contains(cabin) ? cabin : CarType.MIDSIZE_FRAME;
+        tail = bike ? cabin : TAILS.contains(tail) ? tail : CarType.MIDSIZE_FRAME;
+        rearEngine &= !bike;
+        int[] fits = bike ? BikeStance.fitting(cabin, sizes) : Shell.fitting(nose, cabin, tail, sizes);
         List<Joint> places = new ArrayList<>();
         for (Joint joint : joints.subList(0, Math.min(JOINTS, joints.size()))) {
             places.add(new Joint(Math.clamp(joint.x, 0, WIDEST), Math.clamp(joint.y, 1, HIGHEST), Math.clamp(joint.z, -FURTHEST, FURTHEST)));
@@ -241,10 +297,41 @@ public final class FrameDesign {
             // (In the middle, what comes from one side comes from the other as well.)
             out += !here ? 0 : joints.get(joint).isMiddle() && !joints.get(other).isMiddle() ? 2 : 1;
         }
-        return out;
+        return out + (out > 0 && isAtHead(joint) ? 1 : 0);
     }
 
-    public int size(Size size) {
+    /** Whether {@code joint} is on a motorcycle's steering head, and what goes to it is welded to that. */
+    public boolean isAtHead(int joint) {
+        Joint at = joints.get(joint);
+        return stance != null && at.isMiddle() && stance.toHead(at.py(), at.pz() + stance.gz) < 0.75F;
+    }
+
+    /** Whether it's a motorcycle's. */
+    public boolean isBike() {
+        return stance != null;
+    }
+
+    /** Everything about how big it is that can be changed. */
+    public List<Measure> measures() {
+        return isBike() ? Stance.ALL : Size.ALL;
+    }
+
+    /** The least and the most {@code of} can be, with the rest of it as it is. */
+    public int[] range(Measure of) {
+        return of instanceof Stance stance ? BikeStance.range(cabin, sizes, stance) : Shell.range(nose, cabin, tail, sizes, (Size) of);
+    }
+
+    /** The same with nothing longer or shorter than it came. */
+    public FrameDesign ordinary() {
+        return with(new int[measures().size()]);
+    }
+
+    /** One of an ordinary {@code type}'s sizes, with no tubes: a motorcycle's, or a car's with that nose, cabin and tail. */
+    public static FrameDesign blank(CarType type) {
+        return of("", Metal.STEEL, BARE, type, type, type, false, new int[(BIKES.contains(type) ? Stance.ALL : Size.ALL).size()], List.of(), List.of());
+    }
+
+    public int size(Measure size) {
         return sizes[size.ordinal()];
     }
 
@@ -254,7 +341,7 @@ public final class FrameDesign {
 
     /** What it's called: by its maker, or just what it is. */
     public Component displayName() {
-        return name.isEmpty() ? Component.translatable("chassis.reikocars.frame") : Component.literal(name);
+        return name.isEmpty() ? Component.translatable(isBike() ? "chassis.reikocars.bike_frame" : "chassis.reikocars.frame") : Component.literal(name);
     }
 
     /** The color of its tubes, or -1 if they're bare or the car's. */
@@ -285,7 +372,7 @@ public final class FrameDesign {
         return of(name, metal, finish, nose, cabin, tail, rearEngine, sizes, joints, tubes);
     }
 
-    public FrameDesign with(Size size, int value) {
+    public FrameDesign with(Measure size, int value) {
         int[] all = sizes.clone();
         all[size.ordinal()] = value;
         return of(name, metal, finish, nose, cabin, tail, rearEngine, all, joints, tubes);
@@ -312,11 +399,15 @@ public final class FrameDesign {
 
     private byte[] write() {
         ByteBuf out = Unpooled.buffer();
-        out.writeByte(1);
+        out.writeByte(isBike() ? 2 : 1);
         out.writeByte(metal.ordinal() | finish << 2);
-        out.writeByte(NOSES.indexOf(nose) | (rearEngine ? 0x40 : 0));
-        out.writeByte(CABINS.indexOf(cabin));
-        out.writeByte(TAILS.indexOf(tail));
+        if (isBike()) {
+            out.writeByte(BIKES.indexOf(cabin));
+        } else {
+            out.writeByte(NOSES.indexOf(nose) | (rearEngine ? 0x40 : 0));
+            out.writeByte(CABINS.indexOf(cabin));
+            out.writeByte(TAILS.indexOf(tail));
+        }
         for (int size : sizes) {
             out.writeByte(size);
         }
@@ -340,14 +431,17 @@ public final class FrameDesign {
     public static FrameDesign read(byte[] bytes) {
         ByteBuf in = Unpooled.wrappedBuffer(bytes);
         try {
-            if (in.readByte() != 1) {
+            int kind = in.readByte();
+            if (kind != 1 && kind != 2) {
                 return null;
             }
+            boolean bike = kind == 2;
             int first = in.readUnsignedByte();
-            int nose = in.readUnsignedByte();
-            CarType cabin = CABINS.get(in.readUnsignedByte());
-            CarType tail = TAILS.get(in.readUnsignedByte());
-            int[] sizes = new int[Size.values().length];
+            int front = in.readUnsignedByte();
+            CarType nose = bike ? BIKES.get(front) : NOSES.get(front & 0x3F);
+            CarType cabin = bike ? nose : CABINS.get(in.readUnsignedByte());
+            CarType tail = bike ? nose : TAILS.get(in.readUnsignedByte());
+            int[] sizes = new int[(bike ? Stance.ALL : Size.ALL).size()];
             for (int i = 0; i < sizes.length; i++) {
                 sizes[i] = in.readByte();
             }
@@ -362,7 +456,7 @@ public final class FrameDesign {
                 int tube = in.readUnsignedShort();
                 tubes.add(new Tube(tube & 63, tube >> 6 & 63, (tube & 0x4000) != 0, Gauge.values()[tube >> 12 & 3]));
             }
-            return in.isReadable() ? null : of(new String(letters, StandardCharsets.UTF_8), Metal.values()[first & 3], first >> 2, NOSES.get(nose & 0x3F), cabin, tail, (nose & 0x40) != 0, sizes, joints, tubes);
+            return in.isReadable() ? null : of(new String(letters, StandardCharsets.UTF_8), Metal.values()[first & 3], first >> 2, nose, cabin, tail, !bike && (front & 0x40) != 0, sizes, joints, tubes);
         } catch (IndexOutOfBoundsException e) {
             return null;
         }

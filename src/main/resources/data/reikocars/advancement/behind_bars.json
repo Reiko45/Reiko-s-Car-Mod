@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:on_two_wheels",
+  "display": {
+    "icon": {
+      "id": "reikocars:bars_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.behind_bars.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.behind_bars.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_bars": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_bars"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_bars"
+    ]
+  ]
+}

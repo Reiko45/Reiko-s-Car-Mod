@@ -4,6 +4,7 @@ import com.reiko.cars.chassis.FrameDesign.Gauge;
 import com.reiko.cars.chassis.FrameDesign.Joint;
 import com.reiko.cars.chassis.FrameDesign.Metal;
 import com.reiko.cars.chassis.FrameDesign.Tube;
+import com.reiko.cars.custom.BikeStance;
 import com.reiko.cars.custom.FrameKind;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,13 +36,21 @@ public final class FrameTest {
     private static final double PANELS = 70.0;
     /** How much steel there is in one length of tubing, in kilograms. (Of anything else, there's as much to look at.) */
     private static final double LENGTH = 8.0;
+    /** The same for a motorcycle: how hard its steering head's twisted against its back wheel, an engine, whoever's on it, the tank and the rest, and its steering head and plates. */
+    private static final double BIKE_TWIST = 900.0;
+    private static final double BIKE_ENGINE = 95.0;
+    private static final double RIDER = 90.0;
+    private static final double BIKE_BODY = 35.0;
+    private static final double BIKE_PLATES = 3.0;
+    /** How stiff one has to be to be as good as those anybody can buy, in newton meters to a degree: against a car's. */
+    private static final double BIKE_STIFF = 0.4;
     /** Two of a mount's legs have to be this far apart on the frame to be any use, in pixels. */
     private static final float SPREAD = 2.6F;
 
     /** What's wrong with it. It can't be made if it's {@code bad}. {@code where} is the mount, joint or tube that's wrong, or -1. */
     public record Fault(What what, Component text, int where) {
         public enum What {
-            EMPTY, LOOSE, MOUNT, SOMEBODY, ENGINE, WHEEL, WEAK, FLOPPY;
+            EMPTY, LOOSE, MOUNT, SOMEBODY, ENGINE, WHEEL, TANK, FORK, WEAK, FLOPPY;
 
             public boolean isBad() {
                 return ordinal() < WEAK.ordinal();
@@ -96,6 +105,13 @@ public final class FrameTest {
     private final List<List<double[]>> along = new ArrayList<>();
     private final int[] mountNodes;
 
+    /** How a motorcycle stands, or null for a car's. */
+    @Nullable
+    private final BikeStance stance;
+    /** On a motorcycle: the node that's its front axle, and its back one. */
+    private int frontNode = -1;
+    private int rearNode = -1;
+
     public static FrameTest of(FrameKind kind) {
         return new FrameTest(kind);
     }
@@ -103,6 +119,7 @@ public final class FrameTest {
     private FrameTest(FrameKind kind) {
         this.kind = kind;
         this.design = kind.form.design();
+        this.stance = kind.bikeShell == null ? null : kind.bikeShell.stance;
         this.mounts = Mount.of(kind);
         this.mountNodes = new int[mounts.size()];
         this.loads = new float[design.tubes.size()];
@@ -117,15 +134,18 @@ public final class FrameTest {
         }
         this.length = tube;
         this.tubing = (int) Math.ceil(metal * Metal.STEEL.heavy / LENGTH - 1.0E-6);
-        double weight = PANELS + metal * design.metal.heavy;
+        double weight = (stance == null ? PANELS : BIKE_PLATES) + metal * design.metal.heavy;
         for (Joint joint : design.joints) {
-            nodes.add(new double[] {joint.px(), joint.py(), joint.pz() + kind.cowl});
+            nodes.add(new double[] {joint.px(), joint.py(), joint.pz() + kind.origin});
         }
         attach();
         boolean whole = check();
         double[] results = {0.0, 0.0, 0.0};
         if (whole) {
             split();
+            if (stance != null) {
+                wheels();
+            }
             results = solve();
         }
         for (Leg leg : legs) {
@@ -139,7 +159,7 @@ public final class FrameTest {
         if (whole && strength < 1.0) {
             faults.add(new Fault(Fault.What.WEAK, Component.translatable("chassis.reikocars.fault.weak"), worst()));
         }
-        if (whole && stiffness < 1500.0) {
+        if (whole && stiffness < 1500.0 * scale()) {
             faults.add(new Fault(Fault.What.FLOPPY, Component.translatable("chassis.reikocars.fault.floppy"), -1));
         }
     }
@@ -151,7 +171,7 @@ public final class FrameTest {
 
     /** What it'd fetch, in dollars, welded up. */
     public double value() {
-        return 26.0 + tubing * switch (design.metal) {
+        return (stance == null ? 26.0 : 14.0) + tubing * switch (design.metal) {
             case STEEL -> 3.4;
             case CHROMOLY -> 6.0;
             case ALLOY -> 5.0;
@@ -162,9 +182,26 @@ public final class FrameTest {
     public List<Component> lines(double welded) {
         List<Component> out = new ArrayList<>();
         out.add(Component.translatable("chassis.reikocars.line.tube", String.format(java.util.Locale.ROOT, "%.0f", length), design.metal.displayName(), String.format(java.util.Locale.ROOT, "%.0f", mass)));
-        out.add(Component.translatable("chassis.reikocars.line.stiff", String.format(java.util.Locale.ROOT, "%,d", Math.round(stiffness * (0.6 + 0.4 * welded) / 50.0) * 50), stiffWord(stiffness)));
-        out.add(Component.translatable("chassis.reikocars.line.guard", guardWord(guard)));
+        out.add(Component.translatable("chassis.reikocars.line.stiff", String.format(java.util.Locale.ROOT, "%,d", Math.round(stiffness * (0.6 + 0.4 * welded) / 50.0) * 50), stiffWord(stiffness / scale())));
+        out.add(stance == null ? Component.translatable("chassis.reikocars.line.guard", guardWord(guard)) : trailLine());
         return out;
+    }
+
+    /** How stiff one like this has to be, against a car's. */
+    public double scale() {
+        return stance == null ? 1.0 : BIKE_STIFF;
+    }
+
+    /** How a motorcycle steers: quick, or steady. */
+    public Component trailLine() {
+        return stance == null ? Component.empty() : Component.translatable("chassis.reikocars.line.trail", Math.round(stance.trail() * 100.0F / 16.0F), Math.round(stance.rake),
+                Component.translatable("chassis.reikocars.steers." + steers(stance)));
+    }
+
+    /** In a word: "twitchy", "quick", "even", "steady" or "lazy". */
+    public static String steers(BikeStance stance) {
+        float trail = stance.trail();
+        return trail < 0.7F ? "twitchy" : trail < 1.4F ? "quick" : trail < 2.2F ? "even" : trail < 3.6F ? "steady" : "lazy";
     }
 
     /** "Stiff", for so many newton meters to a degree. */
@@ -178,7 +215,7 @@ public final class FrameTest {
 
     /** What it does for how a car turns, its joints {@code welded} that well (0 to 1): 1 for as stiff as the frames anybody can buy. */
     public double handling(double welded) {
-        return Mth.clamp(1.0 + 0.045 * Math.log(Math.max(200.0, stiffness) * (0.6 + 0.4 * welded) / 4500.0) / Math.log(2.0), 0.84, 1.1);
+        return Mth.clamp(1.0 + 0.045 * Math.log(Math.max(200.0, stiffness / scale()) * (0.6 + 0.4 * welded) / 4500.0) / Math.log(2.0), 0.84, 1.1);
     }
 
     /** The share of a crash it keeps off whoever's inside; less than nothing if it isn't strong enough to. */
@@ -198,7 +235,7 @@ public final class FrameTest {
     /** Joint {@code joint} on the car, on its right or its left ({@code side} -1), in its pixels. */
     public float[] at(int joint, int side) {
         Joint is = design.joints.get(joint);
-        return new float[] {is.px() * side, is.py(), is.pz() + kind.cowl};
+        return new float[] {is.px() * side, is.py(), is.pz() + kind.origin};
     }
 
     /** Whether there's only one of it: it's across the car from a joint to the same one on the other side, or all in the middle. */
@@ -291,7 +328,9 @@ public final class FrameTest {
                     legs.add(new Leg(m, from, spot.at));
                 }
                 if (mount.what().needed) {
-                    beams.add(new Beam(new End(mountNodes[m], 1), new End(node, 1), Gauge.HEAVY, Metal.STEEL, 1.0, -1));
+                    // (In the middle, there's one leg and not two.)
+                    boolean middle = Math.abs(from[0]) < 1.0E-4F && Math.abs(nodes.get(node)[0]) < 1.0E-4;
+                    beams.add(new Beam(new End(mountNodes[m], 1), new End(node, 1), Gauge.HEAVY, Metal.STEEL, middle ? 0.5 : 1.0, -1));
                 }
             }
         }
@@ -365,6 +404,9 @@ public final class FrameTest {
     /** What a tube from {@code a} to {@code b} would go through, or null. */
     @Nullable
     private Fault inTheWay(float[] a, float[] b, float half, int tube) {
+        if (stance != null) {
+            return inTheWayOfBike(a, b, half, tube);
+        }
         for (float[] hips : kind.seats) {
             // (Whoever's sat there, from their hips to the top of their head; and their legs, as far as the pedals or the seat in front.)
             if (crosses(a, b, hips[0] - 2.6F, hips[1] + 0.6F, hips[2] - 2.0F, hips[0] + 2.6F, Math.min(kind.roof - 2.2F, hips[1] + 18.0F), hips[2] + 2.0F, half)
@@ -390,20 +432,69 @@ public final class FrameTest {
         return null;
     }
 
+    /** The same on a motorcycle: whoever's on it, its engine and gearbox, its wheels wherever they go, its tank, and its fork when that's turned. */
+    @Nullable
+    private Fault inTheWayOfBike(float[] a, float[] b, float half, int tube) {
+        for (float[] hips : kind.seats) {
+            if (crosses(a, b, -2.2F, hips[1] - 0.7F, hips[2] - 2.0F, 2.2F, hips[1] + 15.0F, hips[2] + 2.0F, half * 0.6F)) {
+                return new Fault(Fault.What.SOMEBODY, Component.translatable("chassis.reikocars.fault.rider"), tube);
+            }
+        }
+        if (blocks(a, b, half, 2.12F, 6.4F, 1.9F) || crosses(a, b, -1.6F, stance.gy + 0.9F, stance.gz, 1.6F, stance.gy + 4.0F, stance.gz + 3.0F, half * 0.6F)) {
+            return new Fault(Fault.What.ENGINE, Component.translatable("chassis.reikocars.fault.engine"), tube);
+        }
+        // The rest are round, or lean: those go by points along it.
+        float r = stance.rear.radius() + half * 0.7F;
+        float wide = stance.rear.width() / 2.0F + half * 0.7F;
+        float ahead = stance.front.radius() + 0.3F + half * 0.7F;
+        double lean = Math.atan2(stance.spineY - stance.backY, stance.spineZ - stance.backZ);
+        int n = Math.max(8, (int) (distance(a, b) * 2.0));
+        for (int i = 0; i <= n; i++) {
+            float[] at = between(a, b, i / (float) n);
+            float x = Math.abs(at[0]);
+            // (On springs, the back wheel comes up.)
+            float up = stance.hard ? 0.0F : Math.clamp(at[1] - stance.rear.radius(), 0.0F, 1.2F);
+            if (x < wide && Math.hypot(at[1] - stance.rear.radius() - up, at[2] - stance.rearAxle) < r) {
+                return new Fault(Fault.What.WHEEL, Component.translatable("chassis.reikocars.fault.wheel"), tube);
+            }
+            if (x < 2.6F && at[2] > stance.frontAxle && Math.hypot(at[1] - stance.front.radius(), at[2] - stance.frontAxle) < ahead) {
+                return new Fault(Fault.What.WHEEL, Component.translatable("chassis.reikocars.fault.wheel"), tube);
+            }
+            float[] fork = stance.offFork(at[1], at[2]);
+            if (fork[1] < BikeStance.OFF - 0.6F - half * 0.5F && x < 4.8F && fork[0] > -1.0F) {
+                return new Fault(Fault.What.FORK, Component.translatable("chassis.reikocars.fault.fork"), tube);
+            }
+            double y = at[1] - stance.backY;
+            double z = at[2] - stance.backZ;
+            double along = z * Math.cos(lean) + y * Math.sin(lean);
+            double over = y * Math.cos(lean) - z * Math.sin(lean);
+            if (x < 2.2F && along > 1.4 && along < stance.tank() && over - half * 0.6 > 0.9 && over < 5.0) {
+                return new Fault(Fault.What.TANK, Component.translatable("chassis.reikocars.fault.tank"), tube);
+            }
+        }
+        return null;
+    }
+
     /** Whether a tube goes through the space of an engine that's {@code side} wide each way, {@code top} high and {@code long_} each way. */
     private boolean blocks(float[] a, float[] b, float half, float side, float top, float long_) {
         FrameKind.Place at = kind.places("engine").getFirst();
-        return crosses(a, b, -side, at.y() + 0.9F, at.z() - long_, side, at.y() + top, at.z() + long_, half * 0.6F);
+        // (A motorcycle's is all ahead of where it's bolted on, up against the gearbox.)
+        float middle = stance == null ? at.z() : at.z() - long_;
+        return crosses(a, b, -side, at.y() + 0.9F, middle - long_, side, at.y() + top, middle + long_, half * 0.6F);
     }
 
     /** Whether any tube would go through that engine. */
     public boolean blocks(FrameKind.EngineSize engine) {
         for (Tube tube : design.tubes) {
-            if (blocks(at(tube.a(), 1), at(tube.b(), tube.across() ? -1 : 1), tube.gauge().half, engine.side() * 0.88F, engine.top() * 0.94F, engine.half() * 0.94F)) {
+            if (blocks(at(tube.a(), 1), at(tube.b(), tube.across() ? -1 : 1), tube.gauge().half, engine)) {
                 return true;
             }
         }
         return false;
+    }
+
+    boolean blocks(float[] a, float[] b, float half, FrameKind.EngineSize engine) {
+        return blocks(a, b, half, engine.side() * 0.88F, engine.top() * 0.94F, engine.half() * 0.94F);
     }
 
     /** Whether the line from {@code a} to {@code b}, {@code round} thick each way, goes through a box. */
@@ -483,21 +574,57 @@ public final class FrameTest {
         }
     }
 
-    static double area(Gauge gauge) {
+    /** What a motorcycle stands on: its front wheel at the end of a fork, and its back one bolted to the frame, or at the end of a swingarm. */
+    private void wheels() {
+        int low = node(Mount.What.HEAD_LOW);
+        frontNode = nodes.size();
+        nodes.add(new double[] {0.0, stance.front.radius(), stance.frontAxle});
+        beams.add(new Beam(new End(low, 1), new End(node(Mount.What.HEAD_TOP), 1), Gauge.BOX, Metal.STEEL, 4.0, -1));
+        beams.add(new Beam(new End(frontNode, 1), new End(low, 1), Gauge.BOX, Metal.STEEL, 4.0, -1));
+        if (stance.hard) {
+            rearNode = node(Mount.What.AXLE);
+            return;
+        }
+        float x = stance.rear.width() / 2.0F + 0.95F;
+        rearNode = nodes.size();
+        nodes.add(new double[] {x, stance.rear.radius(), stance.rearAxle});
+        int foot = nodes.size();
+        nodes.add(new double[] {x, stance.rear.radius() + 0.6, stance.rearAxle - 1.4});
+        beams.add(new Beam(new End(node(Mount.What.PIVOT), 1), new End(foot, 1), Gauge.BOX, Metal.STEEL, 2.0, -1));
+        beams.add(new Beam(new End(foot, 1), new End(rearNode, 1), Gauge.BOX, Metal.STEEL, 2.0, -1));
+        beams.add(new Beam(new End(rearNode, 1), new End(rearNode, -1), Gauge.BOX, Metal.STEEL, 0.5, -1));
+        beams.add(new Beam(new End(foot, 1), new End(node(Mount.What.SHOCK), 1), Gauge.STANDARD, Metal.STEEL, 1.0, -1));
+    }
+
+    private int node(Mount.What what) {
+        for (int m = 0; m < mounts.size(); m++) {
+            if (mounts.get(m).what() == what) {
+                return mountNodes[m];
+            }
+        }
+        throw new IllegalStateException("No " + what);
+    }
+
+    /** How thick a tube's wall is, against a car's: a motorcycle's is lighter stuff. */
+    private double walls() {
+        return stance == null ? 1.0 : 0.7;
+    }
+
+    double area(Gauge gauge) {
         double D = gauge.across / 1000.0;
-        double d = D - 2.0 * gauge.wall / 1000.0;
+        double d = D - 2.0 * gauge.wall * walls() / 1000.0;
         return gauge.isSquare() ? D * D - d * d : Math.PI / 4.0 * (D * D - d * d);
     }
 
-    private static double bends(Gauge gauge) {
+    private double bends(Gauge gauge) {
         double D = gauge.across / 1000.0;
-        double d = D - 2.0 * gauge.wall / 1000.0;
+        double d = D - 2.0 * gauge.wall * walls() / 1000.0;
         return gauge.isSquare() ? (D * D * D * D - d * d * d * d) / 12.0 : Math.PI / 64.0 * (D * D * D * D - d * d * d * d);
     }
 
-    private static double twists(Gauge gauge) {
+    private double twists(Gauge gauge) {
         double D = gauge.across / 1000.0;
-        double t = gauge.wall / 1000.0;
+        double t = gauge.wall * walls() / 1000.0;
         return gauge.isSquare() ? t * (D - t) * (D - t) * (D - t) : 2.0 * bends(gauge);
     }
 
@@ -556,7 +683,7 @@ public final class FrameTest {
         return new double[] {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
     }
 
-    private static double[][] own(Beam beam, double l) {
+    private double[][] own(Beam beam, double l) {
         double e = beam.metal.stiff * 1.0E9;
         double g = e / 2.6;
         double axial = e * area(beam.gauge) / l;
@@ -602,7 +729,7 @@ public final class FrameTest {
         int n = nodes.size() * 6;
         // What it carries: half of each, the other half's on the other side.
         double[] weight = new double[n];
-        double share = BODY / 2.0 / design.joints.size();
+        double share = (stance == null ? BODY : BIKE_BODY) / 2.0 / design.joints.size();
         for (int i = 0; i < design.joints.size(); i++) {
             weight[i * 6 + 1] -= share * GRAVITY;
         }
@@ -630,9 +757,17 @@ public final class FrameTest {
                 }
                 case ENGINE -> weight[at] -= ENGINE / 2.0 * GRAVITY;
                 case SEAT -> weight[at] -= SOMEBODY * GRAVITY;
+                case ENGINE_FRONT, ENGINE_BACK -> weight[at] -= BIKE_ENGINE / 4.0 * GRAVITY;
+                case SADDLE_FRONT, SADDLE_BACK -> weight[at] -= RIDER * kind.seats.size() / 4.0 * GRAVITY;
                 default -> {
                 }
             }
+        }
+        if (stance != null) {
+            held.add(frontNode * 6 + 1);
+            held.add(rearNode * 6 + 1);
+            heldTwisted.addAll(List.of(rearNode * 6, rearNode * 6 + 1, rearNode * 6 + 2));
+            twist[frontNode * 6 + 5] = BIKE_TWIST / 2.0;
         }
         double[] same = solve(1, weight, held);
         double[] opposite = solve(-1, twist, heldTwisted);
@@ -651,7 +786,7 @@ public final class FrameTest {
                 most = Math.max(most, -same[i * 6 + 1]);
             }
         }
-        double angle = Math.toDegrees(Math.atan(opposite[front * 6 + 1] / arm));
+        double angle = Math.toDegrees(stance != null ? Math.abs(opposite[frontNode * 6 + 5]) : Math.atan(opposite[front * 6 + 1] / arm));
         // How hard each tube has it, with a bump under all of it, and with one under one wheel.
         double worst = 1.0E-9;
         for (Beam beam : beams) {
@@ -662,7 +797,7 @@ public final class FrameTest {
                 worst = Math.max(worst, load);
             }
         }
-        return new double[] {TWIST / Math.max(1.0E-6, angle), most * 1000.0, 1.0 / worst};
+        return new double[] {(stance == null ? TWIST : BIKE_TWIST) / Math.max(1.0E-6, angle), most * 1000.0, 1.0 / worst};
     }
 
     /** How hard {@code beam} is worked by {@code much} of one load and {@code more} of the other, at whichever of its ends is worse, in pascals. */

@@ -4,13 +4,20 @@ import static com.reiko.cars.chassis.FrameDesign.Metal.ALLOY;
 import static com.reiko.cars.chassis.FrameDesign.Metal.CHROMOLY;
 import static com.reiko.cars.chassis.FrameDesign.Metal.STEEL;
 import static com.reiko.cars.chassis.FrameTemplate.CAGED;
+import static com.reiko.cars.chassis.FrameTemplate.DOUBLE;
 import static com.reiko.cars.chassis.FrameTemplate.LADDER;
 import static com.reiko.cars.chassis.FrameTemplate.PERIMETER;
+import static com.reiko.cars.chassis.FrameTemplate.SINGLE;
 import static com.reiko.cars.chassis.FrameTemplate.SPACE;
+import static com.reiko.cars.chassis.FrameTemplate.SPARS;
+import static com.reiko.cars.chassis.FrameTemplate.SPINE;
+import static com.reiko.cars.chassis.FrameTemplate.TRELLIS;
 
 import com.reiko.cars.bodykit.Dial;
 import com.reiko.cars.bodykit.KitDesign;
 import com.reiko.cars.bodykit.KitPreset;
+import com.reiko.cars.bikeparts.BarsDesign;
+import com.reiko.cars.bikeparts.TankDesign;
 import com.reiko.cars.blower.Blowers;
 import com.reiko.cars.blower.RotorCut;
 import com.reiko.cars.brakes.BrakeDesign;
@@ -111,6 +118,7 @@ public final class Examples {
     private static final List<Wild> FARM = new ArrayList<>();
     private static final List<Wild> ASSISTED = new ArrayList<>();
     private static final List<Wild> OWN = new ArrayList<>();
+    private static final List<Wild> DRAWN = new ArrayList<>();
     private static final List<Wild> LIGHT = new ArrayList<>();
     private static final List<Wild> BY_HAND = new ArrayList<>();
 
@@ -834,9 +842,24 @@ public final class Examples {
         own("tall_order", "Tall Order", "highboy off_road off_road", "front_wheel=8 rear_wheel=8 ride=12 width=8 glass=5 front_track=6 rear_track=6", CAGED, CHROMOLY, 2, 0x3F7D4E, "engine_diesel_i6 suspension_lift bumper_front_tube drive_four tire_mud");
         own("workhorse", "Workhorse", "van pickup hauler", "cabin=14 back=10 tail=16 belt=4 front_wheel=7 rear_wheel=8 width=8", LADDER, STEEL, 0, 0x2F63A6, "engine_diesel_i4 transmission_heavy drive_four suspension_heavy");
         own("featherweight", "Featherweight", "hot_rod roadster sport", "dash=10 cabin=-3 tail=-8 front_track=4 rear_wheel=7 belt=-1", SPACE, ALLOY, 0, 0xD8DDE3, "engine_i4 rim_wire seat_race");
+        drawn("long_goodbye", "Long Goodbye", CarType.CHOPPER_FRAME, "rake=13 reach=8 head=3 swing=3 perch=1", SINGLE, STEEL, 1, 0x4B1E6E, TankDesign.Preset.COFFIN.design.withCap(TankDesign.Cap.MONZA), 0,
+                BarsDesign.Preset.ZED.design.withFinish(BarsDesign.Finish.CHROME), 0, "fork_girder rim_bike_wire tail_ducktail");
+        drawn("street_sweeper", "Street Sweeper", CarType.CAFE_FRAME, "rake=-3 head=2 seat=1 swing=4 room=1", TRELLIS, CHROMOLY, 16, 0x24272C, TankDesign.Preset.HUMP.design, 0, BarsDesign.Preset.TRACKER.design, 0xC22A22,
+                "fork_upside_down swingarm_mono engine_triple gearbox_6 pipes_underseat brake_bike_radial rim_bike_cast#C22A22 tire_bike_sport saddle_sport tail_cowl lamp_twin brakelight_led clocks_digital panel_mesh "
+                        + "mudguard_sport radiator_bike_large mirror_bike_bar_end");
+        drawn("board_walk", "Board Walk", CarType.BOBBER_FRAME, "rake=-6 seat=3 reach=2 front_wheel=1 swing=4", SINGLE, STEEL, 1, 0x2F4A35, TankDesign.Preset.BOARD_TRACK.design, 0,
+                BarsDesign.Preset.CLUBMAN.design.withMetal(BarsDesign.Metal.STEEL).withFinish(BarsDesign.Finish.BLACK), 0, "fork_girder rim_bike_wire saddle_spring mudguard_blade pipes_fishtail panel_leather lamp_bates");
+        drawn("pocket_rocket", "Pocket Rocket", CarType.MINI_BIKE_FRAME, "head=5 reach=5 swing=7 room=1 engine=1 perch=2", SPARS, ALLOY, 0, 0xF2C318, TankDesign.Preset.CAFE.design.withFinish(TankDesign.Finish.PAINT), 0,
+                BarsDesign.Preset.CLUBMAN.design.withFinish(BarsDesign.Finish.PAINT), 0x24272C, "fork_upside_down engine_two_stroke pipes_chamber saddle_sport tail_cowl brakelight_led clocks_digital lamp_led brake_bike_disc "
+                        + "tire_bike_slick mudguard_sport sissy_grab_rail mirror_bike_bar_end");
+        drawn("fat_chance", "Fat Chance", CarType.BOBBER_FRAME, "rake=8 reach=6 swing=8 bench=2 room=1 rear_wheel=1", SPINE, STEEL, 17, 0x1F7A78, TankDesign.Preset.FAT.design, 0,
+                BarsDesign.Preset.DRAG.design.withGauge(3).withGrips(BarsDesign.Grips.FOAM), 0, "fork_telescopic engine_big_vtwin tail_ducktail saddle_solo rim_bike_solid tire_bike_whitewall pipes_drag belt_drive pegs_forward clamps_chrome");
+        drawn("mule", "Mule", CarType.ADVENTURE_FRAME, "rake=3 head=4 seat=2 bench=4 swing=5", DOUBLE, CHROMOLY, 15, 0xB9915A, TankDesign.Preset.FAT.design.withSides(TankDesign.Sides.RUBBER).withTop(TankDesign.Top.STRAP).withCap(TankDesign.Cap.FLUSH), 0,
+                BarsDesign.Preset.TRACKER.design.withFinish(BarsDesign.Finish.BLACK).withEnds(BarsDesign.Ends.WEIGHTS), 0, "bags_leather fairing_windshield lamp_round clocks_twin");
         byHand();
         allHands();
         sumOfItsParts();
+        ownTwoHands();
     }
 
     private Examples() {
@@ -916,6 +939,35 @@ public final class Examples {
         }
         com.reiko.cars.chassis.FrameDesign design = template.on(com.reiko.cars.chassis.FrameDesign.of(name, metal, finish, types[0], types[1], types[2], whose.length > 3, all, List.of(), List.of()));
         OWN.add(new Wild(id, design.type(), color, over(design, color, parts), Wiring.NONE));
+    }
+
+    /**
+     * A motorcycle that's all somebody's own idea: its frame is {@code template}'s sort, started from {@code type} and pulled about as {@code stance} says, in half pixels, and it has that tank and those
+     * handlebars, in those colors if they aren't 0.
+     */
+    private static Build motorcycle(String name, CarType type, String stance, com.reiko.cars.chassis.FrameTemplate template, com.reiko.cars.chassis.FrameDesign.Metal metal, int finish, int color, TankDesign tank,
+            int coat, BarsDesign bars, int trim, String parts) {
+        int[] all = new int[com.reiko.cars.chassis.FrameDesign.Stance.values().length];
+        for (String each : stance.split(" ")) {
+            all[com.reiko.cars.chassis.FrameDesign.Stance.valueOf(each.split("=")[0].toUpperCase(java.util.Locale.ROOT)).ordinal()] = Integer.parseInt(each.split("=")[1]);
+        }
+        com.reiko.cars.chassis.FrameDesign design = template.on(com.reiko.cars.chassis.FrameDesign.of(name, metal, finish, type, type, type, false, all, List.of(), List.of()));
+        return over(design, color, parts).with(PartSlot.FUEL_TANK, Fitted.tight(CustomParts.get(TankDesign.PART).with(tank)).withColor(coat == 0 ? color : coat))
+                .with(PartSlot.STEERING_WHEEL, Fitted.tight(CustomParts.get(BarsDesign.PART).with(bars)).withColor(trim == 0 ? color : trim));
+    }
+
+    private static void drawn(String id, String name, CarType type, String stance, com.reiko.cars.chassis.FrameTemplate template, com.reiko.cars.chassis.FrameDesign.Metal metal, int finish, int color, TankDesign tank,
+            int coat, BarsDesign bars, int trim, String parts) {
+        DRAWN.add(new Wild(id, type, color, motorcycle(name, type, stance, template, metal, finish, color, tank, coat, bars, trim, parts), Wiring.NONE));
+    }
+
+    /** Motorcycles somebody's drawn from the ground up: a very long one, one for town, one from a hundred years ago, a very small one, a wide one, and one that carries things. */
+    public static List<Wild> drawn() {
+        return List.copyOf(DRAWN);
+    }
+
+    public static Wild drawn(String id) {
+        return DRAWN.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Cars on frames of their own, no two of them the same shape. */
@@ -1037,7 +1089,18 @@ public final class Examples {
         TOGETHER.add(new Wild("sum_of_its_parts", CarType.ROADSTER_FRAME, color, build, Wiring.NONE));
     }
 
-    /** What people build by hand, all on one car. */
+    /** The same on two wheels: its frame, its gas tank and its handlebars are drawn, and its engine's cast. */
+    private static void ownTwoHands() {
+        int color = 0x6E1B3C;
+        Build build = motorcycle("Own Two Hands", CarType.CAFE_FRAME, "rake=2 reach=2 head=1 swing=3 room=1", DOUBLE, CHROMOLY, 0, color, TankDesign.Preset.CAFE.design.withFinish(TankDesign.Finish.PAINT), 0,
+                BarsDesign.Preset.CLUBMAN.design.withFinish(BarsDesign.Finish.BLACK), 0, "fork_upside_down clamps_billet clocks_twin lamp_round mudguard_blade saddle_cafe tail_cowl brakelight_round gearbox_6 intake_trumpets "
+                        + "pipes_dual rim_bike_wire#C9A24B tire_bike_sport brake_bike_radial pegs_rearset chain_gold pump_bike mirror_bike_bar_end")
+                .with(PartSlot.ENGINE, poured(new BlockDesign(BlockLayout.VTWIN, false, 98, 92, BlockDesign.Metal.ALUMINUM, BlockDesign.Walls.THICK), Grade.SPORT, 0xC9A24B,
+                        "crank_forged rods_forged pistons_forged heads_aluminum cam_sport covers_finned flywheel_light"));
+        TOGETHER.add(new Wild("own_two_hands", CarType.CAFE_FRAME, color, build, Wiring.NONE));
+    }
+
+    /** What people build by hand, all on one car; and on one motorcycle. */
     public static List<Wild> together() {
         return List.copyOf(TOGETHER);
     }
@@ -1601,6 +1664,22 @@ public final class Examples {
     public static Build over(com.reiko.cars.chassis.FrameDesign design, int color, String parts) {
         FrameKind frame = FrameKind.of(design);
         List<String> own = new ArrayList<>(parts.isEmpty() ? List.of() : List.of(parts.split(" ")));
+        if (design.isBike()) {
+            // A motorcycle of that sort's, all of it, with another engine if there's no room for that one.
+            Build like = of(design.type());
+            for (PartSlot slot : like.slots()) {
+                CustomPart part = like.part(slot);
+                if (part != null && slot == PartSlot.ENGINE) {
+                    part = java.util.stream.Stream.of(part.id(), "engine_vtwin", "engine_parallel_twin", "engine_thumper", "engine_two_stroke", "engine_mower").map(CustomParts::get)
+                            .filter(engine -> engine.stat("size") <= frame.bay && !frame.test().blocks(FrameKind.engine(engine))).findFirst().orElse(CustomParts.get("engine_mower"));
+                }
+                CustomPart is = part;
+                if (is != null && !is.isHandmade() && frame.takes(slot, is) && own.stream().map(name -> CustomParts.get(name.replaceAll("^front:|#.*", ""))).noneMatch(other -> other.kind() == is.kind() && other.isFork() == is.isFork())) {
+                    own.add(is.id());
+                }
+            }
+            return build(frame, color, String.join(" ", own)).withWork(Metalwork.of(design, true));
+        }
         for (int third = 0; third < 3; third++) {
             Build like = of(third == 0 ? design.nose : third == 1 ? design.cabin : design.tail);
             for (PartSlot slot : third == 0 ? NOSE : third == 1 ? CABIN : TAIL) {

@@ -922,8 +922,9 @@ public final class TogetherGameTests {
             PlannerGameTests.checkOrder(helper, each.type(), build);
             BuildStats stats = new BuildStats(frame, build);
             check(helper, stats.canRun() && stats.problems.isEmpty(), each.id() + " runs: " + stats.problems);
-            boolean first = each.id().equals("all_hands"); // (that one's what was new once, and the other what was after that)
-            check(helper, com.reiko.cars.custom.HeaderPipes.of(build) != null && com.reiko.cars.dashboard.DashDesign.on(build) != null
+            boolean first = each.id().equals("all_hands"); // (that one's what was new once, and the others what was after that)
+            boolean bike = frame.bike;
+            check(helper, bike ? build.part(PartSlot.ENGINE).design() != null && build.part(PartSlot.FUEL_TANK).design() != null && build.part(PartSlot.STEERING_WHEEL).design() != null && frame.bikeShell != null : com.reiko.cars.custom.HeaderPipes.of(build) != null && com.reiko.cars.dashboard.DashDesign.on(build) != null
                     && (first ? stats.engine.supercharger != null && stats.engine.fuel != null && build.has(PartSlot.EXTRA_AXLE_1)
                     : build.part(PartSlot.ENGINE).design() != null && stats.spray != null && com.reiko.cars.cooling.CoolingSystem.isAll(build) && com.reiko.cars.bodykit.KitDesign.isWholeKit(build)
                     && com.reiko.cars.grips.GripDesign.on(build, true) != null && com.reiko.cars.grips.GripDesign.on(build, false) != null), each.id() + " has some of everything");
@@ -931,7 +932,9 @@ public final class TogetherGameTests {
             ReikoCars.LOGGER.info("{}: {} hp, {} kg, {} boost, {} parts, {}, {}", each.id(), Math.round(stats.horsepower), Math.round(stats.mass), stats.engine.boost, build.slots().size(), stats.lines().stream().map(net.minecraft.network.chat.Component::getString).toList(), stats.engine.weakest);
             Blueprint plan = new Blueprint("", "", each.type(), build, each.color(), com.reiko.cars.tuning.Livery.PLAIN);
             Blueprint.Reading read = Blueprint.read(plan.code());
-            check(helper, plan.code().length() < Blueprint.LONGEST_CODE && read.blueprint() != null && read.blueprint().build().equals(build), each.id() + "'s code, of " + plan.code().length() + " letters: " + read);
+            // (A frame somebody's drawn comes off a blueprint with all its welding still to do.)
+            check(helper, plan.code().length() < Blueprint.LONGEST_CODE && read.blueprint() != null && read.blueprint().build().work().form().equals(build.work().form())
+                    && read.blueprint().build().withWork(build.work()).equals(build), each.id() + "'s code, of " + plan.code().length() + " letters: " + read);
             ByteBuf buffer = Unpooled.buffer();
             Build.STREAM_CODEC.encode(buffer, build);
             check(helper, Build.STREAM_CODEC.decode(buffer).equals(build) && buffer.readableBytes() == 0, each.id() + " gets sent whole");

@@ -11,6 +11,7 @@ import com.reiko.cars.chassis.FrameDesign.Gauge;
 import com.reiko.cars.chassis.FrameDesign.Joint;
 import com.reiko.cars.chassis.FrameDesign.Metal;
 import com.reiko.cars.chassis.FrameDesign.Tube;
+import com.reiko.cars.custom.BikeStance;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.PartMesh;
@@ -35,7 +36,20 @@ public final class FrameShape {
 
     /** The end of a tube at a joint: which, the way it goes from there, and how thick it is. */
     public record End(int tube, float[] way, Gauge gauge) {
+        /** What there is instead of a tube on a motorcycle's steering head: that, one way along it or the other. */
+        static final int HEAD = -2;
+
+        boolean isHead() {
+            return tube == HEAD;
+        }
+
+        float half() {
+            return isHead() ? HEAD_HALF : gauge.half;
+        }
     }
+
+    /** Half how thick a motorcycle's steering head is. */
+    private static final float HEAD_HALF = 0.95F;
 
     /** What's round one end of a tube where it's welded to the rest: a loop of points where it meets them, and how far out from its middle each is. */
     public record Ring(float[] at, End end, float[][] round, float[] along) {
@@ -56,6 +70,9 @@ public final class FrameShape {
     private final FrameKind kind;
     private final FrameDesign design;
     private final FrameTest test;
+    /** How it stands, if it's a motorcycle's. */
+    @org.jetbrains.annotations.Nullable
+    private final BikeStance stance;
     private final Metalwork work;
     private final int bone;
     private final boolean bare;
@@ -78,6 +95,7 @@ public final class FrameShape {
     private FrameShape(FrameKind kind, String joints) {
         this.kind = kind;
         this.design = kind.form.design();
+        this.stance = design.stance;
         this.test = kind.test() != null ? kind.test() : FrameTest.of(kind);
         this.work = new Metalwork(kind.form, 0L, 0L, joints);
         // (It isn't powder coated till it's all in one piece.)
@@ -174,7 +192,11 @@ public final class FrameShape {
             joint(i);
         }
         brackets();
-        sheets();
+        if (stance == null) {
+            sheets();
+        } else {
+            head();
+        }
         return m.make("frame", "own-" + design.metal.id() + "-" + (bare ? FrameDesign.BARE : design.finish));
     }
 
@@ -267,7 +289,13 @@ public final class FrameShape {
                 }
             }
         }
-        out.sort(Comparator.comparingInt((End end) -> -(end.gauge.ordinal() + (out.stream().anyMatch(other -> dot(other.way, end.way) < -0.9F && other.gauge.ordinal() >= end.gauge.ordinal()) ? 10 : 0))));
+        if (!out.isEmpty() && design.isAtHead(joint)) { // (it goes right through, whatever's welded to it)
+            float[][] head = design.stance.head();
+            float[] up = way(new float[] {0.0F, head[0][0], head[0][1]}, new float[] {0.0F, head[1][0], head[1][1]});
+            out.add(new End(End.HEAD, up, Gauge.BOX));
+            out.add(new End(End.HEAD, new float[] {0.0F, -up[1], -up[2]}, Gauge.BOX));
+        }
+        out.sort(Comparator.comparingInt((End end) -> end.isHead() ? -100 : -(end.gauge.ordinal() + (out.stream().anyMatch(other -> dot(other.way, end.way) < -0.9F && other.gauge.ordinal() >= end.gauge.ordinal()) ? 10 : 0))));
         return out;
     }
 
@@ -278,6 +306,9 @@ public final class FrameShape {
         float[] at = test.at(joint, side);
         for (int i = 1; i < ends.size(); i++) {
             End end = ends.get(i);
+            if (end.isHead()) {
+                continue;
+            }
             float[][] round = round(end.way, end.gauge);
             float[] along = new float[round.length];
             boolean through = false;
@@ -299,7 +330,7 @@ public final class FrameShape {
 
     /** How far along {@code way} a line that's {@code off} from it comes out of tube {@code other}. */
     private static float leaves(float[] way, float[] off, End other) {
-        float H = other.gauge.half * 1.02F;
+        float H = other.half() * 1.02F;
         float c = dot(way, other.way);
         float q = dot(off, other.way);
         float h = length(off);
@@ -330,7 +361,7 @@ public final class FrameShape {
             end(at, first, twice);
             return;
         }
-        if (dot(first.way, ends.get(1).way) > -0.9995F) {
+        if (!first.isHead() && dot(first.way, ends.get(1).way) > -0.9995F) {
             ball(at, first, twice);
         }
         int state = work.cell(Metalwork.Seam.JOINTS, joint);
@@ -423,9 +454,61 @@ public final class FrameShape {
                     box(mount.x() - 0.8F, mount.y() - 0.4F, mount.z() - 0.8F, mount.x() + 0.8F, mount.y(), mount.z() + 0.8F, plate, plate);
                     box(mount.x() - 0.6F, mount.y(), mount.z() - 0.6F, mount.x() + 0.6F, mount.y() + 0.6F, mount.z() + 0.6F, plate, rubber);
                 }
+                case ENGINE_FRONT, ENGINE_BACK -> box(mount.x() - 0.35F, mount.y() - 0.7F, mount.z() - 0.6F, mount.x() + 0.15F, mount.y() + 0.7F, mount.z() + 0.6F, plate, plate);
+                case PIVOT -> {
+                    box(mount.x() - 0.3F, mount.y() - 1.5F, mount.z() - 1.0F, mount.x() + 0.2F, mount.y() + 1.3F, mount.z() + 0.9F, plate, plate);
+                    round(new float[] {mount.x() + 0.2F, mount.y(), mount.z()}, new float[] {mount.x() + 0.55F, mount.y(), mount.z()}, 0.55F, 10, cap, true);
+                }
+                case AXLE -> {
+                    box(mount.x() - 0.22F, mount.y() - 1.0F, mount.z() - 1.1F, mount.x() + 0.22F, mount.y() + 0.9F, mount.z() + 1.3F, plate, plate);
+                    round(new float[] {mount.x() + 0.22F, mount.y(), mount.z()}, new float[] {mount.x() + 0.6F, mount.y(), mount.z()}, 0.5F, 6, cap, true);
+                }
+                case SHOCK -> box(mount.x() - 0.35F, mount.y() - 0.5F, mount.z() - 0.5F, mount.x() + 0.1F, mount.y() + 0.5F, mount.z() + 0.5F, plate, plate);
                 default -> {
                 }
             }
+        }
+    }
+
+    /** A motorcycle's steering head: a thick tube the fork turns in, with a bearing at each end. */
+    private void head() {
+        float[] low = stance.onFork(stance.neck + 0.5F, BikeStance.OFF);
+        float[] high = stance.onFork(stance.neck + BikeStance.CLAMP - 0.5F, BikeStance.OFF);
+        float[] a = {0.0F, low[0], low[1]};
+        float[] b = {0.0F, high[0], high[1]};
+        float[] up = way(a, b);
+        round(a, b, HEAD_HALF, 12, tube, false);
+        float[][] ends = {a, b};
+        for (int end = 0; end < 2; end++) {
+            float s = end == 0 ? 1.0F : -1.0F;
+            round(plus(ends[end], up, s * -0.12F, new float[3]), plus(ends[end], up, s * 0.42F, new float[3]), HEAD_HALF + 0.18F, 12, cap, false);
+        }
+    }
+
+    /** A short round thing from {@code a} to {@code b}, both its ends closed; and if it's there {@code twice}, one on the other side. */
+    private void round(float[] a, float[] b, float half, int sides, Patch patch, boolean twice) {
+        float[] way = way(a, b);
+        float all = length(new float[] {b[0] - a[0], b[1] - a[1], b[2] - a[2]});
+        float[] side = Math.abs(way[1]) > 0.94F || Math.abs(way[0]) > 0.94F ? new float[] {0.0F, 0.0F, 1.0F} : new float[] {1.0F, 0.0F, 0.0F};
+        float[] up = {way[1] * side[2] - way[2] * side[1], way[2] * side[0] - way[0] * side[2], way[0] * side[1] - way[1] * side[0]};
+        float[][] ring = new float[sides][];
+        for (int i = 0; i < sides; i++) {
+            double turn = 2.0 * Math.PI * i / sides;
+            float c = (float) Math.cos(turn) * half;
+            float s = (float) Math.sin(turn) * half;
+            ring[i] = new float[] {side[0] * c + up[0] * s, side[1] * c + up[1] * s, side[2] * c + up[2] * s};
+        }
+        float wide = Math.min(patch.width, all * FINE);
+        float high = (float) patch.height / sides;
+        for (int i = 0; i < sides; i++) {
+            float[] p = ring[i];
+            float[] q = ring[(i + 1) % sides];
+            face(bone, 0, patch, twice, plus(a, way, 0.0F, p), plus(a, way, all, p), plus(a, way, all, q), plus(a, way, 0.0F, q), 0.0F, i * high, wide, (i + 1) * high);
+        }
+        for (int i = 1; i + 1 < sides; i += 2) {
+            float[] r = ring[Math.min(sides - 1, i + 2)];
+            face(bone, 0, cap, twice, plus(b, way, 0.0F, ring[0]), plus(b, way, 0.0F, ring[i]), plus(b, way, 0.0F, ring[i + 1]), plus(b, way, 0.0F, r), 0.0F, 0.0F, 8.0F, 8.0F);
+            face(bone, 0, cap, twice, plus(a, way, 0.0F, r), plus(a, way, 0.0F, ring[i + 1]), plus(a, way, 0.0F, ring[i]), plus(a, way, 0.0F, ring[0]), 0.0F, 0.0F, 8.0F, 8.0F);
         }
     }
 

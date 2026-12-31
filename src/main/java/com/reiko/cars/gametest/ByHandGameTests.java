@@ -46,6 +46,7 @@ import java.util.Optional;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -85,7 +86,7 @@ public final class ByHandGameTests {
         ServerPlayer owner = join(helper);
         ServerPlayer friend = join(helper);
         run(helper, () -> leave(helper, owner, friend), () -> {
-            Examples.Wild fast = Examples.together().getLast();
+            Examples.Wild fast = Examples.together().get(1);
             CustomCar car = CustomCarGameTests.car(helper, fast.type());
             car.setBuild(fast.build());
             car.setOwner(owner);
@@ -231,12 +232,52 @@ public final class ByHandGameTests {
         return java.util.stream.Stream.of(stock, cast).filter(java.util.Objects::nonNull).toList();
     }
 
+    /** A motorcycle that's drawn takes an engine that's built up on a stand if it takes that one in one piece, and one that's cast as big as that, and runs with it. */
+    @GameTest(template = EMPTY)
+    public static void drawnMotorcyclesTakeEnginesBuiltByHand(GameTestHelper helper) {
+        for (Examples.Wild each : Examples.drawn()) {
+            FrameKind frame = Planner.frame(each.type(), each.build());
+            Build bare = each.build().without(PartSlot.ENGINE);
+            int built = 0;
+            int cast = 0;
+            for (CustomPart engine : CustomParts.ALL) {
+                CustomPart block = engine.id().startsWith("engine_") && engine.isBike() ? CustomParts.byId(engine.id().replace("engine_", "block_")) : null;
+                if (block == null || Engines.isMotor(block)) {
+                    continue;
+                }
+                Fitted stock = Engines.stock(block, Grade.STOCK);
+                boolean goes = Assembly.refusal(frame, bare, PartSlot.ENGINE, Fitted.tight(engine)) == null;
+                Component no = Assembly.refusal(frame, bare, PartSlot.ENGINE, stock);
+                check(helper, goes == (no == null), each.id() + " takes a " + block.id() + " if it takes one in one piece: " + goes + ", " + (no == null ? "" : no.getString()));
+                check(helper, goes || !engine.id().equals(each.build().part(PartSlot.ENGINE).id()), each.id() + " takes the engine it has");
+                built += goes && runs(helper, each, frame, bare.with(PartSlot.ENGINE, stock)) ? 1 : 0;
+            }
+            for (BlockLayout sort : BlockLayout.values()) {
+                if (sort.isBike()) {
+                    Fitted poured = cast(new BlockDesign(sort, false, sort.bore(false), sort.stroke(false), BlockDesign.Metal.ALUMINUM, BlockDesign.Walls.ORDINARY));
+                    Component no = Assembly.refusal(frame, bare, PartSlot.ENGINE, poured);
+                    check(helper, no == null == poured.part().stat("size") <= frame.bay, each.id() + " takes a " + sort + " if it's no bigger than its bay: " + (no == null ? "" : no.getString()));
+                    cast += no == null && runs(helper, each, frame, bare.with(PartSlot.ENGINE, poured)) ? 1 : 0;
+                }
+            }
+            check(helper, built >= 4 && cast >= 2, each.id() + " takes " + built + " that are built up, and " + cast + " that are cast");
+        }
+        helper.succeed();
+    }
+
+    private static boolean runs(GameTestHelper helper, Examples.Wild each, FrameKind frame, Build build) {
+        BuildStats stats = new BuildStats(frame, build);
+        check(helper, stats.canRun(), each.id() + " runs with a " + build.part(PartSlot.ENGINE).displayName().getString() + ": " + stats.problems);
+        check(helper, Layout.of(frame, build).pieces(PartSlot.ENGINE, build.part(PartSlot.ENGINE)).stream().anyMatch(piece -> piece.mesh.faces > 20), "and it's there to see");
+        return true;
+    }
+
     /** The planner has everything that's been drawn up already for what people make themselves, with a name of its own for each; and tells them which bench that's made at. */
     @GameTest(template = EMPTY)
     public static void plansOfferWhatPeopleMake(GameTestHelper helper) {
         for (Examples.Wild each : Examples.together()) {
             FrameKind frame = Planner.frame(each.type(), each.build());
-            for (PartKind kind : List.of(PartKind.ENGINE, PartKind.HEADERS, PartKind.DASHBOARD, PartKind.STEERING_WHEEL, PartKind.SHIFTER, PartKind.GRILLE, PartKind.FRONT_BUMPER, PartKind.REAR_BUMPER, PartKind.SPOILER)) {
+            for (PartKind kind : frame.bike ? List.of(PartKind.ENGINE, PartKind.TANK, PartKind.STEERING_WHEEL) : List.of(PartKind.ENGINE, PartKind.HEADERS, PartKind.DASHBOARD, PartKind.STEERING_WHEEL, PartKind.SHIFTER, PartKind.GRILLE, PartKind.FRONT_BUMPER, PartKind.REAR_BUMPER, PartKind.SPOILER)) {
                 List<CustomPart> ready = Planner.ready(each.build(), kind);
                 long names = ready.stream().map(part -> Planner.name(each.build(), part).getString()).distinct().count();
                 check(helper, ready.size() >= 4 && names == ready.size(), each.id() + " has " + names + " names for " + ready.size() + " of " + kind + ": " + ready.stream().map(part -> Planner.name(each.build(), part).getString()).toList());

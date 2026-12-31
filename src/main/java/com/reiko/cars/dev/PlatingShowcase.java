@@ -183,7 +183,7 @@ final class PlatingShowcase {
         at(t + 4, Minecraft::stop);
     }
 
-    private static Engraving engraved(String pattern, Engraving.Place place, Engraving.Fill fill, DyeColor enamel, String words) {
+    static Engraving engraved(String pattern, Engraving.Place place, Engraving.Fill fill, DyeColor enamel, String words) {
         return Engraving.PLAIN.withPattern(EngravingPattern.ready(pattern)).withPlace(place).withFill(fill, enamel).withWords(words).withCut(96);
     }
 

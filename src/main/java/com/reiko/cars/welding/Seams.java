@@ -81,11 +81,11 @@ public final class Seams {
 
     /** Whether there's metal at bit {@code index} of {@code seam}. */
     private static boolean exists(FrameKind frame, Build build, Seam seam, int index) {
-        if (frame.bike || frame.farm || frame.isHalf()) {
+        if (frame.farm || frame.isHalf() || frame.bike && seam != Seam.JOINTS) { // (a motorcycle's welded together, but never cut up)
             return false;
         }
         if (seam == Seam.JOINTS) { // (once it's been cut up, nobody'd know which were which)
-            return frame.shell != null && frame.shell.design.ends(index) > 1;
+            return frame.design() != null && frame.design().ends(index) > 1;
         }
         if (seam == Seam.ROOF) {
             CustomPart windshield = build.part(PartSlot.WINDSHIELD);
@@ -105,7 +105,7 @@ public final class Seams {
     /** The numbers of all the bits {@code seam} has on a car like this. */
     public static List<Integer> indexes(FrameKind frame, Build build, Seam seam) {
         List<Integer> out = new ArrayList<>();
-        for (int i = seam != Seam.JOINTS ? Seam.CELLS : frame.shell == null ? 0 : frame.shell.design.joints.size(); --i >= 0;) {
+        for (int i = seam != Seam.JOINTS ? Seam.CELLS : frame.design() == null ? 0 : frame.design().joints.size(); --i >= 0;) {
             if (exists(frame, build, seam, i)) {
                 out.addFirst(i);
             }
@@ -152,11 +152,11 @@ public final class Seams {
             List<Bit> bits = new ArrayList<>();
             if (seam == Seam.JOINTS) {
                 // (The same joint on both sides is one to weld: nobody wants to do it all twice.)
-                com.reiko.cars.chassis.FrameDesign.Joint joint = frame.shell.design.joints.get(index);
-                float up = layout.rise(joint.pz() + frame.cowl);
+                com.reiko.cars.chassis.FrameDesign.Joint joint = frame.design().joints.get(index);
+                float up = layout.rise(joint.pz() + frame.origin);
                 for (int side = -1; side <= (joint.isMiddle() ? -1 : 1); side += 2) {
                     float x = joint.px() * side;
-                    float z = joint.pz() + frame.cowl;
+                    float z = joint.pz() + frame.origin;
                     bits.add(new Bit(x, joint.py() + up, z - 0.4F, x, joint.py() + up, z + 0.4F, joint.isMiddle() ? 0.0F : side * 0.8F, joint.isMiddle() ? 1.0F : 0.6F));
                 }
             } else if (seam == Seam.ROOF) {
@@ -233,7 +233,7 @@ public final class Seams {
         Aim out = null;
         double best = Double.MAX_VALUE;
         for (CustomCar car : player.level().getEntitiesOfClass(CustomCar.class, new AABB(eye, eye).inflate(reach + 6.0))) {
-            if (car.frame().bike || car.frame().farm || car.frame().isHalf()) {
+            if (car.frame().bike && car.frame().design() == null || car.frame().farm || car.frame().isHalf()) {
                 continue;
             }
             Spot spot = Spot.of(car);

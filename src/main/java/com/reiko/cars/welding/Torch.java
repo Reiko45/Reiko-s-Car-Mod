@@ -119,7 +119,7 @@ public final class Torch {
     @Nullable
     private static Job nowhere(Player player, String key) {
         CustomCar car = Seams.carAt(player);
-        return car == null ? null : car.frame().bike ? hint(car, "no_bikes") : car.frame().farm ? hint(car, "no_tractors") : hint(car, key);
+        return car == null ? null : car.frame().bike && (car.frame().design() == null || key.equals("where_cut")) ? hint(car, "no_bikes") : car.frame().farm ? hint(car, "no_tractors") : hint(car, key);
     }
 
     @Nullable

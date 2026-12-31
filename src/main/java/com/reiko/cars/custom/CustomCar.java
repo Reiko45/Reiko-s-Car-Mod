@@ -327,18 +327,18 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public float across() {
-        return frame().shell == null ? super.across() : frame().shell.across();
+        return frame().shell != null ? frame().shell.across() : super.across();
     }
 
     @Override
     public float tall() {
-        return frame().shell == null ? super.tall() : frame().shell.tall();
+        return frame().shell != null ? frame().shell.tall() : frame().bikeShell != null ? frame().bikeShell.tall() : super.tall();
     }
 
     @Override
     public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
         net.minecraft.world.entity.EntityDimensions out = super.getDimensions(pose);
-        return frame().shell == null ? out : out.scale(across() / carType().width, tall() / carType().height);
+        return frame().design() == null ? out : out.scale(across() / carType().width, tall() / carType().height);
     }
 
     @Override
@@ -596,6 +596,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             }
             if (stats.axles.count > 0) {
                 com.reiko.cars.advancement.CarAdvancements.reach(builder, "extra_axles", stats.axles.count);
+            }
+            if (carType().isBike() && frame().design() != null && build().has(PartSlot.FUEL_TANK, com.reiko.cars.bikeparts.TankDesign.PART)
+                    && build().has(PartSlot.STEERING_WHEEL, com.reiko.cars.bikeparts.BarsDesign.PART)) {
+                com.reiko.cars.advancement.CarAdvancements.award(builder, "own_motorcycle");
             }
             player.displayClientMessage(Component.translatable("custom.reikocars.ready"), true);
         }
@@ -1883,7 +1887,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         Component name = form.half() != Metalwork.Half.WHOLE ? Component.translatable("custom.reikocars.weld.half_" + form.half().getSerializedName(), shortName(form.design(), type))
                 : form.rear() != null ? Component.translatable("custom.reikocars.weld.two_halves", shortName(form.design(), type), shortName(form.rearDesign(), form.rear()))
-                : form.design() != null ? form.design().name.isEmpty() ? Component.translatable("chassis.reikocars.car") : form.design().displayName()
+                : form.design() != null ? form.design().name.isEmpty() ? Component.translatable(form.design().isBike() ? "chassis.reikocars.bike" : "chassis.reikocars.car") : form.design().displayName()
                 : Component.translatable("entity.reikocars." + type.id());
         return past == Past.WRECK ? Component.translatable("custom.reikocars.wreck", name) : name;
     }

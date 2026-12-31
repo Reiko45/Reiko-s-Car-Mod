@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The frame sets how long and how tall a motorcycle is, how far its fork's $(l)raked$() out, how big an engine goes in, and how many can ride.$(br2)The parts bend to fit it: the same pipes run long on a chopper and short on a mini bike."
+      "text": "The frame sets how long and how tall a motorcycle is, how far its fork's $(l)raked$() out, how big an engine goes in, and how many can ride.$(br2)The parts bend to fit it: the same pipes run long on a chopper and short on a mini bike.$(br2)None of these quite right? $(l:custom/own_bikes)Draw your own$(/l)."
     },
     {
       "type": "patchouli:entity",

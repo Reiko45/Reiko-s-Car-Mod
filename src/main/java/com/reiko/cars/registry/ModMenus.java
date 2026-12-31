@@ -61,6 +61,8 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<com.reiko.cars.casting.CastingMenu>> ENGINE_FOUNDRY = MENUS.register("engine_foundry",
             () -> IMenuTypeExtension.create(com.reiko.cars.casting.CastingMenu::new));
+    public static final Supplier<MenuType<com.reiko.cars.bikeparts.BikeBenchMenu>> MOTORCYCLE_BENCH = MENUS.register("motorcycle_bench",
+            () -> IMenuTypeExtension.create(com.reiko.cars.bikeparts.BikeBenchMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.wheels.WheelMenu>> WHEEL_SHOP = MENUS.register("wheel_shop",
             () -> IMenuTypeExtension.create(com.reiko.cars.wheels.WheelMenu::new));
     public static final Supplier<MenuType<com.reiko.cars.plating.PlatingMenu>> PLATING = MENUS.register("plating",

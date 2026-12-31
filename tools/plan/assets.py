@@ -219,6 +219,7 @@ WORDS = [
     ("plan.reikocars.idea.hill_flattener", "Hill Flattener"),
     ("plan.reikocars.idea.all_hands", "All Hands"),
     ("plan.reikocars.idea.sum_of_its_parts", "Sum of Its Parts"),
+    ("plan.reikocars.idea.own_two_hands", "Own Two Hands"),
     ("plan.reikocars.idea.stub", "Stub"),
     ("plan.reikocars.idea.long_night", "Long Night"),
     ("plan.reikocars.idea.backdraft", "Backdraft"),

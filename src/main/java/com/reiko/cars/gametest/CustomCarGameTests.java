@@ -412,6 +412,7 @@ public final class CustomCarGameTests {
             for (int i = 0; i < 1200; i++) {
                 car.setPos(i % 8 < 4 ? car.position().add(way) : car.position().subtract(way));
                 car.setFuel(1.0E9);
+                car.setService(com.reiko.cars.service.Service.NEW); // (or now and then its regulator goes, and it doesn't charge: that's for ServiceGameTests)
                 car.tick();
                 if (i == 20) {
                     check(helper, car.isBoosting() && car.topSpeed() > cruising * 1.1, "nitrous");

@@ -277,8 +277,8 @@ public final class Layout {
             pieces.addAll(frame.bodywork.join(null, null, halves[0].pieces(null), halves[1].pieces(null)));
         } else {
             for (Place place : frame.places("frame")) {
-                if (frame.shell != null) { // (to somebody's own design, and welded as well as they could)
-                    pieces.add(new Piece(null, null, null, frame.shell.frame(build.work().joints()), 0.0F, 0.0F, 0.0F, place, Rides.BODY, -1, false));
+                if (frame.design() != null) { // (to somebody's own, and welded as well as they could)
+                    pieces.add(new Piece(null, null, null, frame.own(build.work().joints()), 0.0F, 0.0F, 0.0F, place, Rides.BODY, -1, false));
                     continue;
                 }
                 pieces.add(piece(null, null, frame.toy != null ? "toy_frame" : frame.bike ? "bike_frame" : frame.farm ? "farm_frame" : frame.bare ? "bay" : "frame", place, Rides.BODY, 0, 0, 0));
@@ -1218,8 +1218,27 @@ public final class Layout {
                 }
             }
             case MIRRORS -> {
-                if (build.has(PartSlot.STEERING_WHEEL)) {
-                    all(out, slot, fitted, part.id(), (part.is("mirror_bike_bar_end") ? "mirrors_end_" : "mirrors_") + build.part(PartSlot.STEERING_WHEEL).id(), Rides.FORK);
+                CustomPart bars = build.part(PartSlot.STEERING_WHEEL);
+                if (bars != null && bars.design() instanceof com.reiko.cars.bikeparts.BarsDesign own) {
+                    // (Wherever there's room for them on those.)
+                    float[] on = com.reiko.cars.bikeparts.BikePartShapes.mirror(own, part.is("mirror_bike_bar_end"));
+                    Place clamp = frame.places("steering_wheel").getFirst();
+                    float cos = (float) Math.cos(Math.toRadians(clamp.tilt()));
+                    float sin = (float) Math.sin(Math.toRadians(clamp.tilt()));
+                    for (int side = -1; side <= 1; side += 2) {
+                        out.add(piece(slot, fitted, part.id(), new Place("one", side * on[0], clamp.y() + on[1] * cos - on[2] * sin, clamp.z() + on[1] * sin + on[2] * cos, side < 0, false), Rides.FORK, 0, 0, 0));
+                    }
+                } else if (bars != null) {
+                    all(out, slot, fitted, part.id(), (part.is("mirror_bike_bar_end") ? "mirrors_end_" : "mirrors_") + bars.id(), Rides.FORK);
+                }
+            }
+            case TANK -> {
+                if (part.design() instanceof com.reiko.cars.bikeparts.TankDesign) {
+                    // One of somebody's own is made as long as the backbone it's on.
+                    BikeStance is = BikeStance.of(frame);
+                    out.add(piece(slot, fitted, part.shape(), new Place(com.reiko.cars.bikeparts.BikePartShapes.fits(is), 0.0F, is.backY, is.backZ, false, false, com.reiko.cars.bikeparts.BikePartShapes.falls(is)), Rides.BODY, 0, 0, 0));
+                } else {
+                    all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
                 }
             }
             case HEADLIGHTS -> {
@@ -1228,7 +1247,7 @@ public final class Layout {
                 all(out, slot, fitted, part.id(), fixed ? "headlights_" + fairing.id() : slot.id(), fixed ? Rides.BODY : Rides.FORK);
             }
             case FRONT -> all(out, slot, fitted, part.id(), part.isFixed() ? "front_end_fixed" : slot.id(), part.isFixed() ? Rides.BODY : Rides.FORK);
-            case STEERING, STEERING_WHEEL, DASHBOARD -> all(out, slot, fitted, part.id(), slot.id(), Rides.FORK);
+            case STEERING, STEERING_WHEEL, DASHBOARD -> all(out, slot, fitted, part.shape(), slot.id(), Rides.FORK);
             case SUSPENSION -> all(out, slot, fitted, part.id(), slot.id(), part.isFork() ? Rides.FRONT_AXLE : Rides.SWINGARM);
             case FENDERS -> all(out, slot, fitted, part.id(), slot.id(), Rides.FRONT_AXLE);
             case BRAKE, RIM, TIRE -> all(out, slot, fitted, part.id(), slot.id(), slot.corner() == 0 ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
@@ -1806,6 +1825,35 @@ public final class Layout {
         return grips;
     }
 
+    /** Where the outside of a motorcycle's pegs is, on the right: how far out, how high and how far back. Null with none. (A passenger's, and the pedals, don't come out as far.) */
+    @Nullable
+    public float[] pegs() {
+        if (pegs == null) {
+            float[] corner = new float[3];
+            float most = -1.0F;
+            for (int pass = 0; pass < 2; pass++) {
+                double[] sum = new double[4];
+                for (Piece piece : pieces(PartSlot.PEGS)) {
+                    for (int i = 0; i < piece.mesh.corners.length; i += 3) {
+                        place(piece, piece.mesh.corners[i], piece.mesh.corners[i + 1], piece.mesh.corners[i + 2], corner);
+                        if (pass == 0) {
+                            most = Math.max(most, corner[0]);
+                        } else if (corner[0] > most - 0.5F) {
+                            for (int k = 0; k < 3; k++) {
+                                sum[k] += corner[k];
+                            }
+                            sum[3]++;
+                        }
+                    }
+                }
+                pegs = pass == 0 || sum[3] == 0.0 ? pegs : new float[] {(float) (sum[0] / sum[3]), (float) (sum[1] / sum[3]), (float) (sum[2] / sum[3])};
+            }
+        }
+        return pegs;
+    }
+
+    @Nullable
+    private float[] pegs;
     private boolean gripped;
     @Nullable
     private float[] grips;

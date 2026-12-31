@@ -63,7 +63,7 @@ public final class SeamLines {
         Player player = Minecraft.getInstance().player;
         boolean chalk = player != null && distance < CHALKED && player.getMainHandItem().getItem() instanceof GrinderItem && !player.isPassenger()
                 && Seams.isWhole(car) && !Minecraft.getInstance().options.hideGui;
-        if (distance > SEEN || !chalk && work.roof() == 0L && work.middle() == 0L && work.joints().isEmpty() || car.frame().bike || car.frame().isHalf()) {
+        if (distance > SEEN || !chalk && work.roof() == 0L && work.middle() == 0L && work.joints().isEmpty() || car.frame().bike && car.frame().design() == null || car.frame().isHalf()) {
             return;
         }
         long now = car.level().getGameTime();

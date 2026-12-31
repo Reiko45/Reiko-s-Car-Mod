@@ -25,7 +25,7 @@ public final class FrameKind {
      * One copy of a part: which of the part's models it takes, where it goes, and whether it's mirrored or turned about. On a
      * motorcycle's fork it also leans back, by {@code tilt} degrees.
      */
-    public record Place(String model, float x, float y, float z, boolean mirrored, boolean turned, float tilt, @Nullable Shell.Bend bend) {
+    public record Place(String model, float x, float y, float z, boolean mirrored, boolean turned, float tilt, @Nullable Bend bend) {
         Place(String model, float x, float y, float z, boolean mirrored, boolean turned) {
             this(model, x, y, z, mirrored, turned, 0.0F, null);
         }
@@ -35,7 +35,7 @@ public final class FrameKind {
         }
 
         /** The same, that bends what goes there to fit a body of somebody's own design. */
-        Place bent(Shell.Bend bend) {
+        Place bent(Bend bend) {
             return new Place(model, x, y, z, mirrored, turned, tilt, bend);
         }
 
@@ -57,6 +57,14 @@ public final class FrameKind {
         public float[] fitting(float x, float y, float z) {
             return bend == null ? new float[] {x, y, z} : bend.point(x, y, z);
         }
+    }
+
+    /** What a place does to what goes there, on a body of somebody's own design. */
+    interface Bend {
+        PartMesh of(PartMesh mesh);
+
+        /** Where a point of it goes, by where it was on the part as it's made. */
+        float[] point(float x, float y, float z);
     }
 
     /** An engine's size, for what bolts to it: how high its top is, how far out its sides and ends are, and how high its ports. */
@@ -132,6 +140,13 @@ public final class FrameKind {
     public final float rake;
     final float[] neck;
     final float[] pivot;
+    /** How a motorcycle's ordinary frame stands, for one of somebody's own to start from; and what's made of that on one of those. Null on anything else. */
+    @Nullable
+    final BikeStance.Base stance;
+    @Nullable
+    public final BikeShell bikeShell;
+    /** Where a design's joints are measured back from: the cowl, or on a motorcycle, the front of its gearbox. */
+    public final float origin;
     /** How many wheels it stands on, what it weighs in kilograms, and how fast it turns, in degrees a tick. */
     public final int wheels;
     public final float mass;
@@ -265,6 +280,9 @@ public final class FrameKind {
         this.rake = number(json, "rake", 0.0F);
         this.neck = bike ? floats(json.get("neck")) : new float[2];
         this.pivot = bike ? floats(json.get("pivot")) : new float[2];
+        this.stance = json.has("stance") ? BikeStance.Base.read(json) : null;
+        this.bikeShell = null;
+        this.origin = cowl;
         List<float[]> seats = new ArrayList<>();
         json.getAsJsonArray("seats").forEach(seat -> seats.add(floats(seat)));
         this.upright = List.copyOf(seats);
@@ -336,6 +354,9 @@ public final class FrameKind {
         this.rake = 0.0F;
         this.neck = new float[2];
         this.pivot = new float[2];
+        this.stance = null;
+        this.bikeShell = null;
+        this.origin = cowl;
         this.single = false;
         this.cut = shell.cut();
         this.section = shell.section();
@@ -351,6 +372,71 @@ public final class FrameKind {
         this.seats = upright.stream().map(hips -> Bodywork.seated(this, hips)).toList();
         this.tracks = shell.tracks();
         this.slots = order();
+        shell.test = com.reiko.cars.chassis.FrameTest.of(this);
+        this.mass = (float) shell.test.mass;
+    }
+
+    /** The motorcycle's of somebody's own that {@code shell} goes over. */
+    private FrameKind(BikeShell shell) {
+        FrameKind base = shell.base;
+        BikeStance is = shell.stance;
+        this.bikeShell = shell;
+        this.shell = null;
+        this.stance = base.stance;
+        this.form = new Metalwork.Form(0, 0, 0, Metalwork.Half.WHOLE, null, shell.design, null);
+        this.bodywork = null;
+        this.type = this.rearType = base.type;
+        this.number = base.number;
+        this.bare = false;
+        this.drawn = false;
+        this.stock = Build.EMPTY;
+        this.bike = true;
+        this.toy = null;
+        this.turned = false;
+        this.rail = 0.0F;
+        this.farm = false;
+        this.tires = new float[2];
+        this.tight = 0.0F;
+        this.rearEngine = false;
+        this.bay = is.bay;
+        this.lift = this.rearLift = base.lift;
+        this.frontWheel = this.radius = this.rearRadius = is.front.radius();
+        this.rearWheel = is.rear.radius();
+        this.nose = this.lip = is.frontAxle - frontWheel;
+        this.tail = is.rearAxle + rearWheel + 0.6F;
+        this.cowl = is.face()[1];
+        this.bulkhead = base.bulkhead;
+        this.origin = is.gz;
+        this.frontAxle = is.frontAxle;
+        this.rearAxle = is.rearAxle;
+        this.wheels = base.wheels;
+        // The further apart its wheels, the wider it turns; and the further its front one trails behind where it steers, the slower.
+        this.turnRate = base.turnRate * (float) Math.sqrt((base.rearAxle - base.frontAxle) / Math.max(8.0F, rearAxle - frontAxle))
+                * Math.clamp(1.0F + (is.ordinary().trail() - is.trail()) * 0.09F, 0.75F, 1.2F);
+        this.width = base.width;
+        this.belt = this.rearBelt = this.deck = is.seat;
+        this.floor = is.gy;
+        this.track = this.rearTrack = 0.0F;
+        this.sleeper = 0.0F;
+        this.hood = new float[] {belt, belt, 1.0F};
+        this.rake = is.rake;
+        this.neck = is.onFork(is.neck, BikeStance.OFF);
+        this.pivot = new float[] {is.pivotY, is.pivotZ};
+        this.cut = 0.0F;
+        this.section = new float[0][];
+        this.posts = new float[0][];
+        this.joins = new float[0][][];
+        this.arches = new float[4];
+        this.doorway = new float[2];
+        this.doors = 0;
+        this.seats = this.upright = is.hips;
+        this.roof = seats.getFirst()[1] + 12.0F;
+        places.putAll(shell.places());
+        tips.putAll(shell.pipes(base.tips));
+        this.single = base.single;
+        this.tracks = Map.of();
+        this.slots = order();
+        shell.kind = this;
         shell.test = com.reiko.cars.chassis.FrameTest.of(this);
         this.mass = (float) shell.test.mass;
     }
@@ -413,6 +499,9 @@ public final class FrameKind {
         this.rake = 0.0F;
         this.neck = new float[2];
         this.pivot = new float[2];
+        this.stance = null;
+        this.bikeShell = null;
+        this.origin = cowl;
         this.single = rear.single;
         this.cut = work.cutFront;
         this.section = work.section();
@@ -462,8 +551,11 @@ public final class FrameKind {
     /** This frame after everything that {@code work} says has been done to one. */
     public FrameKind shaped(Metalwork work) {
         Metalwork.Form wanted = work.form();
-        if (bike || farm || wanted.equals(form)) {
+        if (toy != null || farm || bare || wanted.equals(form)) {
             return this;
+        }
+        if (bike) { // (a motorcycle's isn't cut about: it's either somebody's own, or it isn't)
+            return of(wanted.design(), type);
         }
         FrameKind plain = of(wanted.design(), type);
         if (wanted.isUncut()) {
@@ -494,7 +586,7 @@ public final class FrameKind {
     public static FrameKind of(com.reiko.cars.chassis.FrameDesign design) {
         FrameKind kind = DESIGNED.get(design);
         if (kind == null) {
-            kind = new FrameKind(new Shell(design));
+            kind = design.isBike() ? new FrameKind(new BikeShell(design)) : new FrameKind(new Shell(design));
             DESIGNED.put(design, kind);
         }
         return kind;
@@ -502,13 +594,25 @@ public final class FrameKind {
 
     /** The same, or with no design, {@code type}'s own frame. */
     public static FrameKind of(@Nullable com.reiko.cars.chassis.FrameDesign design, CarType type) {
-        return design == null ? of(type) : of(design);
+        return design == null || design.isBike() != type.isBike() ? of(type) : of(design);
     }
 
     /** What somebody's own frame came out like when it was tested, or null if it isn't one, or somebody's cut it up. */
     @Nullable
     public com.reiko.cars.chassis.FrameTest test() {
-        return shell == null ? null : shell.test;
+        return shell != null ? shell.test : bikeShell != null ? bikeShell.test : null;
+    }
+
+    /** What somebody drew of it, or null if it isn't one of somebody's own, or somebody's cut it up. */
+    @Nullable
+    public com.reiko.cars.chassis.FrameDesign design() {
+        return shell != null ? shell.design : bikeShell != null ? bikeShell.design : null;
+    }
+
+    /** The frame itself to somebody's own design, its joints welded as {@code joints} says; or null if it isn't one. */
+    @Nullable
+    PartMesh own(String joints) {
+        return shell != null ? shell.frame(joints) : bikeShell != null ? bikeShell.frame(joints) : null;
     }
 
     /** This one as it was before anybody cut it: an ordinary frame, or one to somebody's own design. (Its front half's, if it's two cars'.) */
@@ -527,7 +631,7 @@ public final class FrameKind {
 
     /** How long it is, in blocks: as long as any on its frame, and whatever more or less it's been made. */
     public float length() {
-        FrameKind own = shell != null ? shell.cabin : bodywork != null ? bodywork.front : this;
+        FrameKind own = shell != null ? shell.cabin : bikeShell != null ? bikeShell.base : bodywork != null ? bodywork.front : this;
         return own == this ? type.length : own.length() + ((tail - nose) - (own.tail - own.nose)) / 16.0F;
     }
 
@@ -673,6 +777,12 @@ public final class FrameKind {
 
     public static EngineSize engine(CustomPart engine) {
         return engine.design() instanceof com.reiko.cars.casting.BlockDesign cast ? cast.size() : ENGINES.get(engine.id());
+    }
+
+    /** How big each motorcycle engine is that goes in a bay of {@code size}. */
+    public static List<EngineSize> engines(int size) {
+        return CustomParts.of(PartKind.ENGINE).stream().filter(engine -> engine.isBike() && !engine.isToyOnly() && !Engines.isMotor(engine) && engine.stat("size") <= size && ENGINES.containsKey(engine.id()))
+                .map(FrameKind::engine).distinct().toList();
     }
 
     /** Where the parts of the place called {@code name} go: a slot's id, or one of the few others in the file. */
