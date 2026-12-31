@@ -331,7 +331,8 @@ public enum PartSlot {
     IMPELLER(PartKind.IMPELLER, false),
     THERMOSTAT(PartKind.THERMOSTAT, false),
     COOLANT_HOSES(PartKind.COOLANT_HOSES, false),
-    OIL_COOLER(PartKind.OIL_COOLER, false);
+    OIL_COOLER(PartKind.OIL_COOLER, false),
+    TRUNK_LID(PartKind.TRUNK_LID, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -510,7 +511,7 @@ public enum PartSlot {
             case GAUGES, CLIMATE, RADAR -> List.of(DASHBOARD);
             case ROOF_EXTRA, CAB_LIGHTS -> List.of(ROOF);
             case STOP_ARM -> List.of(DOOR_RL); // (on a bus, that's its whole side)
-            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER, PUMPS, FIRE_PUMP, RESCUE, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING, CAN_RACK, DRAWERS,
+            case TAILLIGHTS, SPOILER, TRUNK_LID, SUBWOOFER, AMPLIFIER, PUMPS, FIRE_PUMP, RESCUE, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING, CAN_RACK, DRAWERS,
                     CRANE, PARTS_DRAWERS, WORKBENCH, SHOP_POWER, FLUIDS, WORK_LIGHT -> List.of(REAR_BODY);
             case EXHAUST_TIPS, MUFFLER -> List.of(EXHAUST);
             case ROLLERS_LEFT, ROLLERS_RIGHT -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);

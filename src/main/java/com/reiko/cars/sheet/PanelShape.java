@@ -133,7 +133,7 @@ public final class PanelShape {
         return points;
     }
 
-    /** Stroke {@code index}'s way along the pattern, in its pixels: x, y, x, y... Turned over for the other side of a hood. */
+    /** Stroke {@code index}'s way along the pattern, in its pixels: x, y, x, y... Turned over for the other side of what's on top of a car. */
     public float[] curve(int index, boolean mirrored) {
         float[] points = curves[index].clone();
         for (int i = 0; mirrored && i < points.length; i += 2) {
@@ -339,6 +339,17 @@ public final class PanelShape {
         return (T) old;
     }
 
+    /** What somebody who's made it has done, that they haven't by making any old panel: the name of an advancement's event, or null. */
+    @Nullable
+    String feat() {
+        return switch (panel) {
+            case DOOR -> "own_door";
+            case ROOF -> highest() >= 3.2F ? "raised_roof" : null;
+            case TRUNK -> tail() >= 1.2F ? "ducktail" : null;
+            default -> null;
+        };
+    }
+
     /** {@code plain}, the part it's made as, with the numbers that this one's shape gives it. */
     public CustomPart tailored(CustomPart plain) {
         CustomPart whole = plain.plain(); // (it may be one of these already)
@@ -359,56 +370,149 @@ public final class PanelShape {
 
     private Map<String, Float> stats() {
         Map<String, Float> stats = new HashMap<>();
-        float rough = 1.0F - evenness() / 100.0F;
-        if (panel == Panel.HOOD) {
-            // What of it stands in the wind, how much air goes through it, and how much room there is over the middle of the engine.
-            float front = 0.0F;
-            for (float x = 0.5F; x < panel.width; x++) {
-                float most = 0.0F;
-                for (float y = 0.5F; y < panel.height; y++) {
-                    most = Math.max(most, height(x, y, Stroke.FRONT));
-                }
-                front += most;
+        float rough = strokes.isEmpty() ? 0.0F : 1.0F - evenness() / 100.0F;
+        switch (panel) {
+            case HOOD -> {
+                // What of it stands in the wind, how much air goes through it, and how much room there is over the middle of the engine.
+                float[] air = air(0.0011F, 0.006F, 0.0024F, 0.0022F);
+                put(stats, "drag", Math.min(0.08F, front() * 0.0003F + rough * 0.006F + air[0]));
+                put(stats, "cool", Math.min(0.16F, air[1]));
+                put(stats, "room", room());
             }
-            float drag = front * 0.0003F + (strokes.isEmpty() ? 0.0F : rough * 0.006F);
-            float cool = 0.0F;
-            for (int i = 0; i < strokes.size(); i++) {
-                Stroke stroke = strokes.get(i);
-                int sides = stroke.mirrored() ? 2 : 1;
-                float[] at = corners(i, false);
-                float area = (at[2] - at[0]) * (at[3] - at[1]) * sides;
-                if (stroke.tool() == SheetTool.SCOOP) {
-                    float mouth = (at[2] - at[0]) * stroke.high(0.0F) * sides;
-                    drag += mouth * (stroke.backward() ? 0.0006F : 0.0011F);
-                    cool += mouth * (stroke.backward() ? 0.004F : 0.006F);
-                } else if (stroke.tool() == SheetTool.LOUVERS) {
-                    cool += area * 0.0024F;
-                } else if (stroke.tool() == SheetTool.SNIPS) {
-                    cool += area * 0.0022F;
-                } else if (stroke.tool() == SheetTool.FIN) {
-                    drag += 0.002F * sides;
+            case FENDERS -> {
+                float lip = Math.min(lip(Stroke.FRONT), lip(Stroke.REAR));
+                float wide = Mth.clamp((lip - 0.7F) * 0.75F, 0.0F, 2.2F);
+                put(stats, "wide", Math.round(wide * 10.0F) / 10.0F);
+                put(stats, "turn", wide * 0.028F);
+                put(stats, "drag", Math.min(0.07F, (lip(Stroke.FRONT) + lip(Stroke.REAR)) * 0.006F + rough * 0.006F));
+                float cool = 0.0F;
+                for (int i = 0; i < strokes.size(); i++) {
+                    Stroke stroke = strokes.get(i);
+                    if (stroke.isOn(Stroke.FRONT) && (stroke.tool() == SheetTool.LOUVERS || stroke.tool() == SheetTool.SNIPS)) {
+                        cool += area(i) * 0.003F;
+                    }
                 }
+                put(stats, "cool", Math.min(0.06F, cool));
             }
-            put(stats, "drag", Math.min(0.08F, drag));
-            put(stats, "cool", Math.min(0.16F, cool));
-            put(stats, "room", room());
-        } else {
-            float lip = Math.min(lip(Stroke.FRONT), lip(Stroke.REAR));
-            float wide = Mth.clamp((lip - 0.7F) * 0.75F, 0.0F, 2.2F);
-            put(stats, "wide", Math.round(wide * 10.0F) / 10.0F);
-            put(stats, "turn", wide * 0.028F);
-            put(stats, "drag", Math.min(0.07F, (lip(Stroke.FRONT) + lip(Stroke.REAR)) * 0.006F + (strokes.isEmpty() ? 0.0F : rough * 0.006F)));
-            float cool = 0.0F;
-            for (int i = 0; i < strokes.size(); i++) {
-                Stroke stroke = strokes.get(i);
-                float[] at = corners(i, false);
-                if (stroke.isOn(Stroke.FRONT) && (stroke.tool() == SheetTool.LOUVERS || stroke.tool() == SheetTool.SNIPS)) {
-                    cool += (at[2] - at[0]) * (at[3] - at[1]) * 0.003F;
-                }
+            case DOOR -> {
+                // (There are two to a car, or four: each has its share. A scoop in one's for the brakes and whatever's behind the seats.)
+                float[] air = air(0.0005F, 0.0025F, 0.0008F, 0.0006F);
+                put(stats, "drag", Math.min(0.02F, front() * 0.0002F + rough * 0.002F + air[0]));
+                put(stats, "cool", Math.min(0.03F, air[1]));
+                put(stats, "armor", Mth.clamp(stiff() * 0.02F - open() * 0.02F, 0.0F, 0.02F));
             }
-            put(stats, "cool", Math.min(0.06F, cool));
+            case ROOF -> {
+                // A flat sheet drums, and one with ribs in it holds a car up when it's lying on it.
+                float[] air = air(0.0011F, 0.004F, 0.0008F, 0.0006F);
+                put(stats, "drag", Math.min(0.07F, front() * 0.0003F + rough * 0.005F + air[0]));
+                put(stats, "cool", Math.min(0.06F, air[1]));
+                put(stats, "armor", Mth.clamp((metal == SheetMetal.STEEL ? 0.025F : 0.015F) + stiff() * 0.03F - open() * 0.04F, 0.0F, 0.05F));
+            }
+            case TRUNK -> {
+                // What the back edge of it turns up holds the back wheels down, the more the wider it is; and a fin on it does a little.
+                float[] air = air(0.0006F, 0.002F, 0.0008F, 0.0006F);
+                float tail = tail();
+                put(stats, "press", Math.min(0.06F, tail * 0.018F + (float) strokes.stream().filter(stroke -> stroke.tool() == SheetTool.FIN).mapToDouble(stroke -> 0.003 * sides(stroke).length).sum()));
+                put(stats, "drag", Math.min(0.05F, Math.max(0.0F, front() / panel.width - tail) * 0.004F + tail * 0.002F + rough * 0.004F + air[0]));
+                put(stats, "cool", Math.min(0.04F, air[1]));
+            }
         }
         return Map.copyOf(stats);
+    }
+
+    /** How big stroke {@code index} is, of those that are laid on from corner to corner, on both sides if it's on both; in square pixels. */
+    private float area(int index) {
+        float[] at = corners(index, false);
+        return (at[2] - at[0]) * (at[3] - at[1]) * sides(strokes.get(index)).length;
+    }
+
+    /** What the wind sees of it: how high it stands, all told, from one side of its front to the other. */
+    private float front() {
+        float front = 0.0F;
+        float across = panel.top ? panel.width : panel.height;
+        float along = panel.top ? panel.height : panel.width;
+        for (float a = 0.5F; a < across; a++) {
+            float most = 0.0F;
+            for (float b = 0.5F; b < along; b++) {
+                most = Math.max(most, panel.top ? height(a, b, Stroke.FRONT) : height(b, a, Stroke.FRONT));
+            }
+            front += most;
+        }
+        return front;
+    }
+
+    /** What its scoops, slots, holes and fins catch of the wind, and how much air goes through them: for each square pixel of a scoop's mouth the first two, and of louvers and of a hole the others. */
+    private float[] air(float caught, float mouth, float louvers, float hole) {
+        float drag = 0.0F;
+        float cool = 0.0F;
+        for (int i = 0; i < strokes.size(); i++) {
+            Stroke stroke = strokes.get(i);
+            int sides = sides(stroke).length;
+            float[] at = corners(i, false);
+            switch (stroke.tool()) {
+                case SCOOP -> {
+                    float open = (panel.top ? at[2] - at[0] : at[3] - at[1]) * stroke.high(0.0F) * sides;
+                    drag += open * (stroke.backward() ? 0.545F : 1.0F) * caught;
+                    cool += open * (stroke.backward() ? 0.667F : 1.0F) * mouth;
+                }
+                case LOUVERS -> cool += area(i) * louvers;
+                case SNIPS -> cool += area(i) * hole;
+                case FIN -> drag += 0.002F * sides;
+                default -> {
+                }
+            }
+        }
+        return new float[] {drag, cool};
+    }
+
+    /** How much stiffer it is for what's been rolled and folded into it, from 0 to 1: that's a couple of good long ribs. */
+    private float stiff() {
+        float ribs = 0.0F;
+        for (Stroke stroke : strokes) {
+            if (stroke.tool() == SheetTool.BEAD || stroke.tool() == SheetTool.BRAKE) {
+                ribs += Handwork.length(panel, stroke) * sides(stroke).length * stroke.even() / 100.0F * (stroke.tool() == SheetTool.BRAKE ? 1.5F : 1.0F);
+            }
+        }
+        return Math.min(1.0F, ribs / 60.0F);
+    }
+
+    /** How much of it's been cut away, from 0 to 1. */
+    private float open() {
+        int open = 0;
+        for (float x = 0.5F; x < panel.width; x++) {
+            for (float y = 0.5F; y < panel.height; y++) {
+                open += isHole(x, y, Stroke.FRONT) ? 1 : 0;
+            }
+        }
+        return (float) open / (panel.width * panel.height);
+    }
+
+    /** How high it stands where it's highest, with whatever's welded on: what goes on top of a roof has to go over that. */
+    public float highest() {
+        return made("highest", () -> {
+            float most = 0.0F;
+            for (float y = 0.5F; y < panel.height; y++) {
+                for (float x = 0.5F; x < panel.width; x++) {
+                    most = Math.max(most, height(x, y, Stroke.FRONT));
+                }
+            }
+            for (Stroke stroke : strokes) {
+                if (stroke.tool() == SheetTool.SCOOP || stroke.tool() == SheetTool.FIN || stroke.tool() == SheetTool.LOUVERS) {
+                    float middle = height((stroke.x0() + stroke.x2()) / 510.0F * panel.width, (stroke.y0() + stroke.y2()) / 510.0F * panel.height, Stroke.FRONT);
+                    most = Math.max(most, middle + Math.max(stroke.high(0.0F), stroke.high(1.0F)));
+                }
+            }
+            return most;
+        });
+    }
+
+    /** How far the back edge of what's on top of a car stands up, from one side to the other. */
+    private float tail() {
+        float sum = 0.0F;
+        for (float x = 0.5F; x < panel.width; x++) {
+            sum += Math.max(0.0F, height(x, panel.height - 0.3F, Stroke.FRONT) - height(x, panel.height * 0.55F, Stroke.FRONT) * 0.5F);
+        }
+        return sum / panel.width;
     }
 
     private static void put(Map<String, Float> stats, String name, float value) {

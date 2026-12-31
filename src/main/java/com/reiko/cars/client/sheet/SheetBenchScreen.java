@@ -128,6 +128,8 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
     private static boolean painted;
     private static Panel panel = Panel.HOOD;
     private static SheetMetal metal = SheetMetal.STEEL;
+    /** How many doors to clamp down together. */
+    private static int alike = 2;
 
     static {
         for (SheetTool tool : SheetTool.values()) {
@@ -142,6 +144,9 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
     private final List<Shown> cars = new ArrayList<>();
     private int car;
     private float yaw = 216.0F;
+    /** What the car was last turned to show, so that it's only turned by itself when that changes. */
+    @Nullable
+    private Panel faces;
     private float zoom = 1.0F;
 
     private Doing doing = Doing.NOTHING;
@@ -234,7 +239,7 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
         takeOff = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.machine.take_off"), button -> send(SheetWorkPayload.TAKE_OFF, 0))
                 .bounds(leftPos + imageWidth - EDGE - 86, bottom, 86, 18).build());
         takeOff.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.sheet_bench.take_off.hint")));
-        start = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.sheet_bench.start"), button -> send(SheetWorkPayload.START, panel.ordinal() | metal.ordinal() << 3))
+        start = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.sheet_bench.start"), button -> PacketDistributor.sendToServer(SheetWorkPayload.start(panel, metal, many(panel))))
                 .bounds(x, bottom, 140, 18).build());
 
         int vx = leftPos + viewLeft();
@@ -262,7 +267,7 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
     /** Where the pattern for {@code end} is on the screen: left, top, width and height. */
     private int[] pattern(Panel of, int end) {
         int room = canvasHeight - 6;
-        if (of == Panel.HOOD) {
+        if (!of.hasEnds()) {
             int scaled = Math.min((canvasWidth - 6) * of.height, room * of.width);
             int w = scaled / of.height;
             int h = scaled / of.width;
@@ -275,7 +280,7 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
     }
 
     private static int[] ends(Panel of) {
-        return of == Panel.HOOD ? new int[] {Stroke.FRONT} : new int[] {Stroke.FRONT, Stroke.REAR};
+        return of.hasEnds() ? new int[] {Stroke.FRONT, Stroke.REAR} : new int[] {Stroke.FRONT};
     }
 
     /** Which end's pattern is under the mouse, or 0. */
@@ -317,6 +322,12 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
         return ahead != null ? ahead : shape;
     }
 
+    /** How many are clamped down together. */
+    private int count() {
+        SheetBenchBlockEntity bench = bench();
+        return bench == null ? 1 : Math.max(1, bench.count());
+    }
+
     private SheetTool tool() {
         return hand.tool == null ? SheetTool.WHEEL : hand.tool;
     }
@@ -333,6 +344,11 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
     }
 
+    /** How many of a panel would be clamped down. */
+    private static int many(Panel of) {
+        return Math.min(alike, of.most);
+    }
+
     private boolean hasSheets(SheetMetal of, int count) {
         return minecraft.player.hasInfiniteMaterials() || menu.inventory().countItem(of.item()) >= count;
     }
@@ -343,8 +359,8 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
         if (hand.tool != null && shape.isFull()) {
             return Component.translatable("gui.reikocars.sheet_bench.full");
         }
-        if (hand.tool != null && hand.tool.isWelded() && !hasSheets(shape.metal, 1)) {
-            return Component.translatable("gui.reikocars.sheet_bench.needs_sheet", shape.metal.item().getDescription());
+        if (hand.tool != null && hand.tool.isWelded() && !hasSheets(shape.metal, count())) {
+            return count() > 1 ? Component.translatable("gui.reikocars.sheet_bench.needs_sheets", count(), shape.metal.item().getDescription()) : Component.translatable("gui.reikocars.sheet_bench.needs_sheet", shape.metal.item().getDescription());
         }
         return null;
     }
@@ -421,7 +437,7 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
                 }
             }
         }
-        boolean mirrored = of == Panel.HOOD && both;
+        boolean mirrored = of.top && both;
         float center = of.width / 2.0F;
         if (mirrored && tool.drawn && Math.abs(a[0] - center) < 0.8F && Math.abs(b[0] - center) < 0.8F && Math.abs(middle[0] - center) < 1.2F) {
             a[0] = middle[0] = b[0] = center; // right down the middle
@@ -439,7 +455,7 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
         int which = tool.ordinal();
         float high = tool.lowest == tool.highest ? 0.0F : HIGH[which];
         boolean fades = tool == SheetTool.WHEEL || tool == SheetTool.BRAKE || tool == SheetTool.FIN;
-        Stroke made = Stroke.of(tool, of == Panel.HOOD ? Stroke.FRONT : both ? Stroke.BOTH : end, mirrored, backward, round, a, middle, b, WIDE[which], high,
+        Stroke made = Stroke.of(tool, !of.hasEnds() ? Stroke.FRONT : both ? Stroke.BOTH : end, mirrored, backward, round, a, middle, b, WIDE[which], high,
                 fades ? Math.max(high * FADE[which], tool.lowest) : high, even);
         return Handwork.isEnough(of, made) ? made : null;
     }
@@ -652,9 +668,9 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
         width.show(on && tool != null && tool.narrowest != tool.widest);
         fade.show(on && (tool == SheetTool.WHEEL || tool == SheetTool.BRAKE || tool == SheetTool.FIN));
         roundness.show(on && tool == SheetTool.SCOOP);
-        mirror.visible = on;
+        mirror.visible = on && (shape.panel.top || shape.panel.hasEnds()); // (there's another side to those)
         mirror.active = tool != null;
-        mirror.setMessage(Component.translatable("gui.reikocars.sheet_bench." + (on && shape.panel == Panel.FENDERS ? both ? "front_and_back" : "one_end" : both ? "both_sides" : "one_side")));
+        mirror.setMessage(Component.translatable("gui.reikocars.sheet_bench." + (on && shape.panel.hasEnds() ? both ? "front_and_back" : "one_end" : both ? "both_sides" : "one_side")));
         facing.visible = on;
         facing.active = tool != null && tool.faces();
         facing.setMessage(Component.translatable("gui.reikocars.sheet_bench." + (backward ? "faces_back" : "faces_front")));
@@ -670,7 +686,7 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
         sign.active = on && !shape.strokes.isEmpty() && fitted != null && !fitted.craft().isSigned();
         sign.setTooltip(on && fitted != null && fitted.craft().isSigned() ? Tooltip.create(fitted.craft().signature()) : null);
         start.visible = !on;
-        start.active = hasSheets(metal, panel.sheets);
+        start.active = hasSheets(metal, panel.sheets * many(panel));
         paint.setMessage(Component.translatable(painted ? "gui.reikocars.sheet_bench.painted" : "gui.reikocars.sheet_bench.bare"));
     }
 
@@ -728,9 +744,15 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
         return new int[] {leftPos + EDGE + of.ordinal() * (wide + 4), topPos + TOP + 12, wide, 38};
     }
 
-    private int[] panelBox(Panel of) {
-        int wide = (canvasWidth + LEFT - EDGE - 4) / 2;
-        return new int[] {leftPos + EDGE + of.ordinal() * (wide + 4), topPos + TOP + 66, wide, 26};
+    private int[] panelBox(int which) {
+        int wide = (canvasWidth + LEFT - EDGE - 8) / 3;
+        return new int[] {leftPos + EDGE + which % 3 * (wide + 4), topPos + TOP + 62 + which / 3 * 25, wide, 22};
+    }
+
+    /** Where to click for {@code count} of them at once: that's after the last of the panels. */
+    private int[] countBox(int count) {
+        int[] room = panelBox(Panel.values().length);
+        return new int[] {room[0] + (count - 1) * 13, room[1] + 10, 12, 12};
     }
 
     /** The slots of the panels the player's carrying, to go on with. */
@@ -758,8 +780,16 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
             }
         }
         for (Panel one : Panel.values()) {
-            if (over(panelBox(one), x, y)) {
+            if (over(panelBox(one.ordinal()), x, y)) {
                 panel = one;
+                play(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 0.25F, 1.0F);
+                refresh();
+                return true;
+            }
+        }
+        for (int count = 1; count <= panel.most && panel.most > 1; count++) {
+            if (over(countBox(count), x, y)) {
+                alike = count;
                 play(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 0.25F, 1.0F);
                 refresh();
                 return true;
@@ -784,14 +814,24 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
             int count = menu.inventory().countItem(one.item());
             graphics.renderItem(new ItemStack(one.item()), box[0] + box[2] / 2 - 8, box[1] + 3);
             centered(graphics, one.displayName(), box[0] + box[2] / 2, box[1] + 20, PALE);
-            centered(graphics, Component.translatable("gui.reikocars.sheet_bench.have", count), box[0] + box[2] / 2, box[1] + 29, count >= panel.sheets ? 0xFF8FD6A4 : MUTED_ON_DARK);
+            centered(graphics, Component.translatable("gui.reikocars.sheet_bench.have", count), box[0] + box[2] / 2, box[1] + 29, count >= panel.sheets * many(panel) ? 0xFF8FD6A4 : MUTED_ON_DARK);
         }
-        graphics.drawString(font, Component.translatable("gui.reikocars.sheet_bench.which_panel"), x, topPos + TOP + 55, LABEL_COLOR, false);
+        graphics.drawString(font, Component.translatable("gui.reikocars.sheet_bench.which_panel"), x, topPos + TOP + 53, LABEL_COLOR, false);
         for (Panel one : Panel.values()) {
-            int[] box = panelBox(one);
+            int[] box = panelBox(one.ordinal());
             box(graphics, box, one == panel, over(box, mouseX, mouseY));
-            centered(graphics, one.displayName(), box[0] + box[2] / 2, box[1] + 4, PALE);
-            centered(graphics, Component.translatable("gui.reikocars.sheet_bench.takes", one.sheets), box[0] + box[2] / 2, box[1] + 15, hasSheets(metal, one.sheets) ? 0xFF8FD6A4 : 0xFFFFA79C);
+            int sheets = one.sheets * many(one);
+            centered(graphics, one.displayName(), box[0] + box[2] / 2, box[1] + 3, PALE);
+            centered(graphics, Component.translatable("gui.reikocars.sheet_bench.takes", sheets), box[0] + box[2] / 2, box[1] + 12, hasSheets(metal, sheets) ? 0xFF8FD6A4 : 0xFFFFA79C);
+        }
+        if (panel.most > 1) {
+            int[] room = panelBox(Panel.values().length);
+            graphics.drawString(font, Component.translatable("gui.reikocars.sheet_bench.how_many"), room[0], room[1], LABEL_COLOR, false);
+            for (int count = 1; count <= panel.most; count++) {
+                int[] box = countBox(count);
+                box(graphics, box, count == many(panel), over(box, mouseX, mouseY));
+                centered(graphics, Component.literal(String.valueOf(count)), box[0] + 6, box[1] + 2, PALE);
+            }
         }
         List<Integer> slots = carried();
         int y = topPos + TOP + canvasHeight + 17;
@@ -886,26 +926,18 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
         for (int one : ends(shape.panel)) {
             int[] at = pattern(shape.panel, one);
             (one == Stroke.REAR ? rear : front).draw(graphics, shown, at[0], at[1], at[2], at[3]);
-            if (shape.panel == Panel.HOOD) {
+            if (shape.panel.top) {
                 if (both) {
                     for (int y = at[1]; y < at[1] + at[3]; y += 6) { // what's on one side of this is on the other too
                         graphics.fill(at[0] + at[2] / 2, y, at[0] + at[2] / 2 + 1, Math.min(at[1] + at[3], y + 3), 0x70FFFFFF);
                     }
                 }
-                // Where there's an engine under it.
-                float unit = (float) at[2] / shape.panel.width;
-                int x0 = Math.round(at[0] + at[2] / 2.0F - 3.5F * unit);
-                int x1 = Math.round(at[0] + at[2] / 2.0F + 3.5F * unit);
-                int y0 = Math.round(at[1] + at[3] * 0.35F);
-                int y1 = Math.round(at[1] + at[3] * 0.8F);
-                for (int x = x0; x < x1; x += 5) {
-                    graphics.fill(x, y0, Math.min(x1, x + 2), y0 + 1, 0x60202020);
-                    graphics.fill(x, y1, Math.min(x1, x + 2), y1 + 1, 0x60202020);
+                if (shape.panel == Panel.HOOD) { // where there's an engine under it
+                    float half = 3.5F / shape.panel.width;
+                    dashed(graphics, at, 0.5F - half, 0.35F, 0.5F + half, 0.8F);
                 }
-                for (int y = y0; y < y1; y += 5) {
-                    graphics.fill(x0, y, x0 + 1, Math.min(y1, y + 2), 0x60202020);
-                    graphics.fill(x1, y, x1 + 1, Math.min(y1, y + 2), 0x60202020);
-                }
+            } else if (shape.panel == Panel.DOOR) { // about where its handle goes, which says which way round it is
+                dashed(graphics, at, 0.75F, 0.18F, 0.89F, 0.27F);
             } else {
                 graphics.drawString(font, Component.translatable(one == Stroke.FRONT ? "gui.reikocars.sheet_bench.front_wheels" : "gui.reikocars.sheet_bench.back_wheels"), at[0], at[1] - 10,
                         MUTED_ON_DARK, false);
@@ -932,6 +964,22 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
             if (index >= 0) {
                 outline(graphics, shape, index, over, hand == Hand.HAMMER ? GOLD : 0x907FD1FF);
             }
+        }
+    }
+
+    /** A box in a broken line, from one place on a pattern to another, as shares of it. */
+    private static void dashed(GuiGraphics graphics, int[] at, float u0, float v0, float u1, float v1) {
+        int x0 = Math.round(at[0] + at[2] * u0);
+        int x1 = Math.round(at[0] + at[2] * u1);
+        int y0 = Math.round(at[1] + at[3] * v0);
+        int y1 = Math.round(at[1] + at[3] * v1);
+        for (int x = x0; x < x1; x += 5) {
+            graphics.fill(x, y0, Math.min(x1, x + 2), y0 + 1, 0x60202020);
+            graphics.fill(x, y1, Math.min(x1, x + 2), y1 + 1, 0x60202020);
+        }
+        for (int y = y0; y < y1; y += 5) {
+            graphics.fill(x0, y, x0 + 1, Math.min(y1, y + 2), 0x60202020);
+            graphics.fill(x1, y, x1 + 1, Math.min(y1, y + 2), 0x60202020);
         }
     }
 
@@ -1003,21 +1051,38 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
         graphics.fillGradient(x0, y0, x1, y1, 0xFF2B323C, 0xFF14171C);
         Shown on = cars.get(car);
         Fitted fitted = Fitted.tight(CustomParts.get(shape.panel.part)).withShape(shape).withColor(painted ? on.color : shape.metal.bare);
-        PartSlot slot = shape.panel == Panel.HOOD ? PartSlot.HOOD : PartSlot.FENDERS;
         FrameKind frame = FrameKind.of(on.type).shaped(on.build.work());
+        Build build = wearing(on.build, frame, shape.panel, fitted);
+        if (faces != shape.panel) {
+            faces = shape.panel;
+            yaw = faces == Panel.TRUNK ? 324.0F : faces == Panel.DOOR ? 245.0F : 216.0F;
+        }
         graphics.enableScissor(x0, y0, x1, y1);
-        if (frame.takes(slot, fitted.part())) {
-            // Near enough to see it, and with it in the middle: a hood's at the front, and fenders are all along.
-            boolean hood = shape.panel == Panel.HOOD;
-            float size = (x1 - x0) * (hood ? 1.75F : 1.12F) * zoom;
-            Build build = on.build.with(slot, fitted);
+        if (build != null) {
+            // Near enough to see it, and with it in the middle: a hood's at the front, a trunk lid's at the back, and the rest is somewhere between.
+            float size = (x1 - x0) * zoom * switch (shape.panel) {
+                case HOOD, TRUNK -> 1.75F;
+                case FENDERS -> 1.12F;
+                case DOOR -> 1.6F;
+                case ROOF -> 1.4F;
+            };
             PoseStack probe = new PoseStack();
             CustomCarIcons.pose(probe, frame, build, size, yaw);
-            float z = hood ? (frame.nose + 13.0F) / 16.0F : (frame.nose + frame.tail) / 32.0F;
-            Vector3f at = probe.last().pose().transformPosition(new Vector3f(0.0F, hood ? 0.8F : 0.6F, z));
+            float z = switch (shape.panel) {
+                case HOOD -> frame.nose + 13.0F;
+                case TRUNK -> frame.tail - 11.0F;
+                default -> (frame.nose + frame.tail) / 2.0F;
+            } / 16.0F;
+            float y = switch (shape.panel) {
+                case HOOD -> 0.8F;
+                case TRUNK -> frame.belt / 16.0F;
+                case ROOF -> frame.roof / 16.0F - 0.3F;
+                default -> 0.6F;
+            };
+            Vector3f at = probe.last().pose().transformPosition(new Vector3f(0.0F, y, z));
             PartPreview.draw(graphics, on.type, build, on.color, on.livery, (x0 + x1) / 2.0F - at.x, (y0 + y1) / 2.0F - at.y, size, yaw);
         } else {
-            List<FormattedCharSequence> lines = font.split(Component.translatable("gui.reikocars.sheet_bench.not_on_this", shape.panel.displayName()), x1 - x0 - 12);
+            List<FormattedCharSequence> lines = font.split(Component.translatable("gui.reikocars.sheet_bench.not_on_this." + shape.panel.name().toLowerCase(Locale.ROOT)), x1 - x0 - 12);
             for (int i = 0; i < lines.size(); i++) {
                 graphics.drawString(font, lines.get(i), x0 + 6, (y0 + y1) / 2 - 8 + i * 9, MUTED_ON_DARK, false);
             }
@@ -1027,12 +1092,30 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
         graphics.drawString(font, name, x0 + 15, y1 + 4, DIM, false);
     }
 
+    /** A car with the panel on it, wherever it's got a place for one, or null if it hasn't. */
+    @Nullable
+    private static Build wearing(Build build, FrameKind frame, Panel panel, Fitted fitted) {
+        if (panel == Panel.TRUNK && com.reiko.cars.custom.Layout.lidOf(build.part(PartSlot.REAR_BODY)) == null) {
+            return null;
+        }
+        Build out = null;
+        for (PartSlot slot : panel.slots()) {
+            if (frame.takes(slot, fitted.part())) {
+                out = (out == null ? build : out).with(slot, fitted);
+            }
+        }
+        return out;
+    }
+
     /** What the panel does for a car, and what to do next. */
     private void drawWords(GuiGraphics graphics, PanelShape shape) {
         int x = leftPos + EDGE;
         int y = topPos + TOP + canvasHeight + 53;
         int wide = imageWidth - 2 * EDGE;
         MutableComponent line = Component.empty().append(shape.metal.displayName());
+        if (count() > 1) {
+            line.append(Component.translatable("gui.reikocars.sheet_bench.comma")).append(Component.translatable("gui.reikocars.sheet_bench.alike", count()));
+        }
         if (!shape.strokes.isEmpty()) {
             Workmanship level = SheetBenchBlockEntity.level(shape, menu.rank().best);
             line.append(Component.translatable("gui.reikocars.sheet_bench.comma")).append(Component.translatable("gui.reikocars.sheet_bench.even", shape.evenness(), level.displayName()));
@@ -1089,6 +1172,12 @@ public final class SheetBenchScreen extends ShopScreenBase<SheetBenchMenu> {
     // ---- for showing it off ----
 
     private boolean posing;
+
+    /** Has {@code count} of {@code which} picked, to start. */
+    public void pick(Panel which, int count) {
+        panel = which;
+        alike = count;
+    }
 
     /** Works the metal by itself: along {@code points} (shares of the pattern) with {@code tool}, at the pace it should be. */
     public void demo(SheetTool tool, float[]... points) {

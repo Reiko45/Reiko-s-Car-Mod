@@ -275,7 +275,9 @@ public enum PartKind {
     THERMOSTAT(Group.COOLING, 2, false),
     /** (What's done up on those is their clamps.) */
     COOLANT_HOSES(Group.COOLING, 4, false),
-    OIL_COOLER(Group.COOLING, 4, true);
+    OIL_COOLER(Group.COOLING, 4, true),
+    /** One shaped by hand, instead of the one a rear came with. */
+    TRUNK_LID(Group.EXTERIOR, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {

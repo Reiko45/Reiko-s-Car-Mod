@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:one_of_one",
+  "display": {
+    "icon": {
+      "id": "reikocars:sheet_metal_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.skin_deep.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.skin_deep.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "whole_skin": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "whole_skin"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "whole_skin"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

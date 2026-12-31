@@ -24,7 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 
-/** Panels shaped by hand: ./gradlew runClient -Pshowcase=sheets (or sheets:shapes, close, bench). */
+/** Panels shaped by hand: ./gradlew runClient -Pshowcase=sheets (or sheets:shapes, close, bench, doors, lids, panels, hero). */
 final class SheetShowcase {
     private static final List<CustomCar> CARS = new ArrayList<>();
 
@@ -116,6 +116,142 @@ final class SheetShowcase {
         return t;
     }
 
+    private record Car(CarType type, Build build, int color) {
+    }
+
+    /** {@code panels} on the frame's own example, wherever they go, painted to match or left {@code bare}. */
+    private static Car car(CarType type, boolean bare, String rear, PanelShape... panels) {
+        int color = Examples.color(type);
+        Build build = Examples.of(type);
+        if (!rear.isEmpty()) {
+            build = build.with(PartSlot.REAR_BODY, Fitted.tight(CustomParts.get(rear)).withColor(color)).without(PartSlot.SPOILER);
+        }
+        for (PanelShape shape : panels) {
+            Fitted panel = panel(shape, bare ? shape.metal.bare : color);
+            for (PartSlot slot : shape.panel.slots()) {
+                build = com.reiko.cars.custom.FrameKind.of(type).takes(slot, panel.part()) ? build.with(slot, panel) : build;
+            }
+        }
+        return new Car(type, build, color);
+    }
+
+    private static int cars(int t, List<Car> cars, double apart) {
+        at(t, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                floor(player.serverLevel());
+                player.getInventory().clearContent();
+                CARS.forEach(CustomCar::discard);
+                CARS.clear();
+                for (int i = 0; i < cars.size(); i++) {
+                    Car one = cars.get(i);
+                    CustomCar car = custom(player.serverLevel(), one.type, one.build, (i - (cars.size() - 1) / 2.0) * apart, 0.5, 180.0F);
+                    car.setColor(one.color);
+                    CARS.add(car);
+                }
+            });
+        });
+        return t + 1;
+    }
+
+    /** Doors and roofs, on low cars, tall ones and long ones. */
+    private static int doors(int t) {
+        SheetMetal steel = SheetMetal.STEEL;
+        List<Car> cars = List.of(car(CarType.CRUISER_FRAME, false, "", Samples.creased(steel), Samples.bubbles(steel)), car(CarType.SPORT_FRAME, false, "", Samples.breather(steel), Samples.ribs(steel)),
+                car(CarType.VAN_FRAME, false, "", Samples.riveted(steel), Samples.skylight(steel)), car(CarType.SCHOOL_BUS_FRAME, false, "", Samples.creased(steel), Samples.ribs(steel)),
+                car(CarType.HIGHBOY_FRAME, true, "", Samples.riveted(SheetMetal.COPPER), Samples.bubbles(SheetMetal.COPPER)), car(CarType.DAY_CAB_FRAME, false, "", Samples.breather(steel), Samples.ribs(steel)));
+        t = cars(t, cars, 6.0);
+        for (int i = 0; i < cars.size(); i++) {
+            double x = (i - (cars.size() - 1) / 2.0) * 6.0;
+            int n = i;
+            double far = cars.get(i).type.height > 2.5F ? 1.6 : 1.0;
+            at(t + 14, mc -> aim(mc, x, -60 + 0.8 * far, 0.5, -2.7 * far, 1.6 * far, -1.7 * far));
+            at(t + 22, mc -> shot(mc, "sheets_07_door_" + n));
+            at(t + 23, mc -> aim(mc, x, -60 + 1.4 * far, 0.7, 1.3 * far, 2.5 * far, -2.4 * far));
+            at(t + 31, mc -> shot(mc, "sheets_07_roof_" + n));
+            t += 18;
+        }
+        return t + 14;
+    }
+
+    /** Trunk lids on the three sorts of rear that have one, shut and then open. */
+    private static int lids(int t) {
+        SheetMetal steel = SheetMetal.STEEL;
+        List<Car> cars = List.of(car(CarType.CRUISER_FRAME, false, "rear_notchback", Samples.ducktail(steel)), car(CarType.MIDSIZE_FRAME, false, "rear_coupe", Samples.slots(steel)),
+                car(CarType.HIGHBOY_FRAME, false, "rear_turtle", Samples.fins(steel)), car(CarType.PICKUP_FRAME, false, "rear_notchback", Samples.fins(steel)),
+                car(CarType.LOWRIDER_FRAME, true, "rear_turtle", Samples.ducktail(SheetMetal.COPPER)));
+        t = cars(t, cars, 5.0);
+        for (int open = 0; open < 2; open++) {
+            int now = open;
+            if (open == 1) {
+                at(t, mc -> server(mc, player -> CARS.forEach(car -> car.openings().backByKey(player))));
+                t += 24;
+            }
+            for (int i = 0; i < cars.size(); i++) {
+                double x = (i - (cars.size() - 1) / 2.0) * 5.0;
+                int n = i;
+                at(t + 14, mc -> aim(mc, x, -59.2, 1.6, -1.6, 1.4, 2.6));
+                at(t + 22, mc -> shot(mc, "sheets_08_lid_" + n + (now == 1 ? "_open" : "")));
+                t += 9;
+            }
+            t += 14;
+        }
+        return t;
+    }
+
+    /** The finished cars that are made of nothing else. */
+    private static int hero(int t) {
+        List<Car> cars = Examples.shaped().stream().map(each -> new Car(each.type(), each.build(), each.color())).toList();
+        t = cars(t, cars, 5.5);
+        for (int i = 0; i < cars.size(); i++) {
+            double x = (i - (cars.size() - 1) / 2.0) * 5.5;
+            String name = Examples.shaped().get(i).id();
+            at(t + 14, mc -> aim(mc, x, -59.35, 0.5, -3.0, 1.5, -3.4));
+            at(t + 22, mc -> shot(mc, "sheets_09_" + name + "_front"));
+            at(t + 23, mc -> aim(mc, x, -59.35, 0.5, -3.0, 1.7, 3.4));
+            at(t + 31, mc -> shot(mc, "sheets_09_" + name + "_back"));
+            t += 18;
+        }
+        at(t + 14, mc -> aim(mc, 0.0, -59.4, 0.5, -4.0, 3.2, -7.0));
+        at(t + 24, mc -> shot(mc, "sheets_09_all"));
+        return t + 25;
+    }
+
+    /** The bench with each of the new ones on it, and in a hand. */
+    private static int panels(int t) {
+        t = cars(t, List.of(car(CarType.CRUISER_FRAME, false, "rear_notchback")), 5.0);
+        at(t, mc -> server(mc, player -> {
+            CARS.forEach(car -> car.setPos(4.5, car.getY(), 1.5));
+            player.serverLevel().setBlockAndUpdate(BENCH, com.reiko.cars.registry.ModBlocks.SHEET_BENCH.get().defaultBlockState());
+            player.getInventory().add(new net.minecraft.world.item.ItemStack(SheetMetal.STEEL.item(), 23));
+            for (PanelShape shape : List.of(Samples.creased(SheetMetal.COPPER), Samples.bubbles(SheetMetal.STEEL), Samples.ducktail(SheetMetal.ALLOY))) {
+                player.getInventory().add(com.reiko.cars.custom.CustomPartItem.stack(panel(shape, shape.metal.bare)));
+            }
+        }));
+        at(t + 2, mc -> aim(mc, 0.5, -59.3, 0.5, 0.0, 0.9, -2.0));
+        at(t + 14, mc -> open(mc));
+        at(t + 22, mc -> ((com.reiko.cars.client.sheet.SheetBenchScreen) mc.screen).pick(Panel.DOOR, 4));
+        at(t + 30, mc -> shot(mc, "sheets_10_pick"));
+        List<PanelShape> shapes = List.of(Samples.breather(SheetMetal.STEEL), Samples.bubbles(SheetMetal.STEEL), Samples.ducktail(SheetMetal.STEEL));
+        for (int i = 0; i < shapes.size(); i++) {
+            int n = i;
+            at(t + 31, mc -> server(mc, player -> put(player, shapes.get(n), n == 0 ? 4 : 1)));
+            at(t + 47, mc -> shot(mc, "sheets_10_screen_" + n));
+            t += 17;
+        }
+        at(t + 31, mc -> mc.player.closeContainer());
+        at(t + 32, mc -> aim(mc, 0.5, -59.2, 0.5, -1.3, 1.0, -1.5));
+        t += 32;
+        for (int i = 0; i < shapes.size(); i++) {
+            int n = i;
+            at(t + 1, mc -> server(mc, player -> put(player, shapes.get(n), n == 0 ? 4 : 1)));
+            at(t + 13, mc -> shot(mc, "sheets_10_on_" + n));
+            t += 13;
+        }
+        return t + 1;
+    }
+
     private static final BlockPos BENCH = new BlockPos(0, -60, 0);
 
     /** Works the metal on the bench, and shows its screen. */
@@ -153,9 +289,13 @@ final class SheetShowcase {
     }
 
     private static void put(net.minecraft.server.level.ServerPlayer player, PanelShape shape) {
+        put(player, shape, 1);
+    }
+
+    private static void put(net.minecraft.server.level.ServerPlayer player, PanelShape shape, int count) {
         com.reiko.cars.sheet.SheetBenchBlockEntity bench = (com.reiko.cars.sheet.SheetBenchBlockEntity) player.level().getBlockEntity(BENCH);
         bench.takeAway();
-        bench.put(com.reiko.cars.custom.CustomPartItem.stack(panel(shape, shape.metal.bare)));
+        bench.put(com.reiko.cars.custom.CustomPartItem.stack(panel(shape, shape.metal.bare)).copyWithCount(count));
     }
 
     static void script() {
@@ -165,6 +305,10 @@ final class SheetShowcase {
             t = switch (one) {
                 case "close" -> close(t);
                 case "bench" -> bench(t);
+                case "doors" -> doors(t);
+                case "lids" -> lids(t);
+                case "hero" -> hero(t);
+                case "panels" -> panels(t);
                 default -> shapes(t);
             };
         }

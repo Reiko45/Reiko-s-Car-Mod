@@ -57,6 +57,12 @@ public final class SheetBenchBlockEntity extends BlockEntity {
         return Panel.of(CustomPartItem.of(stack)) != null;
     }
 
+    /** Takes as many panels off {@code held} as go on the bench together: a set of doors that are alike does. */
+    static ItemStack offTheTop(ItemStack held) {
+        Panel panel = Panel.of(CustomPartItem.of(held));
+        return held.split(panel == null ? 1 : panel.most);
+    }
+
     public ItemStack work() {
         return work;
     }
@@ -65,6 +71,11 @@ public final class SheetBenchBlockEntity extends BlockEntity {
     @Nullable
     public Fitted panel() {
         return work.isEmpty() ? null : CustomPartItem.fitted(work, CustomPartItem.of(work).kind().bolts);
+    }
+
+    /** How many are clamped down on top of each other: what's done to one of them is done to them all. */
+    public int count() {
+        return work.getCount();
     }
 
     @Nullable
@@ -124,13 +135,13 @@ public final class SheetBenchBlockEntity extends BlockEntity {
         }
     }
 
-    /** Clamps fresh sheets of {@code metal} on, for a {@code panel}, out of what {@code player}'s carrying. */
-    boolean start(ServerPlayer player, Panel panel, SheetMetal metal) {
-        if (!work.isEmpty() || !take(player, metal, panel.sheets)) {
+    /** Clamps fresh sheets of {@code metal} on, for {@code count} of a {@code panel} that come out alike, out of what {@code player}'s carrying. */
+    boolean start(ServerPlayer player, Panel panel, SheetMetal metal, int count) {
+        if (!work.isEmpty() || count < 1 || count > panel.most || !take(player, metal, panel.sheets * count)) {
             return false;
         }
         Fitted plain = Fitted.tight(CustomParts.get(panel.part)).withShape(PanelShape.of(panel, metal, List.of())).withColor(metal.bare);
-        put(CustomPartItem.stack(plain));
+        put(CustomPartItem.stack(plain).copyWithCount(count));
         return true;
     }
 
@@ -170,7 +181,8 @@ public final class SheetBenchBlockEntity extends BlockEntity {
         if (panel == null) {
             return;
         }
-        work = CustomPartItem.stack(new Fitted(panel.part(), panel.grade(), panel.bolts(), shape.metal.bare, Rust.CLEAN, panel.inside(), panel.setting(), Craft.NONE, null, com.reiko.cars.tune.EngineTune.NEW, shape));
+        work = CustomPartItem.stack(new Fitted(panel.part(), panel.grade(), panel.bolts(), shape.metal.bare, Rust.CLEAN, panel.inside(), panel.setting(), Craft.NONE, null, com.reiko.cars.tune.EngineTune.NEW, shape))
+                .copyWithCount(work.getCount());
         best = Machinists.get(player.server).rank(player.getUUID()).best;
         since = now();
         changed();
@@ -182,7 +194,7 @@ public final class SheetBenchBlockEntity extends BlockEntity {
         if (shape == null || shape.isFull() || !Handwork.isEnough(shape.panel, stroke)) {
             return false;
         }
-        if (stroke.tool().isWelded() && !take(player, shape.metal, 1)) {
+        if (stroke.tool().isWelded() && !take(player, shape.metal, work.getCount())) {
             return false;
         }
         Rank rank = Machinists.get(player.server).rank(player.getUUID());
@@ -218,7 +230,7 @@ public final class SheetBenchBlockEntity extends BlockEntity {
         }
         long back = (index < 0 ? shape.strokes : List.of(shape.strokes.get(index))).stream().filter(stroke -> stroke.tool().isWelded()).count();
         if (back > 0 && !player.hasInfiniteMaterials()) {
-            player.getInventory().placeItemBackInInventory(new ItemStack(shape.metal.item(), (int) back));
+            player.getInventory().placeItemBackInInventory(new ItemStack(shape.metal.item(), (int) back * work.getCount()));
         }
         become(index < 0 ? PanelShape.of(shape.panel, shape.metal, List.of()) : shape.with(index, null), player);
         sound(ModSounds.BODY_HAMMER.get(), 0.6F, 0.85F);
@@ -234,11 +246,19 @@ public final class SheetBenchBlockEntity extends BlockEntity {
         Machinists machinists = Machinists.get(player.server);
         machinists.setShop(player.getUUID(), shop);
         Workmanship level = level(shape, machinists.rank(player.getUUID()).best);
+        int count = work.getCount(); // (there's none left of it once it's in a pocket)
         ItemStack part = CustomPartItem.withCraft(work, new Craft(level, player.getGameProfile().getName(), Craft.tidy(shop)));
         work = ItemStack.EMPTY;
-        part.onCraftedBy(player.level(), player, 1);
+        part.onCraftedBy(player.level(), player, part.getCount());
         player.getInventory().placeItemBackInInventory(part);
         CarAdvancements.award(player, "panel_shaped");
+        String more = shape.feat();
+        if (more != null) {
+            CarAdvancements.award(player, more);
+        }
+        if (shape.panel == Panel.DOOR && count == shape.panel.most) {
+            CarAdvancements.award(player, "four_doors");
+        }
         if (level == Workmanship.MASTERPIECE) {
             CarAdvancements.award(player, "masterpiece");
         }

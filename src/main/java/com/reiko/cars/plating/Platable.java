@@ -23,7 +23,7 @@ public final class Platable {
             PartKind.TONGUE, PartKind.SLEEPER, PartKind.EXTRA_AXLE, PartKind.CAB_LIGHTS, PartKind.COMPRESSOR_COVER, PartKind.CHARGE_PIPES, PartKind.CRANK_PULLEY, PartKind.BLOWER_PULLEY,
             PartKind.BLOWER_NOSE, PartKind.BLOWER_BASE, PartKind.AIR_HORNS,
             PartKind.BARRELS, PartKind.NITROUS_STAGE, PartKind.NITROUS_SOLENOID, PartKind.BOTTLE_VALVE, PartKind.PURGE,
-            PartKind.FUEL_RAIL, PartKind.FLOAT_BOWL, PartKind.THROTTLE, PartKind.PUMP, PartKind.HEADERS, PartKind.WATER_PUMP, PartKind.RADIATOR_CAP, PartKind.OVERFLOW, PartKind.COOLANT_HOSES);
+            PartKind.FUEL_RAIL, PartKind.FLOAT_BOWL, PartKind.THROTTLE, PartKind.PUMP, PartKind.HEADERS, PartKind.WATER_PUMP, PartKind.RADIATOR_CAP, PartKind.OVERFLOW, PartKind.COOLANT_HOSES, PartKind.TRUNK_LID);
     /** What isn't metal, whatever kind of thing it is: carbon fiber, leather, canvas, rubber, plastic, lights that somebody's built with trim of their own, a disc that pads have to bite on, or a hot dog. */
     private static final Set<String> OTHERWISE = Set.of("hood_carbon", "roof_carbon", "roof_carson", "canopy_surrey", "farm_roof_umbrella", "panel_leather", "muffler_carbon",
             "tips_carbon", "drive_rear_carbon", "belt_drive", "final_belt", "tank_plastic", "roofext_spare", "roofext_surf", "roofext_ski", "roofext_kayak", "roofext_tree",

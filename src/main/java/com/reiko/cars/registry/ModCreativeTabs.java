@@ -324,6 +324,7 @@ public final class ModCreativeTabs {
                 Examples.dashed().forEach(each -> output.accept(each.stack()));
                 Examples.held().forEach(each -> output.accept(each.stack()));
                 Examples.kitted().forEach(each -> output.accept(each.stack()));
+                Examples.shaped().forEach(each -> output.accept(each.stack()));
                 Examples.axled().forEach(each -> output.accept(each.stack()));
                 Examples.together().forEach(each -> output.accept(each.stack()));
                 Examples.handmade().forEach(each -> output.accept(each.stack()));

@@ -87,7 +87,7 @@ public final class PartPreview {
         return fitted.shape() == null ? shape(fitted.part().listed()) : fitted.shape().made(lone ? "alone" : "preview", () -> {
             Showing on = Showing.of(fitted.part());
             List<Piece> pieces = on.layout().pieces(on.slot(), Fitted.tight(fitted.part()).withShape(fitted.shape()));
-            boolean half = lone && fitted.shape().panel == com.reiko.cars.sheet.Panel.FENDERS;
+            boolean half = lone && fitted.shape().panel.hasEnds();
             return shape(half ? pieces.subList(0, 1) : pieces, on.layout(), fitted.part(), half);
         });
     }
@@ -258,17 +258,17 @@ public final class PartPreview {
 
     /**
      * Draws a hand-made panel in the world, lying flat with its outside up and its middle where {@code pose} is, no more than {@code across} blocks
-     * wide: a hood, or one of a set of fenders. Says how thick it came out.
+     * wide: a hood, a roof, a trunk lid or a door, or one of a set of fenders. Says how thick it came out.
      */
     public static float drawPanel(Fitted panel, PoseStack pose, MultiBufferSource buffers, int light, int overlay, float across) {
         Shape shape = shape(panel, true);
         float[] size = shape.extent;
-        boolean hood = panel.shape() != null && panel.shape().panel == com.reiko.cars.sheet.Panel.HOOD;
-        float scale = across / (hood ? Math.max(size[0], size[2]) : Math.max(size[1], size[2]));
-        float thick = (hood ? size[1] : size[0]) * scale;
+        boolean top = panel.shape() != null && panel.shape().panel.top;
+        float scale = across / (top ? Math.max(size[0], size[2]) : Math.max(size[1], size[2]));
+        float thick = (top ? size[1] : size[0]) * scale;
         pose.pushPose();
         pose.translate(0.0F, thick / 2.0F, 0.0F);
-        if (!hood) { // (whichever side of the car it's for)
+        if (!top) { // (whichever side of the car it's for)
             pose.mulPose(Axis.ZP.rotationDegrees(shape.middle[0] > 0.0F ? 90.0F : -90.0F));
         }
         pose.scale(scale, scale, scale);

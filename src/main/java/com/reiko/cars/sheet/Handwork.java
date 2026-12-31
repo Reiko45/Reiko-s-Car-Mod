@@ -89,8 +89,7 @@ public final class Handwork {
         if (stroke.tool().drawn && millis < length(panel, stroke) / (pace(stroke.tool()) * (1.0F + room(rank))) * 800.0F) {
             even = Math.min(even, HURRIED);
         }
-        boolean hood = panel == Panel.HOOD;
-        return new Stroke(stroke.tool(), hood ? Stroke.FRONT : stroke.ends(), hood && stroke.mirrored(), stroke.backward(), stroke.round(), stroke.x0(), stroke.y0(), stroke.x1(), stroke.y1(),
+        return new Stroke(stroke.tool(), panel.hasEnds() ? stroke.ends() : Stroke.FRONT, panel.top && stroke.mirrored(), stroke.backward(), stroke.round(), stroke.x0(), stroke.y0(), stroke.x1(), stroke.y1(),
                 stroke.x2(), stroke.y2(), stroke.broad(), stroke.from(), stroke.to(), even);
     }
 }
