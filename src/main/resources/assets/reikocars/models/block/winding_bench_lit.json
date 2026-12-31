@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/winding_bench_lit",
+    "particle": "reikocars:block/winding_bench_lit"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.72,
+        0.0
+      ],
+      "scale": [
+        0.511,
+        0.511,
+        0.511
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.04,
+        2.08,
+        -0.03
+      ],
+      "scale": [
+        0.198,
+        0.198,
+        0.198
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.09,
+        -2.1,
+        -0.08
+      ],
+      "scale": [
+        0.452,
+        0.452,
+        0.452
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0.01,
+        2.22,
+        -1.35
+      ],
+      "scale": [
+        0.296,
+        0.296,
+        0.296
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0.01,
+        -1.47,
+        -0.08
+      ],
+      "scale": [
+        0.316,
+        0.316,
+        0.316
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        -0.01,
+        -1.47,
+        0.08
+      ],
+      "scale": [
+        0.316,
+        0.316,
+        0.316
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/winding_bench_lit.obj",
+  "render_type": "minecraft:cutout"
+}

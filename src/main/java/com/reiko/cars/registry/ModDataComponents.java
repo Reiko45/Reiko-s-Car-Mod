@@ -287,6 +287,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.bikeparts.BikePartDesign>> BIKE_PART_DESIGN = COMPONENTS.registerComponentType("bike_part_design",
             builder -> builder.persistent(com.reiko.cars.bikeparts.BikePartDesign.CODEC).networkSynchronized(com.reiko.cars.bikeparts.BikePartDesign.STREAM_CODEC));
 
+    /** What somebody's drawn up for coils, a rotor or a battery module they've made; missing means a plain one. */
+    public static final Supplier<DataComponentType<com.reiko.cars.electric.hand.HandDesign>> ELECTRIC_DESIGN = COMPONENTS.registerComponentType("electric_design",
+            builder -> builder.persistent(com.reiko.cars.electric.hand.HandDesign.CODEC).networkSynchronized(com.reiko.cars.electric.hand.HandDesign.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

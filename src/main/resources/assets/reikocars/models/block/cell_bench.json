@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/cell_bench",
+    "particle": "reikocars:block/cell_bench"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -2.19,
+        0.0
+      ],
+      "scale": [
+        0.471,
+        0.471,
+        0.471
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.06,
+        0.0
+      ],
+      "scale": [
+        0.195,
+        0.195,
+        0.195
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        -2.16,
+        0.0
+      ],
+      "scale": [
+        0.445,
+        0.445,
+        0.445
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.13,
+        -1.37
+      ],
+      "scale": [
+        0.292,
+        0.292,
+        0.292
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.51,
+        0.0
+      ],
+      "scale": [
+        0.311,
+        0.311,
+        0.311
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.51,
+        0.0
+      ],
+      "scale": [
+        0.311,
+        0.311,
+        0.311
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/cell_bench.obj",
+  "render_type": "minecraft:cutout"
+}

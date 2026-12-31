@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.Nullable;
 
-/** Draws rims, tires, brakes, exhaust headers, gas tanks and handlebars and engine blocks of people's own, and wheels that have been put together, as items and in the machines that make them. */
+/** Draws rims, tires, brakes, exhaust headers, gas tanks and handlebars, engine blocks, electric motors' insides and battery modules of people's own, and wheels that have been put together, as items and in the machines that make them. */
 public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
     /** What the items' extensions hand out. (It can't be made until the game's further on.) */
     public static final IClientItemExtensions EXTENSIONS = new IClientItemExtensions() {
@@ -40,7 +40,7 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     /** A size that each sort comes in. */
     private static final java.util.function.Function<CustomPart, String> MODEL_OF = part -> part.kind() == PartKind.HEADERS ? com.reiko.cars.headers.HeaderShapes.MODEL
-            : part.kind() == PartKind.TANK ? com.reiko.cars.bikeparts.BikePartShapes.TANK : part.kind() == PartKind.STEERING_WHEEL ? com.reiko.cars.bikeparts.BikePartShapes.BARS : part.isToyOnly() ? "x48" : part.isBike() ? "x55" : MODEL;
+            : part.design() instanceof com.reiko.cars.electric.hand.HandDesign ? com.reiko.cars.electric.hand.HandShapes.ALONE : part.kind() == PartKind.TANK ? com.reiko.cars.bikeparts.BikePartShapes.TANK : part.kind() == PartKind.STEERING_WHEEL ? com.reiko.cars.bikeparts.BikePartShapes.BARS : part.isToyOnly() ? "x48" : part.isBike() ? "x55" : MODEL;
 
     private WheelItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -75,6 +75,12 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
             pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
             pose.scale(scale, scale, scale);
             pose.translate(-(mesh.min[0] + mesh.max[0]) / 2.0F, -(mesh.min[1] + mesh.max[1]) / 2.0F, -(mesh.min[2] + mesh.max[2]) / 2.0F);
+        } else if (part.design() instanceof com.reiko.cars.electric.hand.HandDesign made) { // (from in front and a bit above, whatever it is)
+            boolean cells = made.bench() == com.reiko.cars.electric.hand.HandBench.CELL;
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(cells ? 0.0F : 150.0F));
+            scale = cells ? 0.19F : 0.155F;
+            pose.scale(scale, scale, scale);
+            pose.translate(0.0F, cells ? -0.8F : -2.6F, 0.0F);
         } else {
             pose.scale(scale, scale, scale);
         }

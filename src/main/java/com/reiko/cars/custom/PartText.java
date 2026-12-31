@@ -629,8 +629,8 @@ public final class PartText {
         if (part.stat("solar") > 0) {
             line(out, "solar", String.format(Locale.ROOT, "%.1f", part.stat("solar")));
         }
-        if (part.stat("corner") != 0) {
-            line(out, "corner");
+        if (Math.abs(part.stat("corner")) >= 0.04F) {
+            line(out, part.stat("corner") > 0 ? "corner_up" : "corner");
         }
         share(out, "regen", part.stat("regen"));
     }

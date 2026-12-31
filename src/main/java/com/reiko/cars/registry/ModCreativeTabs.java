@@ -234,6 +234,14 @@ public final class ModCreativeTabs {
                 for (com.reiko.cars.casting.BlockPreset preset : com.reiko.cars.casting.BlockPreset.values()) {
                     output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.casting.BlockDesign.PART).with(preset.design)));
                 }
+                output.accept(ModItems.WINDING_BENCH.get());
+                for (com.reiko.cars.electric.hand.CoilPreset preset : com.reiko.cars.electric.hand.CoilPreset.values()) {
+                    output.accept(com.reiko.cars.custom.CustomPartItem.fresh(preset.design.made()));
+                }
+                output.accept(ModItems.CELL_BENCH.get());
+                for (com.reiko.cars.electric.hand.CellPreset preset : com.reiko.cars.electric.hand.CellPreset.values()) {
+                    output.accept(com.reiko.cars.custom.CustomPartItem.fresh(preset.design.made()));
+                }
                 output.accept(ModItems.LAMP_BENCH.get());
                 output.accept(ModItems.GLASS_BENCH.get());
                 output.accept(ModItems.SUCTION_CUPS.get());

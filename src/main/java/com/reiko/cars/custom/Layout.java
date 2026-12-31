@@ -695,7 +695,7 @@ public final class Layout {
                 List<Place> room = frame.places("modules_" + packCase());
                 int at = PartSlot.MODULES.indexOf(slot);
                 if (at < room.size()) {
-                    out.add(piece(slot, fitted, part.id(), room.get(at), Rides.BODY, 0, 0, 0));
+                    out.add(piece(slot, fitted, part.shape(), room.get(at), Rides.BODY, 0, 0, 0));
                 }
             }
             // On whatever the front wing's skin is now.
@@ -1369,7 +1369,7 @@ public final class Layout {
     private static Piece inside(PartSlot slot, PartSlot in, @Nullable Fitted engine, Fitted fitted, Place at) {
         String model = engine == null ? "one" : fitted.part().kind() == PartKind.GEAR_PAIR ? Cases.gearModel(engine.part(), in, fitted) : Engines.model(engine.part(), fitted.part());
         float along = engine == null ? 0.0F : Cases.along(engine.part(), in);
-        return new Piece(slot, in, fitted, PartMesh.of(fitted.part().id(), model), at.x(), at.y(), at.z() + along, at, Rides.BODY, -1, false);
+        return new Piece(slot, in, fitted, PartMesh.of(fitted.part().shape(), model), at.x(), at.y(), at.z() + along, at, Rides.BODY, -1, false);
     }
 
     /** A turbo that's been built by hand, with everything on it, where one of its sort is bolted to {@code engine}: {@code at} is that one's port. */

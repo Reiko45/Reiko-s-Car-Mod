@@ -1133,6 +1133,7 @@ PARTS |= {
     "module_lithium": ("Lithium Module", 36, "2 iron, 2 copper, 1 battery", dict(store=2.0, push=170, fill=12), "A few hundred little cells, end up in rows. What the sealed packs are full of."),
     "module_race": ("Race Module", 24, "2 iron, 6 copper, 1 battery, 2 blaze", dict(store=1.3, push=320, fill=30, cool=-.03), "Flat pouches squeezed between plates. All the power there is, for not very long."),
     "module_solid": ("Solid-State Module", 34, "2 iron, 4 copper, 2 battery, 2 diamond, 2 amethyst", dict(store=3.0, push=260, fill=24), "No liquid in it at all. Nobody will say who makes them."),
+    "module_handmade": ("Handmade Module", 36, "3 iron, 2 copper, 2 gold, 4 coal, 3 redstone", dict(store=2.0, push=170, fill=12), "Its cells were rolled, filled and welded by hand at a Cell Bench."),
     "bms_basic": ("Basic Pack Manager", 3, "2 iron, 2 copper, 3 redstone", dict(), "Keeps the modules in step. The worst one sets the pace."),
     "bms_smart": ("Smart Pack Manager", 3, "2 iron, 2 gold, 4 redstone, 2 quartz", dict(alone=1), "Works every module by itself, so you can mix them, and none is held back."),
     "bms_race": ("Race Pack Manager", 4, "2 iron, 3 gold, 6 redstone, 1 diamond", dict(alone=1, gives=.25, takes=.25), "Lets them give more than they ought to, and watches them do it."),
@@ -1165,6 +1166,8 @@ PARTS |= {
     "block_electric_rig": ("Triple-Motor Rig Housing", 412, "2 iron_block, 10 copper, 2 iron_gear",
         dict(hp=680, size=5, burn=1.9, heat=.2, fuel=2, redline=.8, carry=.5, rpm=7000, scale=2.2, paint=0x50565F, up=4, down=3, housing=1), "Three of them, each as big as a barrel, in a cradle for a big rig."),
     "windings_hand": ("Hand-Wound Stator", 20, "2 iron, 8 copper", dict(power=-.22, strong=1.15), "Copper wire, wound on by hand over a long evening. Nearly even."),
+    "windings_handmade": ("Handmade Stator", 21, "3 iron, 10 copper", dict(strong=1.3), "Drawn up and wound a coil at a time at a Winding Bench."),
+    "rotor_handmade": ("Handmade Rotor", 14, "5 iron, 8 redstone", dict(strong=1.35), "Every magnet in it was set by hand at a Winding Bench, and nobody lost a finger."),
     "windings_round": ("Round-Wire Stator", 21, "3 iron, 10 copper", dict(strong=1.3), "Wound by a machine. What most motors have."),
     "windings_hairpin": ("Hairpin Stator", 23, "3 iron, 14 copper, 1 gold", dict(power=.15, strong=1.55), "Square bars bent like hairpins, with no room wasted between them."),
     "windings_axial": ("Axial-Flux Stator", 16, "4 iron, 12 copper, 2 gold", dict(power=.08, strong=1.4, corner=-.12, spin=.10, revs=-.12), "A pancake of coils. Enormous torque, and in no hurry to rev."),
@@ -1334,7 +1337,7 @@ KINDS = {
 
 # What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
 BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade",
-           "wheel_handmade", "shifter_handmade", "block_handmade", *bodykitlist.PARTS, "tank_handmade", "bars_handmade")
+           "wheel_handmade", "shifter_handmade", "block_handmade", *bodykitlist.PARTS, "tank_handmade", "bars_handmade", "windings_handmade", "rotor_handmade", "module_handmade")
 
 
 def kind(id):

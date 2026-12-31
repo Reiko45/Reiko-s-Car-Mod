@@ -90,6 +90,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.DASH_DESIGN.get()));
             } else if (part.design() instanceof com.reiko.cars.grips.GripDesign) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.GRIP_DESIGN.get()));
+            } else if (part.design() instanceof com.reiko.cars.electric.hand.HandDesign) {
+                registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.ELECTRIC_DESIGN.get()));
             } else if (part.design() instanceof com.reiko.cars.bodykit.KitDesign) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.KIT_DESIGN.get()));
             } else if (part.kind().graded) {
@@ -159,6 +161,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModBlocks.KEY_BENCH, ModItems.CAR_KEY,
                 ModBlocks.CARVING_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.grips.GripDesign.WHEEL)), ModItems.customPart(CustomParts.get(com.reiko.cars.grips.GripDesign.KNOB)),
                 ModBlocks.ENGINE_FOUNDRY, ModItems.customPart(CustomParts.get(com.reiko.cars.casting.BlockDesign.PART)),
+                ModBlocks.WINDING_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.electric.hand.StatorDesign.PART)), ModItems.customPart(CustomParts.get(com.reiko.cars.electric.hand.RotorDesign.PART)),
+                ModBlocks.CELL_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.electric.hand.CellDesign.PART)),
                 ModBlocks.MOTORCYCLE_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.bikeparts.TankDesign.PART)), ModItems.customPart(CustomParts.get(com.reiko.cars.bikeparts.BarsDesign.PART)),
                 ModBlocks.LAMP_BENCH, ModBlocks.GLASS_BENCH, ModItems.WINDOW_GLASS, ModItems.SUCTION_CUPS,
                 ModItems.customPart(CustomParts.get(LampDesign.HEADLIGHTS)), ModItems.customPart(CustomParts.get(LampDesign.TAILLIGHTS)))) {
