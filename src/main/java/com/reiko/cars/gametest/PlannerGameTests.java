@@ -3,6 +3,7 @@ package com.reiko.cars.gametest;
 import static com.reiko.cars.gametest.CarGameTests.check;
 
 import com.reiko.cars.ReikoCars;
+import com.reiko.cars.blower.Blowers;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.Build;
@@ -14,6 +15,7 @@ import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
+import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.plan.Planner;
 import java.util.List;
@@ -170,6 +172,35 @@ public final class PlannerGameTests {
     }
 
     /** What's in an engine is planned too. */
+    @GameTest(template = EMPTY)
+    public static void plansBringWhatMakesThemWork(GameTestHelper helper) {
+        CarType type = CarType.CRUISER_FRAME;
+        FrameKind frame = FrameKind.of(type);
+        Build build = Planner.without(frame, Examples.of(type), List.of(PartSlot.BOOST, PartSlot.HOOD)).build();
+        double plain = new BuildStats(frame, build).horsepower;
+        // A turbo's no use without pipes, nor a supercharger without a belt: they come along.
+        Planner.Try turbo = fit(type, build, PartSlot.BOOST, "turbocore_single");
+        check(helper, turbo.clean() && turbo.build().has(PartSlot.CHARGE_PIPES) && new BuildStats(frame, turbo.build()).horsepower > plain * 1.1, "a turbo and its pipes: " + says(turbo));
+        for (CustomPart part : CustomParts.of(PartKind.BOOST).stream().filter(CustomPart::isBlowerCase).toList()) {
+            Planner.Try blower = fit(type, build, PartSlot.BOOST, part.id());
+            ReikoCars.LOGGER.info("{}: {} hp, from {}", part, new BuildStats(frame, blower.build()).horsepower, plain);
+            check(helper, blower.clean() && Blowers.blows(blower.build()), part + " and its belt: " + says(blower));
+            check(helper, blower.added().stream().anyMatch(each -> each.part().kind() == PartKind.BLOWER_BELT), "which is said");
+            checkOrder(helper, type, blower.build());
+            // Something else instead, and they're gone; or nothing.
+            Planner.Try other = fit(type, blower.build(), PartSlot.BOOST, "turbo_single");
+            check(helper, other.fits() && Blowers.DRIVE.stream().noneMatch(other.build()::has) && !other.dropped().isEmpty(), "a turbo wants no belt: " + says(other));
+            check(helper, Blowers.DRIVE.stream().noneMatch(Planner.without(frame, blower.build(), List.of(PartSlot.BOOST)).build()::has), "nothing left to turn");
+        }
+        // Start from the belt, and there's something for it to turn.
+        Planner.Try belt = fit(type, build, PartSlot.BLOWER_BELT, "blowerbelt_toothed");
+        check(helper, belt.clean() && Blowers.blows(belt.build()) && belt.build().has(PartSlot.BLOWER_BELT, "blowerbelt_toothed"), "a belt brings the rest: " + says(belt));
+        Planner.Try pulley = fit(type, fit(type, build, PartSlot.BOOST, "turbo_single").build(), PartSlot.CRANK_PULLEY, "crankpulley_steel");
+        check(helper, Blowers.blows(pulley.build()) && pulley.dropped().stream().anyMatch(part -> part.part().is("turbo_single")), "in place of a turbo: " + says(pulley));
+        check(helper, !fit(type, fit(type, build, PartSlot.ENGINE, "engine_electric").build(), PartSlot.CRANK_PULLEY, "crankpulley_steel").fits(), "but not on a motor");
+        helper.succeed();
+    }
+
     @GameTest(template = EMPTY)
     public static void plansGoInsideEngines(GameTestHelper helper) {
         CarType type = CarType.CRUISER_FRAME;

@@ -1,5 +1,6 @@
 package com.reiko.cars.plan;
 
+import com.reiko.cars.blower.Blowers;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.Build;
@@ -16,6 +17,7 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.tune.EngineTune;
 import com.reiko.cars.tune.Harness;
+import com.reiko.cars.turbo.Turbos;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -192,11 +194,22 @@ public final class Planner {
         if (other != null) {
             return new Try(build, List.of(), List.of(), other);
         }
+        Fitted boost = wanted.getOrDefault(PartSlot.BOOST, build.get(PartSlot.BOOST));
+        if (Blowers.DRIVE.stream().anyMatch(wanted::containsKey) && !Blowers.isBuilt(boost)) { // (a belt's no use to anything but one that's built up by hand)
+            Fitted blower = CustomParts.of(PartKind.BOOST).stream().filter(CustomPart::isBlowerCase).filter(part -> frame.takes(PartSlot.BOOST, part))
+                    .min(java.util.Comparator.comparingDouble(part -> part.value(Grade.STOCK))).map(part -> usual(frame, PartSlot.BOOST, part)).orElse(null);
+            if (blower != null) {
+                Map<PartSlot, Fitted> both = new EnumMap<>(wanted);
+                both.put(PartSlot.BOOST, blower);
+                Try with = fit(frame, build.without(PartSlot.BOOST), both);
+                return with.fits() ? new Try(with.build, with(with.added, blower), boost == null ? with.dropped : with(with.dropped, boost), null) : new Try(build, List.of(), List.of(), with.no);
+            }
+        }
         Try out = put(new Frame(frame), wanted, build, slot -> everyday(frame, build, slot));
         if (!out.fits()) {
             return out;
         }
-        out = new Try(wired(out.build), out.added, out.dropped, null);
+        out = joined(frame, new Try(wired(out.build), out.added, out.dropped, null));
         Set<PartSlot> before = wants(frame, build);
         Try mended = mend(frame, out, slot -> !before.contains(slot) && !wanted.containsKey(slot));
         if (wanted.containsKey(PartSlot.FRONT_SUSPENSION) && !wanted.containsKey(PartSlot.DRIVETRAIN)
@@ -208,6 +221,39 @@ public final class Planner {
             return new Try(drive.build, drive.added, dropped, null);
         }
         return mended;
+    }
+
+    private static List<Fitted> with(List<Fitted> parts, Fitted more) {
+        List<Fitted> out = new ArrayList<>(parts);
+        out.add(more);
+        return List.copyOf(out);
+    }
+
+    /** What does nothing at all by itself: the places {@code build} wants filled for what's on it to be of any use, though it'd drive without. */
+    private static List<PartSlot> idle(Build build) {
+        List<PartSlot> out = new ArrayList<>();
+        Fitted boost = build.get(PartSlot.BOOST);
+        if (Blowers.isBuilt(boost)) {
+            out.addAll(Blowers.DRIVE);
+        }
+        if (Turbos.isBuilt(boost) || Blowers.isBuilt(boost) && Blowers.isHead(boost.part())) {
+            out.add(PartSlot.CHARGE_PIPES);
+        }
+        out.removeIf(build::has);
+        return out;
+    }
+
+    /** {@code tried} with the plainest part in each of those, if there's room for it: pipes for a turbo, or pulleys and a belt for a supercharger. */
+    private static Try joined(FrameKind frame, Try tried) {
+        for (PartSlot slot : idle(tried.build)) {
+            Build build = tried.build;
+            Fitted part = frame.has(slot) ? everyday(frame, build, slot) : null;
+            Try with = part == null ? tried : put(new Frame(frame), Map.of(slot, part), build, need -> null);
+            if (part != null && with.clean()) {
+                tried = new Try(with.build, with(tried.added, part), tried.dropped, null);
+            }
+        }
+        return tried;
     }
 
     /** {@code build} with its engine's computer on the right wires for the engine there is now: on paper there's nothing to it. */
@@ -265,6 +311,9 @@ public final class Planner {
         Build rest = build;
         for (PartSlot slot : places) {
             rest = rest.without(slot);
+            for (PartSlot drive : slot == PartSlot.BOOST ? Blowers.DRIVE : List.<PartSlot>of()) {
+                rest = rest.without(drive); // (there's nothing left for them to turn)
+            }
         }
         return put(new Frame(frame), Map.of(), rest, null);
     }

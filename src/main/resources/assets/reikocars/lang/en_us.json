@@ -11536,5 +11536,12 @@
   "advancements.reikocars.drawing_board.title": "Drawing Board",
   "advancements.reikocars.drawing_board.description": "Plan a car in the Build Planner, and draw it on a blueprint",
   "advancements.reikocars.one_step.title": "One Step at a Time",
-  "advancements.reikocars.one_step.description": "Build a car with the First Build showing you how, and drive it 100 blocks"
+  "advancements.reikocars.one_step.description": "Build a car with the First Build showing you how, and drive it 100 blocks",
+  "plan.reikocars.idea.right_now": "Right Now",
+  "plan.reikocars.idea.blowhard": "Blowhard",
+  "plan.reikocars.idea.cold_snap": "Cold Snap",
+  "plan.reikocars.idea.whistle_stop": "Whistle Stop",
+  "part_why.reikocars.crank_pulley": "Turns with the engine, to drive a supercharger. A bigger one makes more boost.",
+  "part_why.reikocars.blower_pulley": "Turns the supercharger. A smaller one makes more boost.",
+  "part_why.reikocars.blower_belt": "Goes round the two pulleys. No belt, no boost."
 }
