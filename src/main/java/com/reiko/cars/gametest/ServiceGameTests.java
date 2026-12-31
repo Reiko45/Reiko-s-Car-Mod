@@ -592,7 +592,7 @@ public final class ServiceGameTests {
                 wrong.add("live." + reading.id());
             }
         }
-        check(helper, wrong.isEmpty() && count == 17, count + " things, and wrong: " + wrong);
+        check(helper, wrong.isEmpty() && count == 18, count + " things, and wrong: " + wrong);
         check(helper, new ItemStack(ModItems.USED_OIL.get()).getBurnTime(null) == 800, "used oil burns");
         helper.succeed();
     }
