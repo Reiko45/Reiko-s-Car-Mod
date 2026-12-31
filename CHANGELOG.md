@@ -14,7 +14,7 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
 - **Make your own battery cells** at a new **Cell Bench**: iron, nickel, lapis or blaze on one foil, graphite, silicon or amethyst on the other, rolled into cans, stacked in pouches or folded into bricks. Thick coatings go far, thin ones hit
   hard and charge fast. Roll one up, fill it, weld its straps, and up to twelve modules come out just like it.
 - **Electric motorcycles you build up.** Three **battery cases** go where the gas tank would, with room for two, four or six of the same modules cars have, and you can see every one of them.
-  - A **Big Electric Bike Motor** makes 164 hp, twice what the other does. It has a housing, too, for coils of your own, and it fits quads, karts and snowmobiles as well.
+  - A **Big Electric Bike Motor** makes 164 hp, twice what the other does. It has a housing, too, for coils of your own, and it fits quads, buggies and snowmobiles as well.
   - Pack managers, coolers and **charge ports** fit motorcycles now, so they plug in at home.
   - Long cases need a long backbone. On a frame you've drawn, that's up to you.
 - **Four finished motorcycles** in the creative menu and the planner's Ideas (No Smoking, Current Affair, Loose Wire and No Hurry) and **two cars** (Charge Account and Cordless), with every coil, magnet and cell made by hand.

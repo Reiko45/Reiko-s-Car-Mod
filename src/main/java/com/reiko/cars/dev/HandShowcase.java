@@ -8,9 +8,11 @@ import static com.reiko.cars.dev.DevShowcase.shot;
 
 import com.reiko.cars.client.electric.hand.HandBenchScreen;
 import com.reiko.cars.client.plan.PlannerScreen;
+import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.Blueprint;
 import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.BuildStats;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
 import com.reiko.cars.custom.CustomParts;
@@ -80,6 +82,7 @@ final class HandShowcase {
                 case "bikes" -> finished(t, true);
                 case "cars" -> finished(t, false);
                 case "drawn" -> drawn(t);
+                case "toys" -> toys(t);
                 case "plan" -> plan(t);
                 case "guide" -> guide(t);
                 default -> stands(t);
@@ -325,6 +328,44 @@ final class HandShowcase {
         }
         at(t + 25 + all.size() * 26, mc -> mc.options.fov().set(70));
         return t + 26 + all.size() * 26;
+    }
+
+    /** The big motor in every off-road toy there's room for it in. */
+    private static int toys(int t) {
+        List<CarType> all = java.util.Arrays.stream(CarType.values()).filter(CarType::isToy).filter(type -> FrameKind.of(type).takes(PartSlot.ENGINE, CustomParts.get("block_hub_dual"))).toList();
+        List<CarType> on = new java.util.ArrayList<>();
+        for (CarType type : all) {
+            Build build = Examples.of(type);
+            for (PartSlot slot : List.of(PartSlot.ENGINE, PartSlot.INTAKE, PartSlot.IGNITION, PartSlot.ALTERNATOR, PartSlot.BATTERY, PartSlot.FUEL_PUMP, PartSlot.EXHAUST, PartSlot.RADIATOR, PartSlot.HOOD)) {
+                build = build.without(slot);
+            }
+            Fitted big = Engines.stock(CustomParts.get("block_hub_dual"), Grade.STOCK);
+            net.minecraft.network.chat.Component why = Assembly.refusal(FrameKind.of(type), build, PartSlot.ENGINE, big);
+            build = build.with(PartSlot.ENGINE, big).with(PartSlot.TRANSMISSION, Fitted.tight(CustomParts.get("gearbox_single"))).with(PartSlot.FUEL_TANK, Fitted.tight(CustomParts.get("pack_quad")));
+            BuildStats stats = new BuildStats(FrameKind.of(type), build);
+            com.reiko.cars.ReikoCars.LOGGER.info("[hand] {}: {}, {} hp, {} blocks a tick, runs: {}", type.id(), why == null ? "goes" : why.getString(), stats.horsepower, stats.topSpeed, stats.canRun());
+            if (why != null) {
+                continue;
+            }
+            Build made = build;
+            double x = 40.0 + on.size() * 14.0;
+            int now = t + 24 + on.size() * 26;
+            on.add(type);
+            at(t, mc -> {
+                mc.options.hideGui = true;
+                aim(mc, 40.0, -59.35, 120.0, 3.6, 1.1, 6.0);
+                server(mc, player -> custom(player.serverLevel(), type, made, x, 120.0, 0.0F).setColor(0xD8432F));
+            });
+            at(now, mc -> {
+                mc.options.fov().set(45);
+                aim(mc, x, -59.4, 120.2, 2.2, 1.3, 1.6);
+            });
+            snap(now + 12, "toy_" + type.id());
+            at(now + 13, mc -> aim(mc, x, -59.35, 120.0, -2.2, 1.5, -1.8));
+            snap(now + 24, "toy_" + type.id() + "_back");
+        }
+        at(t + 25 + on.size() * 26, mc -> mc.options.fov().set(70));
+        return t + 26 + on.size() * 26;
     }
 
     /** {@code bike} with its engine and its tank out, and a motor and a battery in. */
