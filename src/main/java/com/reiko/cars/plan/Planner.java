@@ -20,6 +20,8 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.dashboard.DashDesign;
 import com.reiko.cars.dashboard.DashPreset;
+import com.reiko.cars.grips.GripDesign;
+import com.reiko.cars.grips.GripPreset;
 import com.reiko.cars.headers.HeaderDesign;
 import com.reiko.cars.tune.EngineTune;
 import com.reiko.cars.tune.Harness;
@@ -348,13 +350,17 @@ public final class Planner {
 
     // ---- what's drawn up already ----
 
-    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, and dashboards. */
+    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, dashboards, steering wheels and shift knobs. */
     public static List<CustomPart> ready(Build build, PartKind kind) {
         CustomPart engine = build.part(PartSlot.ENGINE);
         if (kind == PartKind.HEADERS && engine != null && HeaderPipes.layout(engine) != null) {
             boolean turbo = HeaderPipes.isTurbo(build.part(PartSlot.BOOST));
             return java.util.Arrays.stream(HeaderDesign.Preset.values()).filter(preset -> (preset == HeaderDesign.Preset.TURBO) == turbo)
                     .map(preset -> CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(preset, engine))).toList();
+        }
+        if (kind == PartKind.STEERING_WHEEL || kind == PartKind.SHIFTER) {
+            CustomPart plain = CustomParts.get(kind == PartKind.SHIFTER ? GripDesign.KNOB : GripDesign.WHEEL);
+            return GripPreset.of(kind == PartKind.STEERING_WHEEL).stream().map(preset -> plain.with(preset.design)).toList();
         }
         return kind != PartKind.DASHBOARD ? List.of() : java.util.Arrays.stream(DashPreset.values()).filter(preset -> preset != DashPreset.BLANK)
                 .map(preset -> CustomParts.get(DashDesign.PART).with(preset.design)).toList();

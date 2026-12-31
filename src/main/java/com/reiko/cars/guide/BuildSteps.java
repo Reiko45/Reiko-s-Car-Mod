@@ -22,6 +22,7 @@ import com.reiko.cars.custom.ShoppingList;
 import com.reiko.cars.custom.WrenchItem;
 import com.reiko.cars.dashboard.DashDesign;
 import com.reiko.cars.glass.LampDesign;
+import com.reiko.cars.grips.GripDesign;
 import com.reiko.cars.headers.HeaderDesign;
 import com.reiko.cars.key.CarKeys;
 import com.reiko.cars.plan.Planner;
@@ -314,6 +315,7 @@ public final class BuildSteps {
             case BrakeDesign.PART -> ModBlocks.BRAKE_BENCH.get();
             case HeaderDesign.PART -> ModBlocks.HEADER_BENCH.get();
             case DashDesign.PART -> ModBlocks.DASH_BENCH.get();
+            case GripDesign.WHEEL, GripDesign.KNOB -> ModBlocks.CARVING_BENCH.get();
             case LampDesign.HEADLIGHTS, LampDesign.TAILLIGHTS -> ModBlocks.LAMP_BENCH.get();
             case "hood_handmade", "fenders_handmade" -> ModBlocks.SHEET_BENCH.get();
             default -> null;

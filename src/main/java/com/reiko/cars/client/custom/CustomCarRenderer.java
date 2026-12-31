@@ -167,6 +167,11 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
                     pose.mulPose(mover.part().is("waterdrive_paddle") ? Axis.XP.rotation(turned) : Axis.ZP.rotation(turned));
                     yield true;
                 }
+                case STEERING_WHEEL -> { // (round its column, the way the wheels are turned)
+                    float leans = (float) Math.toRadians(com.reiko.cars.grips.GripShapes.leans(com.reiko.cars.grips.GripShapes.model(car.frame())));
+                    pose.mulPose(new org.joml.Quaternionf().rotationAxis((float) Math.toRadians(car.steerAngle(partialTick) * com.reiko.cars.grips.GripShapes.ROUND), 0.0F, -net.minecraft.util.Mth.sin(leans), net.minecraft.util.Mth.cos(leans)));
+                    yield true;
+                }
                 case SHIFTER -> {
                     com.reiko.cars.client.interior.Cabin cabin = com.reiko.cars.client.interior.Cabin.of(car, partialTick);
                     if (cabin != null) {
