@@ -1691,7 +1691,7 @@ public final class Layout {
         return grips;
     }
 
-    /** Where the outside of a motorcycle's pegs is, on the right: how far out, how high and how far back. Null with none. */
+    /** Where the outside of a motorcycle's pegs is, on the right: how far out, how high and how far back. Null with none. (A passenger's, and the pedals, don't come out as far.) */
     @Nullable
     public float[] pegs() {
         if (pegs == null) {
@@ -1704,7 +1704,7 @@ public final class Layout {
                         place(piece, piece.mesh.corners[i], piece.mesh.corners[i + 1], piece.mesh.corners[i + 2], corner);
                         if (pass == 0) {
                             most = Math.max(most, corner[0]);
-                        } else if (corner[0] > most - 1.2F) {
+                        } else if (corner[0] > most - 0.5F) {
                             for (int k = 0; k < 3; k++) {
                                 sum[k] += corner[k];
                             }

@@ -13034,7 +13034,7 @@
   "gui.reikocars.bikeparts.verdict.bars.snags": "The wires kept catching on the bends.",
   "gui.reikocars.bikeparts.verdict.bars.scrapes": "The wires got scraped on the way through.",
   "gui.reikocars.bikeparts.verdict.bars.unfinished": "They were never finished.",
-  "gui.reikocars.bikeparts.then": "Put it on any custom motorcycle, where the ordinary one would go.",
+  "gui.reikocars.bikeparts.then": "Goes on any custom motorcycle, where an ordinary one would.",
   "jei.reikocars.about.motorcycle_bench": "Draw a gas tank or handlebars of your own, right on the motorcycle they're for: drag the dots to shape them, and pick the metal, the cap, the grips and more. Then make them by hand. A tank is beaten out, welded and checked for leaks under water. Handlebars are bent, both sides the same, and wired. How well you do that decides how good they are.",
   "jei.reikocars.about.tank_handmade": "A gas tank of somebody's own design, from a Motorcycle Bench. It fits every custom motorcycle that takes a gas tank, and holds as much as its shape has room for.",
   "jei.reikocars.about.bars_handmade": "Handlebars of somebody's own design, from a Motorcycle Bench. They fit every custom motorcycle. High ones catch the wind, low ones duck under it, and wide ones turn more easily.",
@@ -13049,10 +13049,10 @@
   "advancements.reikocars.tank_you.description": "Beat and weld a gas tank of your own at a Motorcycle Bench",
   "advancements.reikocars.holds_water.title": "Holds Water",
   "advancements.reikocars.holds_water.description": "Weld a gas tank so well that not one bubble comes out of it the first time under water",
-  "advancements.reikocars.get_a_grip.title": "Get a Grip",
-  "advancements.reikocars.get_a_grip.description": "Bend and wire handlebars of your own at a Motorcycle Bench",
   "advancements.reikocars.reach_for_the_sky.title": "Reach for the Sky",
   "advancements.reikocars.reach_for_the_sky.description": "Make handlebars 20 inches high or more",
   "advancements.reikocars.out_of_your_head.title": "Straight Out of Your Head",
-  "advancements.reikocars.out_of_your_head.description": "Finish a motorcycle whose frame, gas tank and handlebars were all drawn and made by hand"
+  "advancements.reikocars.out_of_your_head.description": "Finish a motorcycle whose frame, gas tank and handlebars were all drawn and made by hand",
+  "advancements.reikocars.behind_bars.title": "Behind Bars",
+  "advancements.reikocars.behind_bars.description": "Bend and wire handlebars of your own at a Motorcycle Bench"
 }

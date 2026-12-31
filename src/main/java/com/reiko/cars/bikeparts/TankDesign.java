@@ -20,8 +20,8 @@ public record TankDesign(Form form, Cap cap, Top top, Sides sides, Metal metal, 
     /** The part that's a tank of somebody's own. */
     public static final String PART = "tank_handmade";
     /** What its {@link #code} starts with, and what one to share does. */
-    public static final String LETTER = "y";
-    public static final String MARK = "RKY1-";
+    public static final String LETTER = "m";
+    public static final String MARK = "RKM1-";
     private static final int BYTES = Form.STATIONS * 3 + 3;
     /** How many of the model's pixels, each way, there are to a bucket. */
     private static final float BUCKET = 70.0F;

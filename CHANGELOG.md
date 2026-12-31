@@ -3,6 +3,25 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.94.0
+
+- **Draw your own motorcycle.** The Frame Table does motorcycles now: set **Kind** to Bike on its Body page, and pick one of eight styles to start from.
+  - **How it stands:** how far the fork leans, where the steering head is, how high, how far back and how long the seat is, how far out the back wheel. How big the wheels are, how much room there is for an engine, and
+    whether it has springs behind. The tubes come along, and every motorcycle part bends to fit.
+  - **The tubes:** a Loop, a Cradle, a Spine, a Trellis or a Twin Beam to start with, and from there they're yours to move, add and cut.
+  - **The test** says whether it'll hold, and how it'll steer, from twitchy to lazy. A raked-out fork is steady and slow to turn; a steep one's quick.
+  - Cut the tubes, weld every joint, and build it like any other.
+- **Gas tanks and handlebars of your own**, from a **Motorcycle Bench**. Drag the dots to shape them, right on the motorcycle they're for: one that's standing close by, or any other.
+  - **Tanks:** as long, wide, round and deep as you like, with dents for your knees, four caps, chrome or leather over the top, and in steel, aluminum, stainless or copper. It says how much gas they hold.
+  - **Handlebars:** low ones, wide ones, or up by your ears; four sorts of tube, four sorts of grips, and streamers on the ends if you want them.
+  - They do something, too. A big tank goes further and is heavier up high. High bars put you out in the wind, low ones tuck you in under it, and wide ones turn more easily.
+  - **Making them** is done by hand. Beat a tank into shape, weld its two halves, then dunk it in water and look for bubbles. Bend handlebars till both sides match, and push the wires through.
+  - Eight of each to start from, and codes to share them (`RKM1-...` and `RKZ1-...`).
+- **Riders lean and reach** for the handlebars on every custom motorcycle, and put their feet on the pegs.
+- **Six finished motorcycles** in the creative menu, drawn from the frame up: Long Goodbye, Street Sweeper, Board Walk, Pocket Rocket, Fat Chance and Mule. They're in the planner's Ideas too, and it has all the ready
+  tanks and handlebars to try on.
+- Five advancements (from Tank You Very Much to Straight Out of Your Head) and an entry in the Car Manual.
+
 ## 1.93.0
 
 - **The Build Planner.** Try any part on any car before you make it. Press **Planner** at the Parts Bench, or type `/planner`: there's no block to craft.

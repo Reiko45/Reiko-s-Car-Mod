@@ -5,10 +5,10 @@
       "id": "reikocars:bars_handmade"
     },
     "title": {
-      "translate": "advancements.reikocars.get_a_grip.title"
+      "translate": "advancements.reikocars.behind_bars.title"
     },
     "description": {
-      "translate": "advancements.reikocars.get_a_grip.description"
+      "translate": "advancements.reikocars.behind_bars.description"
     },
     "frame": "task",
     "show_toast": true,

@@ -49,7 +49,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Motorcycles of people's own: ./gradlew runClient -Pshowcase=ownbikes (or ownbikes:screens, ordinary, mixes, bare, bench, parts, make, drawn, ride, looks, weld, hero). */
+/** Motorcycles of people's own: ./gradlew runClient -Pshowcase=ownbikes (or ownbikes:screens, ordinary, mixes, bare, bench, parts, make, drawn, ride, looks, weld, hero, guide). */
 final class BikeShowcase {
     private static final BlockPos TABLE = new BlockPos(0, -60, 0);
     private static final List<CustomCar> BIKES = new ArrayList<>();
@@ -86,6 +86,7 @@ final class BikeShowcase {
                 case "looks" -> looks(t);
                 case "weld" -> weld(t);
                 case "hero" -> hero(t);
+                case "guide" -> guide(t);
                 default -> mixes(t, false);
             };
         }
@@ -471,6 +472,7 @@ final class BikeShowcase {
     private static int hero(int t) {
         for (String id : List.of("street_sweeper", "long_goodbye")) {
             Examples.Wild one = Examples.drawn(id);
+            boolean raked = id.startsWith("long");
             at(t, mc -> {
                 mc.options.hideGui = true;
                 mc.options.fov().set(50);
@@ -479,11 +481,11 @@ final class BikeShowcase {
                     player.serverLevel().setDayTime(5000);
                     player.serverLevel().removeBlock(BENCH, false);
                     player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                    put(player.serverLevel(), one.type(), Build.EMPTY.withWork(one.build().work()), one.color(), -1.25, 0.0, 90.0F);
-                    put(player.serverLevel(), one.type(), one.build(), one.color(), 1.15, 0.0, 90.0F);
+                    put(player.serverLevel(), one.type(), Build.EMPTY.withWork(one.build().work()), one.color(), raked ? -1.95 : -1.25, 0.0, 90.0F);
+                    put(player.serverLevel(), one.type(), one.build(), one.color(), raked ? 1.5 : 1.15, 0.0, 90.0F);
                 });
             });
-            at(t + 2, mc -> aim(mc, 0.0, -59.45, 0.0, 0.5, 1.1, -3.7));
+            at(t + 2, mc -> aim(mc, 0.0, -59.45, 0.0, 0.5, 1.1, raked ? -4.4 : -3.7));
             at(t + 22, mc -> shot(mc, "ownbikes_40_" + id));
             t += 24;
         }
@@ -503,5 +505,17 @@ final class BikeShowcase {
             server(mc, player -> player.serverLevel().setDayTime(5000));
         });
         return t + 26;
+    }
+
+    /** Their entry in the Car Manual. */
+    private static int guide(int t) {
+        for (int page = 0; page < 14; page += 2) {
+            int from = page;
+            at(t, mc -> vazkii.patchouli.api.PatchouliAPI.get().openBookEntry(com.reiko.cars.ReikoCars.id("car_manual"), com.reiko.cars.ReikoCars.id("custom/own_bikes"), from));
+            at(t + 8, mc -> shot(mc, "ownbikes_50_guide_" + from));
+            t += 10;
+        }
+        at(t, mc -> mc.setScreen(null));
+        return t + 2;
     }
 }

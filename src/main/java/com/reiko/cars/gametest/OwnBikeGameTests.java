@@ -359,7 +359,7 @@ public final class OwnBikeGameTests {
             }
         }
         check(helper, sound > 20 && sound < 140 && Arrays.stream(why).filter(each -> each > 0).count() >= 2, sound + " were sound, and the rest wrong like this: " + Arrays.toString(why));
-        for (String junk : List.of("", "y", "z", "yAAAA", "zAAAA", "y" + "_".repeat(24), "RKY1-", "RKZ1-abc", "RKY1-" + BarsDesign.plain().share().substring(5))) {
+        for (String junk : List.of("", "m", "z", "mAAAA", "zAAAA", "m" + "_".repeat(24), "RKM1-", "RKZ1-abc", "RKM1-" + BarsDesign.plain().share().substring(5))) {
             check(helper, TankDesign.of(junk) == null && BarsDesign.of(junk) == null && BikePartDesign.shared(junk) == null, junk + " isn't either");
         }
         helper.succeed();
@@ -451,7 +451,7 @@ public final class OwnBikeGameTests {
                 check(helper, design.equals(bike.build().part(slot).design()) && bike.stats().canRun(), "it's on, and it runs: " + bike.stats().problems);
                 bike.discard();
             }
-            check(helper, earned(player, "tank_you") && earned(player, "get_a_grip"), "both count");
+            check(helper, earned(player, "tank_you") && earned(player, "behind_bars"), "both count");
             check(helper, !earned(player, "reach_for_the_sky"), "those weren't that high");
             BarsDesign.Bend bend = BarsDesign.Preset.APE.design.bend().withLift(8);
             for (BarsDesign.Spot spot : List.of(BarsDesign.Spot.OUTER, BarsDesign.Spot.GRIP)) {

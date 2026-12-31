@@ -138,8 +138,8 @@ ADVANCEMENTS = [
     # Motorcycles of people's own.
     ('tank_you', 'on_two_wheels', 'reikocars:motorcycle_bench', 'Tank You Very Much', 'Beat and weld a gas tank of your own at a Motorcycle Bench', 'own_tank', 0, 'task', 0),
     ('holds_water', 'tank_you', 'minecraft:water_bucket', 'Holds Water', 'Weld a gas tank so well that not one bubble comes out of it the first time under water', 'holds_water', 0, 'goal', 25),
-    ('get_a_grip', 'on_two_wheels', 'reikocars:bars_handmade', 'Get a Grip', 'Bend and wire handlebars of your own at a Motorcycle Bench', 'own_bars', 0, 'task', 0),
-    ('reach_for_the_sky', 'get_a_grip', 'minecraft:feather', 'Reach for the Sky', 'Make handlebars 20 inches high or more', 'reach_for_the_sky', 0, 'task', 0),
+    ('behind_bars', 'on_two_wheels', 'reikocars:bars_handmade', 'Behind Bars', 'Bend and wire handlebars of your own at a Motorcycle Bench', 'own_bars', 0, 'task', 0),
+    ('reach_for_the_sky', 'behind_bars', 'minecraft:feather', 'Reach for the Sky', 'Make handlebars 20 inches high or more', 'reach_for_the_sky', 0, 'task', 0),
     ('out_of_your_head', 'on_two_wheels', 'reikocars:tank_handmade', 'Straight Out of Your Head', 'Finish a motorcycle whose frame, gas tank and handlebars were all drawn and made by hand', 'own_motorcycle', 0, 'challenge', 100),
     ('hot_metal', 'some_assembly', 'reikocars:wheel_foundry', 'Hot Metal', 'Cast a rim of your own at a Wheel Foundry', 'cast_rim', 0, 'task', 0),
     ('new_tire_smell', 'some_assembly', 'reikocars:tire_press', 'New Tire Smell', 'Cure a tire of your own in a Tire Press', 'cured_tire', 0, 'task', 0),

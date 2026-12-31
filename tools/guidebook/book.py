@@ -759,7 +759,7 @@ entry('custom', 'parts_bench', 'The Parts Bench', 'reikocars:parts_bench', [
 
 entry('custom', 'own_frame', 'A Frame of Your Own', 'reikocars:frame_table', [
     text(f'Every frame at the Parts Bench is somebody else\'s idea. At a {I("frame_table")} you draw $(l)your own$(): where the tubes run, how long, wide, low and tall '
-         'the car is, and whose nose, doors and tail it has. The body\'s panels are made to fit, whatever you come up with.$(br2)Then you cut the tubes and weld it together, joint by joint.'),
+         'the car is, and whose nose, doors and tail it has. The body\'s panels are made to fit, whatever you come up with.$(br2)Then you cut the tubes and weld it together, joint by joint. It does ' + L('custom/own_bikes', 'motorcycles') + ' too.'),
     craft('frame_table'),
     craft('steel_tube', 'chromoly_tube'),
     image('own_frame_draw', 'White squares are joints. The body\'s there to go by.'),
@@ -2177,7 +2177,7 @@ entry('custom', 'frames', 'Frames', 'reikocars:sport_frame', [
 entry('custom', 'bikes', 'Custom Motorcycles', 'reikocars:chopper_frame', [
     text('A $(l)custom motorcycle$() goes together by hand, as a ' + L('custom/building', 'custom car') + ' does: put down a bare frame, hold a '
          f'part up to it, click {USE} where the ghost\'s green, and do its bolts up.$(br2)There are $(l)8 frames$() and 177 parts, behind '
-         f'$(l)Motorcycles$() at the top of the {I("parts_bench")}. Car parts don\'t go on bikes, but every bike part goes on $(l)every$() bike.'),
+         f'$(l)Motorcycles$() at the top of the {I("parts_bench")}. Car parts don\'t go on bikes, but every bike part goes on $(l)every$() bike. You can also ' + L('custom/own_bikes', 'draw your own') + '.'),
     image('bike_stages', 'From a bare frame to a chopper.'),
     text('$(l)At the front:$() the $(l)triple clamps$() go on first. They hold the $(l)fork$(), the $(l)handlebars$(), the gauges and the headlight. '
          'The fork holds the front brake, wheel and fender.$(br2)$(l)At the back:$() the $(l)swingarm$() holds the brake and the wheel. Choppers, '
@@ -2223,10 +2223,36 @@ BIKE_TEXT = {
 
 entry('custom', 'bike_frames', 'Motorcycle Frames', 'reikocars:superbike_frame', [
     text('The frame sets how long and how tall a motorcycle is, how far its fork\'s $(l)raked$() out, how big an engine goes in, and how many can ride.'
-         '$(br2)The parts bend to fit it: the same pipes run long on a chopper and short on a mini bike.'),
+         '$(br2)The parts bend to fit it: the same pipes run long on a chopper and short on a mini bike.$(br2)None of these quite right? ' + L('custom/own_bikes', 'Draw your own') + '.'),
 ] + [
     entity(frame, scaled(*DIMS[frame])[0] * 1.35, f'$(l){len(FRAMES[frame]["seats"])}$() seat{"s" * (len(FRAMES[frame]["seats"]) > 1)} · engine bay '
            f'$(l)size {FRAMES[frame]["bay"]}$()$(br){about}', scaled(*DIMS[frame])[1]) for frame, about in BIKE_TEXT.items()
+], sort=13)
+
+entry('custom', 'own_bikes', 'Bikes of Your Own', 'reikocars:motorcycle_bench', [
+    text(f'Eight frames not enough? Draw $(l)your own$(): how far the fork leans, how long and low it is, and where every tube goes. Then make a $(l)gas tank$() and $(l)handlebars$() to go on it.$(br2)Frames are drawn at a {I("frame_table")}, '
+         f'as in ' + L('custom/own_frame', 'A Frame of Your Own') + f'. Tanks and handlebars come off a {I("motorcycle_bench")}.'),
+    craft('motorcycle_bench'),
+    image('own_bike_draw', 'A bobber, before it\'s a bobber.'),
+    text('$(l)The frame:$() on the table\'s $(l)Body$() page, set $(l)Kind$() to Bike and pick one of eight styles. Engine room, wheels, and whether it has springs behind are there too.$(br2)$(l)Sizes$() has the rest: the fork\'s lean, where the '
+         'steering head is, how high and how long the seat is, and how far out the back wheel. The tubes come along, and every part bends to fit.'),
+    text('$(l)Start$() with one of five sorts:$(li)$(l)Loop$() and $(l)Cradle$(): one tube down the front, or two$(li)$(l)Spine$(): one fat tube the engine hangs from$(li)$(l)Trellis$(): thin tubes in triangles$(li)$(l)Twin Beam$(): two beams round the '
+         'engine$(br2)$(l)Test$() also says how it\'ll $(l)steer$(). Lean the fork back and it\'s steady, but slow to turn. Stand it up and it\'s quick, and a bit twitchy.'),
+    text('Cut the tubes, put the frame down and weld every joint, as with a car\'s: see ' + L('custom/welding', 'Cutting and Welding') + '. Then build it like any ' + L('custom/bikes', 'custom motorcycle') + '.'),
+    image('own_bike_weld', 'Fourteen to go.'),
+    text(f'$(l)The tank and the handlebars:$() use the {I("motorcycle_bench")}, and pick a tab. If one of your motorcycles is close by, it shows on that; or pick any other. $(l)Drag the dots$() to shape them. Eight of each are there to start from.'
+         '$(br2)The bench says what they come to: how much gas a tank holds, and how somebody sits with bars that high.'),
+    image('own_tank', 'Drag it till you like it.'),
+    text('$(l)A big tank$() goes further, but it\'s heavy up high. $(l)Dents for your knees$() help in corners, and leave less room for gas.$(br2)$(l)High handlebars$() put you out in the wind, and $(l)low ones$() tuck you in under it. Wide ones turn more easily. '
+         'Whoever\'s riding $(l)reaches$() for them, wherever you put them.'),
+    text(f'$(l)Making a tank:$()$(li)$(l)Beat$() the sheet down to the green line. Hold {ATTACK} to swing, and don\'t go too deep$(li)$(l)Weld$() the two halves. Go slowly along the seam till it\'s green all the way$(li)$(l)Dunk$() it in water, and hold the torch on any '
+         'bubbles$(br2)If there aren\'t any, somebody\'s good at this.'),
+    image('own_tank_making', 'Slow and steady.'),
+    text(f'$(l)Making handlebars:$()$(li)$(l)Bend$() them: hold {ATTACK} and let go a little past the green line, as they $(l)spring back$(). The right side has to match the left$(li)$(l)Wire$() them: hold to push the wires in, and steer them round the bends$(br2)'
+         'A steady hand makes better ones, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' lets you.'),
+    text('Tanks and handlebars fit any custom motorcycle, yours or not. Painted ones take dyes, stripes, ' + L('custom/wraps', 'wraps') + ' and badges, and either can be ' + L('custom/plating', 'plated') + '.$(br2)$(l)Copy$() and $(l)Paste$() share designs, as they do at '
+         'the Frame Table.'),
+    image('own_bikes', 'Somebody\'s, all of them.'),
 ], sort=13)
 
 entry('custom', 'toys', 'Off-Road Toys', 'reikocars:quad_frame', [

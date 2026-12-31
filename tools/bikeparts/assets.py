@@ -252,7 +252,7 @@ WORDS = [
         ("verdict.bars.snags", "The wires kept catching on the bends."),
         ("verdict.bars.scrapes", "The wires got scraped on the way through."),
         ("verdict.bars.unfinished", "They were never finished."),
-        ("then", "Put it on any custom motorcycle, where the ordinary one would go."),
+        ("then", "Goes on any custom motorcycle, where an ordinary one would."),
     ]),
     # ---- the finished ones, among the planner's ideas ----
     *called("plan.reikocars.idea.", [

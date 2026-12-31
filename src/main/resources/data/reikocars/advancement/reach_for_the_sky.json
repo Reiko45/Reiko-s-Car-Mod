@@ -1,5 +1,5 @@
 {
-  "parent": "reikocars:get_a_grip",
+  "parent": "reikocars:behind_bars",
   "display": {
     "icon": {
       "id": "minecraft:feather"

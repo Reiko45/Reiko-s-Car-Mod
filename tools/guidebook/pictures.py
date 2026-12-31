@@ -318,6 +318,11 @@ CROPS = {
     'shop_drawers': ('servicetruck_06_drawers', 205, 20, 610, 470),
     'shop_night': ('servicetruck_07_field_mechanic', 180, 90, 660, 480),
     'shop_engine': ('servicetruck_05_h_out', 220, 0, 700, 400),
+    'own_bike_draw': ('ownbikes_00_1', 70, 45, 570, 386),  # -Pshowcase=ownbikes:screens,weld,parts,make,hero -PwindowSize=854x480
+    'own_bike_weld': ('ownbikes_31_welding', 170, 90, 700, 420),
+    'own_tank': ('ownbikes_11_02', 45, 20, 480, 345),
+    'own_tank_making': ('ownbikes_13_tank_2seam', 45, 20, 600, 400),
+    'own_bikes': ('ownbikes_41_all', 5, 90, 425, 350, 425, 90, 845, 350),
     'advancement_toast': ('395_advancement_toast', 374, 0, 854, 400),
     'advancements': ('396_advancements', 180, 100, 520, 370),
 }
