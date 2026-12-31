@@ -3,6 +3,19 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.108.0
+
+- **Draw your own big rigs and buses.** The Frame Table does them too: set **Kind** to Big Rig or Bus, and pick a nose, a cabin and a tail off any of the five there are. A long nose on a day cab, or a bus's cabin on a truck for a crew of four? Go ahead.
+  - **A Lines page.** Drag the dots on the drawing, and the hood, the roof and the sides bend to them, round or with sharp corners. Lay the windshield back, drop the nose, or run the roof up to the top of a trailer.
+  - **Every part bends to fit:** hoods, doors, windows, roofs, sleepers, fenders, stacks and tanks.
+  - **Rows of seats.** A bus gets longer or shorter by the row, each with its own windows. A longer back on a rig leaves room for a sleeper.
+  - **The same five ways to lay the tubes**, in thicker steel. The test puts a trailer's weight on the fifth wheel, or a bus full of people on the floor, and says what the wind makes of it. One it slips round goes faster.
+  - Cut the tubes, weld every joint, and build it up. Rigs pull any semi-trailer there is, buses run routes, and blueprints and codes (`RKF1-...`) work as they do for cars.
+- **Six finished ones** in the creative menu and the planner's Ideas: Mile Eater, Streamliner, Recess, Night Owl, Moving Day and Low Profile.
+- Five advancements (from Thinking Big to Cheating the Wind) and an entry in the Car Manual.
+- Fixed: a custom big rig bumped into the front of a semi-trailer instead of backing in under it.
+- Fixed: hitching a semi-trailer to a custom big rig never counted for **Eighteen Wheels**.
+
 ## 1.107.0
 
 - **Draw your own trailer.** The Frame Table does trailers now: set **Kind** to Trailer, and draw its **edge** from above and its **floor** and **roof** from the side, as straight or as round as you like.

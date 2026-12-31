@@ -785,7 +785,7 @@ entry('custom', 'parts_bench', 'The Parts Bench', 'reikocars:parts_bench', [
 
 entry('custom', 'own_frame', 'A Frame of Your Own', 'reikocars:frame_table', [
     text(f'Every frame at the Parts Bench is somebody else\'s idea. At a {I("frame_table")} you draw $(l)your own$(): where the tubes run, how long, wide, low and tall '
-         'the car is, and whose nose, doors and tail it has. The body\'s panels are made to fit, whatever you come up with.$(br2)Then you cut the tubes and weld it together, joint by joint. It does ' + L('custom/own_bikes', 'motorcycles') + ' and ' + L('custom/own_trailers', 'trailers') + ' too.'),
+         'the car is, and whose nose, doors and tail it has. The body\'s panels are made to fit, whatever you come up with.$(br2)Then you cut the tubes and weld it together, joint by joint. It does ' + L('custom/own_bikes', 'motorcycles') + ', ' + L('custom/own_rigs', 'big rigs and buses') + ' and ' + L('custom/own_trailers', 'trailers') + ' too.'),
     craft('frame_table'),
     craft('steel_tube', 'chromoly_tube'),
     image('own_frame_draw', 'White squares are joints. The body\'s there to go by.'),
@@ -806,6 +806,22 @@ entry('custom', 'own_frame', 'A Frame of Your Own', 'reikocars:frame_table', [
     text(f'$(l)Changed your mind?$() Use the bare frame on the table, and it comes apart into tubes again: all of them if it\'s only tacked, three in four once it\'s welded.$(br2)$(l)Copy$() gives you a code for the design, and $(l)Paste$() '
          'draws up a friend\'s. A ' + L('custom/blueprints', 'Blueprint') + ' of the car has its frame in it too.'),
     image('own_frame_cars', 'Tall Order, and what\'s under it.'),
+], sort=1, priority=False)
+
+entry('custom', 'own_rigs', 'Big Rigs of Your Own', 'reikocars:coach_frame', [
+    text(f'A {I("frame_table")} does $(l)big rigs$() and $(l)buses$() too. Click the arrow by $(l)Kind$() till it says so.$(br2)Pick a nose, a cab and a back end. A long nose on a day cab? A bus\'s cabin on a truck, for a crew of four? Go ahead. Everything at the '
+         'Parts Bench bends to fit.'),
+    image('own_rig_draw', 'Every dot bends a line.'),
+    text('$(l)Lines$() is a page that only these have. The dots on the drawing are the lines of the body: the hood, the roof and the sides. $(l)Drag one$(), and the body bends to it. There are sliders for them, too.$(br2)Lay the windshield back, drop the nose, or run the roof up '
+         'to the top of a trailer. $(l)Corners$() makes the bends sharp ones.'),
+    text('$(l)Sizes$() has the 13 sliders cars have. On a bus, $(l)Rows$() puts in more rows of seats, or takes some out, each with its own window. On a rig, a long $(l)Back$() leaves room for a sleeper behind the cab.'),
+    image('own_rig_lines', 'Streamliner, from above.'),
+    text('$(l)Test$() has more to say about these. The tubes are thicker, and there\'s a trailer\'s weight on the fifth wheel, or a bus full of people.$(li)$(l)In the wind$(): how well it slips through the air. The slipperier it is, the faster it goes$(br2)The five sorts of '
+         'frame at $(l)Start$() are laid out for whatever you\'ve drawn. A $(l)Ladder$() is what most trucks have. A $(l)Full Cage$() suits a bus.'),
+    image('own_rig_test', 'Twisted. Red tubes are about to bend.'),
+    text('Then it\'s like ' + L('custom/own_frame', 'any frame of your own') + ': cut the tubes, weld every joint, and build it up.$(br2)A rig takes a fifth wheel and pulls any semi-trailer there is. A bus runs routes, whoever\'s nose it has. With a truck\'s back end, a bus\'s cabin is just a big '
+         'cab, and nobody waits for it at the stop.'),
+    image('own_rigs', 'Six that somebody\'s drawn already.'),
 ], sort=1, priority=False)
 
 entry('custom', 'machine_shop', 'The Machine Shop', 'reikocars:lathe', [
@@ -2696,7 +2712,7 @@ entry('custom', 'tow_gear', 'Tow Gear and Lights', 'reikocars:tow_hook', [
 
 entry('custom', 'rigs', 'Big Rigs', 'reikocars:long_nose_frame', [
     text('Three frames are for hauling: the $(l)Day Cab$(), the $(l)Long-Nose$() and the $(l)Cabover$(), which sits right on its engine. They go together '
-         'like any ' + L('custom/building', 'custom car') + ', with parts of any sort, and take the biggest engines there are.'),
+         'like any ' + L('custom/building', 'custom car') + ', with parts of any sort, and take the biggest engines there are.$(br2)Or ' + L('custom/own_rigs', 'draw your own') + '.'),
     image('rigs_three', 'A cabover, a long-nose and a day cab.'),
     text('To pull a ' + L('trailers/semis', 'semi-trailer') + ', give it a $(l)Fifth-Wheel Hitch$(), from the ' + L('custom/tow_gear', 'Add-Ons') + ' tab. It stands '
          'on a $(l)Bare Rig Deck$() or a flatbed. Back up under the trailer and press ' + K('hitch') + '.$(br2)Long-haul springs, a 13-speed and a big '

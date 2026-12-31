@@ -1489,12 +1489,14 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
     private void drawPicker(GuiGraphics graphics, Row row, int y, boolean hovered, int mouseX) {
         int from = pageX() + valueX();
         int to = pageX() + wide();
-        graphics.drawString(font, fit(row.label, valueX() - 3), pageX(), y + 2, LABEL_COLOR, false);
-        graphics.fill(from, y, to, y + ROW - 1, 0xFF555555);
-        graphics.fill(from + 1, y + 1, to - 1, y + ROW - 2, hovered ? 0xFFE4E8EE : 0xFFB4B9C0);
+        int high = rowHigh();
+        int text = y + (high > 11 ? 2 : 1);
+        graphics.drawString(font, fit(row.label, valueX() - 3), pageX(), text, LABEL_COLOR, false);
+        graphics.fill(from, y, to, y + high - 1, 0xFF555555);
+        graphics.fill(from + 1, y + 1, to - 1, y + high - 2, hovered ? 0xFFE4E8EE : 0xFFB4B9C0);
         boolean left = hovered && mouseX < from + 10;
-        graphics.drawString(font, "<", from + 3, y + 2, left ? 0xFF000000 : DIM, false);
-        graphics.drawString(font, ">", to - 7, y + 2, hovered && !left ? 0xFF000000 : DIM, false);
+        graphics.drawString(font, "<", from + 3, text, left ? 0xFF000000 : DIM, false);
+        graphics.drawString(font, ">", to - 7, text, hovered && !left ? 0xFF000000 : DIM, false);
         Component value = fit(row.value.get(), to - from - 20 - (row.chip == null ? 0 : 9));
         int x = from + (to - from - font.width(value)) / 2 + 1;
         if (row.chip != null) {
@@ -1502,7 +1504,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
             graphics.fill(x - 5, y + 3, x, y + ROW - 4, 0xFF000000 | row.chip.getAsInt());
             x += 4;
         }
-        graphics.drawString(font, value, x, y + 2, 0xFF202020, false);
+        graphics.drawString(font, value, x, text, 0xFF202020, false);
     }
 
     private void drawSlider(GuiGraphics graphics, Row row, int y, boolean hovered) {

@@ -1423,7 +1423,7 @@ Seven are finished in the creative menu, pinstripes and all: a Highboy, a Deuce 
 Five frames are a lot longer than the others, with bays that take the biggest engines there are: the **Day Cab**, **Long-Nose** and
 **Cabover** rigs, and the **School Bus** and the **Coach**. They go together like any custom car, and take the same doors, hoods, wheels and
 seats. Their own parts are on the bench's usual tabs, and most of them (stacks, visors, grilles, marker lights, highway tires) fit the
-smaller frames as well.
+smaller frames as well. You can also [draw your own](#big-rigs-and-buses-of-your-own).
 
 **Big rigs**
 
@@ -1751,7 +1751,7 @@ data pack can add other mods' crops. What the plow turns up is the loot table `r
 
 ### Frames of your own
 
-The Parts Bench has 22 frames for cars. At a **Frame Table** you draw your own. (It does [motorcycles](#motorcycles-of-your-own) and [trailers](#trailers-of-your-own) too: set **Kind** to Bike or Trailer on the Body page.)
+The Parts Bench has 22 frames for cars. At a **Frame Table** you draw your own. (It does [motorcycles](#motorcycles-of-your-own), [big rigs and buses](#big-rigs-and-buses-of-your-own) and [trailers](#trailers-of-your-own) too: set **Kind** on the Body page.)
 
 1. Craft **Steel Tube**, **Chromoly Tube** or **Alloy Tube**, and right-click the table.
 2. **Body:** pick a nose, a cabin and a tail, each off any of a dozen cars, and which end the engine goes. **Sizes** has 13 sliders for how long, wide, low and tall each bit of it is. The panels
@@ -1835,6 +1835,27 @@ others. **Drag the dots** to shape it, drag the motorcycle to turn it, scroll to
 - **Copy** gives a code to share (`RKM1-...` for a tank, `RKZ1-...` for handlebars). The [Build Planner](#the-build-planner) has all sixteen ready ones to try on.
 
 **Six finished motorcycles** in the creative menu are drawn from the frame up: Long Goodbye, Street Sweeper, Board Walk, Pocket Rocket, Fat Chance and Mule.
+
+### Big rigs and buses of your own
+
+Set **Kind** to Big Rig or Bus on the [Frame Table](#frames-of-your-own)'s **Body** page, or use a big one's blueprint or bare drawn frame on the table. Tubes, tools, tests and codes work as they do for a car. What's different:
+
+- **Body:** a nose, a cabin and a tail, each off any of the five heavy frames: the Day Cab, the Long Nose, the Cabover, the School Bus and the Coach. Mix them. A bus's cabin with a truck's back end is a crew cab, and a truck's cab
+  with a bus's back end has its passengers behind the driver. The two that are flat in front (the Cabover and the Coach) keep to flat noses.
+- **Lines:** a page of its own. The white dots on the drawing are the lines of the body, and it bends to wherever you drag them. **Corners** makes the bends round or sharp.
+
+| From | The dots |
+| --- | --- |
+| The side | The hood at the grille and halfway, and the roof from the windshield to the back. Drag the front one sideways to lean the windshield, and on a bus the last one to lean the back |
+| The top | The sides at the grille, the doors, halfway and the end |
+
+- **Sizes** has the 13 sliders cars have. On a bus, **Rows of seats** puts rows in or takes them out, each with its own window on both sides. On a rig, the space behind the cabin is what a sleeper needs.
+- **The test** knows what these are for. Their tubes are half as thick again as a car's. A rig has a trailer's weight on its fifth wheel, and a bus has somebody in every seat. **In the wind** says how well the lines let the air by: up to a fifth
+  less drag for a low nose, a windshield that's laid back and a tail that's drawn in, or a roof that climbs as high as a trailer.
+- **On the road:** with a fifth wheel, a rig pulls any semi-trailer, whoever's cabin it has. A bus opens its doors at [bus stops](#bus-stops), whoever's nose it has. One with a truck's back end is a truck: it takes no fares and nobody waits for it.
+
+**Six finished ones** are in the creative menu and the planner's Ideas: Mile Eater, a long nose with a roof that sweeps up over its sleeper; Streamliner, a coach drawn like a drop of water; Recess, a school bus with four rows less, on tall wheels;
+Night Owl, a cabover as high as its trailer; Moving Day, a truck with seats for the whole crew; and Low Profile, a day cab that's been squashed.
 
 ### Trailers of your own
 
@@ -5479,6 +5500,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=speakerbox # the Speaker Bench and its screens, boxes built by hand, all ten to start from, the four cars that have one showing off by day and at night, and one in the back of six cars (or speakerbox:bench,screens,clicks,make,sealed,slot,clear,slowly,wall,cars,night,trunks)
 ./gradlew runClient -Pshowcase=bodykit    # the Body Kit Bench and its screens, cutting one out and riveting it, all thirty to start from, on a wagon, a sports car and a hauler, and three cars that have them (or bodykit:bench,screen,make,wall,slots,cars,hero)
 ./gradlew runClient -Pshowcase=ownbikes   # motorcycles of your own: the Frame Table's and the Motorcycle Bench's screens, welding a frame, making a tank and handlebars, the finished ones standing and being ridden (or ownbikes:screens,ordinary,mixes,bare,bench,parts,make,drawn,ride,looks,weld,hero,guide)
+./gradlew runClient -Pshowcase=ownrigs      # big rigs and buses of your own: ownrigs:screens (the Frame Table), weld, hero, tow, stop, guide, lineup, bare, templates, or any one's id (and + for its bare frame)
 ./gradlew runClient -Pshowcase=owntrailers  # trailers of your own: the Frame Table's screen, welding a frame, the finished ones standing, towed and loaded, one on a blueprint (or owntrailers:screens,table,weld,hero,lineup,bare,templates,towed,loaded,paper,guide)
 ./gradlew runClient -Pshowcase=glass      # lights of your own on eight cars, by day and at night (or glass:wall, windows, hero, benches, lampbench, glassbench, hands, open)
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)

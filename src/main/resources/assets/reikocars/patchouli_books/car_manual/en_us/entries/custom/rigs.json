@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Three frames are for hauling: the $(l)Day Cab$(), the $(l)Long-Nose$() and the $(l)Cabover$(), which sits right on its engine. They go together like any $(l:custom/building)custom car$(/l), with parts of any sort, and take the biggest engines there are."
+      "text": "Three frames are for hauling: the $(l)Day Cab$(), the $(l)Long-Nose$() and the $(l)Cabover$(), which sits right on its engine. They go together like any $(l:custom/building)custom car$(/l), with parts of any sort, and take the biggest engines there are.$(br2)Or $(l:custom/own_rigs)draw your own$(/l)."
     },
     {
       "type": "patchouli:image",

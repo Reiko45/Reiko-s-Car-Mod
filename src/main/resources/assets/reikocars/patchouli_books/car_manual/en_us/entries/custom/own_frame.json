@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Every frame at the Parts Bench is somebody else's idea. At a $(item)Frame Table$() you draw $(l)your own$(): where the tubes run, how long, wide, low and tall the car is, and whose nose, doors and tail it has. The body's panels are made to fit, whatever you come up with.$(br2)Then you cut the tubes and weld it together, joint by joint. It does $(l:custom/own_bikes)motorcycles$(/l) and $(l:custom/own_trailers)trailers$(/l) too."
+      "text": "Every frame at the Parts Bench is somebody else's idea. At a $(item)Frame Table$() you draw $(l)your own$(): where the tubes run, how long, wide, low and tall the car is, and whose nose, doors and tail it has. The body's panels are made to fit, whatever you come up with.$(br2)Then you cut the tubes and weld it together, joint by joint. It does $(l:custom/own_bikes)motorcycles$(/l), $(l:custom/own_rigs)big rigs and buses$(/l) and $(l:custom/own_trailers)trailers$(/l) too."
     },
     {
       "type": "patchouli:crafting",

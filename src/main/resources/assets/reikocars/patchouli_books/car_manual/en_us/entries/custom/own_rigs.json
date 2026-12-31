@@ -1,0 +1,60 @@
+{
+  "name": "Big Rigs of Your Own",
+  "icon": "reikocars:coach_frame",
+  "category": "reikocars:custom",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)Frame Table$() does $(l)big rigs$() and $(l)buses$() too. Click the arrow by $(l)Kind$() till it says so.$(br2)Pick a nose, a cab and a back end. A long nose on a day cab? A bus's cabin on a truck, for a crew of four? Go ahead. Everything at the Parts Bench bends to fit."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_rig_draw.png"
+      ],
+      "border": true,
+      "text": "Every dot bends a line."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Lines$() is a page that only these have. The dots on the drawing are the lines of the body: the hood, the roof and the sides. $(l)Drag one$(), and the body bends to it. There are sliders for them, too.$(br2)Lay the windshield back, drop the nose, or run the roof up to the top of a trailer. $(l)Corners$() makes the bends sharp ones."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Sizes$() has the 13 sliders cars have. On a bus, $(l)Rows$() puts in more rows of seats, or takes some out, each with its own window. On a rig, a long $(l)Back$() leaves room for a sleeper behind the cab."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_rig_lines.png"
+      ],
+      "border": true,
+      "text": "Streamliner, from above."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Test$() has more to say about these. The tubes are thicker, and there's a trailer's weight on the fifth wheel, or a bus full of people.$(li)$(l)In the wind$(): how well it slips through the air. The slipperier it is, the faster it goes$(br2)The five sorts of frame at $(l)Start$() are laid out for whatever you've drawn. A $(l)Ladder$() is what most trucks have. A $(l)Full Cage$() suits a bus."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_rig_test.png"
+      ],
+      "border": true,
+      "text": "Twisted. Red tubes are about to bend."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Then it's like $(l:custom/own_frame)any frame of your own$(/l): cut the tubes, weld every joint, and build it up.$(br2)A rig takes a fifth wheel and pulls any semi-trailer there is. A bus runs routes, whoever's nose it has. With a truck's back end, a bus's cabin is just a big cab, and nobody waits for it at the stop."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_rigs.png"
+      ],
+      "border": true,
+      "text": "Six that somebody's drawn already."
+    }
+  ]
+}
