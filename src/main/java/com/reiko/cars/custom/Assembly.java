@@ -654,7 +654,9 @@ public final class Assembly {
         CustomPart intake = build.part(PartSlot.INTAKE);
         float top = at.y() + FrameKind.engine(engine).top() + com.reiko.cars.blower.Blowers.raises(build.part(PartSlot.BOOST))
                 + (intake == null ? 0.0F : intake.stat("high"));
-        return top - (frame.hoodAt(at.z()) - 0.4F + hood.stat("room"));
+        // (what's on a supercharger built by hand is wider than a scoop is, so it can't use all the room in there)
+        float room = build.has(PartSlot.BOOST) && build.part(PartSlot.BOOST).isBlowerCase() ? hood.stat("room") * 0.6F : hood.stat("room");
+        return top - (frame.hoodAt(at.z()) - 0.4F + room);
     }
 
     /** Why what's in {@code slot} can't come off, or null if it can. */

@@ -141,7 +141,7 @@ public final class PartText {
         if (part.stat("holds") > 0) {
             line(out, part.isCase() ? "case_holds" : "holds_hp", Math.round(part.stat("holds") * good));
         }
-        if (part.stat("bites") > 0) {
+        if (part.stat("bites") > 0 && part.group() == PartKind.Group.GEARS) { // (a pulley has it too, for its belt)
             line(out, "clutch_holds", Math.round(part.stat("bites") * good));
         }
         if (part.stat("clamps") > 1) {

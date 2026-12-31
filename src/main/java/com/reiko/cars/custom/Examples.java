@@ -499,13 +499,13 @@ public final class Examples {
                 engine("block_long_v8", Grade.SPORT, 0xB29848, "crank_forged rods_forged pistons_diesel_forged gasket_copper"),
                 Turbos.sized(geared("turbocore_heavy", Grade.SPORT, "turbobearings_journal turbinewheel_nickel compwheel_billet turbinehousing_open compcover_plain wastegate_external"), 96, 99,
                         Sizes.Balanced.GOOD, 16), "chargepipe_steel", 4.0, "intercooler_truck", 3.0, "");
-        driven("right_now", CarType.COMPACT_FRAME, 0x2F8F83, "intake_cold_air pump_high_flow radiator_large exhaust_dual tips_chrome transmission_manual5 suspension_lowered steering_quick brake_sport "
-                        + "front_round grille_bars lights_round bumper_front_smooth hood_scoop fenders_flared door_plain windshield_tinted roof_hard rear_round taillights_round bumper_rear_smooth "
-                        + "skirts_plain mirror_door rim_five_spoke#E9E4D4 tire_highway seat_sport wheel_sport dash_digital shifter_short gauges_pillar trim=plaid/plain/2A2C31/2F8F83/E9E4D4",
+        driven("right_now", CarType.PICKUP_FRAME, 0x2F8F83, "intake_cold_air pump_high_flow radiator_large exhaust_dual tips_chrome transmission_manual5 suspension_lowered steering_quick brake_sport "
+                        + "front_retro grille_bars lights_round bumper_front_chrome hood_scoop fenders_pontoon door_two_tone windshield_visor roof_hard rear_bed taillights_round bumper_rear_chrome "
+                        + "skirts_boards mirror_chrome rim_five_spoke#E9E4D4 tire_highway seat_lowback wheel_sport dash_wood shifter_short gauges_pillar trim=plaid/plain/2A2C31/2F8F83/E9E4D4",
                 engine("block_i4", Grade.SPORT, 0x2F8F83, "crank_forged rods_forged pistons_forged gasket_copper heads_four_valve"),
                 Blowers.cut(geared("blowercase_compact", Grade.SPORT, "blowerbearings_angular blowerrotors_coated blowergears_helical blowernose_clutch blowerbase_cooled blowerbypass_vacuum"),
                         new RotorCut(6.0, RotorCut.Lobes.FOUR, 160, 5, RotorCut.Even.DEAD)), "crankpulley_steel", 6.0, "blowerpulley_steel", 4.6, "blowerbelt_wide");
-        driven("blowhard", CarType.CRUISER_FRAME, 0x5A0F1C, "intake_scoop pump_high_flow radiator_race battery_heavy ignition_race exhaust_side transmission_heavy diff_locking suspension_coilover "
+        driven("blowhard", CarType.CRUISER_FRAME, 0x5A0F1C, "intake_scoop pump_high_flow radiator_race ignition_race exhaust_side transmission_heavy diff_locking suspension_coilover "
                         + "brake_ceramic front_retro grille_bars lights_quad bumper_front_chrome hood_cutout fenders_flared door_two_tone windshield_tinted roof_hard rear_fastback taillights_tall "
                         + "bumper_rear_chrome skirts_sport spoiler_lip mirror_chrome rim_muscle tire_slick seat_leather cage_bar wheel_wood dash_wood shifter_pistol gauges_triple "
                         + "trim=leather/ribs/1D1F24/1D1F24/5A0F1C",
