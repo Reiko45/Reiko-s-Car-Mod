@@ -15301,7 +15301,7 @@
   "springs.reikocars.says.sags": "Under that, they'll sag in time",
   "springs.reikocars.says.bottoms": "They'll bang on every bump",
   "springs.reikocars.says.left": "%s mm left for bumps",
-  "springs.reikocars.says.sag": "%s sits %s%% of the way down",
+  "springs.reikocars.says.sag": "%s sits %s%% down",
   "springs.reikocars.says.front": "Front: %s",
   "springs.reikocars.says.back": "Back: %s",
   "springs.reikocars.verdict.good": "Just right",
@@ -15454,5 +15454,6 @@
   "advancements.reikocars.spring_cleaning.title": "Spring Cleaning",
   "advancements.reikocars.spring_cleaning.description": "Harden a pair of sagged springs until they're as good as new",
   "advancements.reikocars.goldilocks.title": "Goldilocks",
-  "advancements.reikocars.goldilocks.description": "Click a motorcycle round with a Shock Spanner until both ends are just right"
+  "advancements.reikocars.goldilocks.description": "Click a motorcycle round with a Shock Spanner until both ends are just right",
+  "springs.reikocars.unit.shim": "%s shim"
 }

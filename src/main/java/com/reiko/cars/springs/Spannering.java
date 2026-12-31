@@ -106,7 +106,11 @@ public final class Spannering {
         if (handling.bike != null) {
             return (front ? handling.bike.front : handling.bike.back).verdict();
         }
-        double damped = (front ? handling.front : handling.back).damped;
+        Handling.End end = front ? handling.front : handling.back;
+        double damped = end.damped;
+        if (Math.abs(end.skewed) > 0.45 && Math.abs(end.skewed) > Math.abs(Math.log(damped) / Math.log(2.0))) {
+            return end.skewed > 0.0 ? "packs" : "kicks";
+        }
         return damped > 1.3 ? "harsh" : damped < 0.75 ? "bounces" : "good";
     }
 }

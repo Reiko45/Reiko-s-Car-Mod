@@ -46,6 +46,8 @@ public final class Handling {
         public final double bar;
         /** How well its shocks suit its springs: 1 for just right, less for one that goes on bouncing, more for one that's harsh. */
         public final double damped;
+        /** How much harder they are to pull apart than to push together, for how they ought to be: 1 for twice as hard, below 0 the other way about. */
+        public final double skewed;
         /** Whether its springs and shocks were picked by hand. */
         public final boolean built;
         /** Its wheels, left and right. */
@@ -55,10 +57,11 @@ public final class Handling {
         public final double ideal;
         public final double grip;
 
-        private End(double spring, double bar, double damped, double lopsided, boolean built, double[] camber, double[] toe, double ideal) {
+        private End(double spring, double bar, double damped, double skewed, boolean built, double[] camber, double[] toe, double ideal) {
             this.spring = spring;
             this.bar = bar;
             this.damped = damped;
+            this.skewed = skewed;
             this.built = built;
             this.camber = camber;
             this.toe = toe;
@@ -69,7 +72,7 @@ public final class Handling {
                 double lost = off <= 1.0 ? off * off : 1.0 + 0.9 * (off - 1.0);
                 holds += Math.max(LEAST, 1.0 + RIGHT_CAMBER * (1.0 - lost) - 0.012 * toe[side] * toe[side]) / 2.0;
             }
-            grip = holds * (1.0 - (built ? mismatch(damped) + lopsided : 0.0));
+            grip = holds * (1.0 - (built ? mismatch(damped) + 0.03 * Math.min(1.5, Math.max(0.0, Math.abs(skewed) - 0.15)) : 0.0));
         }
 
         /** One end of a motorcycle: its wheel stands up as straight as the rest of it does. */
@@ -77,6 +80,7 @@ public final class Handling {
             this.spring = end.stiff;
             this.bar = 0.0;
             this.damped = end.damped();
+            this.skewed = Math.log(end.rebound / end.squash) / Math.log(2.0);
             this.built = end.built;
             this.camber = new double[2];
             this.toe = new double[2];
@@ -228,15 +232,15 @@ public final class Handling {
     private End end(Build build, boolean front, double spring, double bar, double heavy) {
         boolean built = isBuilt(build, front);
         double damped = 1.0;
-        double lopsided = 0.0;
+        double skewed = 0.0;
         if (built) {
             Fitted shocks = build.get(front ? PartSlot.FRONT_SHOCKS : PartSlot.REAR_SHOCKS);
-            lopsided = shocks == null ? 0.0 : lopsided(shocks);
+            skewed = shocks == null ? 0.0 : skewed(shocks);
             damped = shocks == null ? 0.2 : damping(shocks) / Math.sqrt(spring * heavy);
         }
         // (What's on tracks has no wheels there to line up.)
         Alignment align = Tracks.covers(build, front ? 0 : 2) ? Alignment.FACTORY : Alignment.of(build.get(suspension(front)));
-        return new End(spring, bar, damped, lopsided, built, new double[] {align.camber(true), align.camber(false)}, new double[] {align.toe(true), align.toe(false)}, -(0.9 + 0.32 * roll));
+        return new End(spring, bar, damped, skewed, built, new double[] {align.camber(true), align.camber(false)}, new double[] {align.toe(true), align.toe(false)}, -(0.9 + 0.32 * roll));
     }
 
     /**
@@ -247,9 +251,9 @@ public final class Handling {
         return shocks.part().stat("squash") <= 0.0F ? shocks.good("damps") * Math.max(0.1, 1.0 + 0.1 * shocks.setting()) : (Clicks.squash(shocks) + Clicks.rebound(shocks)) / 2.0;
     }
 
-    /** What {@code shocks} cost it that are much harder one way than the other, as a share of what it'd hold on with. */
-    private static double lopsided(Fitted shocks) {
-        return shocks.part().stat("squash") <= 0.0F ? 0.0 : 0.03 * Math.min(1.5, Math.max(0.0, Math.abs(Math.log(Clicks.rebound(shocks) / Clicks.squash(shocks)) / Math.log(2.0)) - 0.15));
+    /** How much harder {@code shocks} are one way than the other: see {@link End#skewed}. */
+    private static double skewed(Fitted shocks) {
+        return shocks.part().stat("squash") <= 0.0F ? 0.0 : Math.log(Clicks.rebound(shocks) / Clicks.squash(shocks)) / Math.log(2.0);
     }
 
     // ---- at the wheel ----

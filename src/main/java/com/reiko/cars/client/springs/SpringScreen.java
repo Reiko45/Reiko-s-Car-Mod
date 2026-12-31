@@ -58,13 +58,13 @@ public final class SpringScreen extends ShopScreenBase<SpringMenu> {
     private static final int VIEW_X = 8;
     private static final int VIEW_Y = TOP + 17;
     private static final int VIEW_WIDTH = 84;
-    private static final int VIEW_HEIGHT = 86;
+    private static final int VIEW_HEIGHT = 84;
     private static final int GRAPH_X = VIEW_X + VIEW_WIDTH + 4;
     private static final int LEFT_WIDTH = 200;
     private static final int UNDER_Y = VIEW_Y + VIEW_HEIGHT + 3;
-    private static final int NAME_Y = UNDER_Y + 16;
-    private static final int SAYS_Y = NAME_Y + 17;
-    private static final int COST_Y = BUTTONS_Y - 18;
+    private static final int NAME_Y = UNDER_Y + 15;
+    private static final int SAYS_Y = NAME_Y + 16;
+    private static final int COST_Y = BUTTONS_Y - 17;
     private static final int ROWS_X = 214;
     private static final int ROWS_WIDTH = WIDTH - 8 - ROWS_X;
     private static final int ROWS_Y = VIEW_Y - 1;
@@ -147,7 +147,7 @@ public final class SpringScreen extends ShopScreenBase<SpringMenu> {
     }
 
     private static SpringDesign last(What what) {
-        return LAST.computeIfAbsent(what, SpringDesign::plain);
+        return LAST.computeIfAbsent(what, each -> SpringPreset.all(each).getFirst().design);
     }
 
     static Component say(String key, Object... with) {

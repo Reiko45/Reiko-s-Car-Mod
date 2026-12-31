@@ -142,7 +142,7 @@ public enum Pick {
             case LENGTH -> unit("mm", tenths(SpringSums.length(value)));
             case BODY -> unit("mm", tenths(DamperSums.bore(value)));
             case OIL -> unit("oil", tenths(DamperSums.oil(value)));
-            case SQUASH, REBOUND -> unit("shims", Integer.toString(value + 1));
+            case SQUASH, REBOUND -> unit(value == 0 ? "shim" : "shims", Integer.toString(value + 1));
             case GAS -> value == 0 ? Component.translatable("springs.reikocars.gas.0") : unit("bar", tenths(DamperSums.gas(value)));
             case STROKE -> unit("mm", tenths(DamperSums.stroke(what, value)));
             case RATE -> unit("rate", tenths(DamperSums.rate(what, value)));

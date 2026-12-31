@@ -94,7 +94,7 @@ WORDS = [
     (SPRINGS + "pick.color.hint", "What color it is. Click to choose from all of them."),
     *named(SPRINGS + "pick.color.", {"shocks": "Body", "fork": "Legs", "coilover": "Spring"}),
     *hinted(SPRINGS + "pick.", [("cover_color", "Cover Color", "What color its cover is, and its bottle. Click to choose from all of them.")]),
-    *named(SPRINGS + "unit.", {"mm": "%s mm", "turns": "%s", "oil": "%s weight", "shims": "%s shims", "bar": "%s bar", "rate": "%s N/mm", "cm": "%s cm"}),
+    *named(SPRINGS + "unit.", {"mm": "%s mm", "turns": "%s", "oil": "%s weight", "shims": "%s shims", "shim": "%s shim", "bar": "%s bar", "rate": "%s N/mm", "cm": "%s cm"}),
     (SPRINGS + "gas.0", "None"),
     (SPRINGS + "usual", "Usual"),
     *hinted(SPRINGS + "steel.", [
@@ -164,7 +164,7 @@ WORDS = [
         "sags": "Under that, they'll sag in time",
         "bottoms": "They'll bang on every bump",
         "left": "%s mm left for bumps",
-        "sag": "%s sits %s%% of the way down",
+        "sag": "%s sits %s%% down",
         "front": "Front: %s",
         "back": "Back: %s"}),
     *named(SPRINGS + "verdict.", {

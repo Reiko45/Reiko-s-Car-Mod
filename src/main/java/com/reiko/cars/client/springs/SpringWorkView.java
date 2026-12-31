@@ -208,7 +208,7 @@ final class SpringWorkView {
 
     private static String fill(GuiGraphics graphics, Font font, SpringWork work, SpringDesign design, boolean holding, int x0, int y0, int x1, int y1) {
         int top = y0 + 44;
-        int bottom = y1 - 28;
+        int bottom = y1 - 34;
         for (int side = 0; side < SpringWork.SIDES; side++) {
             int cx = (x0 + x1) / 2 + (side == 0 ? -56 : 56);
             int half = design.what == What.FORK ? 13 : 19;
