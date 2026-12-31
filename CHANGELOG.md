@@ -3,6 +3,20 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.101.0
+
+- **Build your own speaker box.** At the new **Speaker Bench** you draw a subwoofer box to fit your trunk, tune it, and build it by hand.
+  - **Make it fit.** The Trunk tab cuts your trunk open, from the side and from behind. Drag the box's corners, or press **Fit It** for the biggest one that goes in with an amplifier next to it. Cars parked near the bench
+    come first, and every frame with every back is in there too.
+  - **Pick everything about it:** one to eight speakers from 8 to 18 inches, sealed, ported or bandpass, eleven things to build it of from pressed board to clear acrylic, and carpet, quilting, tread plate, studs, letters and
+    lights. Drag the speakers and ports to where you want them.
+  - **Tune it.** The Sound tab draws how loud it plays every note. Pull the blue line for a port that sings lower or higher, and press **Hear It** for a few bars of bass before you cut anything.
+  - **Build it:** cut the holes on the line, run a bead of glue, stop every screw when it's flush, then trim the port until its note is right. A sealed box has no port, so you look for leaks with a smoking stick.
+  - **It sounds like what you built.** Your car's radio plays through it: long and low, loud at one note, or tight and dry. A small port whistles, and thin sides rattle.
+  - Ten to start from, and codes to share them (`RKO1-...`).
+- **Four finished cars** in the creative menu and the planner's Ideas have one: Trunk Show, Sub Urban, Parlor Music and Mind the Windows.
+- Five advancements (from Box Office Hit to A Tight Squeeze) and an entry in the Car Manual.
+
 ## 1.100.0
 
 - **Draw your own motorcycle.** The Frame Table does motorcycles now: set **Kind** to Bike on its Body page, and pick one of eight styles to start from.

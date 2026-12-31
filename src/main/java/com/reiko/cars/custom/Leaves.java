@@ -656,7 +656,22 @@ final class Leaves {
     private void subwoofer(Piece piece) {
         float[] foot = layout.point(piece, 0.0F, 0.0F, 0.0F);
         float up = Math.max(2.5F, layout.frame.deck + layout.rise(foot[2]) + 0.5F - foot[1]);
+        com.reiko.cars.speaker.BoxDesign box = piece.fitted.part().design() instanceof com.reiko.cars.speaker.BoxDesign own ? own : null;
         boolean flat = piece.fitted.part().stat("flat") > 0.0F;
+        float leaning = 14.0F;
+        float[] out = flat ? new float[] {0.0F, 1.0F, 0.0F} : new float[] {0.0F, 0.0F, 1.0F};
+        if (box != null) {
+            // One of somebody's own may be as big as the trunk is: under a roof it comes up only as far as that, and leans back, or stands up, only if there's room for it to.
+            float room = Trunk.headroom(layout.frame, layout.build, box);
+            up = Math.min(up, Math.max(0.0F, room - 0.3F));
+            flat = box.isUp() && box.deep() + up < box.tall() + room;
+            leaning = box.isUp() ? 0.0F : Math.min(leaning, (float) Math.toDegrees(Math.asin(Math.clamp((room - up - 0.1F) / box.deep(), 0.0F, 1.0F))));
+            out = com.reiko.cars.speaker.BoxShapes.face(box).out();
+        }
+        boolean rears = flat;
+        float leans = leaning;
+        float[] throwing = out;
+        float raised = up;
         float deep = piece.mesh.max[2];
         float[] heel = {0.0F, foot[1], foot[2] + deep};
         // Its front, once it's up: on a flat one, that's its foot's.
@@ -664,12 +679,12 @@ final class Leaves {
         float want = flat ? Math.min(layout.frame.tail - piece.mesh.max[1] - 0.8F, heel[2]) : foot[2];
         float back = Math.max(want, stands + 2.6F) - front;
         Leaf rack = new Leaf(Opens.TRUNK, null, false, (open, pose) -> {
-            float t = Leaf.ease(open, 0.4F, flat ? 0.75F : 1.0F);
-            pose.translate(0.0F, up * t, back * t);
-            Leaf.turn(pose, heel, flat ? 84.0F * Leaf.ease(open, 0.6F, 1.0F) : -14.0F * Leaf.ease(open, 0.7F, 1.0F), 1.0F, 0.0F, 0.0F);
+            float t = Leaf.ease(open, 0.4F, rears ? 0.75F : 1.0F);
+            pose.translate(0.0F, raised * t, back * t);
+            Leaf.turn(pose, heel, rears ? 84.0F * Leaf.ease(open, 0.6F, 1.0F) : -leans * Leaf.ease(open, 0.7F, 1.0F), 1.0F, 0.0F, 0.0F);
         });
         whole.put(piece, rack);
-        second.put(piece, new Leaf(Opens.CONES, rack, false, (open, pose) -> pose.translate(0.0F, flat ? THROW * open : 0.0F, flat ? 0.0F : THROW * open)));
+        second.put(piece, new Leaf(Opens.CONES, rack, false, (open, pose) -> pose.translate(throwing[0] * THROW * open, throwing[1] * THROW * open, throwing[2] * THROW * open)));
     }
 
     /** How far a subwoofer's cones come out, in pixels. */

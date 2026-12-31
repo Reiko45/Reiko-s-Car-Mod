@@ -173,6 +173,11 @@ public final class ModNetwork {
         registrar.playToClient(HotwirePayload.TYPE, HotwirePayload.STREAM_CODEC, (payload, context) -> com.reiko.cars.security.SecurityInbox.wires.accept(payload));
         registrar.playToClient(GpsCarsPayload.TYPE, GpsCarsPayload.STREAM_CODEC,
                 (payload, context) -> com.reiko.cars.gps.GpsInbox.receive(payload));
+        registrar.playToServer(BoxMakingPayload.TYPE, BoxMakingPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.speaker.BoxMenu menu) {
+                menu.act(player, payload);
+            }
+        });
     }
 
     private static void handleBusStop(BusStopActionPayload payload, IPayloadContext context) {

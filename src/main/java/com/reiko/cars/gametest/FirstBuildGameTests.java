@@ -66,7 +66,7 @@ public final class FirstBuildGameTests {
         List<Blueprint> plans = new ArrayList<>();
         Starters.all().forEach(each -> plans.add(each.plan("")));
         java.util.Arrays.stream(CarType.values()).filter(CarType::isCustom).forEach(type -> plans.add(new Blueprint("", "", type, Examples.of(type), 0, Livery.PLAIN)));
-        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.drawn(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.sprayed(), Examples.cooled(), Examples.piped(), Examples.cast(), Examples.dashed(), Examples.held(), Examples.kitted(), Examples.axled(), Examples.together())
+        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.drawn(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.sprayed(), Examples.cooled(), Examples.piped(), Examples.cast(), Examples.dashed(), Examples.held(), Examples.loud(), Examples.kitted(), Examples.axled(), Examples.together())
                 .forEach(list -> list.forEach(each -> plans.add(new Blueprint(each.id(), "", each.type(), each.build(), 0, Livery.PLAIN))));
         int most = 0;
         for (Blueprint plan : plans) {

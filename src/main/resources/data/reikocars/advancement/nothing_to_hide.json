@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:box_office",
+  "display": {
+    "icon": {
+      "id": "minecraft:glass"
+    },
+    "title": {
+      "translate": "advancements.reikocars.nothing_to_hide.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.nothing_to_hide.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "nothing_to_hide": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "nothing_to_hide"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "nothing_to_hide"
+    ]
+  ]
+}

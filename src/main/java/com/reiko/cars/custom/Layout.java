@@ -789,7 +789,13 @@ public final class Layout {
             // Wherever there's room in this sort of trunk.
             case SUBWOOFER, AMPLIFIER -> {
                 CustomPart rear = build.part(PartSlot.REAR_BODY);
-                if (rear != null) {
+                // (One of somebody's own goes wherever it fits, and an amplifier wherever that leaves room for it.)
+                com.reiko.cars.speaker.BoxDesign box = rear == null ? null : slot == PartSlot.AMPLIFIER ? com.reiko.cars.speaker.BoxDesign.on(build)
+                        : part.design() instanceof com.reiko.cars.speaker.BoxDesign design ? design : null; // (which might be in a hand yet)
+                Place own = box == null ? null : slot == PartSlot.SUBWOOFER ? Trunk.place(frame, build, box) : Trunk.amplifier(frame, build, box, part);
+                if (own != null) {
+                    out.add(piece(slot, fitted, part.shape(), own, Rides.BODY, 0, 0, 0));
+                } else if (rear != null) {
                     all(out, slot, fitted, part.id(), (part.stat("flat") > 0.0F ? "speaker_wall" : slot.id()) + "_" + rear.id(), Rides.BODY);
                 }
             }

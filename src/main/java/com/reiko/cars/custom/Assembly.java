@@ -10,6 +10,7 @@ import com.reiko.cars.network.CustomCarActionPayload;
 import com.reiko.cars.paint.Paint;
 import com.reiko.cars.paint.SprayGunItem;
 import com.reiko.cars.registry.ModDataComponents;
+import com.reiko.cars.speaker.BoxDesign;
 import com.reiko.cars.wheels.Mounting;
 import com.reiko.cars.wild.Tracks;
 import java.util.ArrayList;
@@ -367,8 +368,17 @@ public final class Assembly {
                 if (build.has(PartSlot.REAR_BODY) && isForWork(build.part(PartSlot.REAR_BODY))) {
                     return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.REAR_BODY));
                 }
+                Component full = boxRefusal(frame, build, slot, part);
+                if (full != null) {
+                    return full;
+                }
                 PartSlot other = slot == PartSlot.PUMPS ? PartSlot.SUBWOOFER : PartSlot.PUMPS;
-                if (slot != PartSlot.AMPLIFIER && build.has(other) && !hasRoomForBoth(frame, build.part(PartSlot.REAR_BODY), slot == PartSlot.PUMPS ? build.part(other) : part)) {
+                BoxDesign box = slot == PartSlot.PUMPS ? BoxDesign.on(build) : part.design() instanceof BoxDesign own ? own : null;
+                if (slot != PartSlot.AMPLIFIER && build.has(other) && box != null && build.has(PartSlot.REAR_BODY)) {
+                    if (!Trunk.pumpsFit(frame, build, box, slot == PartSlot.PUMPS ? part : build.part(other))) {
+                        return Component.translatable("custom.reikocars.trunk_full", part.displayName(), build.part(other).displayName());
+                    }
+                } else if (slot != PartSlot.AMPLIFIER && build.has(other) && !hasRoomForBoth(frame, build.part(PartSlot.REAR_BODY), slot == PartSlot.PUMPS ? build.part(other) : part)) {
                     return Component.translatable("custom.reikocars.trunk_full", part.displayName(), build.part(other).displayName());
                 }
                 if (slot == PartSlot.PUMPS && build.has(PartSlot.FIRE_PUMP)) {
@@ -412,6 +422,10 @@ public final class Assembly {
                 }
             }
             case REAR_BODY -> {
+                BoxDesign box = BoxDesign.on(build);
+                if (box != null && !Trunk.takes(frame, build.with(PartSlot.REAR_BODY, Fitted.tight(part)), box)) {
+                    return Component.translatable("custom.reikocars.in_the_way", frame.slotName(PartSlot.SUBWOOFER));
+                }
                 if (build.has(PartSlot.SLEEPER) && !leavesRoom(part, build.part(PartSlot.SLEEPER))) {
                     return Component.translatable("custom.reikocars.sleeper_needs_deck", build.part(PartSlot.SLEEPER).displayName(), part.displayName());
                 }
@@ -595,6 +609,23 @@ public final class Assembly {
     /** Whether {@code gauges} are in the middle of the top of the dashboard, where the tallest screen would be in front of them. */
     private static boolean standsOnDash(CustomPart gauges) {
         return gauges.stat("pillar") <= 0.0F && gauges.stat("under") <= 0.0F;
+    }
+
+    /** Why {@code part} won't go in {@code slot} with what's in the back of {@code build}, if either's a speaker box of somebody's own, which is as big as it is. */
+    @Nullable
+    private static Component boxRefusal(FrameKind frame, Build build, PartSlot slot, CustomPart part) {
+        if (!build.has(PartSlot.REAR_BODY)) {
+            return null;
+        }
+        if (part.design() instanceof BoxDesign box) {
+            if (!Trunk.takes(frame, build, box)) {
+                return Component.translatable("custom.reikocars.box_too_big", part.displayName(), box.across(), box.high(), box.back());
+            }
+            CustomPart amp = build.part(PartSlot.AMPLIFIER);
+            return amp != null && Trunk.amplifier(frame, build, box, amp) == null ? Component.translatable("custom.reikocars.trunk_full", part.displayName(), amp.displayName()) : null;
+        }
+        BoxDesign box = slot == PartSlot.AMPLIFIER ? BoxDesign.on(build) : null;
+        return box != null && Trunk.amplifier(frame, build, box, part) == null ? Component.translatable("custom.reikocars.trunk_full", part.displayName(), build.part(PartSlot.SUBWOOFER).displayName()) : null;
     }
 
     /** Whether the trunk of {@code rear} is long enough for hydraulic pumps behind {@code sub}. */
@@ -957,6 +988,9 @@ public final class Assembly {
             com.reiko.cars.headers.HeaderDesign pipes = HeaderPipes.of(car.build());
             if (pipes != null && pipes.plan().turbo() && pipes.finish() == com.reiko.cars.headers.HeaderDesign.Finish.WRAP) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "wrapped_turbo");
+            }
+            if (slot == PartSlot.SUBWOOFER && Trunk.isSnug(car.layout().frame, car.build())) {
+                com.reiko.cars.advancement.CarAdvancements.award(builder, "tight_squeeze");
             }
         }
         if (fitted.isTight()) {

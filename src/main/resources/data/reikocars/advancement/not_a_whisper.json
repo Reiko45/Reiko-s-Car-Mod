@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:box_office",
+  "display": {
+    "icon": {
+      "id": "reikocars:sub_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.not_a_whisper.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.not_a_whisper.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "airtight": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "airtight"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "airtight"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

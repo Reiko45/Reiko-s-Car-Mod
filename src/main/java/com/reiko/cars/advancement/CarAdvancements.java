@@ -40,6 +40,7 @@ import java.util.UUID;
  * {@code bike_engine_builder} and {@code two_stroke_builder} (on a stand); {@code bottle_builder} and {@code stage_builder} (on a stand), {@code proof_tested} (a bottle, to the mark), {@code own_nitrous}, {@code three_stages}, {@code big_shot}
  * and {@code purged} (used what they'd built), {@code nitrous_cough}, {@code nitrous_melt} and {@code bottle_pops} (used too much of it, too lean or too hot); {@code radiator_builder} and {@code waterpump_builder} (on a stand), {@code fine_solder} (all eight tubes), {@code fanless_boil} (in traffic),
  * {@code burst_hose}, {@code own_cooling} (drove on all of it), {@code oil_cooled} (with nothing but air and that), {@code cool_desert} and {@code cool_thousand} (flat out, for 40 seconds);
+ * {@code own_speaker_box}, {@code airtight} (as good as they come), {@code nothing_to_hide} (clear, and lit), {@code below_the_music} (tuned that low) and {@code tight_squeeze} (fitted one);
  * {@code wired_engine}, {@code wrote_map}, {@code dialed_in} (made a twentieth more than the factory's maps do) and {@code engine_knocked}. For
  * custom motorcycles: {@code built_bike} and {@code wheelie}. For custom semis and buses: {@code own_rig} (hitched a semi-trailer to
  * one), {@code sleeper_cab} (slept in one), {@code own_bus} (stopped at a bus stop) and {@code train_horn}. For

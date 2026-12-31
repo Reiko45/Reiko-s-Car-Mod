@@ -153,6 +153,10 @@ public final class ModBlocks {
     public static final DeferredBlock<com.reiko.cars.grips.CarvingBenchBlock> CARVING_BENCH = BLOCKS.register("carving_bench",
             () -> new com.reiko.cars.grips.CarvingBenchBlock(wheelTool(MapColor.COLOR_ORANGE).lightLevel(state -> state.getValue(com.reiko.cars.grips.CarvingBenchBlock.LIT) ? 9 : 0)));
 
+    /** Where speaker boxes are drawn up, sawn out, glued, screwed and tuned. */
+    public static final DeferredBlock<com.reiko.cars.speaker.SpeakerBenchBlock> SPEAKER_BENCH = BLOCKS.register("speaker_bench",
+            () -> new com.reiko.cars.speaker.SpeakerBenchBlock(wheelTool(MapColor.COLOR_BLACK).lightLevel(state -> state.getValue(com.reiko.cars.speaker.SpeakerBenchBlock.LIT) ? 9 : 0)));
+
     /** Where engine blocks are drawn up, poured and bored. */
     public static final DeferredBlock<com.reiko.cars.casting.EngineFoundryBlock> ENGINE_FOUNDRY = BLOCKS.register("engine_foundry",
             () -> new com.reiko.cars.casting.EngineFoundryBlock(wheelTool(MapColor.COLOR_ORANGE).lightLevel(state -> state.getValue(com.reiko.cars.casting.EngineFoundryBlock.LIT) ? 14 : 0)));

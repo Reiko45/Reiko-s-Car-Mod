@@ -1,5 +1,6 @@
 package com.reiko.cars.sound;
 
+import com.reiko.cars.speaker.BoxTone;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -30,8 +31,16 @@ public final class Amplified {
     private double sumAll;
     private int summed;
     private double kick;
+    // What the box it's in does to it, if that's one of somebody's own: how it's tuned, the wind in its port, and what's loose.
+    @Nullable
+    private final BoxTone box;
+    private final double[][] tuned;
+    private final double[][] was;
+    private final Low[] air;
+    private double blows;
+    private int noise = 0x2F6E2B1;
 
-    private Amplified(int channels, float rate, double gain, boolean sub, @Nullable Beat beat) {
+    private Amplified(int channels, float rate, double gain, boolean sub, @Nullable Beat beat, @Nullable BoxTone box) {
         this.channels = channels;
         this.gain = gain;
         this.sub = sub;
@@ -40,16 +49,25 @@ public final class Amplified {
         this.smooth = new Low[] {new Low(BUZZ, rate, 0.707)};
         this.every = Math.max(1, Math.round(rate / Beat.RATE));
         this.fades = Math.exp(-1.0 / (rate * 4.0));
+        this.box = box;
+        this.tuned = box == null ? new double[0][] : box.tuning().filters(rate);
+        this.was = new double[tuned.length][4];
+        this.air = new Low[] {new Low(700.0, rate, 0.6), new Low(1500.0, rate, 0.9)};
     }
 
     /** What comes out of speakers {@code gain} times as loud as usual; how hard it hits goes into {@code beat}. */
     public static Amplified speakers(int channels, float rate, double gain, @Nullable Beat beat) {
-        return new Amplified(channels, rate, gain, false, beat);
+        return new Amplified(channels, rate, gain, false, beat, null);
     }
 
     /** What comes out of a subwoofer: always one channel. */
     public static Amplified subwoofer(int channels, float rate) {
-        return new Amplified(channels, rate, 1.0, true, null);
+        return subwoofer(channels, rate, null);
+    }
+
+    /** The same, in a box that does {@code box} to it; or null, for one that plays whatever it's given. */
+    public static Amplified subwoofer(int channels, float rate, @Nullable BoxTone box) {
+        return new Amplified(channels, rate, 1.0, true, null, box);
     }
 
     /** Plays {@code in}, its channels turn about: what comes out is as long, or for a subwoofer has only the one channel. */
@@ -64,12 +82,13 @@ public final class Amplified {
             mono /= 32768.0 * channels;
             double deep = low[1].next(low[0].next(mono));
             if (sub) {
+                deep = boxed(deep);
                 peak = Math.max(Math.abs(deep), peak * fades);
                 // Up to where it's worth having, and then into cones that only go so far: that puts back in some of what a small
                 // speaker (or a laptop's) can play.
                 double driven = deep * Math.min(MOST_GAIN, AIM / Math.max(peak, 0.01)) * 2.8;
                 double cone = Math.tanh(driven + 0.22 * driven * driven);
-                out[frame] = (short) (30000.0 * smooth[0].next(cone) * 0.92);
+                out[frame] = (short) (30000.0 * Math.clamp(smooth[0].next(cone) * 0.92 + loose(cone), -1.0, 1.0));
             } else {
                 for (int channel = 0; channel < channels; channel++) {
                     out[frame * channels + channel] = (short) (32767.0 * limit(in[frame * channels + channel] / 32768.0 * gain));
@@ -80,6 +99,38 @@ public final class Amplified {
             }
         }
         return out;
+    }
+
+    /** What's left of {@code x} once it's been through the box: louder where that's tuned to, and less of everything it can't play. */
+    private double boxed(double x) {
+        for (int i = 0; i < tuned.length; i++) {
+            double[] by = tuned[i];
+            double[] last = was[i];
+            double y = by[0] * x + by[1] * last[0] + by[2] * last[1] - by[3] * last[2] - by[4] * last[3];
+            last[1] = last[0];
+            last[0] = x;
+            last[3] = last[2];
+            last[2] = Math.abs(y) < 1.0E-18 ? 0.0 : y;
+            x = y;
+        }
+        return x;
+    }
+
+    /** What nobody wanted to hear: air rushing in and out of a port that's too small, and boards that rattle. */
+    private double loose(double cone) {
+        if (box == null || box.chuffs() <= 0.0F && box.buzzes() <= 0.0F) {
+            return 0.0;
+        }
+        noise ^= noise << 13;
+        noise ^= noise >>> 17;
+        noise ^= noise << 5;
+        double hiss = noise / 2147483648.0;
+        double hard = Math.abs(cone);
+        blows = Math.max(hard, blows * 0.9995);
+        // (Wind's loudest as it goes past the middle; a rattle only comes at the end of the way out.)
+        double wind = air[0].next(hiss) * (0.25 + 0.75 * (1.0 - hard)) * blows * blows * box.chuffs() * 0.85;
+        double rattle = air[1].next(hiss * Math.max(0.0, hard - 0.45)) * box.buzzes() * 1.1;
+        return wind + rattle;
     }
 
     /** As it is while it's quiet enough, and squeezed gently into what's left above that. */

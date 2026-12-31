@@ -311,6 +311,11 @@ CROPS = {
     'own_grips': ('grips_screen_wheel_shape', 40, 38, 440, 322),  # -Pshowcase=grips:screens,make,seats -PwindowSize=854x480
     'grip_wrap': ('grips_make_wheel_3wrap', 290, 60, 806, 424),
     'grip_seat': ('grips_seat_white_knuckles', 200, 60, 760, 480),
+    'own_box': ('box_screen_box', 40, 38, 444, 324),  # -Pshowcase=speakerbox:screens,make,cars -PwindowSize=854x480
+    'own_box_trunk': ('box_screen_trunk', 40, 38, 444, 324),
+    'own_box_curve': ('box_screen_hear', 40, 38, 444, 324),
+    'own_box_tune': ('box_make_ported_4tune', 60, 60, 600, 424),
+    'own_box_show': ('box_car_parlor_music_close', 180, 0, 660, 480),
     'kit_draw': ('bodykit_screen_2front_shape', 14, 36, 434, 396),  # -Pshowcase=bodykit:screen,make,hero -PwindowSize=854x480
     'kit_rivet': ('bodykit_make_2rivet', 170, 60, 690, 420),
     'kit_smile': ('bodykit_hero_all_smiles_1front', 248, 125, 568, 405),

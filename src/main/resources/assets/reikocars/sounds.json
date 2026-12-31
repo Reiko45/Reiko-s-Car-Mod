@@ -2166,5 +2166,86 @@
       }
     ],
     "subtitle": "subtitles.reikocars.cooling.burst"
+  },
+  "speaker.saw": {
+    "sounds": [
+      {
+        "name": "reikocars:speaker_saw",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.speaker.saw"
+  },
+  "speaker.glue": {
+    "sounds": [
+      {
+        "name": "reikocars:speaker_glue",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.speaker.glue"
+  },
+  "speaker.drill": {
+    "sounds": [
+      {
+        "name": "reikocars:speaker_drill",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.speaker.drill"
+  },
+  "speaker.flush": {
+    "sounds": [
+      {
+        "name": "reikocars:speaker_flush",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.speaker.flush"
+  },
+  "speaker.strip": {
+    "sounds": [
+      {
+        "name": "reikocars:speaker_strip",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.speaker.strip"
+  },
+  "speaker.trim": {
+    "sounds": [
+      {
+        "name": "reikocars:speaker_trim",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.speaker.trim"
+  },
+  "speaker.tone": {
+    "sounds": [
+      {
+        "name": "reikocars:speaker_tone",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.speaker.tone"
+  },
+  "speaker.hiss": {
+    "sounds": [
+      {
+        "name": "reikocars:speaker_hiss",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.speaker.hiss"
+  },
+  "speaker.stop": {
+    "sounds": [
+      {
+        "name": "reikocars:speaker_stop",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.speaker.stop"
   }
 }

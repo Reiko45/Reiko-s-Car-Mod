@@ -46,6 +46,10 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import com.reiko.cars.speaker.BoxChoice;
+import com.reiko.cars.speaker.BoxDesign;
+import com.reiko.cars.speaker.BoxPreset;
+import com.reiko.cars.speaker.BoxWood;
 import com.reiko.cars.stripe.Stripes;
 import com.reiko.cars.cooling.CoolSizes;
 import com.reiko.cars.cooling.CoolSizes.Solder;
@@ -110,6 +114,7 @@ public final class Examples {
     private static final List<Wild> BRAKED = new ArrayList<>();
     private static final List<Wild> DASHED = new ArrayList<>();
     private static final List<Wild> HELD = new ArrayList<>();
+    private static final List<Wild> LOUD = new ArrayList<>();
     private static final List<Wild> KITTED = new ArrayList<>();
     private static final List<Wild> AXLED = new ArrayList<>();
     private static final List<Wild> TOGETHER = new ArrayList<>();
@@ -549,6 +554,21 @@ public final class Examples {
                 GripPreset.LONG_HAUL.design.with(Choice.STUFF, Stuff.CHERRY).with(Choice.BUTTONS, 2).with(Choice.JOB_0, com.reiko.cars.dashboard.Job.HORN).with(Choice.JOB_1, com.reiko.cars.dashboard.Job.HAZARDS)
                         .with(Choice.JOB_2, com.reiko.cars.dashboard.Job.CRUISE).with(Choice.JOB_3, com.reiko.cars.dashboard.Job.WIPERS).named("Hands Full"),
                 GripPreset.HEAVYWEIGHT.design.with(Choice.LEVER, 7).with(Choice.LEAN, 2).with(Choice.BOOT, Choice.BELLOWS).with(Choice.BASE, Choice.PLATE).named("Hands Full"));
+        // Four to be heard coming: one to look into, one that's a room full of speakers, one for slow songs, and one that's mostly a box with a truck under it.
+        loud("trunk_show", CarType.LOWRIDER_FRAME, Paint.of(0x5B1E8C, PaintFinish.CANDY, null), "engine_v8 radiator_large transmission_auto3 exhaust_dual battery_heavy alternator_high suspension_lowered front_boulevard "
+                        + "grille_tooth lights_quad bumper_front_bullet hood_peaked fenders_skirted door_two_tone windshield_clear roof_hard rear_notchback taillights_triple bumper_rear_chrome mirror_chrome "
+                        + "rim_wire tire_thin_white seat_tuck wheel_chain dash_wood shifter_column charm_dice speaker_lit#22D3EE amp_mono trim=velvet/buttons/3A1466/3A1466/B9C6D6",
+                BoxPreset.GLASS_HOUSE.design.sized(33, 7, 27).tuned(48.0F).with(BoxChoice.CONE_COLOR, com.reiko.cars.dashboard.DashColor.PURPLE).named("Trunk Show"));
+        loud("sub_urban", CarType.VAN_FRAME, 0x2B2D33, "engine_v8 battery_heavy alternator_high radiator_large transmission_auto8 suspension_heavy front_boxy grille_billet lights_square bumper_front_chrome hood_flat "
+                        + "fenders_smooth door_plain windshield_tinted roof_hard rear_panel taillights_tall bumper_rear_chrome skirts_boards mirror_truck rim_deep_dish tire_sport seat_captain dash_digital speaker_horn amp_rack",
+                BoxPreset.WALL_OF_TENS.design.sized(48, 42, 14).lettered("SUB").with(BoxChoice.INK, com.reiko.cars.dashboard.DashColor.SILVER).named("Sub Urban"));
+        loud("parlor_music", CarType.CRUISER_FRAME, 0x5E3A24, "engine_v8 radiator_large battery_heavy transmission_auto3 front_shark grille_waterfall lights_quad bumper_front_chrome hood_dome fenders_smooth door_wood "
+                        + "windshield_clear roof_hard rear_wagon taillights_fin bumper_rear_chrome skirts_plain mirror_chrome rim_hubcap tire_whitewall seat_tuck wheel_wood dash_wood shifter_column speaker_component amp_tube "
+                        + "trim=leather/buttons/7A4A2A/7A4A2A/E9DDC4",
+                BoxPreset.OLD_OAK.design.with(BoxChoice.WOOD, BoxWood.WALNUT).named("Parlor Music"));
+        loud("mind_the_windows", CarType.PICKUP_FRAME, 0xE8B21C, "engine_big_v8 radiator_large battery_heavy alternator_high transmission_heavy drive_four suspension_heavy front_boxy grille_billet lights_led bumper_front_steel "
+                        + "hood_scoop fenders_flared door_plain windshield_tinted roof_hard rear_flatbed taillights_block bumper_rear_steel skirts_steps mirror_truck rim_beadlock tire_all_terrain seat_race speaker_horn amp_rack",
+                BoxPreset.ONE_LOUD_THING.design.named("Mind the Windows"));
         // Three with faces of their own: one that grins, one that's stuck to the road, and one that's been in a few fights.
         kitted("all_smiles", CarType.CRUISER_FRAME, 0xE58FA6, "engine_big_v8 intake_carburetors pump_high_flow radiator_large battery_heavy exhaust_dual tips_chrome transmission_auto3 suspension_lowered brake_sport front_retro "
                         + "lights_quad hood_scoop fenders_smooth door_two_tone windshield_clear roof_hard rear_notchback taillights_fin skirts_plain mirror_chrome rim_muscle#E9E4D4 tire_whitewall seat_tuck "
@@ -1433,6 +1453,20 @@ public final class Examples {
     private static void held(String id, CarType type, int color, String parts, GripDesign wheel, GripDesign knob) {
         Build build = build(type, color, parts).with(PartSlot.STEERING_WHEEL, Fitted.tight(CustomParts.get(GripDesign.WHEEL).with(wheel))).with(PartSlot.SHIFTER, Fitted.tight(CustomParts.get(GripDesign.KNOB).with(knob)));
         HELD.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** One with a speaker box somebody built. */
+    private static void loud(String id, CarType type, int color, String parts, BoxDesign box) {
+        LOUD.add(new Wild(id, type, color, build(type, color, parts).with(PartSlot.SUBWOOFER, Fitted.tight(CustomParts.get(BoxDesign.PART).with(box))), Wiring.NONE));
+    }
+
+    /** Four to be heard coming, with speaker boxes made to fit them. */
+    public static List<Wild> loud() {
+        return List.copyOf(LOUD);
+    }
+
+    public static Wild loud(String id) {
+        return LOUD.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Three to hold on to: one for a Sunday, one for a track, and one that takes both arms. */

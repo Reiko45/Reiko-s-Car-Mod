@@ -355,7 +355,7 @@ public final class Planner {
 
     // ---- what's drawn up already ----
 
-    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, dashboards, steering wheels, shift knobs, grilles, bumpers and spoilers, and gas tanks and handlebars for motorcycles. */
+    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, dashboards, steering wheels, shift knobs, speaker boxes, grilles, bumpers and spoilers, and gas tanks and handlebars for motorcycles. */
     public static List<CustomPart> ready(Build build, PartKind kind) {
         CustomPart engine = build.part(PartSlot.ENGINE);
         if (kind == PartKind.HEADERS && engine != null && HeaderPipes.layout(engine) != null) {
@@ -369,6 +369,9 @@ public final class Planner {
             // (cars have no place for handlebars, and motorcycles none for steering wheels: that's up to the frame)
             return kind == PartKind.SHIFTER ? grips : java.util.stream.Stream.concat(grips.stream(),
                     java.util.Arrays.stream(BarsDesign.Preset.values()).map(preset -> CustomParts.get(BarsDesign.PART).with(preset.design))).toList();
+        }
+        if (kind == PartKind.SUBWOOFER) { // (whichever there's room for is up to the trunk)
+            return com.reiko.cars.speaker.BoxPreset.ALL.stream().map(preset -> CustomParts.get(com.reiko.cars.speaker.BoxDesign.PART).with(preset.design)).toList();
         }
         if (kind == PartKind.ENGINE) {
             return java.util.Arrays.stream(BlockPreset.values()).map(preset -> CustomParts.get(BlockDesign.PART).with(preset.design)).toList();

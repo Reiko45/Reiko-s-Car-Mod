@@ -275,6 +275,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.headers.HeaderDesign>> HEADER_DESIGN = COMPONENTS.registerComponentType("header_design",
             builder -> builder.persistent(com.reiko.cars.headers.HeaderDesign.CODEC).networkSynchronized(com.reiko.cars.headers.HeaderDesign.STREAM_CODEC));
 
+    /** What somebody's drawn up for a speaker box they've built; missing means a plain one. */
+    public static final Supplier<DataComponentType<com.reiko.cars.speaker.BoxDesign>> BOX_DESIGN = COMPONENTS.registerComponentType("box_design",
+            builder -> builder.persistent(com.reiko.cars.speaker.BoxDesign.CODEC).networkSynchronized(com.reiko.cars.speaker.BoxDesign.STREAM_CODEC).cacheEncoding());
+
     /** What somebody's drawn up for a steering wheel or a shift knob they've made; missing means a plain one. */
     public static final Supplier<DataComponentType<com.reiko.cars.grips.GripDesign>> GRIP_DESIGN = COMPONENTS.registerComponentType("grip_design",
             builder -> builder.persistent(com.reiko.cars.grips.GripDesign.CODEC).networkSynchronized(com.reiko.cars.grips.GripDesign.STREAM_CODEC).cacheEncoding());
