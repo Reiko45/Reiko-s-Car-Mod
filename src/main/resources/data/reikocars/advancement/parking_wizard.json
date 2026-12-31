@@ -16,16 +16,16 @@
     "hidden": false
   },
   "criteria": {
-    "sideways": {
+    "drive_sideways": {
       "trigger": "reikocars:car",
       "conditions": {
-        "event": "sideways"
+        "event": "drive_sideways"
       }
     }
   },
   "requirements": [
     [
-      "sideways"
+      "drive_sideways"
     ]
   ],
   "rewards": {

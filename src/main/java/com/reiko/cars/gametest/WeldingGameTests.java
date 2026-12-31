@@ -201,6 +201,9 @@ public final class WeldingGameTests {
                 if (build.part(PartSlot.FUEL_TANK).isPack()) {
                     build = build.with(PartSlot.FUEL_TANK, Fitted.tight(CustomParts.get("tank_standard")));
                 }
+                for (PartSlot slot : PartSlot.values()) {
+                    build = slot.isExtra() ? build.without(slot) : build; // (axles past the second come off first)
+                }
                 build = all(type, build, Seam.MIDDLE, Metalwork.CUT);
                 CustomCar car = car(helper, type, build, 4.5, 12.0);
                 car.setOwner(player);

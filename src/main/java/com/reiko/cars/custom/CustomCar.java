@@ -1271,7 +1271,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                 if (mode == com.reiko.cars.axles.SteerMode.CRAB) {
                     com.reiko.cars.advancement.CarAdvancements.award(driver, "crab_walk");
                 } else if (mode == com.reiko.cars.axles.SteerMode.SIDEWAYS) {
-                    com.reiko.cars.advancement.CarAdvancements.award(driver, "sideways");
+                    com.reiko.cars.advancement.CarAdvancements.award(driver, "drive_sideways");
                 }
                 return;
             }
