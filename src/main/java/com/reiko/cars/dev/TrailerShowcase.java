@@ -109,6 +109,8 @@ final class TrailerShowcase {
 
     /** The table's screen, page by page and from all round. */
     private static int screens(int t) {
+        at(t, mc -> aim(mc, 0.5, -59.5, 0.5, 0.0, 1.5, -2.5)); // (whoever's too far off can't look at it)
+        t += 3;
         at(t, mc -> server(mc, player -> {
             clear(player.serverLevel());
             for (FrameDesign.Metal metal : FrameDesign.Metal.values()) {
