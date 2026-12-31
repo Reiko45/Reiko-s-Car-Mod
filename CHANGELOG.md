@@ -3,6 +3,20 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.88.0
+
+- **Superchargers made by hand**, for custom cars, trucks and buses. A turbo waits for exhaust; a supercharger is turned by the engine, with a belt, so its boost is there **as soon as you put your foot down**. Start with a bare
+  **case** on an Engine Stand and put in the bearings, the rotors, the timing gears, the drive snout, the manifold and a bypass. 33 new parts, on their own **Superchargers** page of the Parts Bench.
+  - **Four kinds:** a compact one that hides under the hood, a big one that stands up through it, a twin-screw one that blows cooler, and a centrifugal one that pulls harder the faster the engine goes.
+  - At a **Blower Bench**, cut rotors to any length from 4 to 16 inches, with the lobes and the twist you want. It says how big an engine they're good for.
+  - Then **fit them to each other**: turn them, watch the needle, and grind where it's tight. Close rotors blow harder at low revs. Too close, and they touch when they're hot.
+  - **Pulleys set the boost.** Turn them to size on the same bench: bigger on the crankshaft or smaller on the supercharger makes more. You can see the pulleys and the belt go round.
+- **Too much**, and a ribbed belt slips and squeals, a toothed one snaps, a shaft shears, or the rotors seize. An engine that knocks can backfire up through it, unless there's a burst panel to let it out. The panel says what's about to go.
+  `customCars.superchargerFailures` turns it off.
+- Four finished cars in the creative menu (Right Now, Blowhard, Cold Snap and Whistle Stop), nine advancements (from No Lag Whatsoever to Twenty Pounds of Air) and two entries in the Car Manual.
+- Superchargers that come in one piece do what they always did.
+- The Parts Bench has its tabs in four rows, so that all their names fit.
+
 ## 1.87.0
 
 - **Mobile workshops.** A service truck that brings the garage to whatever broke down: 23 parts on their own **Workshop** tab of the Parts Bench. Two **service bodies** go on a pickup, a
