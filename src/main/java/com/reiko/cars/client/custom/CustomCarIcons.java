@@ -102,7 +102,13 @@ public final class CustomCarIcons {
     /** The picture of one like this, or null if it isn't drawn yet: it will be by the next frame or so. */
     @Nullable
     static ResourceLocation of(Subject subject) {
-        Key key = new Key(subject, (int) Math.max(16, 16 * Minecraft.getInstance().getWindow().getGuiScale()));
+        return of(subject, 16);
+    }
+
+    /** The same, for a picture {@code across} wide on the screen rather than a slot's 16. */
+    @Nullable
+    static ResourceLocation of(Subject subject, int across) {
+        Key key = new Key(subject, (int) Math.max(16, across * Minecraft.getInstance().getWindow().getGuiScale()));
         ResourceLocation icon = ICONS.get(key);
         if (icon == null && WANTED.size() < 100 && !WANTED.contains(key)) {
             WANTED.add(key);
@@ -118,7 +124,8 @@ public final class CustomCarIcons {
 
     /** Draws the ones asked for last frame, before this one starts. */
     public static void beforeFrame(RenderFrameEvent.Pre event) {
-        for (int i = 0; i < AT_ONCE && !WANTED.isEmpty(); i++) {
+        long enough = System.nanoTime() + 8_000_000L;
+        for (int i = 0; i < AT_ONCE && !WANTED.isEmpty() && System.nanoTime() < enough; i++) {
             Key key = WANTED.poll();
             ResourceLocation id = ReikoCars.id("dynamic/custom_icon/" + made++ + ".png");
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(draw(key)));

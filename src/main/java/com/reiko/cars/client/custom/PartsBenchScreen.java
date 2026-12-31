@@ -178,6 +178,9 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
             }).bounds(leftPos + WIDTH - 48, topPos + 4, 40, 12).build());
             guide.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.parts_bench.guide.hint")));
         }
+        Button planner = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.parts_bench.planner"), button -> com.reiko.cars.client.plan.PlannerScreen.open(this))
+                .bounds(leftPos + WIDTH - 9 - 50, topPos + LIST_Y + 2, 50, 12).build());
+        planner.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.parts_bench.planner.hint")));
         plan = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.parts_bench.blueprint"), button -> openPlan())
                 .bounds(leftPos + WIDTH - 112, topPos + 4, 60, 12).build());
         plan.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.parts_bench.blueprint.hint")));

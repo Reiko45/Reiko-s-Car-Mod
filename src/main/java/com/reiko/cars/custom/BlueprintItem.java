@@ -42,6 +42,11 @@ public final class BlueprintItem extends Item {
         return stack.get(ModDataComponents.BLUEPRINT.get());
     }
 
+    /** Whether {@code stack} is blueprints with nothing on them. */
+    public static boolean isBlank(ItemStack stack) {
+        return stack.getItem() instanceof BlueprintItem && of(stack) == null;
+    }
+
     public static ItemStack stack(Blueprint blueprint) {
         ItemStack stack = new ItemStack(ModItems.BLUEPRINT.get());
         stack.set(ModDataComponents.BLUEPRINT.get(), blueprint);
@@ -120,6 +125,32 @@ public final class BlueprintItem extends Item {
         }
         swap(player, hand, reading.blueprint());
         player.displayClientMessage(Component.translatable("blueprint.reikocars.drawn", reading.blueprint().title(), reading.blueprint().build().size()), true);
+        return true;
+    }
+
+    /** Draws what {@code player}'s planned on a blank one they have on them; or over the one in {@code over}, if it's that they've been changing. */
+    public static boolean plan(ServerPlayer player, @Nullable InteractionHand over, String code) {
+        Blueprint blueprint = Blueprint.read(code).blueprint();
+        if (blueprint == null) {
+            return false;
+        }
+        if (over != null) {
+            ItemStack held = player.getItemInHand(over);
+            if (of(held) == null) {
+                return false;
+            }
+            held.set(ModDataComponents.BLUEPRINT.get(), blueprint);
+        } else {
+            ItemStack blank = java.util.stream.Stream.concat(java.util.stream.Stream.of(player.getMainHandItem(), player.getOffhandItem()), player.getInventory().items.stream())
+                    .filter(BlueprintItem::isBlank).findFirst().orElse(ItemStack.EMPTY);
+            if (blank.isEmpty() && !player.hasInfiniteMaterials()) {
+                return false;
+            }
+            blank.consume(1, player);
+            player.getInventory().placeItemBackInInventory(stack(blueprint));
+            CarAdvancements.award(player, "blueprint");
+        }
+        player.level().playSound(null, player.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.PLAYERS, 0.8F, 1.0F);
         return true;
     }
 

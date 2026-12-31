@@ -113,7 +113,12 @@ public final class BlueprintScreen extends Screen {
         if (blank) {
             int half = (LEFT_WIDTH - 4) / 2;
             addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.blueprint.paste"), button -> paste())
-                    .bounds(left + LEFT, buttons, blueprint == null ? LEFT_WIDTH : half, 17).build());
+                    .bounds(left + LEFT, buttons, half, 17).build());
+            if (blueprint == null) {
+                Button plan = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.blueprint.plan"), button -> com.reiko.cars.client.plan.PlannerScreen.open(null))
+                        .bounds(left + LEFT + half + 4, buttons, half, 17).build());
+                plan.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.blueprint.plan.hint")));
+            }
             if (blueprint != null) {
                 addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.blueprint.draw"), button -> draw())
                         .bounds(left + LEFT + half + 4, buttons, half, 17).build());
@@ -123,8 +128,12 @@ public final class BlueprintScreen extends Screen {
             nameBox.setMaxLength(Blueprint.LONGEST_NAME);
             nameBox.setValue(name);
             nameBox.setHint(blueprint.named("").title().copy().withStyle(ChatFormatting.DARK_GRAY));
+            int half = (LEFT_WIDTH - 4) / 2;
+            Button change = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.blueprint.change"), button -> com.reiko.cars.client.plan.PlannerScreen.open(null, blueprint.named(nameBox.getValue()), hand))
+                    .bounds(left + LEFT, buttons, half, 17).build());
+            change.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.blueprint.change.hint")));
             Button copy = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.blueprint.copy"), button -> copy())
-                    .bounds(left + LEFT, buttons, LEFT_WIDTH, 17).build());
+                    .bounds(left + LEFT + half + 4, buttons, half, 17).build());
             copy.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.blueprint.copy.hint")));
         }
         tabs = new Button[] {tab("parts", 0, false), tab("materials", 1, true)};

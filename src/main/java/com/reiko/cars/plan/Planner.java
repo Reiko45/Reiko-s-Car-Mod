@@ -249,6 +249,17 @@ public final class Planner {
         return new Try(out.build, added, dropped, out.no);
     }
 
+    /** All of {@code build} that goes on another frame, moved over to one of {@code to}; if it drove, it still will. (What was done to the old frame with a grinder stays behind.) */
+    public static Try move(CarType from, CarType to, Build build) {
+        if (from == to) {
+            return new Try(build, List.of(), List.of(), null);
+        }
+        FrameKind frame = FrameKind.of(to);
+        Set<PartSlot> before = wants(frame(from, build), build);
+        Try out = put(new Frame(frame), Map.of(), build.withWork(com.reiko.cars.custom.Metalwork.NONE), null);
+        return mend(frame, out, slot -> !before.contains(slot));
+    }
+
     /** What's planned without what's in {@code places}, and without whatever that holds up. */
     public static Try without(FrameKind frame, Build build, List<PartSlot> places) {
         Build rest = build;
