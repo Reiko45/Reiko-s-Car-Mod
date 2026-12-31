@@ -95,7 +95,10 @@ public final class Assembly {
         }
         switch (slot) {
             case ENGINE -> {
-                if (part.stat("size") > frame.bay) {
+                if (!frame.hasRoomFor(part)) {
+                    if (part.design() instanceof com.reiko.cars.casting.BlockDesign cast && cast.roomAcross() <= frame.bay) {
+                        return Component.translatable("custom.reikocars.too_long");
+                    }
                     return Component.translatable("custom.reikocars.too_big", (int) part.stat("size"), frame.bay);
                 }
                 if (frame.test() != null && !Engines.isMotor(part) && frame.test().blocks(FrameKind.engine(part))) {

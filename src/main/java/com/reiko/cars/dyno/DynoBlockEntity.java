@@ -272,6 +272,10 @@ public final class DynoBlockEntity extends BlockEntity {
         if (ticks >= WARM && ticks < WARM + SWEEP && revs > 0.45 && car.strainEngine(0.022 * revs * revs)) {
             if (runBy != null && level.getPlayerByUUID(runBy) instanceof ServerPlayer player) {
                 CarAdvancements.award(player, "blown_engine");
+                com.reiko.cars.custom.Fitted engine = car.build().get(com.reiko.cars.custom.PartSlot.ENGINE);
+                if (engine != null && engine.part().design() != null && car.condition().engine() <= 0.0F) {
+                    CarAdvancements.award(player, "cracked_block");
+                }
             }
             finish(run.cut(revs, true));
             return;

@@ -1,6 +1,7 @@
 package com.reiko.cars.custom;
 
 import com.reiko.cars.brakes.BrakeDesign;
+import com.reiko.cars.casting.BlockDesign;
 import com.reiko.cars.dashboard.DashDesign;
 import com.reiko.cars.glass.LampDesign;
 import com.reiko.cars.headers.HeaderDesign;
@@ -19,8 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * What somebody's drawn up for a part they make themselves: a rim, a tire ({@link WheelDesign}), a pair of lights ({@link LampDesign}), a brake ({@link BrakeDesign}),
- * or a dashboard ({@link DashDesign}),
- * or a set of exhaust headers ({@link HeaderDesign}).
+ * a dashboard ({@link DashDesign}), a set of exhaust headers ({@link HeaderDesign}), or an engine block ({@link BlockDesign}).
  * It's part of the {@link CustomPart} it's of, so whatever asks a part for its numbers gets what this one's come to, and wherever a part's
  * kept, its design is too.
  */
@@ -52,7 +52,8 @@ public interface PartDesign {
     static PartDesign of(String code) {
         return code.startsWith(LampDesign.LETTER) ? LampDesign.of(code) : code.startsWith(BrakeDesign.LETTER) ? BrakeDesign.of(code)
                 : code.startsWith(DashDesign.LETTER) ? DashDesign.of(code)
-                : code.startsWith(HeaderDesign.LETTER) ? HeaderDesign.of(code) : WheelDesign.of(code);
+                : code.startsWith(HeaderDesign.LETTER) ? HeaderDesign.of(code)
+                : code.startsWith(BlockDesign.LETTER) ? BlockDesign.of(code) : WheelDesign.of(code);
     }
 
     /** What a part of somebody's own is made to till they say otherwise, or null for one that nobody designs. */
@@ -66,6 +67,7 @@ public interface PartDesign {
             case BrakeDesign.PART -> BrakeDesign.PLAIN;
             case DashDesign.PART -> com.reiko.cars.dashboard.DashPreset.DAILY.design;
             case HeaderDesign.PART -> HeaderDesign.PLAIN;
+            case BlockDesign.PART -> BlockDesign.PLAIN;
             default -> null;
         };
     }

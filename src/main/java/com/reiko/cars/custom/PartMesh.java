@@ -1,6 +1,7 @@
 package com.reiko.cars.custom;
 
 import com.reiko.cars.ReikoCars;
+import com.reiko.cars.casting.Stretch;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -363,7 +364,14 @@ public final class PartMesh {
             if (part.startsWith(com.reiko.cars.headers.HeaderDesign.LETTER, part.indexOf('#') + 1)) {
                 return com.reiko.cars.headers.HeaderShapes.of(part, model);
             }
+            if (part.startsWith(com.reiko.cars.casting.BlockDesign.LETTER, part.indexOf('#') + 1)) {
+                com.reiko.cars.casting.BlockDesign block = com.reiko.cars.casting.BlockDesign.of(part.substring(part.indexOf('#') + 1));
+                return of(com.reiko.cars.casting.BlockDesign.PART, block == null ? "one" : block.stretch().of(block.family()));
+            }
             return com.reiko.cars.wheels.WheelShapes.of(part, model);
+        }
+        if (model.indexOf(Stretch.MARK) > 0) { // (on an engine that's been cast to somebody's own size)
+            return stretched(part, model);
         }
         return LOADED.computeIfAbsent(part + "/" + model, key -> {
             try (DataInputStream in = new DataInputStream(new BufferedInputStream(CustomParts.open(folder() + key + ".mesh")))) {
@@ -378,6 +386,43 @@ public final class PartMesh {
             }
         });
     }
+
+    /** How many of those there are, before the ones that nobody's looked at lately are forgotten. */
+    private static final int KEPT = 600;
+    private static final Map<String, PartMesh> STRETCHED = new ConcurrentHashMap<>();
+
+    /** The part called {@code part}, made for the size its {@code model} says before the mark, and stretched by what it says after that. */
+    private static PartMesh stretched(String part, String model) {
+        String key = part + "/" + model;
+        PartMesh there = STRETCHED.get(key);
+        if (there != null) {
+            return there;
+        }
+        Stretch by = Stretch.in(model);
+        PartMesh mesh = of(part, Stretch.plain(model));
+        // (Down at its end a motorcycle's exhaust still has to meet the rest of the pipe, wherever its ports have gone.)
+        boolean joins = mesh.model.startsWith("engine_") && (part.startsWith("pipes_") || part.startsWith("toy_headers"));
+        Maker out = new Maker(mesh);
+        for (int face = 0; face < mesh.faces; face++) {
+            for (int i = 0; i < 4; i++) {
+                int c = face * 12 + i * 3;
+                float y = mesh.corners[c + 1];
+                float share = joins ? Math.clamp((y - JOINED) / (by.axis() + 1.0F - JOINED), 0.0F, 1.0F) : 1.0F;
+                out.corner(new float[] {mesh.corners[c] * (1.0F + (by.x() - 1.0F) * share), by.up(y), mesh.corners[c + 2] * (1.0F + (by.z() - 1.0F) * share)},
+                        mesh.uvs[face * 8 + i * 2], mesh.uvs[face * 8 + i * 2 + 1]);
+            }
+            out.face(mesh, face, mesh.normals[face * 3], mesh.normals[face * 3 + 1], mesh.normals[face * 3 + 2]);
+        }
+        if (STRETCHED.size() > KEPT) {
+            STRETCHED.clear();
+        }
+        PartMesh made = out.make(mesh.plate);
+        PartMesh other = STRETCHED.putIfAbsent(key, made);
+        return other == null ? made : other;
+    }
+
+    /** How high an engine's own pipes are where the rest of the exhaust starts. */
+    private static final float JOINED = 1.0F;
 
     private static String folder() {
         return "/assets/" + ReikoCars.MODID + "/custom/";

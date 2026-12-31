@@ -948,6 +948,34 @@ entry('custom', 'own_brakes', 'Brakes of Your Own', 'reikocars:brake_bench', [
          'A steady hand makes a better brake, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' lets you. $(l)Copy$() and $(l)Paste$() share designs.'),
 ], sort=2)
 
+entry('custom', 'cast_block', 'Casting a Block', 'reikocars:engine_foundry', [
+    text(f'At an {I("engine_foundry")} you cast an engine block nobody else has: how many $(l)cylinders$(), how they\'re $(l)set out$(), how big they are, what it\'s made of and how thick its $(l)walls$() are.$(br2)'
+         'The curve shows what an engine like that makes with stock parts, and below it is which frames it fits.'),
+    craft('engine_foundry'),
+    image('foundry_screen', 'Sixteen cylinders, in bronze.'),
+    text('$(li)$(l)Bore$() is how wide a cylinder is. Wider makes more power, and a longer engine$(li)$(l)Stroke$() is how far the piston goes. Longer pulls harder but revs less, and makes a taller engine$(li)$(l)Diesels$() are '
+         'heavy and slow, and pull$(br2)$(l)Hear It$() revs it up. $(l)Copy$() and $(l)Paste$() share designs.'),
+    text('$(l)Iron$() is cheap and easy to pour. $(l)Tough iron$() takes more boost. $(l)Aluminum$() is half the weight, $(l)magnesium$() lighter still but weak. $(l)Bronze$() is for looks. A scrap of $(l)netherite$() makes one that takes '
+         'any boost you like.$(br2)Point at anything on the screen to read what it does.'),
+    image('foundry_pour', 'Up to pour faster, down to slow.'),
+    text(f'$(l)Melt it:$() hold {ATTACK} until the needle\'s in the green, then press $(l)Pour$().$(br2)$(l)Pour it:$() move the mouse up to pour faster and down to slow. Stay in the green, and stop at the yellow line. Too fast makes bubbles, and '
+         'too slow lets it set in layers.'),
+    image('foundry_bore', 'Slowly, now.'),
+    text(f'$(l)Bore it:$() hold {ATTACK} to cut. The mouse sets how fast. Stay in the green, and let go at the yellow line.$(br2)A steady hand makes a stronger block, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop')
+         + ' lets you.$(br2)Then put it on an ' + L('custom/engines', 'Engine Stand') + ' and build it up.'),
+    image('cast_v16', 'It wants a very long hood.'),
+], sort=4)
+
+entry('custom', 'bike_engines', 'Motorcycle Engines', 'reikocars:barrels_big', [
+    text(f'Motorcycle engines can be built by hand too, on an {I("engine_stand")}, like ' + L('custom/engines', 'a car\'s') + '. There are $(l)8 cases$(), from a lawnmower\'s to an inline four. Find them on the engine page of the '
+         + L('custom/parts_bench', 'Parts Bench') + ', under $(l)Motorcycles$().$(br2)With stock parts they\'re as strong as the ones that come in one piece.'),
+    image('bike_engine_stand', 'A parallel twin, nearly done.'),
+    text('$(l)Barrels$() are the cylinders. They go on after the rods and pistons. $(l)Aluminum$() ones are light and run cool, $(l)big-bore$() ones make a bigger engine, and $(l)plated$() ones are the strongest and rev the most.$(br2)'
+         'The rest is what goes in a car\'s engine: crank, rods, pistons, gaskets, heads and cam.'),
+    text('$(l)A two-stroke$() has no cam, no valves and no oil pan. It takes $(l)reeds$() instead: steel, fiberglass or carbon.$(br2)$(l)An electric$() bike motor takes windings, a rotor and an inverter, like a car\'s.$(br2)You can also '
+         + L('custom/cast_block', 'cast a motorcycle\'s block') + '. Its cylinders are part of it, so it takes no barrels.'),
+], sort=4)
+
 entry('custom', 'own_headers', 'Headers of Your Own', 'reikocars:header_bench', [
     text(f'$(l)Headers$() are the pipes from each cylinder of an engine to its exhaust, or to its turbo. At a {I("header_bench")} you bend and weld your own.$(br2)Pick an engine and one of six designs to start from. '
          'Then $(l)drag the dots$() to move the pipes. A red pipe is too tight, or in the way of something.'),
@@ -1020,7 +1048,7 @@ entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
 entry('custom', 'engines', 'Building an Engine', 'reikocars:engine_stand', [
     text(f'An engine from the bench comes in one piece, and it\'s fine. One you build yourself, on an {I("engine_stand")}, can be a lot '
          'more: 14 $(l)blocks$(), and about 50 parts to go in them.$(br2)Make a block and the parts at the '
-         + L('custom/parts_bench', 'Parts Bench') + ', on the engine page. A rotary and a diesel take a few parts of their own.'),
+         + L('custom/parts_bench', 'Parts Bench') + ', on the engine page, or ' + L('custom/cast_block', 'cast a block yourself') + '. ' + L('custom/bike_engines', 'Motorcycle engines') + ' go together here too.'),
     craft('engine_stand'),
     text(f'$(li)Click {USE} on the stand with a block to put it on.$(li)Hold a part and look at the engine: it goes in where the green ghost '
          f'is, as on a car. Do its bolts up with a {I("car_wrench")}.$(li)With an empty hand, {USE} rolls the engine over. Sneak as well to take '
@@ -2194,8 +2222,7 @@ entry('custom', 'bikes', 'Custom Motorcycles', 'reikocars:chopper_frame', [
 
 entry('custom', 'bike_parts', 'Motorcycle Parts', 'reikocars:engine_vtwin', [
     text('$(l)Engines:$() nine, from a lawnmower\'s to a screaming inline four. The lawnmower\'s, the big single and the twins are $(l)air-cooled$() and '
-         'run without a radiator. The two-stroke, the triple and the four want one.$(br2)They come in one piece, and stay that way: they don\'t go '
-         'on an Engine Stand.'),
+         'run without a radiator. The two-stroke, the triple and the four want one.$(br2)They come in one piece, or you can ' + L('custom/bike_engines', 'build them') + ' on an Engine Stand.'),
     text('$(l)Forks:$() an extended one puts the front wheel out ahead, and turns wider for it. Long-travel ones stand the bike up for rough '
          'ground. Upside-down ones turn sharper, and set how high it rides on a ' + L('custom/dyno', 'Dyno') + '.$(br2)$(l)Sprockets:$() a big one leaps away, a small '
          'one goes on longer.$(br2)$(l)Tires:$() slicks and sport tires for the road, knobbly ones for everywhere else.'),

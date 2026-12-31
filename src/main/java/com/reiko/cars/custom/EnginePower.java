@@ -49,8 +49,8 @@ public final class EnginePower {
     /** About how many psi of boost it is that doubles what an engine makes. */
     static final double PSI = 22.0;
     /** How much each part's grade counts, of the whole engine's. */
-    private static final PartSlot[] MAKES = {PartSlot.CRANKSHAFT, PartSlot.RODS, PartSlot.PISTONS, PartSlot.HEADS, PartSlot.CAMSHAFT, PartSlot.VALVETRAIN, PartSlot.TIMING};
-    private static final double[] SHARES = {0.10, 0.05, 0.20, 0.20, 0.15, 0.05, 0.05};
+    private static final PartSlot[] MAKES = {PartSlot.CRANKSHAFT, PartSlot.RODS, PartSlot.PISTONS, PartSlot.HEADS, PartSlot.CAMSHAFT, PartSlot.VALVETRAIN, PartSlot.TIMING, PartSlot.BARRELS};
+    private static final double[] SHARES = {0.10, 0.05, 0.20, 0.20, 0.15, 0.05, 0.05, 0.10};
     private static final PartSlot[] ROTARY_MAKES = {PartSlot.CRANKSHAFT, PartSlot.PISTONS, PartSlot.GASKETS, PartSlot.CAMSHAFT};
     private static final double[] ROTARY_SHARES = {0.10, 0.25, 0.10, 0.25};
     private static final PartSlot[] MOTOR_MAKES = {PartSlot.STATOR, PartSlot.ROTOR, PartSlot.INVERTER};
@@ -82,7 +82,7 @@ public final class EnginePower {
     public final double strain;
     /** The most boost it'd take before that, in psi, as it's built and set. */
     public final double goodFor;
-    /** What gives first: one of the parts in it. Null for an engine in one piece. */
+    /** What gives first: one of the parts in it, or {@link PartSlot#ENGINE} for a block that somebody's cast. Null for an engine in one piece. */
     @Nullable
     public final PartSlot weakest;
     /** How near it is to knocking: over 1, it is, and loses power and wears for it. */
@@ -231,6 +231,9 @@ public final class EnginePower {
             quality = 0.0;
             wears = 0.0;
             for (int i = 0; i < slots.length; i++) {
+                if (!Engines.slots(part).contains(slots[i])) {
+                    continue; // (only a motorcycle's has barrels, and a two-stroke has no valves)
+                }
                 Fitted in = inside.get(slots[i]);
                 quality += in == null ? 0.0 : in.quality() * shares[i];
                 sum += shares[i];
@@ -245,12 +248,12 @@ public final class EnginePower {
                 burns *= in.part().stat("burn", 1.0F);
                 lumps = Math.max(lumps, in.part().stat("lope"));
             }
-            makes = breathes * (1.0 + stat(inside, PartSlot.CRANKSHAFT, "stroke")) * (1.0 + 0.03 * squeeze) * (1.0 + 0.5 * (shift - 1.0));
+            makes = breathes * (1.0 + stat(inside, PartSlot.CRANKSHAFT, "stroke")) * (1.0 + stat(inside, PartSlot.BARRELS, "bore")) * (1.0 + 0.03 * squeeze) * (1.0 + 0.5 * (shift - 1.0));
             flat = stat(inside, PartSlot.CAMSHAFT, "flat") > 0.0 ? stat(inside, PartSlot.CAMSHAFT, "flat") : FLAT;
             // What floats, stretches or flies apart first.
             double pan = stat(inside, PartSlot.OIL_PAN, "revs");
             revs = Math.min(Math.min(STOCK_REVS + stat(inside, rotary ? PartSlot.GASKETS : PartSlot.VALVETRAIN, "revs")
-                    + stat(inside, PartSlot.TIMING, "revs"), 1.20 + stat(inside, PartSlot.PISTONS, "revs")),
+                    + stat(inside, PartSlot.TIMING, "revs"), 1.20 + stat(inside, PartSlot.PISTONS, "revs") + stat(inside, PartSlot.BARRELS, "revs")),
                     Math.min(rotary ? 9.0 : 1.22 + stat(inside, PartSlot.RODS, "revs"), 1.25 + stat(inside, PartSlot.CRANKSHAFT, "revs"))) + pan;
             strong = Double.MAX_VALUE;
             for (PartSlot slot : Engines.slots(part)) {
@@ -261,8 +264,12 @@ public final class EnginePower {
                     weak = slot;
                 }
             }
+            if (engine.good("strong") > 0.0 && engine.good("strong") < strong) { // (what it's cast from, if somebody's cast it: a foundry's own never crack first)
+                strong = engine.good("strong");
+                weak = PartSlot.ENGINE;
+            }
             strong = weak == null ? STOCK_STRONG : strong;
-            fast = rotary ? PartSlot.GASKETS : 1.22 + stat(inside, PartSlot.RODS, "revs") < STOCK_REVS + 0.06 + stat(inside, PartSlot.VALVETRAIN, "revs") ? PartSlot.RODS : PartSlot.VALVETRAIN;
+            fast = rotary ? PartSlot.GASKETS : Engines.isTwoStroke(part) ? PartSlot.RODS : 1.22 + stat(inside, PartSlot.RODS, "revs") < STOCK_REVS + 0.06 + stat(inside, PartSlot.VALVETRAIN, "revs") ? PartSlot.RODS : PartSlot.VALVETRAIN;
             thin = inside.has(PartSlot.GASKETS) && inside.has(PartSlot.PISTONS) && inside.get(PartSlot.GASKETS).good("seals") < inside.get(PartSlot.PISTONS).good("strong")
                     ? PartSlot.GASKETS : PartSlot.PISTONS;
             Fitted pistons = inside.get(PartSlot.PISTONS);

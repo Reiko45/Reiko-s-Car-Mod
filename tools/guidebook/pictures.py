@@ -276,6 +276,11 @@ CROPS = {
     'water_beads': ('care_beads_close', 250, 80, 600, 430),
     'own_lights': ('glass_hero_burners', 262, 75, 562, 375),  # -Pshowcase=glass:hero,lampbench,glassbench,hands
     'lamp_bench': ('glass_lampbench_2lamps', 64, 48, 436, 302),
+    'foundry_screen': ('casting_screen_1', 48, 20, 804, 460),  # -Pshowcase=casting:screens,make,stands,cars -PwindowSize=854x480
+    'foundry_pour': ('casting_make_3', 60, 52, 792, 400),
+    'foundry_bore': ('casting_make_5', 60, 52, 792, 400),
+    'cast_v16': ('casting_engine_sweet_sixteen', 190, 90, 640, 400),
+    'bike_engine_stand': ('casting_stand_4', 250, 40, 620, 410),
     'own_headers': ('headers_screen_2', 60, 52, 452, 294),  # -Pshowcase=headers:screens,make,wall,cars -PwindowSize=854x480
     'header_bench': ('headers_make_3', 60, 52, 792, 400),
     'header_shapes': ('headers_six', 144, 70, 710, 410),

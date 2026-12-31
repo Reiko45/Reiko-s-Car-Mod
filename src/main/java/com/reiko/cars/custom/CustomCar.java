@@ -1483,7 +1483,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         EnginePower engine = stats().engine;
         CustomPart block = build().part(PartSlot.ENGINE);
         float cylinders = block == null ? 0.0F : block.stat("cylinders");
-        float smooth = block != null && Engines.isRotary(block) ? 0.8F : cylinders >= 10.0F ? 0.7F : cylinders == 6.0F ? 0.4F : cylinders >= 8.0F ? 0.15F : 0.0F;
+        float smooth = block != null && Engines.isRotary(block) ? 0.8F : cylinders >= 10.0F ? 0.7F : cylinders == 6.0F || block != null && Engines.family(block).equals("i8") ? 0.4F : cylinders >= 8.0F ? 0.15F : 0.0F;
         rock.tick(isEngineRunning() && !isElectric(), revs.rpm(), engine.idle, engine.redline, (float) engine.lope, smooth);
     }
 
@@ -3411,6 +3411,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         turbo.tick(blocks, running && !electricDrive.isSilent());
         blower.tick(blocks, running && !electricDrive.isSilent());
         supply.tick(blocks, running && !electricDrive.isSilent());
+        if (running && blocks > 0.08 && tickCount % 20 == 0 && build().part(PartSlot.ENGINE) != null && build().part(PartSlot.ENGINE).design() != null) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver(), "drove_own_block");
+        }
         warmUp(stats, running && !electricDrive.isSilent(), boosting, blocks);
         gear.serverTick(blocks);
         if (isPlowDown() && driver() != null && build().part(PartSlot.PLOW).stat("clear") > 0.0F) {

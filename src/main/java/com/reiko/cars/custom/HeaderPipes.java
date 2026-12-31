@@ -146,7 +146,7 @@ public final class HeaderPipes {
         if (at.turned()) { // (its right's the car's left)
             on = (on & HeaderShapes.RIGHT) << 1 | on >> 1;
         }
-        return HeaderShapes.of(headers.shape(), new Fit(Engines.family(engine), on, at.turned(), mounts(build.get(PartSlot.BOOST), engine)));
+        return HeaderShapes.of(headers.shape(), new Fit(Engines.flank(engine), on, at.turned(), mounts(build.get(PartSlot.BOOST), engine)));
     }
 
     /** Where {@code blower} is stood on the end of them and where it lets the exhaust out again, once for each turbo there is of it. */

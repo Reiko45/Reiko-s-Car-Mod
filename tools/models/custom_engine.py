@@ -44,6 +44,7 @@ class Bank:
 
 class Family:
     """One sort of block. `kind` is inline, vee, flat or rotary."""
+    bike = False  # (custom_bike_engine.py has a motorcycle's)
 
     def __init__(self, id, kind, L, w, n, throws=(), tall=0.0, angle=45.0, diesel=False, badge="", pan=IRON):
         self.id, self.kind, self.L, self.w, self.n, self.tall, self.diesel, self.badge, self.pan = id, kind, L, w, n, tall, diesel, badge, pan
@@ -64,7 +65,8 @@ class Family:
         elif kind == "flat":
             self.pitch = 2.9
             self.half, self.floor = 1.85, 4.2
-            self.banks = [Bank(s, -s * 90, 3.0, 7.0, 1.3, 0.8, 1.1, 0.7, -h + 0.2, h - 0.2, [-1.45, 1.45]) for s in (-1, 1)]
+            zs = [(i - (n // 2 - 1) / 2) * self.pitch for i in range(n // 2)]
+            self.banks = [Bank(s, -s * 90, 3.0, 7.0, 1.3, 0.8, 1.1, 0.7, -h + 0.2, h - 0.2, zs) for s in (-1, 1)]
         else:
             self.pitch, self.half, self.floor, self.banks = 2.4, 2.0, 0.0, []
         if self.banks:
@@ -87,7 +89,35 @@ FAMILIES = {f.id: f for f in (
     Family("big_six", "inline", 14.4, 5.8, 6, (0, 120, 240, 240, 120, 0), tall=1.8, diesel=True, badge="SIX"),
     Family("long_v8", "vee", 10.8, 9.6, 8, (0, 90, 270, 180), tall=1.4, diesel=True, badge="V8"),
     Family("screamer", "vee", 10.2, 9.0, 8, (0, 90, 270, 180), tall=0.8, angle=32.0, diesel=True),
+    # What nobody sells, and somebody might cast themselves (see com.reiko.cars.casting): the shapes there are to start from, which the game
+    # stretches to the bore and the stroke they're drawn up with.
+    Family("i2", "inline", 4.6, 4.2, 2, (0, 180), badge="TWIN"),
+    Family("i5", "inline", 9.0, 4.4, 5, (0, 144, 216, 288, 72), badge="FIVE"),
+    Family("i8", "inline", 13.4, 4.4, 8, (0, 180, 90, 270, 270, 90, 180, 0), badge="EIGHT"),
+    Family("v4", "vee", 4.3, 7.8, 4, (0, 180), badge="V4"),
+    Family("v10", "vee", 9.7, 8.2, 10, (0, 72, 216, 288, 144), badge="V10"),
+    Family("v16", "vee", 15.2, 8.0, 16, (0, 180, 90, 270, 270, 90, 180, 0), angle=34.0, badge="V16", pan=ALU),
+    Family("flat2", "flat", 3.4, 4.2, 2, (0,), pan=ALU),
+    Family("flat6", "flat", 9.1, 4.2, 6, (0, 120, 240), pan=ALU),
 )}
+# The same burning diesel. Only their blocks, heads and pistons are any different: the rest is what's in the one they're named after (com.reiko.cars.custom.Engines knows).
+DIESELS = {f.id: f for f in (
+    Family("diesel_i3", "inline", 6.0, 4.0, 3, (0, 120, 240), diesel=True),
+    Family("diesel_i5", "inline", 9.0, 4.4, 5, (0, 144, 216, 288, 72), diesel=True, badge="FIVE"),
+    Family("diesel_v6", "vee", 6.2, 7.6, 6, (0, 120, 240), diesel=True, badge="V6"),
+    Family("diesel_v8", "vee", 7.8, 8.2, 8, (0, 90, 270, 180), diesel=True, badge="V8"),
+    Family("diesel_v10", "vee", 9.7, 8.2, 10, (0, 72, 216, 288, 144), diesel=True, badge="V10"),
+    Family("diesel_v12", "vee", 11.6, 8.0, 12, (0, 120, 240, 240, 120, 0), angle=34.0, diesel=True, badge="V12"),
+)}
+# Those nobody sells a block for: there's only one that somebody's cast.
+CAST_ONLY = ("i2", "i5", "i8", "v4", "v10", "v16", "flat2", "flat6")
+CASTABLE = {k: f for k, f in (FAMILIES | DIESELS).items() if k not in ("rotary", "big_v8", "big_six", "long_v8", "screamer")}
+
+# How big those are that don't come in one piece: how high, how far out each side, half how long, and how high their exhaust ports are, as custom_mech.ENGINES has the rest.
+SIZES = {"i2": (6.2, 2.4, 2.3, 4.4), "i5": (6.2, 2.6, 4.5, 4.4), "i8": (6.2, 2.6, 6.7, 4.4), "v4": (4.9, 5.0, 2.15, 3.6), "v10": (4.9, 5.0, 4.85, 3.6), "v16": (5.0, 4.6, 7.6, 4.2),
+         "flat2": (5.0, 5.4, 1.7, 1.6), "flat6": (5.0, 5.4, 4.55, 1.6)}
+SIZES |= {"diesel_i3": C.ENGINES["engine_i3"], "diesel_i5": SIZES["i5"], "diesel_v6": C.ENGINES["engine_v6"], "diesel_v8": C.ENGINES["engine_v8"], "diesel_v10": SIZES["v10"],
+          "diesel_v12": C.ENGINES["engine_v12"]}
 
 STEEL, BRIGHT, BRASS, COPPER = M.brushed((150, 153, 160)), M.brushed((204, 207, 214)), M.flat((206, 172, 92), 0.05), M.flat((198, 112, 66), 0.05)
 BLUED, TITAN, GOLDEN, RED = M.brushed((104, 112, 138)), M.brushed((172, 158, 178)), M.brushed((222, 184, 96)), M.flat((184, 36, 38), 0.05)
@@ -264,7 +294,7 @@ def block(m, f):
         crankcase(m, f, mat, 3.8)
         m.box("body", -f.half, 3.8, -f.h, f.half, 4.2, f.h, mat, name="engine_block")
         m.box("trim", -0.12, 4.2, -f.h + 0.1, 0.12, 4.32, f.h - 0.1, M.steel, name="case_seam")
-        m.box("body", -1.6, 4.2, -1.7, 1.6, 4.85, 1.7, mat, name="valley")
+        m.box("body", -1.6, 4.2, 1.4 - f.h, 1.6, 4.85, f.h - 1.4, mat, name="valley")
         for b in f.banks:
             with b(m):
                 for z in b.zs:  # each cylinder in its own jacket of fins
@@ -615,38 +645,45 @@ def timing(m, f, kind):
     """From the crank up to the cams, and the pulleys and belt in front of it all."""
     h, y = f.h, f.axis
     ends = [b.at(0, b.cam) for b in f.banks]
-    z = -h
+    z, big = -h, 0.74 if f.bike else 1.0  # (there's a tank just over a motorcycle's)
+
+    def flat(x, yy, wide, deep):
+        """A rod's two halves, for one that's wide across the front of the engine. (One that's nearly upright has them the other way round.)"""
+        return (deep, wide) if f.bike and abs(yy - y) > 0.9 * np.hypot(x, yy - y) else (wide, deep)
     if kind == "chain":
         # it runs in oil, behind a cover
         cover = M.brushed((176, 179, 186))
         for x, yy in ends:
-            m.rod("trim", (0, y, z - 0.18), (x, yy, z - 0.18), (0.78, 0.17), cover, "timing_cover")
-            P.tube(m, "trim", (x, yy, z - 0.38), (x, yy, z), 0.82, cover, 12, "timing_cover", "timingcover")
+            m.rod("trim", (0, y, z - 0.18), (x, yy, z - 0.18), flat(x, yy, 0.78 * big, 0.17), cover, "timing_cover")
+            P.tube(m, "trim", (x, yy, z - 0.38), (x, yy, z), 0.82 * big, cover, 12, "timing_cover", "timingcover%s" % big)
             for q in (0.3, 0.6):
                 for s in (-1, 1):
                     d = np.array([x, yy - y]) / np.hypot(x, yy - y)
-                    bolt(m, x * q - s * d[1] * 0.62, y + (yy - y) * q + s * d[0] * 0.62, z - 0.4, 2, 0.13)
-        P.tube(m, "trim", (0, y, z - 0.36), (0, y, z), 1.12, cover, 12, "timing_cover", "timingcoverlow")
+                    bolt(m, x * q - s * d[1] * 0.62 * big, y + (yy - y) * q + s * d[0] * 0.62 * big, z - 0.4, 2, 0.13)
+        P.tube(m, "trim", (0, y, z - 0.36), (0, y, z), 1.12 * big, cover, 12, "timing_cover", "timingcoverlow%s" % big)
     elif kind == "belt":
         cog(m, 0, y, z - 0.34, z - 0.04, 0.5, (150, 153, 160), 12)
         for x, yy in ends:
-            cog(m, x, yy, z - 0.34, z - 0.04, 0.78, (62, 64, 70), 20, 5)
+            cog(m, x, yy, z - 0.34, z - 0.04, 0.78 * big, (62, 64, 70), 20, 5)
             d = np.array([x, yy - y])
             d = d / np.linalg.norm(d)
             for s in (-1, 1):
-                a, b = (-s * d[1] * 0.52, y + s * d[0] * 0.52), (x - s * d[1] * 0.80, yy + s * d[0] * 0.80)
-                m.rod("trim", (*a, z - 0.19), (*b, z - 0.19), (0.06, 0.16), M.on(M.rubber, M.slats((24, 24, 26), (52, 52, 56), 0.5, 0.25, vertical=True)), "timing_belt")
+                a, b = (-s * d[1] * 0.52, y + s * d[0] * 0.52), (x - s * d[1] * 0.80 * big, yy + s * d[0] * 0.80 * big)
+                m.rod("trim", (*a, z - 0.19), (*b, z - 0.19), flat(x, yy, 0.06, 0.16), M.on(M.rubber, M.slats((24, 24, 26), (52, 52, 56), 0.5, 0.25, vertical=True)), "timing_belt")
             P.tube(m, "trim", (x * 0.5 + d[1] * 0.75, (y + yy) / 2 - d[0] * 0.75, z - 0.34), (x * 0.5 + d[1] * 0.75, (y + yy) / 2 - d[0] * 0.75, z), 0.3, BRIGHT, 8, "tensioner", "tensioner")
     else:
         gold = (218, 178, 88)
         cog(m, 0, y, z - 0.38, z - 0.04, 0.58, (150, 153, 160), 12)
         for x, yy in ends:
             L = np.hypot(x, yy - y)
-            r = (L - 0.52 - 0.8) / 2 * 1.04  # an idler that fills what's between
-            d = np.array([x, yy - y]) / L
-            k = 0.52 + r * 0.97
-            cog(m, x * k / L, y + (yy - y) * k / L, z - 0.38, z - 0.04, max(r, 0.4), (176, 179, 186), 0, 5)
-            cog(m, x, yy, z - 0.38, z - 0.04, 0.86, gold, 22, 6)
+            idlers = 2 if f.bike else 1  # that fill what's between
+            r = (L - 0.52 - 0.8 * big) / 2 / idlers * 1.04
+            for i in range(idlers):
+                k = 0.52 + r * 0.97 * (2 * i + 1)
+                cog(m, x * k / L, y + (yy - y) * k / L, z - 0.38, z - 0.04, max(r, 0.4), (176, 179, 186), 0, 5)
+            cog(m, x, yy, z - 0.38, z - 0.04, 0.86 * big, gold, 22, 6)
+    if f.bike:
+        return
     C.pulleys(m, z - 0.36, (1.8 if f.kind == "rotary" else f.w * 0.4), y, 5.4 + f.tall if f.kind == "inline" else 4.6 if f.kind == "flat" else 5.2)
 
 
@@ -807,13 +844,14 @@ def each(fn, alone=None, kind="piston", like="v8"):
     return kind, lambda m, f=None: fn(m, f) if f is not None else alone(m) if alone else fn(m, FAMILIES[like])
 
 
-PARTS = {"block_" + f.id: ("one", lambda m, f=f: block(m, f)) for f in FAMILIES.values()}
+PARTS = {"block_" + f.id: ("one", lambda m, f=f: block(m, f)) for f in FAMILIES.values() if f.id not in CAST_ONLY}
+PARTS |= {"block_handmade": ("cast", lambda m, f=None: block(m, f or FAMILIES["v8"]))}
 PARTS |= {"crank_" + k: each(lambda m, f, a=a: crank(m, f, **a)) for k, a in CRANKS.items()}
 PARTS |= {"rods_" + k: each(lambda m, f, a=a: rods(m, f, *a), lambda m, a=a: show_rods(m, *a)) for k, a in RODS.items()}
 PARTS |= {"pistons_" + k: each(lambda m, f, k=k: pistons(m, f, k), lambda m, k=k: show_pistons(m, k)) for k in ("cast", "high", "forged", "race")}
 PARTS |= {"pistons_" + k: each(lambda m, f, k=k: pistons(m, f, k), lambda m, k=k: show_pistons(m, k), "diesel") for k in ("diesel", "diesel_forged")}
 PARTS |= {"oil_pan_" + k: each(lambda m, f, k=k: oil_pan(m, f, k), kind="engine") for k in ("stock", "deep", "dry")}
-PARTS |= {"heads_" + k: each(lambda m, f, k=k: heads(m, f, k), like="i4") for k in ("iron", "aluminum", "ported", "four_valve")}
+PARTS |= {"heads_" + k: each(lambda m, f, k=k: heads(m, f, k), kind="head", like="i4") for k in ("iron", "aluminum", "ported", "four_valve")}
 PARTS |= {"gasket_" + k: each(lambda m, f, a=a: gasket(m, f, *a), lambda m, a=a: show_gasket(m, *a)) for k, a in GASKETS.items()}
 PARTS |= {"cam_" + k: each(lambda m, f, a=a: cam(m, f, *a), like="i4") for k, a in CAMS.items()}
 PARTS |= {"valves_" + k: each(lambda m, f, a=a: valves(m, f, *a), lambda m, a=a: show_valves(m, *a)) for k, a in VALVES.items()}

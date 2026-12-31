@@ -2,6 +2,8 @@ package com.reiko.cars.plan;
 
 import com.reiko.cars.blower.Blowers;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.casting.BlockDesign;
+import com.reiko.cars.casting.BlockPreset;
 import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.AxleRoom;
 import com.reiko.cars.custom.Build;
@@ -356,12 +358,18 @@ public final class Planner {
             return java.util.Arrays.stream(HeaderDesign.Preset.values()).filter(preset -> (preset == HeaderDesign.Preset.TURBO) == turbo)
                     .map(preset -> CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(preset, engine))).toList();
         }
+        if (kind == PartKind.ENGINE) {
+            return java.util.Arrays.stream(BlockPreset.values()).map(preset -> CustomParts.get(BlockDesign.PART).with(preset.design)).toList();
+        }
         return kind != PartKind.DASHBOARD ? List.of() : java.util.Arrays.stream(DashPreset.values()).filter(preset -> preset != DashPreset.BLANK)
                 .map(preset -> CustomParts.get(DashDesign.PART).with(preset.design)).toList();
     }
 
-    /** What {@code part} is called: and if it's a set of headers that was drawn up already, which. */
+    /** What {@code part} is called: and if it's a set of headers or an engine block that was drawn up already, which. */
     public static Component name(Build build, CustomPart part) {
+        if (part.design() instanceof BlockDesign design && BlockPreset.of(design) != null) {
+            return Component.translatable("plan.reikocars.ready", BlockPreset.of(design).displayName(), part.displayName());
+        }
         CustomPart engine = build.part(PartSlot.ENGINE);
         HeaderDesign.Preset preset = engine != null && part.design() instanceof HeaderDesign design ? HeaderPipes.preset(design, engine) : null;
         return preset == null || preset == HeaderDesign.Preset.TURBO ? part.displayName() : Component.translatable("plan.reikocars.ready", preset.displayName(), part.displayName());
@@ -528,7 +536,7 @@ public final class Planner {
         }
         CustomParts.of(slot.kind).stream().filter(part -> !part.takesParts() && !part.isHandmade()).sorted(java.util.Comparator.comparingDouble(part -> part.value(Grade.STOCK))).forEach(out::add);
         return out.stream().filter(part -> frame.takes(slot, part)).filter(part -> switch (slot) {
-            case ENGINE -> Engines.isMotor(part) == electric && part.stat("size") <= frame.bay;
+            case ENGINE -> Engines.isMotor(part) == electric && frame.hasRoomFor(part);
             case FUEL_TANK -> part.isPack() == electric && part.stat("modules") <= 0.0F;
             case TRANSMISSION -> part.isSingleSpeed() == electric;
             default -> true;

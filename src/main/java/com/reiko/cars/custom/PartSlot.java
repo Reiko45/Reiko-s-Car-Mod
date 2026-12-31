@@ -306,7 +306,9 @@ public enum PartSlot {
     BRAKES_4L(PartKind.BRAKE, false),
     BRAKES_4R(PartKind.BRAKE, false),
     // On the side of the engine, or both sides: see the headers package.
-    HEADERS(PartKind.HEADERS, false);
+    HEADERS(PartKind.HEADERS, false),
+    /** In a motorcycle's engine: see Engines. */
+    BARRELS(PartKind.BARRELS, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);

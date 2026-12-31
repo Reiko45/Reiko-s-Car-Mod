@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/block_two_stroke_paint",
+    "layer1": "reikocars:item/part/block_two_stroke_rest"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:built": 1
+      },
+      "model": "reikocars:item/block_two_stroke_built"
+    }
+  ]
+}

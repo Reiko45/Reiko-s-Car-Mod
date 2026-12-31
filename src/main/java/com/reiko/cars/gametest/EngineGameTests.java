@@ -77,7 +77,7 @@ public final class EngineGameTests {
     }
 
     private static List<CustomPart> blocks() {
-        return CustomParts.ALL.stream().filter(CustomPart::isBlock).toList();
+        return CustomParts.ALL.stream().filter(CustomPart::isBlock).filter(part -> !part.isHandmade()).toList();
     }
 
     private static CustomPart whole(CustomPart block) {
@@ -103,6 +103,50 @@ public final class EngineGameTests {
         check(helper, Math.abs(actual - expected) < 1.0E-4 * Math.max(1.0, Math.abs(expected)), what + ": " + actual + ", not " + expected);
     }
 
+    /** Builds {@code block} up on {@code stand} with stock parts, one at a time, takes it off and puts it back, and takes it all to bits. */
+    static void buildUp(GameTestHelper helper, ServerPlayer player, EngineStandBlockEntity stand, CustomPart block) {
+        ItemStack wrench = new ItemStack(ModItems.CAR_WRENCH.get());
+        Fitted wanted = Engines.stock(block, Grade.STOCK);
+        stand.put(CustomPartItem.fresh(block));
+        check(helper, stand.engine().inside().isEmpty() && !Engines.isFinished(stand.engine()), "a bare " + block.id());
+        List<PartSlot> left = new ArrayList<>(Engines.slots(block));
+        while (!left.isEmpty()) {
+            int before = left.size();
+            for (PartSlot slot : List.copyOf(left)) {
+                ItemStack stack = CustomPartItem.stack(wanted.inside().get(slot));
+                String name = block.id() + ": " + slot.id();
+                if (stand.refusal(slot, CustomPartItem.fitted(stack, 0)) == null) {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                    check(helper, Assembly.fit(player, stand, stack, slot), name + " goes in");
+                    player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+                    for (int i = 0; i < slot.kind.bolts; i++) {
+                        check(helper, !stand.engine().inside().get(slot).isTight() && Assembly.tighten(player, stand, slot), name + " takes the wrench");
+                    }
+                    check(helper, stand.engine().inside().get(slot).isTight() && !Assembly.tighten(player, stand, slot), name + " is tight");
+                    left.remove(slot);
+                }
+            }
+            check(helper, left.size() < before, block.id() + ": stuck with " + left);
+        }
+        check(helper, stand.engine().inside().equals(wanted.inside()) && Engines.isFinished(stand.engine()), block.id() + " is what was built");
+        Fitted built = stand.engine();
+        // On and off the stand as an item, and it's the same engine.
+        ItemStack engine = stand.take();
+        check(helper, stand.engine() == null && CustomPartItem.isBuilt(engine) && CustomPartItem.fitted(engine, built.bolts()).equals(built),
+                block.id() + " comes off the stand as it was");
+        stand.put(engine);
+        for (int round = 0; round < 12 && !stand.engine().inside().isEmpty(); round++) {
+            for (PartSlot slot : List.copyOf(stand.engine().inside().slots())) {
+                for (int i = 0; i < 9 && stand.engine().inside().has(slot) && stand.stuck(slot) == null; i++) {
+                    Assembly.loosen(player, stand, slot);
+                }
+            }
+        }
+        check(helper, stand.engine().inside().isEmpty(), block.id() + " comes apart: " + stand.engine().inside());
+        stand.take();
+        player.getInventory().clearContent();
+    }
+
     /** Every block there is, built up on a stand a part at a time in any order that works, taken to bits, and built up again for a car. */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void everyEngineBuildsByHand(GameTestHelper helper) {
@@ -111,73 +155,37 @@ public final class EngineGameTests {
         run(helper, () -> leave(helper, player), () -> {
             EngineStandBlockEntity stand = stand(helper, new BlockPos(4, 1, 4));
             player.moveTo(stand.middle().add(0.0, 0.0, 1.5));
-            ItemStack wrench = new ItemStack(ModItems.CAR_WRENCH.get());
-            check(helper, blocks().size() == 17, "a block for every engine, and a housing for every motor");
-            for (CustomPart block : blocks()) {
-                Fitted wanted = Engines.stock(block, Grade.STOCK);
-                stand.put(new ItemStack(ModItems.customPart(block)));
-                check(helper, stand.engine().inside().isEmpty() && !Engines.isFinished(stand.engine()), "a bare " + block.id());
-                List<PartSlot> left = new ArrayList<>(Engines.slots(block));
-                while (!left.isEmpty()) {
-                    int before = left.size();
-                    for (PartSlot slot : List.copyOf(left)) {
-                        ItemStack stack = CustomPartItem.stack(wanted.inside().get(slot));
-                        String name = block.id() + ": " + slot.id();
-                        if (stand.refusal(slot, CustomPartItem.fitted(stack, 0)) == null) {
-                            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-                            check(helper, Assembly.fit(player, stand, stack, slot), name + " goes in");
-                            player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
-                            for (int i = 0; i < slot.kind.bolts; i++) {
-                                check(helper, !stand.engine().inside().get(slot).isTight() && Assembly.tighten(player, stand, slot), name + " takes the wrench");
-                            }
-                            check(helper, stand.engine().inside().get(slot).isTight() && !Assembly.tighten(player, stand, slot), name + " is tight");
-                            left.remove(slot);
-                        }
-                    }
-                    check(helper, left.size() < before, block.id() + ": stuck with " + left);
-                }
-                check(helper, stand.engine().inside().equals(wanted.inside()) && Engines.isFinished(stand.engine()), block.id() + " is what was built");
-                Fitted built = stand.engine();
-                // On and off the stand as an item, and it's the same engine.
-                ItemStack engine = stand.take();
-                check(helper, stand.engine() == null && CustomPartItem.isBuilt(engine) && CustomPartItem.fitted(engine, built.bolts()).equals(built),
-                        block.id() + " comes off the stand as it was");
-                stand.put(engine);
-                for (int round = 0; round < 12 && !stand.engine().inside().isEmpty(); round++) {
-                    for (PartSlot slot : List.copyOf(stand.engine().inside().slots())) {
-                        for (int i = 0; i < 9 && stand.engine().inside().has(slot) && stand.stuck(slot) == null; i++) {
-                            Assembly.loosen(player, stand, slot);
-                        }
-                    }
-                }
-                check(helper, stand.engine().inside().isEmpty(), block.id() + " comes apart: " + stand.engine().inside());
-                stand.take();
-                player.getInventory().clearContent();
-            }
+            check(helper, blocks().size() == 26, "a block for every engine, and a housing for every motor");
+            blocks().forEach(block -> buildUp(helper, player, stand, block));
         });
         leave(helper, player);
         helper.succeed();
+    }
+
+    /** Has a look at everything that goes in {@code block}. */
+    static void shapes(GameTestHelper helper, CustomPart block) {
+        Fitted bare = Fitted.tight(block);
+        Layout layout = Layout.of(bare);
+        int fits = 0;
+        for (CustomPart part : CustomParts.ALL) {
+            PartSlot slot = PartSlot.of(part.kind()).getFirst();
+            if (!slot.isInside() || !Engines.slots(block).contains(slot)) {
+                continue;
+            }
+            Fitted whole = Engines.stock(block, Grade.STOCK);
+            boolean goes = Engines.refusal(whole.withInside(before(block, whole.inside(), slot)), slot, part) == null;
+            List<Layout.Piece> pieces = goes ? layout.pieces(slot, part) : List.of();
+            check(helper, !goes || !pieces.isEmpty() && pieces.stream().allMatch(piece -> piece.mesh.faces > 0), part.id() + " has no shape in a " + block.id());
+            fits += goes ? 1 : 0;
+        }
+        check(helper, fits >= (Engines.isMotor(block) ? 13 : Engines.isRotary(block) ? 14 : Engines.isTwoStroke(block) ? 20 : 33), "there's a choice for a " + block.id() + ": " + fits);
     }
 
     /** Every part has a shape in every engine it goes in, and by itself. */
     @GameTest(template = EMPTY)
     public static void everyEnginePartHasAShape(GameTestHelper helper) {
         for (CustomPart block : blocks()) {
-            Fitted bare = Fitted.tight(block);
-            Layout layout = Layout.of(bare);
-            int fits = 0;
-            for (CustomPart part : CustomParts.ALL) {
-                PartSlot slot = PartSlot.of(part.kind()).getFirst();
-                if (!slot.isInside() || !Engines.slots(block).contains(slot)) {
-                    continue;
-                }
-                Fitted whole = Engines.stock(block, Grade.STOCK);
-                boolean goes = Engines.refusal(whole.withInside(before(block, whole.inside(), slot)), slot, part) == null;
-                List<Layout.Piece> pieces = goes ? layout.pieces(slot, part) : List.of();
-                check(helper, !goes || !pieces.isEmpty() && pieces.stream().allMatch(piece -> piece.mesh.faces > 0), part.id() + " has no shape in a " + block.id());
-                fits += goes ? 1 : 0;
-            }
-            check(helper, fits >= (Engines.isMotor(block) ? 13 : Engines.isRotary(block) ? 14 : 33), "there's a choice for a " + block.id() + ": " + fits);
+            shapes(helper, block);
         }
         helper.succeed();
     }
@@ -357,7 +365,7 @@ public final class EngineGameTests {
         check(helper, power(swapped(strong, "gasket_composite"), Build.EMPTY).weakest == PartSlot.GASKETS, "but not with paper gaskets");
         // Whatever's in it, it's worth more than its block; and no two parts of a kind are the same.
         List<CustomPart> inner = CustomParts.ALL.stream().filter(part -> part.group() == PartKind.Group.ENGINE && !part.isBlock()).toList();
-        check(helper, inner.size() == 63, "sixty-three parts to choose from: " + inner.size());
+        check(helper, inner.size() == 70, "seventy parts to choose from: " + inner.size());
         for (CustomPart one : inner) {
             for (CustomPart other : inner) {
                 check(helper, one == other || one.kind() != other.kind() || one.kind() == PartKind.COVERS || !one.stats().equals(other.stats()) || one.mass() != other.mass(),

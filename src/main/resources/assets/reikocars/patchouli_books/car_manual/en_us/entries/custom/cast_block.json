@@ -1,0 +1,64 @@
+{
+  "name": "Casting a Block",
+  "icon": "reikocars:engine_foundry",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At an $(item)Engine Foundry$() you cast an engine block nobody else has: how many $(l)cylinders$(), how they're $(l)set out$(), how big they are, what it's made of and how thick its $(l)walls$() are.$(br2)The curve shows what an engine like that makes with stock parts, and below it is which frames it fits."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:engine_foundry"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/foundry_screen.png"
+      ],
+      "border": true,
+      "text": "Sixteen cylinders, in bronze."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Bore$() is how wide a cylinder is. Wider makes more power, and a longer engine$(li)$(l)Stroke$() is how far the piston goes. Longer pulls harder but revs less, and makes a taller engine$(li)$(l)Diesels$() are heavy and slow, and pull$(br2)$(l)Hear It$() revs it up. $(l)Copy$() and $(l)Paste$() share designs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Iron$() is cheap and easy to pour. $(l)Tough iron$() takes more boost. $(l)Aluminum$() is half the weight, $(l)magnesium$() lighter still but weak. $(l)Bronze$() is for looks. A scrap of $(l)netherite$() makes one that takes any boost you like.$(br2)Point at anything on the screen to read what it does."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/foundry_pour.png"
+      ],
+      "border": true,
+      "text": "Up to pour faster, down to slow."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Melt it:$() hold $(k:key.attack) until the needle's in the green, then press $(l)Pour$().$(br2)$(l)Pour it:$() move the mouse up to pour faster and down to slow. Stay in the green, and stop at the yellow line. Too fast makes bubbles, and too slow lets it set in layers."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/foundry_bore.png"
+      ],
+      "border": true,
+      "text": "Slowly, now."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Bore it:$() hold $(k:key.attack) to cut. The mouse sets how fast. Stay in the green, and let go at the yellow line.$(br2)A steady hand makes a stronger block, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you.$(br2)Then put it on an $(l:custom/engines)Engine Stand$(/l) and build it up."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cast_v16.png"
+      ],
+      "border": true,
+      "text": "It wants a very long hood."
+    }
+  ]
+}

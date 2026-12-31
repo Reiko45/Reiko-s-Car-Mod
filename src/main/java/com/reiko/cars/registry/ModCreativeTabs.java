@@ -214,6 +214,10 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.HEADER_BENCH.get());
                 com.reiko.cars.headers.HeaderDesign.samples().forEach(design -> output.accept(
                         com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.headers.HeaderDesign.PART).with(design))));
+                output.accept(ModItems.ENGINE_FOUNDRY.get());
+                for (com.reiko.cars.casting.BlockPreset preset : com.reiko.cars.casting.BlockPreset.values()) {
+                    output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.casting.BlockDesign.PART).with(preset.design)));
+                }
                 output.accept(ModItems.LAMP_BENCH.get());
                 output.accept(ModItems.GLASS_BENCH.get());
                 output.accept(ModItems.SUCTION_CUPS.get());
@@ -292,6 +296,7 @@ public final class ModCreativeTabs {
                 Examples.driven().forEach(each -> output.accept(each.stack()));
                 Examples.fed().forEach(each -> output.accept(each.stack()));
                 Examples.piped().forEach(each -> output.accept(each.stack()));
+                Examples.cast().forEach(each -> output.accept(each.stack()));
                 Examples.trips().forEach(each -> output.accept(each.stack()));
                 Examples.service().forEach(each -> output.accept(each.stack()));
                 Examples.setUp().forEach(each -> output.accept(each.stack()));

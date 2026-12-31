@@ -7,6 +7,7 @@ import com.reiko.cars.custom.BuildStats;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.Dial;
 import com.reiko.cars.custom.EnginePower;
+import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.PartText;
 import com.reiko.cars.dyno.DynoBlockEntity;
 import com.reiko.cars.dyno.DynoMenu;
@@ -358,7 +359,7 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
             List<Component> lines = new java.util.ArrayList<>(List.of(Component.translatable(gauge),
                     Component.translatable(gauge + ".about").withStyle(net.minecraft.ChatFormatting.GRAY)));
             if (pressure && engine != null && engine.weakest != null) {
-                lines.add(Component.translatable("gui.reikocars.dyno.weakest", engine.weakest.displayName()).withStyle(net.minecraft.ChatFormatting.GOLD));
+                lines.add(Component.translatable("gui.reikocars.dyno.weakest", engine.weakest == PartSlot.ENGINE ? Component.translatable("part_slot.reikocars.engine_block") : engine.weakest.displayName()).withStyle(net.minecraft.ChatFormatting.GOLD));
             }
             wrapped(graphics, lines, mouseX, mouseY);
         }

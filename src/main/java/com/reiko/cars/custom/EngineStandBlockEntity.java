@@ -339,6 +339,11 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
     }
 
     @Override
+    public Component slotName(PartSlot slot) {
+        return engine == null ? slot.displayName() : Engines.slotName(engine.part(), slot);
+    }
+
+    @Override
     public Component workName() {
         return engine == null ? getBlockState().getBlock().getName() : Engines.name(engine);
     }
@@ -360,6 +365,12 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "engine_builder");
                 if (Engines.isMotor(engine.part())) {
                     com.reiko.cars.advancement.CarAdvancements.award(builder, "motor_builder");
+                }
+                if (engine.part().isBike()) {
+                    com.reiko.cars.advancement.CarAdvancements.award(builder, "bike_engine_builder");
+                }
+                if (Engines.isTwoStroke(engine.part())) {
+                    com.reiko.cars.advancement.CarAdvancements.award(builder, "two_stroke_builder");
                 }
             }
         }

@@ -263,6 +263,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.headers.HeaderDesign>> HEADER_DESIGN = COMPONENTS.registerComponentType("header_design",
             builder -> builder.persistent(com.reiko.cars.headers.HeaderDesign.CODEC).networkSynchronized(com.reiko.cars.headers.HeaderDesign.STREAM_CODEC));
 
+    /** What somebody's drawn up for an engine block they've cast; missing means a plain one. */
+    public static final Supplier<DataComponentType<com.reiko.cars.casting.BlockDesign>> BLOCK_DESIGN = COMPONENTS.registerComponentType("block_design",
+            builder -> builder.persistent(com.reiko.cars.casting.BlockDesign.CODEC).networkSynchronized(com.reiko.cars.casting.BlockDesign.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

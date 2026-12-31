@@ -59,6 +59,7 @@ public final class ModNetwork {
         registrar.playToServer(BrakeHeatPayload.TYPE, BrakeHeatPayload.STREAM_CODEC, ModNetwork::handleBrakeHeat);
         registrar.playToServer(BrakeMakingPayload.TYPE, BrakeMakingPayload.STREAM_CODEC, ModNetwork::handleBrakeMaking);
         registrar.playToServer(HeaderMakingPayload.TYPE, HeaderMakingPayload.STREAM_CODEC, ModNetwork::handleHeaderMaking);
+        registrar.playToServer(CastingPayload.TYPE, CastingPayload.STREAM_CODEC, ModNetwork::handleCasting);
         registrar.playToServer(StancePayload.TYPE, StancePayload.STREAM_CODEC, ModNetwork::handleStance);
         registrar.playToServer(BodyHammerPayload.TYPE, BodyHammerPayload.STREAM_CODEC, ModNetwork::handleBodyHammer);
         registrar.playToServer(ServicePayload.TYPE, ServicePayload.STREAM_CODEC, ModNetwork::handleService);
@@ -884,6 +885,12 @@ public final class ModNetwork {
 
     private static void handleBrakeMaking(BrakeMakingPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.brakes.BrakeMenu menu) {
+            menu.act(player, payload);
+        }
+    }
+
+    private static void handleCasting(CastingPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.casting.CastingMenu menu) {
             menu.act(player, payload);
         }
     }

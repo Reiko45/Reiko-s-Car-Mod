@@ -1,5 +1,6 @@
 package com.reiko.cars.headers;
 
+import com.reiko.cars.casting.Stretch;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -76,19 +77,41 @@ public final class Flank {
         return of(layout.family);
     }
 
+    /** {@code base}'s, on an engine that's been cast to a size of its own. */
+    private Flank(Flank base, Stretch by) {
+        this(base.layout, base.portX * by.x(), by.up(base.portY), base.outX, base.outY, base.ports.clone(), new float[] {by.up(base.top), base.side * by.x(), base.half * by.z(), by.up(base.port)});
+        for (int i = 0; i < ports.length; i++) {
+            ports[i] *= by.z();
+        }
+        for (int i = 0; i < base.solids.size() - DRESSED; i++) { // (what's bolted to it is as big as ever, and goes where there's room)
+            Solid s = base.solids.get(i);
+            // (What's leaned over is as much wider as it's taller, so it still leans as far.)
+            float py = s.py == 0.0F ? 0.0F : by.up(s.py);
+            solids.add(new Solid(s.x0 * by.x(), s.x1 * by.x(), s.py == 0.0F ? by.up(s.y0) : py + (s.y0 - s.py) * by.y(), s.py == 0.0F ? by.up(s.y1) : py + (s.y1 - s.py) * by.y(),
+                    s.z0 * by.z(), s.z1 * by.z(), py, s.sin, s.cos));
+        }
+        dressed();
+    }
+
+    /** How many boxes {@link #dressed} puts in the way. */
+    private static final int DRESSED = 2;
+
     private static Flank make(String family) {
+        if (family.indexOf(Stretch.MARK) > 0) {
+            return new Flank(make(Stretch.plain(family)), Stretch.in(family));
+        }
         return switch (family) {
-            case "i3" -> inline(HeaderLayout.I3, 6.0F, 4.0F, 0.0F, 6.2F, 2.4F, 3.0F, 4.4F);
+            case "i3", "diesel_i3" -> inline(HeaderLayout.I3, 6.0F, 4.0F, 0.0F, 6.2F, 2.4F, 3.0F, 4.4F);
             case "diesel_i4" -> inline(HeaderLayout.I4, 8.0F, 4.8F, 0.6F, 6.8F, 2.9F, 4.0F, 5.0F);
             case "i6" -> inline(HeaderLayout.I6, 10.4F, 4.4F, 0.0F, 6.2F, 2.6F, 5.2F, 4.4F);
             case "diesel_i6" -> inline(HeaderLayout.I6, 11.0F, 5.2F, 1.0F, 7.2F, 3.1F, 5.5F, 5.4F);
             case "big_six" -> inline(HeaderLayout.I6, 14.4F, 5.8F, 1.8F, 8.0F, 3.4F, 7.2F, 6.2F);
-            case "v6" -> vee(HeaderLayout.V6, 6.2F, 7.6F, 0.0F, 45.0, 4.9F, 5.0F, 3.1F, 3.6F);
-            case "v8" -> vee(HeaderLayout.V8, 7.8F, 8.2F, 0.0F, 45.0, 4.9F, 5.0F, 3.9F, 3.6F);
+            case "v6", "diesel_v6" -> vee(HeaderLayout.V6, 6.2F, 7.6F, 0.0F, 45.0, 4.9F, 5.0F, 3.1F, 3.6F);
+            case "v8", "diesel_v8" -> vee(HeaderLayout.V8, 7.8F, 8.2F, 0.0F, 45.0, 4.9F, 5.0F, 3.9F, 3.6F);
             case "big_v8" -> vee(HeaderLayout.V8, 8.8F, 9.0F, 0.5F, 45.0, 5.4F, 5.4F, 4.4F, 3.8F);
             case "long_v8" -> vee(HeaderLayout.V8, 10.8F, 9.6F, 1.4F, 45.0, 6.3F, 5.8F, 5.4F, 4.4F);
             case "screamer" -> vee(HeaderLayout.V8, 10.2F, 9.0F, 0.8F, 32.0, 8.0F, 5.2F, 5.1F, 4.2F);
-            case "v12" -> vee(HeaderLayout.V12, 11.6F, 8.0F, 0.0F, 34.0, 5.0F, 4.6F, 5.8F, 4.2F);
+            case "v12", "diesel_v12" -> vee(HeaderLayout.V12, 11.6F, 8.0F, 0.0F, 34.0, 5.0F, 4.6F, 5.8F, 4.2F);
             case "flat4" -> {
                 Flank out = new Flank(HeaderLayout.FLAT4, 4.27F, 1.05F, 0.0F, -1.0F, new float[] {-1.45F, 1.45F}, new float[] {5.0F, 5.4F, 3.1F, 1.6F});
                 out.box(0.0F, 1.85F, 0.0F, 4.85F, -3.1F, 3.1F);

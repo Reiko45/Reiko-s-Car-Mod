@@ -259,6 +259,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> HEADER_CLUNK = register("headers.clunk");
     public static final Supplier<SoundEvent> HEADER_TORCH = register("headers.torch");
     public static final Supplier<SoundEvent> HEADER_BURN = register("headers.burn");
+    // Casting engine blocks: a block knocked out of its sand; the boring bar, cutting and chattering.
+    public static final Supplier<SoundEvent> CASTING_SHAKEOUT = register("casting.shakeout");
+    public static final Supplier<SoundEvent> CASTING_BORE = register("casting.bore");
+    public static final Supplier<SoundEvent> CASTING_CHATTER = register("casting.chatter");
     // Making wheels: a burner, metal and steam while they last; a bead going over or popping out, air going in, out, and all at once.
     public static final Supplier<SoundEvent> WHEEL_BURNER = register("wheels.burner");
     public static final Supplier<SoundEvent> WHEEL_POUR = register("wheels.pour");

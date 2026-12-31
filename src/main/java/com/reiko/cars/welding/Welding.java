@@ -315,7 +315,7 @@ public final class Welding {
                 continue;
             }
             Fitted fitted = rear.build().get(slot);
-            boolean fits = !build.has(slot) && whole.takes(slot, fitted.part()) && !(slot == PartSlot.ENGINE && fitted.part().stat("size") > whole.bay);
+            boolean fits = !build.has(slot) && whole.takes(slot, fitted.part()) && !(slot == PartSlot.ENGINE && !whole.hasRoomFor(fitted.part()));
             if (fits && build.with(slot, fitted).part(PartSlot.HOOD) != null && slot == PartSlot.ENGINE) {
                 fits = Assembly.tooTall(whole, build.with(slot, fitted), build.part(PartSlot.HOOD)) <= 0.0F;
             }

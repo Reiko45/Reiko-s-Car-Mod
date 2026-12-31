@@ -324,6 +324,7 @@ public final class Layout {
         } else {
             for (TurboShapes.Unit unit : engine.part().isTurboCore() ? onStand(engine) : List.of(new TurboShapes.Unit(0.0F, 0.0F, 0.0F, false))) {
                 pieces.add(engine.part().isBlowerCase() ? new Piece(null, null, engine, BlowerShapes.shell(engine), 0.0F, 0.0F, 0.0F, NOWHERE, Rides.BODY, -1, false)
+                    : engine.part().isBlock() && engine.part().design() != null ? cast(null, engine, NOWHERE)
                     : piece(null, engine, engine.part().id(), NOWHERE, Rides.BODY, 0, 0, unit.z()));
             }
         }
@@ -474,7 +475,8 @@ public final class Layout {
         switch (part.kind()) {
             case ENGINE -> {
                 for (Place place : frame.places(slot.id())) {
-                    out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
+                    out.add(part.design() == null ? piece(slot, fitted, part.shape(), place, Rides.BODY, 0, 0, 0)
+                            : cast(slot, fitted, place));
                     for (PartSlot in : fitted.inside().slots()) {
                         if (shows(fitted, in)) {
                             out.add(inside(slot, in, fitted, fitted.inside().get(in), place));
@@ -1097,16 +1099,16 @@ public final class Layout {
     private void onBike(List<Piece> out, PartSlot slot, CustomPart part, Fitted fitted) {
         CustomPart engine = part.kind() == PartKind.ENGINE ? part : build.part(PartSlot.ENGINE);
         switch (part.kind()) {
-            case ENGINE -> onBikeEngine(out, slot, fitted, engine, "one");
+            case ENGINE -> bikeEngine(out, slot, fitted);
             case INTAKE, BOOST, IGNITION, ALTERNATOR -> {
                 if (engine != null) {
-                    onBikeEngine(out, slot, fitted, engine, engine.id());
+                    onBikeEngine(out, slot, fitted, engine, Engines.mounts(engine, ""));
                 }
             }
             case EXHAUST -> {
                 all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
                 if (engine != null && engine.stat("fuel") != 2.0F) {
-                    onBikeEngine(out, slot, fitted, engine, engine.id()); // up to its ports
+                    onBikeEngine(out, slot, fitted, engine, Engines.mounts(engine, "")); // up to its ports
                 }
             }
             case TAILLIGHTS -> {
@@ -1141,10 +1143,10 @@ public final class Layout {
         CustomPart engine = part.kind() == PartKind.ENGINE ? part : build.part(PartSlot.ENGINE);
         boolean sled = frame.toy == FrameKind.Toy.SLED;
         switch (part.kind()) {
-            case ENGINE -> onBikeEngine(out, slot, fitted, engine, "one");
+            case ENGINE -> bikeEngine(out, slot, fitted);
             case INTAKE, BOOST, IGNITION, ALTERNATOR -> {
                 if (engine != null) {
-                    onBikeEngine(out, slot, fitted, engine, engine.id());
+                    onBikeEngine(out, slot, fitted, engine, Engines.mounts(engine, ""));
                 }
             }
             case EXHAUST -> {
@@ -1152,7 +1154,7 @@ public final class Layout {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, longer()));
                 }
                 if (engine != null && engine.stat("fuel") != 2.0F) {
-                    onBikeEngine(out, slot, fitted, "toy_headers", engine, engine.id() + (frame.turned ? "_out" : "")); // up to its ports
+                    onBikeEngine(out, slot, fitted, "toy_headers", engine, Engines.mounts(engine, frame.turned ? "_out" : "")); // up to its ports
                 }
             }
             case TAILLIGHTS -> {
@@ -1217,6 +1219,24 @@ public final class Layout {
     /** What's on a motorcycle's engine is made about its middle, and the engines all have their back in the same place, at the gearbox. */
     private void onBikeEngine(List<Piece> out, PartSlot slot, Fitted fitted, CustomPart engine, String model) {
         onBikeEngine(out, slot, fitted, fitted.part().id(), engine, model);
+    }
+
+    /** A block that somebody's cast, as they drew it up. */
+    private static Piece cast(@Nullable PartSlot slot, Fitted block, Place at) {
+        return new Piece(slot, slot, block, PartMesh.of(block.part().shape(), Engines.model(block.part(), block.part())), at.x(), at.y(), at.z(), at, Rides.BODY, -1, false);
+    }
+
+    /** The engine itself, with whatever shows of what's in it if it's been built by hand. */
+    private void bikeEngine(List<Piece> out, PartSlot slot, Fitted fitted) {
+        onBikeEngine(out, slot, fitted, fitted.part().shape(), fitted.part(), fitted.part().design() == null ? "one" : Engines.model(fitted.part(), fitted.part()));
+        Place at = frame.places("engine").getFirst();
+        float half = FrameKind.engine(fitted.part()).half();
+        Place middle = new Place(at.model(), at.x(), at.y(), at.z() + (at.turned() ? half : -half), at.mirrored(), at.turned());
+        for (PartSlot in : fitted.inside().slots()) {
+            if (shows(fitted, in)) {
+                out.add(inside(slot, in, fitted, fitted.inside().get(in), middle));
+            }
+        }
     }
 
     private void onBikeEngine(List<Piece> out, PartSlot slot, Fitted fitted, String part, CustomPart engine, String model) {
@@ -1313,9 +1333,9 @@ public final class Layout {
     private boolean shows(Fitted engine, PartSlot slot) {
         return switch (slot) {
             case CRANKSHAFT, RODS, PISTONS, GASKETS -> false;
-            case CAMSHAFT -> Engines.isRotary(engine.part()) || !engine.inside().has(PartSlot.COVERS);
-            case VALVETRAIN -> !engine.inside().has(PartSlot.COVERS);
-            case FLYWHEEL -> !build.has(PartSlot.TRANSMISSION);
+            case CAMSHAFT -> !Engines.slots(engine.part()).contains(PartSlot.COVERS) || !engine.inside().has(PartSlot.COVERS);
+            case VALVETRAIN -> !engine.inside().has(PartSlot.COVERS) || engine.part().isBike() && Engines.family(engine.part()).endsWith("vtwin"); // (those have pushrods, out in the open)
+            case FLYWHEEL -> engine.part().isBike() || !build.has(PartSlot.TRANSMISSION);
             default -> true;
         };
     }

@@ -138,6 +138,10 @@ public final class ModBlocks {
     public static final DeferredBlock<com.reiko.cars.headers.HeaderBenchBlock> HEADER_BENCH = BLOCKS.register("header_bench",
             () -> new com.reiko.cars.headers.HeaderBenchBlock(wheelTool(MapColor.COLOR_CYAN).lightLevel(state -> state.getValue(com.reiko.cars.headers.HeaderBenchBlock.LIT) ? 12 : 0)));
 
+    /** Where engine blocks are drawn up, poured and bored. */
+    public static final DeferredBlock<com.reiko.cars.casting.EngineFoundryBlock> ENGINE_FOUNDRY = BLOCKS.register("engine_foundry",
+            () -> new com.reiko.cars.casting.EngineFoundryBlock(wheelTool(MapColor.COLOR_ORANGE).lightLevel(state -> state.getValue(com.reiko.cars.casting.EngineFoundryBlock.LIT) ? 14 : 0)));
+
     /** Where rims of somebody's own are cast, and tires pressed; where the two are put together; and where that's balanced. */
     public static final DeferredBlock<com.reiko.cars.wheels.WheelShopBlock> WHEEL_FOUNDRY = BLOCKS.register("wheel_foundry",
             () -> new com.reiko.cars.wheels.WheelShopBlock(com.reiko.cars.wheels.WheelShop.FOUNDRY, wheelTool(MapColor.COLOR_ORANGE)

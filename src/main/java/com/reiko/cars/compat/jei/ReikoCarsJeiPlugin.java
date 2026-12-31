@@ -80,6 +80,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
         for (CustomPart part : CustomParts.ALL) {
             if (part.id().equals(com.reiko.cars.headers.HeaderDesign.PART)) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.HEADER_DESIGN.get()));
+            } else if (part.id().equals(com.reiko.cars.casting.BlockDesign.PART)) {
+                registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.BLOCK_DESIGN.get()));
             } else if (part.id().equals(com.reiko.cars.brakes.BrakeDesign.PART)) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.BRAKE_DESIGN.get()));
             } else if (part.id().equals(com.reiko.cars.dashboard.DashDesign.PART)) {
@@ -146,6 +148,7 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModBlocks.BRAKE_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.brakes.BrakeDesign.PART)),
                 ModBlocks.DASH_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART)),
                 ModBlocks.HEADER_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.headers.HeaderDesign.PART)),
+                ModBlocks.ENGINE_FOUNDRY, ModItems.customPart(CustomParts.get(com.reiko.cars.casting.BlockDesign.PART)),
                 ModBlocks.LAMP_BENCH, ModBlocks.GLASS_BENCH, ModItems.WINDOW_GLASS, ModItems.SUCTION_CUPS,
                 ModItems.customPart(CustomParts.get(LampDesign.HEADLIGHTS)), ModItems.customPart(CustomParts.get(LampDesign.TAILLIGHTS)))) {
             ItemStack stack = new ItemStack(thing);

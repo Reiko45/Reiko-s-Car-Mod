@@ -37,7 +37,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "custom_assist", "custom_brakes", "custom_sheet", "custom_crash", "restomods", "custom_expedition", "custom_setup", "custom_axles", "custom_turbo", "custom_blower", "custom_fuel", "custom_workshop",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_bike_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "custom_assist", "custom_brakes", "custom_sheet", "custom_crash", "restomods", "custom_expedition", "custom_setup", "custom_axles", "custom_turbo", "custom_blower", "custom_fuel", "custom_workshop",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits",
          "toy_frames", "toy_wheels", "toy_engines", "toy_body", "toy_bits",
          "farm_parts")
@@ -289,10 +289,15 @@ def variants(kind):
     farm = importlib.import_module("farm_parts").variants(kind)
     if farm:
         return farm
-    if kind in ("engine", "piston", "diesel", "rotary"):
+    if kind in ("engine", "piston", "diesel", "rotary", "head", "cast"):
         import custom_engine
-        fits = {"engine": lambda f: True, "piston": lambda f: f.kind != "rotary", "diesel": lambda f: f.diesel, "rotary": lambda f: f.kind == "rotary"}[kind]
-        return {"one": None} | {k: f for k, f in custom_engine.FAMILIES.items() if fits(f)}
+        if kind == "cast":  # a block somebody's cast themselves: each shape there is to stretch to size
+            return {"one": None} | custom_engine.CASTABLE
+        fits = {"engine": lambda f: True, "piston": lambda f: f.kind != "rotary", "diesel": lambda f: f.diesel, "rotary": lambda f: f.kind == "rotary", "head": lambda f: f.kind != "rotary"}[kind]
+        return {"one": None} | {k: f for k, f in (custom_engine.FAMILIES | (custom_engine.DIESELS if kind in ("diesel", "head") else {})).items() if fits(f)}
+    if kind.startswith("bikes"):  # and each of a motorcycle's engines, built the same way
+        import custom_bike_engine
+        return {"one": None} | custom_bike_engine.VARIANTS[kind]
     if kind in ("trailer", "tball", "tfifth", "taxles"):
         import custom_trailers
         return {"trailer": custom_trailers.TRAILERS, "tball": custom_trailers.TBALL, "tfifth": custom_trailers.TFIFTH, "taxles": custom_trailers.TAXLES}[kind]
@@ -579,8 +584,13 @@ def sizes():
             "width": round(t.wide, 3), "tight": t.tight, "belt": t.yc, "roof": t.roof, "floor": t.floor, "track": t.tf, "rear_track": round(t.tr, 3), "hood": [t.yn, t.yc, round(t.cowl - t.nose, 3)], "seats": [[0, t.hips[0], t.hips[1]]], "doors": 2,
             "lift": 0.0, "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(a)] for v, x, y, z, m, a in ps] for k, ps in FD.places(t).items()},
             "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in FD.tips(t).items()}}
-    data = {"frames": frames, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in farm_wheels.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
-        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()} | {k: [round(q, 3) for q in v] for k, v in (custom_gears.SIZES | custom_turbo.SIZES | custom_blower.SIZES | custom_fuel.SIZES).items()}}
+    import custom_bike_engine as BE
+    import custom_engine as E
+    cast = {k: {"size": list(E.SIZES.get(k) or custom_mech.ENGINES["engine_" + k]), "crank": [f.axis, 0.0]} for k, f in E.CASTABLE.items()} | {
+        k: {"size": [f.like.top, f.like.wide, f.like.half, 0], "crank": [f.axis, f.cz], "bike": True} for k, f in BE.CASTABLE.items()}
+    data = {"frames": frames, "cast": cast, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in farm_wheels.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
+        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()} | {"block_" + k: [e.top, e.wide, e.half, 0] for k, e in ((k, B.ENGINES["engine_" + k]) for k in [*BE.FAMILIES, "hub_motor"])} | {
+        "block_handmade": list(custom_mech.ENGINES["engine_v8"])} | {k: [round(q, 3) for q in v] for k, v in (custom_gears.SIZES | custom_turbo.SIZES | custom_blower.SIZES | custom_fuel.SIZES).items()}}
     text = json.dumps(data)
     path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/frames.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)

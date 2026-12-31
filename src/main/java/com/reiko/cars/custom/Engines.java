@@ -2,6 +2,8 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarEntity;
+import com.reiko.cars.casting.BlockDesign;
+import com.reiko.cars.casting.BlockLayout;
 import com.reiko.cars.gears.Cases;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +22,9 @@ import org.jetbrains.annotations.Nullable;
  * of its own sorts; a diesel takes diesel pistons; and an electric motor's built the same way, out of windings, a rotor, an
  * inverter and what cools it.
  *
+ * <p>A motorcycle's has a case with barrels bolted to it, where a car's has holes in a block; and a two-stroke has neither a camshaft nor valves, but reeds, and no
+ * sump. A block somebody's cast themselves ({@link BlockDesign}) takes what any of its sort does, made to its size: a motorcycle's comes with its barrels cast on.
+ *
  * <p>An engine that comes in one piece is a finished one of the same sort, in stock parts. It can be used as it is; put it on an
  * Engine Stand, and it's {@link #opened} up into its block and what's in it.
  *
@@ -32,6 +37,11 @@ public final class Engines {
             PartSlot.CAMSHAFT, PartSlot.VALVETRAIN, PartSlot.TIMING, PartSlot.COVERS, PartSlot.OIL_PAN, PartSlot.FLYWHEEL);
     private static final List<PartSlot> ROTARY = List.of(PartSlot.CRANKSHAFT, PartSlot.PISTONS, PartSlot.GASKETS, PartSlot.CAMSHAFT, PartSlot.OIL_PAN,
             PartSlot.FLYWHEEL);
+    /** The same in a motorcycle's case; and in a two-stroke's, whose reeds go where the others have a camshaft. */
+    private static final List<PartSlot> BIKE = List.of(PartSlot.CRANKSHAFT, PartSlot.RODS, PartSlot.PISTONS, PartSlot.BARRELS, PartSlot.GASKETS, PartSlot.HEADS,
+            PartSlot.CAMSHAFT, PartSlot.VALVETRAIN, PartSlot.TIMING, PartSlot.COVERS, PartSlot.OIL_PAN, PartSlot.FLYWHEEL);
+    private static final List<PartSlot> TWO_STROKE = List.of(PartSlot.CRANKSHAFT, PartSlot.RODS, PartSlot.PISTONS, PartSlot.BARRELS, PartSlot.GASKETS, PartSlot.HEADS,
+            PartSlot.CAMSHAFT, PartSlot.FLYWHEEL);
     /** What goes in an electric motor's housing. */
     private static final List<PartSlot> MOTOR = List.of(PartSlot.STATOR, PartSlot.ROTOR, PartSlot.INVERTER, PartSlot.MOTOR_COOLING);
 
@@ -40,7 +50,8 @@ public final class Engines {
     private static final Map<PartSlot, String> STOCK = Map.ofEntries(Map.entry(PartSlot.CRANKSHAFT, "crank_cast"), Map.entry(PartSlot.RODS, "rods_stock"),
             Map.entry(PartSlot.PISTONS, "pistons_cast"), Map.entry(PartSlot.GASKETS, "gasket_composite"), Map.entry(PartSlot.HEADS, "heads_iron"),
             Map.entry(PartSlot.CAMSHAFT, "cam_stock"), Map.entry(PartSlot.VALVETRAIN, "valves_stock"), Map.entry(PartSlot.TIMING, "timing_belt"),
-            Map.entry(PartSlot.COVERS, "covers_stamped"), Map.entry(PartSlot.OIL_PAN, "oil_pan_stock"), Map.entry(PartSlot.FLYWHEEL, "flywheel_stock"));
+            Map.entry(PartSlot.COVERS, "covers_stamped"), Map.entry(PartSlot.OIL_PAN, "oil_pan_stock"), Map.entry(PartSlot.FLYWHEEL, "flywheel_stock"),
+            Map.entry(PartSlot.BARRELS, "barrels_iron"));
     private static final Map<PartSlot, String> STOCK_ROTARY = Map.of(PartSlot.CRANKSHAFT, "crank_eccentric", PartSlot.PISTONS, "rotors_cast",
             PartSlot.GASKETS, "seals_iron", PartSlot.CAMSHAFT, "ports_side", PartSlot.OIL_PAN, "oil_pan_stock", PartSlot.FLYWHEEL, "flywheel_stock");
 
@@ -49,7 +60,7 @@ public final class Engines {
 
     /** What sort of engine it is, block or whole: "v8", "diesel_i4". */
     public static String family(CustomPart engine) {
-        return engine.id().substring(engine.id().indexOf('_') + 1);
+        return engine.design() instanceof BlockDesign cast ? cast.family() : engine.id().substring(engine.id().indexOf('_') + 1);
     }
 
     public static boolean isRotary(CustomPart engine) {
@@ -60,6 +71,16 @@ public final class Engines {
         return engine.stat("fuel") == 1.0F;
     }
 
+    /** Whether it's a two-stroke: it has reeds, and no valves. */
+    public static boolean isTwoStroke(CustomPart engine) {
+        return engine.stat("strokes") == 2.0F;
+    }
+
+    /** Whether its barrels come off: a motorcycle's, unless somebody's cast it all in one. */
+    public static boolean hasBarrels(CustomPart block) {
+        return block.isBike() && block.isBlock() && !isMotor(block) && block.design() == null;
+    }
+
     /** Whether it's an electric motor, or the housing of one. */
     public static boolean isMotor(CustomPart engine) {
         return engine.stat("fuel") == 2.0F;
@@ -67,7 +88,21 @@ public final class Engines {
 
     /** The places there are in {@code block}. */
     public static List<PartSlot> slots(CustomPart block) {
-        return block.isCase() ? Cases.slots(block) : isMotor(block) ? MOTOR : isRotary(block) ? ROTARY : ORDER;
+        return block.isCase() ? Cases.slots(block) : isMotor(block) ? MOTOR : isRotary(block) ? ROTARY : isTwoStroke(block) ? TWO_STROKE : hasBarrels(block) ? BIKE : ORDER;
+    }
+
+    /** What {@code slot} is called in {@code block}. */
+    public static Component slotName(CustomPart block, PartSlot slot) {
+        return slot == PartSlot.CAMSHAFT && isTwoStroke(block) ? Component.translatable("part_slot.reikocars.reeds") : slot.displayName();
+    }
+
+    /** Whether {@code part} only goes in a motorcycle's engine, or is the case of one; and whether it goes in one at all. */
+    public static boolean isForBikes(CustomPart part) {
+        return part.kind() == PartKind.BARRELS || part.stat("reeds") > 0.0F || part.isBlock() && part.isBike();
+    }
+
+    public static boolean goesInBikes(CustomPart part) {
+        return isForBikes(part) || part.kind().group == PartKind.Group.ENGINE && (part.stat("rotary") <= 0.0F || isShared(part)) && part.stat("diesel") <= 0.0F;
     }
 
     /** What sort of place that is, among all the engines': an electric motor's part never goes in anything that burns something, or the other way about. */
@@ -83,7 +118,21 @@ public final class Engines {
                 default -> "one";
             };
         }
+        if (block.design() instanceof BlockDesign cast) {
+            return cast.model(part);
+        }
         return part.stat("rotary") > 0.0F && part.kind() != PartKind.GASKETS ? "one" : family(block);
+    }
+
+    /** Which of its models what's bolted to {@code engine} on a motorcycle has: it's made to go on one sort of engine, whether that's in one piece or not. */
+    static String mounts(CustomPart engine, String more) {
+        String model = "engine_" + family(engine) + more;
+        return engine.design() instanceof BlockDesign cast ? cast.stretch().of(model) : model;
+    }
+
+    /** What headers for it have to reach: its sort, and how that's stretched if somebody's cast it. */
+    static String flank(CustomPart engine) {
+        return engine.design() instanceof BlockDesign cast ? cast.stretch().of(family(engine)) : family(engine);
     }
 
     // ---- the order it goes together in ----
@@ -107,9 +156,10 @@ public final class Engines {
         return switch (slot) {
             case RODS, OIL_PAN, FLYWHEEL -> List.of(PartSlot.CRANKSHAFT);
             case PISTONS -> List.of(PartSlot.RODS);
-            case GASKETS -> List.of(PartSlot.PISTONS);
+            case BARRELS -> List.of(PartSlot.PISTONS); // (they go down over those)
+            case GASKETS -> List.of(hasBarrels(block) ? PartSlot.BARRELS : PartSlot.PISTONS);
             case HEADS -> List.of(PartSlot.GASKETS);
-            case CAMSHAFT -> List.of(PartSlot.HEADS);
+            case CAMSHAFT -> List.of(isTwoStroke(block) ? PartSlot.BARRELS : PartSlot.HEADS); // (reeds go over the way in, in the side of one)
             case VALVETRAIN, TIMING -> List.of(PartSlot.CAMSHAFT);
             case COVERS -> List.of(PartSlot.VALVETRAIN);
             default -> List.of();
@@ -154,6 +204,12 @@ public final class Engines {
         if (isMotor(block) != isMotorPart(slot)) {
             return Component.translatable(isMotor(block) ? "custom.reikocars.not_in_motor" : "custom.reikocars.only_motor", part.displayName());
         }
+        if (slot == PartSlot.BARRELS && !slots(block).contains(slot)) {
+            return Component.translatable(block.isBike() ? "custom.reikocars.barrels_cast_in" : "custom.reikocars.only_bike", part.displayName());
+        }
+        if (part.stat("reeds") > 0.0F != isTwoStroke(block) && slot == PartSlot.CAMSHAFT || isTwoStroke(block) && (!slots(block).contains(slot) || part.is("heads_four_valve"))) {
+            return Component.translatable(isTwoStroke(block) ? "custom.reikocars.not_two_stroke" : "custom.reikocars.only_two_stroke", part.displayName());
+        }
         if (!slots(block).contains(slot) || part.stat("rotary") > 0.0F != isRotary(block) && !isShared(part)) {
             return Component.translatable(isRotary(block) ? "custom.reikocars.not_rotary" : "custom.reikocars.only_rotary", part.displayName());
         }
@@ -169,11 +225,11 @@ public final class Engines {
         CustomPart block = engine.part();
         Build inside = engine.inside();
         if (inside.has(slot)) {
-            return Component.translatable("custom.reikocars.taken", slot.displayName(), inside.part(slot).displayName());
+            return Component.translatable("custom.reikocars.taken", slotName(block, slot), inside.part(slot).displayName());
         }
         for (PartSlot need : needs(block, slot)) {
             if (!inside.has(need)) {
-                return Component.translatable("custom.reikocars.needs_first", need.displayName());
+                return Component.translatable("custom.reikocars.needs_first", slotName(block, need));
             }
         }
         return stuck(engine, slot);
@@ -189,7 +245,7 @@ public final class Engines {
     public static Component stuck(Fitted engine, PartSlot slot) {
         for (PartSlot other : holds(engine.part(), slot)) {
             if (engine.inside().has(other)) {
-                return Component.translatable("custom.reikocars.take_off_first", other.displayName());
+                return Component.translatable("custom.reikocars.take_off_first", slotName(engine.part(), other));
             }
         }
         PartSlot way = inTheWay(engine.inside(), slot);
@@ -210,9 +266,9 @@ public final class Engines {
         for (PartSlot slot : slots(engine.part())) {
             Fitted fitted = engine.inside().get(slot);
             if (fitted == null && slot != PartSlot.COVERS) {
-                out.add(new BuildStats.Problem(slot.displayName(), slot, BuildStats.Reason.MISSING));
+                out.add(new BuildStats.Problem(slotName(engine.part(), slot), slot, BuildStats.Reason.MISSING));
             } else if (fitted != null && !fitted.isTight()) {
-                out.add(new BuildStats.Problem(slot.displayName(), slot, BuildStats.Reason.LOOSE));
+                out.add(new BuildStats.Problem(slotName(engine.part(), slot), slot, BuildStats.Reason.LOOSE));
             }
         }
         return out;
@@ -225,7 +281,7 @@ public final class Engines {
 
     /** Whether it's open at the top, for its oil to get out. */
     static boolean leaksOil(Fitted engine) {
-        return engine.part().isBlock() && !isMotor(engine.part()) && !isRotary(engine.part()) && !engine.inside().has(PartSlot.COVERS);
+        return engine.part().isBlock() && slots(engine.part()).contains(PartSlot.COVERS) && !engine.inside().has(PartSlot.COVERS);
     }
 
     // ---- in one piece, and in many ----
@@ -251,10 +307,10 @@ public final class Engines {
     public static Component familyName(String family) {
         CustomPart one = CustomParts.byId("engine_" + family);
         CustomPart block = one == null ? CustomParts.byId("block_" + family) : one;
-        return block == null ? Component.literal(family) : block.displayName();
+        return block != null ? block.displayName() : BlockLayout.of(family) == null ? Component.literal(family) : BlockLayout.familyName(family);
     }
 
-    /** Whether there's anything to get at in it: a motorcycle's motor is sealed. */
+    /** Whether there's anything to get at in it: a go-kart's is sealed. */
     public static boolean opens(CustomPart engine) {
         return engine.takesParts() || engine.kind() == PartKind.ENGINE && CustomParts.byId("block_" + family(engine)) != null;
     }
@@ -271,7 +327,7 @@ public final class Engines {
         }
         Build inside = Build.EMPTY;
         for (PartSlot slot : slots(block)) {
-            String stock = slot == PartSlot.PISTONS && isDiesel(block) ? "pistons_diesel" : (isMotor(block) ? STOCK_MOTOR : isRotary(block) ? STOCK_ROTARY : STOCK).get(slot);
+            String stock = slot == PartSlot.PISTONS && isDiesel(block) ? "pistons_diesel" : slot == PartSlot.CAMSHAFT && isTwoStroke(block) ? "reeds_steel" : (isMotor(block) ? STOCK_MOTOR : isRotary(block) ? STOCK_ROTARY : STOCK).get(slot);
             CustomPart part = CustomParts.get(stock);
             for (CustomPart other : parts) {
                 if (other.kind() == slot.kind) {
@@ -294,13 +350,13 @@ public final class Engines {
         if (!engine.part().takesParts() || engine.inside().isEmpty()) {
             return engine.part().displayName();
         }
-        return isFinished(engine) ? Component.translatable("item.reikocars." + engine.part().id() + ".built")
+        return isFinished(engine) ? engine.part().design() instanceof BlockDesign cast ? cast.builtName() : Component.translatable("item.reikocars." + engine.part().id() + ".built")
                 : Component.translatable("custom.reikocars.unfinished", engine.part().displayName());
     }
 
     /**
      * Something in {@code car}'s engine lets go, for {@code risk}'s reasons if there are any to know of: in one that's been built by hand, that part is scrap; one in one
-     * piece is finished. A computer that was running it has it written down.
+     * piece is finished, and so is one whose block has cracked. A computer that was running it has it written down.
      */
     static void blow(CarEntity car, Workpiece on, EnginePower power, @Nullable EnginePower.Risk risk) {
         Fitted engine = on.build().get(PartSlot.ENGINE);
@@ -308,7 +364,9 @@ public final class Engines {
             return;
         }
         Vec3 at = on.partPosition(PartSlot.ENGINE);
-        PartSlot weakest = risk != null && risk.part() != null ? risk.part() : power.weakest;
+        PartSlot first = risk != null && risk.part() != null ? risk.part() : power.weakest;
+        boolean cracked = first == PartSlot.ENGINE;
+        PartSlot weakest = cracked ? null : first;
         CarCondition worn = car.condition();
         Component what;
         if (engine.part().isBlock() && weakest != null) {
@@ -316,7 +374,7 @@ public final class Engines {
             on.setBuild(on.build().with(PartSlot.ENGINE, engine.withInside(engine.inside().without(weakest))));
             car.setCondition(worn.with(CarCondition.Part.ENGINE, worn.engine() * 0.6F).with(CarCondition.Part.OIL, worn.oil() * 0.4F));
         } else {
-            what = Component.translatable("custom.reikocars.blew");
+            what = Component.translatable(cracked ? "custom.reikocars.blew_block" : "custom.reikocars.blew");
             car.setCondition(worn.with(CarCondition.Part.ENGINE, 0.0F).with(CarCondition.Part.OIL, worn.oil() * 0.4F));
         }
         Fitted computer = on.build().get(PartSlot.ENGINE_COMPUTER);
@@ -343,6 +401,9 @@ public final class Engines {
         }
         if (car.getControllingPassenger() instanceof ServerPlayer driver) {
             com.reiko.cars.advancement.CarAdvancements.award(driver, "blown_engine");
+            if (cracked && engine.part().design() != null) {
+                com.reiko.cars.advancement.CarAdvancements.award(driver, "cracked_block");
+            }
         }
     }
 }
