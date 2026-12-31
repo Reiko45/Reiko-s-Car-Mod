@@ -1007,7 +1007,7 @@ entry('custom', 'own_grips', 'Wheels and Shift Knobs', 'reikocars:carving_bench'
          '$(li)$(l)Wrap:$() go round the ring at a steady pace$(li)$(l)Sew:$() start in the ringed hole, hold, and let go in the green'),
     image('grip_wrap', 'Faster pulls harder.'),
     text('$(l)Steering:$() small wheels turn a car quicker. Trucks and buses want a big one. It helps if it grips well: suede is best, fur the worst.$(br2)$(l)Shifting:$() short levers and $(l)paddles$() are quicker. A $(l)heavy knob$() '
-         'keeps a worn gearbox from grinding.$(br2)A steady hand makes a better one, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' lets you.'),
+         'makes a worn gearbox grind less.$(br2)A steady hand makes a better one, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' lets you.'),
     image('grip_seat', 'The buttons work.'),
     text(f'They go where any other would, in custom cars. Karts, buggies and tractors only take the wheel.$(br2)From the driver\'s seat, look at the $(l)middle$() of the wheel and click {USE} to honk. Its $(l)buttons$() do what you picked: '
          'signals, wipers, radio, cruise control and more.$(br2)$(l)Copy$() and $(l)Paste$() share designs.'),

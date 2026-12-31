@@ -34,7 +34,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Steering:$() small wheels turn a car quicker. Trucks and buses want a big one. It helps if it grips well: suede is best, fur the worst.$(br2)$(l)Shifting:$() short levers and $(l)paddles$() are quicker. A $(l)heavy knob$() keeps a worn gearbox from grinding.$(br2)A steady hand makes a better one, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you."
+      "text": "$(l)Steering:$() small wheels turn a car quicker. Trucks and buses want a big one. It helps if it grips well: suede is best, fur the worst.$(br2)$(l)Shifting:$() short levers and $(l)paddles$() are quicker. A $(l)heavy knob$() makes a worn gearbox grind less.$(br2)A steady hand makes a better one, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you."
     },
     {
       "type": "patchouli:image",

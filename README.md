@@ -2866,6 +2866,7 @@ A steady hand makes a better one, as far as your rank in [the machine shop](#the
 
 - **Steering:** a small wheel turns a car quicker, and a big one a truck or a bus. It also helps to have a good hold of it: suede is best, fur is worst, and grooves for your fingers add a little.
 - **Shifting:** paddles, or one of the three shortest levers, shift a little quicker. A **heavy knob** takes up to 60% off the grinding of a [worn gearbox](#building-a-gearbox).
+- **It turns** as you steer, which ready-made ones don't.
 - **The horn:** look at the middle of the wheel from the driver's seat and **right-click**.
 - **The buttons** do any of the jobs a switch on [a dashboard of your own](#a-dashboard-of-your-own) does: signals, wipers, radio, hazards, cruise control, doors and so on.
 

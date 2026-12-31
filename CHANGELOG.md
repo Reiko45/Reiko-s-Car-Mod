@@ -11,10 +11,9 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
   - **19 materials:** eight woods, aluminum, black steel, brass, copper, carbon fiber, resin in any color, bone, marble, onyx, jade and amethyst.
   - **8 wraps,** two at a time, wherever you click: leather, perforated or woven leather, suede, snakeskin, cord, rubber and fur. Five stitches, in any color of thread.
   - **Make it by hand:** carve it down to the line, oil what stays bare, wrap it at a steady pull and sew up the seam. A steady hand makes a better one.
-  - **It does something.** Small wheels turn a car quicker, big ones suit trucks and buses, and it helps if it grips well. Short levers and paddles behind the wheel shift quicker. A heavy knob keeps a worn gearbox from grinding.
-  - **It works.** From the driver's seat, look at the middle of the wheel and right-click to honk. Up to four buttons on it do what you pick: signals, wipers, radio, cruise control and more.
+  - **It does something.** Small wheels turn a car quicker, big ones suit trucks and buses, and it helps if it grips well. Short levers and paddles behind the wheel shift quicker. A heavy knob makes a worn gearbox grind less.
+  - **It works.** A wheel of your own turns as you steer. From the driver's seat, look at the middle of the wheel and right-click to honk. Up to four buttons on it do what you pick: signals, wipers, radio, cruise control and more.
   - Put letters, an emblem, a horn button, a soft pad or a gear pattern on them, name them, sign them, and share them as codes.
-- In every custom car the **steering wheel turns** as you steer now, whoever made it.
 - Three finished cars in the creative menu (Old Flame, White Knuckles and Hands Full), five advancements (from Get a Grip to Heavy-Handed) and an entry in the Car Manual.
 
 ## 1.93.0
