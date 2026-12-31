@@ -141,7 +141,8 @@ public enum Choice {
     }
 
     int bits() {
-        return 32 - Integer.numberOfLeadingZeros(most);
+        // (There'll be more a button can do some day, and what's been drawn up by then still has to be read.)
+        return this == JOB_0 || this == JOB_1 || this == JOB_2 || this == JOB_3 ? 6 : 32 - Integer.numberOfLeadingZeros(most);
     }
 
     public static Choice out(int which) {
