@@ -228,6 +228,12 @@ ADVANCEMENTS = [
     ('stiff_upper_lip', 'boing', 'reikocars:springs_load', 'Stiff Upper Lip', 'Wind springs two and a half times as stiff as an ordinary car\'s', 'stiff_upper_lip', 0, 'goal', 25),
     ('spring_cleaning', 'boing', 'minecraft:magma_cream', 'Spring Cleaning', 'Harden a pair of sagged springs until they\'re as good as new', 'spring_cleaning', 0, 'task', 0),
     ('goldilocks', 'some_assembly', 'reikocars:shock_spanner', 'Goldilocks', 'Click a motorcycle round with a Shock Spanner until both ends are just right', 'goldilocks', 0, 'goal', 25),
+    # Seats of people's own.
+    ('take_a_seat', 'some_assembly', 'reikocars:seat_bench', 'Take a Seat', 'Make seats of your own at a Seat Bench', 'own_seats', 0, 'task', 0),
+    ('snug_fit', 'take_a_seat', 'reikocars:seat_handmade', 'Snug as a Bug', 'Make seats that come out 95 out of 100 or better', 'snug_fit', 0, 'challenge', 50),
+    ('dressed_to_match', 'take_a_seat', 'reikocars:upholstery', 'Dressed to Match', 'Cover the seats you make in a roll you sewed yourself', 'own_roll', 0, 'task', 0),
+    ('bear_hug', 'take_a_seat', 'minecraft:honeycomb', 'Bear Hug', 'Make seats that hold you 75% or better', 'bear_hug', 0, 'goal', 25),
+    ('couch_potato', 'take_a_seat', 'minecraft:baked_potato', 'Couch Potato', 'Make seats with 85% comfort or more', 'couch_potato', 0, 'task', 0),
     ('lined_up', 'some_assembly', 'reikocars:alignment_rack', 'Straight and Narrow', 'Set a car up on an Alignment Rack', 'lined_up', 0, 'task', 0),
     ('on_rails', 'lined_up', 'reikocars:shocks_race', 'On Rails', 'Pick a car\'s springs and shocks yourself, and line it up to corner 5% harder than it did', 'on_rails', 0, 'goal', 50),
     ('even_tires', 'lined_up', 'reikocars:tire_pyrometer', 'Read the Rubber', 'Read a warm tire that\'s just as hot at both edges, on a car that\'s set up to corner', 'even_tires', 0,

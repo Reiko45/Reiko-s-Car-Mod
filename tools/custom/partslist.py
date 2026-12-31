@@ -1082,7 +1082,7 @@ PARTS |= {
     "dash_bus": ("Bus Driver's Desk", 26, "6 iron, 1 glass, 4 redstone, 1 glowstone", dict(), "Lit switches, a lever for the door, and a box for the fares."),
     "wheel_rig": ("Rig Steering Wheel", 5, "3 iron, 2 planks, 1 bone", dict(turn=.01), "As big as a table, with a skull to spin it by."),
     "wheel_bus": ("Bus Steering Wheel", 5, "3 iron, 1 leather, 1 yellow", dict(turn=.01), "Wide and flat, so you can lean on it at the lights."),
-    "seat_air_ride": ("Air-Ride Seats", 62, "6 leather, 6 iron, 2 slime", dict(rough=-.02), "On a cushion of air, with arms to rest yours on."),
+    "seat_air_ride": ("Air-Ride Seats", 62, "6 leather, 6 iron, 2 slime", dict(rough=.02), "On a cushion of air, with arms to rest yours on."),
     "seat_bus": ("Bus Bench Seats", 46, "5 leather, 5 iron, 1 slime", dict(), "Green vinyl. Somebody's written on the back of this one."),
     "seat_coach": ("Coach Seats", 58, "8 wool, 5 iron, 1 white", dict(), "High backs, a net for your magazine, and a pattern no one would choose."),
     # ---- campers and food trucks (tools/models/custom_campers.py): what goes behind the seats of a van, in a box, or down a bus ----
@@ -1247,6 +1247,7 @@ PARTS |= {
     "dash_handmade": ("Hand-Built Dashboard", 12, "4 iron, 2 leather", dict(), "Every dial, switch and vent on it is where somebody wanted it. Laid out, cut and wired by hand at a Dashboard Bench."),
     "wheel_handmade": ("Handmade Steering Wheel", 2, "4 planks, 2 leather, 2 iron", dict(), "Carved, wrapped and stitched by hand at a Carving Bench. The buttons on it do what somebody wanted them to."),
     "shifter_handmade": ("Handmade Shifter", 1, "2 planks, 1 leather, 1 iron", dict(), "A knob turned by hand at a Carving Bench, on a lever just as long as somebody wanted it."),
+    "seat_handmade": ("Handmade Seats", 36, "4 iron, 6 leather, 2 wool", dict(turn=.008, rough=.005), "Welded, carved and covered by hand at a Seat Bench, and just the shape somebody wanted."),
     "dash_engine_turned": ("Engine-Turned Dashboard", 13, "5 iron, 2 glass, 1 redstone, 1 nugget", dict(), "Bright metal, swirled all over with a wire brush, and a dial for everything."),
     "ornament_ram": ("Ram Ornament", 1, "2 iron, 2 nugget", dict(), "Head down, horns first."),
     "ornament_lady": ("Winged Lady Ornament", 1, "2 iron, 1 feather", dict(), "Leaning into the wind. She's never once looked back."),
@@ -1264,6 +1265,7 @@ PARTS |= {
 COVERS = {
     "seat_cloth": ("cloth", "plain", 0x464A54, 0x62687A, 0x9AA0AE), "seat_leather": ("leather", "pleats", 0x92623A, 0xA47246, 0xE0BC8A),
     "seat_race": ("cloth", "plain", 0x2A2B2F, 0xBA2224, 0xF0C41E), "seat_tuck": ("leather", "pleats", 0xB0282A, 0xE2DCCE, 0xB8B0A0),
+    "seat_handmade": ("leather", "pleats", 0x2A2B2F, 0x3A3C42, 0x71777F),
     "seat_crate": ("plaid", "plain", 0x963C34, 0x566E4E, 0xE8E0C8), "seat_sport": ("suede", "diamonds", 0x2C2D32, 0x3A3C42, 0xD8322E),
     "seat_rally": ("suede", "ribs", 0x2A2B2F, 0x2F4A8C, 0xE6E8EC), "seat_lowback": ("flake", "pleats", 0x1F5FA8, 0xE8E6DE, 0xE8E6DE),
     "seat_bomber": ("leather", "plain", 0x6E4424, 0x7E4E2A, 0xD8B27C), "seat_captain": ("velvet", "buttons", 0x6A1E2E, 0x7C2438, 0xD0A54A),
@@ -1339,7 +1341,7 @@ KINDS = {
 
 # What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
 BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade",
-           "wheel_handmade", "shifter_handmade", "block_handmade", *bodykitlist.PARTS, "tank_handmade", "bars_handmade", *mufflerlist.PARTS, *springlist.BY_HAND)
+           "wheel_handmade", "shifter_handmade", "block_handmade", *bodykitlist.PARTS, "tank_handmade", "bars_handmade", *mufflerlist.PARTS, *springlist.BY_HAND, "seat_handmade")
 
 
 def kind(id):

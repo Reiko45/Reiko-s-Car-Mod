@@ -11,6 +11,7 @@ import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.interior.Fabric;
 import com.reiko.cars.interior.SewingMenu;
+import com.reiko.cars.interior.Sewn;
 import com.reiko.cars.interior.Stitch;
 import com.reiko.cars.interior.Upholstery;
 import com.reiko.cars.interior.UpholsteryItem;
@@ -107,7 +108,7 @@ public final class SewingScreen extends ShopScreenBase<SewingMenu> {
             if (cover.equals(shows) || image == null) {
                 return;
             }
-            int[] texels = Tailor.swatch(cover, SWATCH, 0);
+            int[] texels = Sewn.swatch(cover, SWATCH, 0);
             for (int i = 0; i < texels.length; i++) {
                 image.setPixelRGBA(i % SWATCH, i / SWATCH, texels[i]);
             }

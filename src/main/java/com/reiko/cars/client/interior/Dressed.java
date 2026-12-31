@@ -3,6 +3,7 @@ package com.reiko.cars.client.interior;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.custom.PartMesh;
+import com.reiko.cars.interior.Sewn;
 import com.reiko.cars.interior.Upholstery;
 import java.io.IOException;
 import java.io.InputStream;
@@ -30,10 +31,10 @@ public final class Dressed {
         if (cover == null && !made) {
             return plain;
         }
-        String key = made ? mesh.toString() : mesh + "@" + cover;
+        String key = cover == null || made && !mesh.isUpholstered() ? mesh.toString() : mesh + "@" + cover;
         ResourceLocation texture = TEXTURES.get(key);
         if (texture == null) {
-            texture = made ? painted(mesh) : make(plain, mesh, cover);
+            texture = made ? painted(mesh, cover) : make(plain, mesh, cover);
             TEXTURES.put(key, texture);
             if (TEXTURES.size() > KEPT) {
                 Iterator<ResourceLocation> oldest = TEXTURES.values().iterator();
@@ -44,9 +45,9 @@ public final class Dressed {
         return texture;
     }
 
-    /** The picture of one that somebody's made, which isn't among the mod's assets: a rim or a tire. */
-    private static ResourceLocation painted(PartMesh mesh) {
-        int[] texels = mesh.painted();
+    /** The picture of one that somebody's made, which isn't among the mod's assets: a rim, a tire, or a seat in {@code cover}. */
+    private static ResourceLocation painted(PartMesh mesh, @Nullable Upholstery cover) {
+        int[] texels = mesh.painted(cover);
         NativeImage image = new NativeImage(mesh.sheetWidth, mesh.sheetHeight, false);
         for (int i = 0; i < texels.length; i++) {
             image.setPixelRGBA(i % mesh.sheetWidth, i / mesh.sheetWidth, texels[i]);
@@ -63,7 +64,7 @@ public final class Dressed {
         }
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(plain)) {
             NativeImage image = NativeImage.read(in);
-            int[] texels = Tailor.dress(image.getPixelsRGBA(), map, cover);
+            int[] texels = Sewn.dress(image.getPixelsRGBA(), map, cover);
             for (int i = 0; i < texels.length; i++) {
                 image.setPixelRGBA(i % image.getWidth(), i / image.getWidth(), texels[i]);
             }

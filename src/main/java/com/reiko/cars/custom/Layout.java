@@ -5,6 +5,8 @@ import com.reiko.cars.cooling.CoolingSystem;
 import com.reiko.cars.custom.FrameKind.Place;
 import com.reiko.cars.springs.Clicks;
 import com.reiko.cars.springs.Tired;
+import com.reiko.cars.seats.SeatDesign;
+import com.reiko.cars.seats.SeatShapes;
 import com.reiko.cars.wild.Tracks;
 import java.util.ArrayList;
 import java.util.List;
@@ -1029,9 +1031,25 @@ public final class Layout {
                     }
                 }
             }
+            case SEATS -> {
+                if (part.design() instanceof SeatDesign seats) {
+                    for (Place place : frame.places(slot.id())) {
+                        out.add(piece(slot, fitted, part.shape(), place.as(SeatShapes.model(seats, place.y() - frame.floor, reachOf(place), place.mirrored())), Rides.BODY, 0, 0, 0));
+                    }
+                } else {
+                    all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                }
+            }
             default -> all(out, slot, fitted, part.shape(), slot.id(), Rides.BODY);
         }
         return out;
+    }
+
+    /** How far a bench of somebody's own that's at {@code place} goes across from the middle of whoever's in it: to the other half of it, but for the front one with a shifter coming up out of the floor. */
+    private float reachOf(Place place) {
+        boolean front = frame.places(PartSlot.SEATS.id()).stream().noneMatch(other -> other.z() < place.z() - 0.5F);
+        boolean shifter = front && build.has(PartSlot.SHIFTER) && build.part(PartSlot.SHIFTER).stat("column") <= 0.0F;
+        return Math.max(0.0F, Math.abs(place.x()) - (shifter ? 1.5F : 0.0F));
     }
 
     /** An axle past the second, or what's on one: the same as what's at the back, but further along. */

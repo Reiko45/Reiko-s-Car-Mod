@@ -240,6 +240,10 @@ public final class ModCreativeTabs {
                     output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(preset.design.part()).with(preset.design)));
                 }
                 output.accept(ModItems.SHOCK_SPANNER.get());
+                output.accept(ModItems.SEAT_BENCH.get());
+                for (com.reiko.cars.seats.SeatPreset preset : com.reiko.cars.seats.SeatPreset.ALL) {
+                    output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.seats.SeatDesign.PART).with(preset.design)));
+                }
                 output.accept(ModItems.ENGINE_FOUNDRY.get());
                 for (com.reiko.cars.casting.BlockPreset preset : com.reiko.cars.casting.BlockPreset.values()) {
                     output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.casting.BlockDesign.PART).with(preset.design)));
@@ -335,6 +339,7 @@ public final class ModCreativeTabs {
                 Examples.dashed().forEach(each -> output.accept(each.stack()));
                 Examples.held().forEach(each -> output.accept(each.stack()));
                 Examples.sprung().forEach(each -> output.accept(each.stack()));
+                Examples.seated().forEach(each -> output.accept(each.stack()));
                 Examples.kitted().forEach(each -> output.accept(each.stack()));
                 Examples.shaped().forEach(each -> output.accept(each.stack()));
                 Examples.axled().forEach(each -> output.accept(each.stack()));

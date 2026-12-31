@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:take_a_seat",
+  "display": {
+    "icon": {
+      "id": "reikocars:upholstery"
+    },
+    "title": {
+      "translate": "advancements.reikocars.dressed_to_match.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.dressed_to_match.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_roll": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_roll"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_roll"
+    ]
+  ]
+}

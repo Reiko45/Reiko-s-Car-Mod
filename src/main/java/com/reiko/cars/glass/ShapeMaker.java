@@ -1,12 +1,14 @@
 package com.reiko.cars.glass;
 
 import com.reiko.cars.custom.PartMesh;
+import com.reiko.cars.interior.Upholstery;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.jetbrains.annotations.Nullable;
 
 /** Puts a part's shape together a face at a time, and the picture that goes on it, while the game's running: for whatever somebody's only just thought of. */
 public final class ShapeMaker {
@@ -28,13 +30,17 @@ public final class ShapeMaker {
         public final int width;
         public final int height;
         private final Painter painter;
+        /** Where it is on whatever covers it, as {@link com.reiko.cars.interior.Sewn#at} has it, for one that's upholstered. */
+        @Nullable
+        private final Painter hide;
         private int left;
         private int top;
 
-        private Patch(int width, int height, Painter painter) {
+        private Patch(int width, int height, Painter painter, @Nullable Painter hide) {
             this.width = width;
             this.height = height;
             this.painter = painter;
+            this.hide = hide;
         }
     }
 
@@ -44,10 +50,22 @@ public final class ShapeMaker {
 
     private final Map<String, Patch> patches = new LinkedHashMap<>();
     private final List<Face> faces = new ArrayList<>();
+    @Nullable
+    private Upholstery cover;
 
     /** The picture called {@code name}, painted the first time it's asked for. */
     public Patch patch(String name, float width, float height, Painter painter) {
-        return patches.computeIfAbsent(name, key -> new Patch(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)), painter));
+        return patch(name, width, height, painter, null);
+    }
+
+    /** The same, for one that's upholstered: it's painted in greys, and {@code hide} says where on the cover each texel is. */
+    public Patch patch(String name, float width, float height, Painter painter, @Nullable Painter hide) {
+        return patches.computeIfAbsent(name, key -> new Patch(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)), painter, hide));
+    }
+
+    /** What it comes upholstered in. */
+    public void coveredIn(Upholstery cover) {
+        this.cover = cover;
     }
 
     /**
@@ -96,7 +114,7 @@ public final class ShapeMaker {
     }
 
     /** The same, for a bumper: {@code plate} is where its license plate goes, as {@link PartMesh#plate} has it, or null. */
-    public PartMesh make(String part, String model, @org.jetbrains.annotations.Nullable float[] plate) {
+    public PartMesh make(String part, String model, @Nullable float[] plate) {
         // Every picture in rows, tallest first, with room for each one's edge to be run out by a texel.
         List<Patch> order = new ArrayList<>(patches.values());
         order.sort(Comparator.comparingInt((Patch patch) -> -patch.height).thenComparingInt(patch -> -patch.width));
@@ -136,15 +154,16 @@ public final class ShapeMaker {
             tags[i] = face.tag;
         }
         int sheet = width;
-        return PartMesh.made(part, model, sheet, height, corners, normals, uvs, bones, flags, tags, plate, () -> paint(order, sheet, height));
+        PartMesh out = PartMesh.made(part, model, sheet, height, corners, normals, uvs, bones, flags, tags, plate, () -> paint(order, sheet, height, patch -> i -> abgr(patch.painter.at(i % patch.width, i / patch.width))));
+        return cover == null ? out : out.upholstered(() -> paint(order, sheet, height, patch -> i -> patch.hide == null ? 0 : patch.hide.at(i % patch.width, i / patch.width)), cover);
     }
 
-    /** As the game's own pictures have it: ABGR. */
-    private static int[] paint(List<Patch> patches, int width, int height) {
+    /** Every patch where it goes, with {@code what} there is at each of its texels. */
+    private static int[] paint(List<Patch> patches, int width, int height, java.util.function.Function<Patch, java.util.function.IntUnaryOperator> what) {
         int[] out = new int[width * height];
         for (Patch patch : patches) {
             int[] own = new int[patch.width * patch.height];
-            Arrays.setAll(own, i -> abgr(patch.painter.at(i % patch.width, i / patch.width)));
+            Arrays.setAll(own, what.apply(patch));
             for (int y = -1; y <= patch.height; y++) {
                 for (int x = -1; x <= patch.width; x++) {
                     out[(patch.top + y) * width + patch.left + x] = own[Math.clamp(y, 0, patch.height - 1) * patch.width + Math.clamp(x, 0, patch.width - 1)];
@@ -154,6 +173,7 @@ public final class ShapeMaker {
         return out;
     }
 
+    /** As the game's own pictures have it. */
     static int abgr(int argb) {
         return argb & 0xFF00FF00 | (argb & 255) << 16 | argb >> 16 & 255;
     }

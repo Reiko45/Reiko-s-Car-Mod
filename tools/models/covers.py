@@ -3,7 +3,7 @@
 A material made with `hide` paints a face in plain light grey, with only its shading on it, and says of each of its texels which
 part of the cover it is (its main color, its insert or its thread) and where it is on the panel, in texels from the panel's middle
 and from its top. custom.py writes that beside the part's picture, as <variant>.cover.png, and the game sews the cover on from the two
-(com.reiko.cars.client.interior.Tailor, which has the same sums as `dress` here; this one's for previews and inventory icons).
+(com.reiko.cars.interior.Sewn, which has the same sums as `dress` here; this one's for previews and inventory icons).
 """
 import numpy as np
 

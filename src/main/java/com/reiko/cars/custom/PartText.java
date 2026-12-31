@@ -390,6 +390,11 @@ public final class PartText {
             }
             share(out, "grip_carries", -part.stat("heft"));
         }
+        if (part.design() instanceof com.reiko.cars.seats.SeatDesign seats) {
+            line(out, "seat_made_of", seats.tube().displayName(), seats.foam().displayName());
+            line(out, "seat_holds", Math.round(seats.hold() * 100.0F));
+            line(out, "seat_soft", Math.round(seats.comfort() * 100.0F));
+        }
         if (part.kind() == PartKind.BRAKE_BALANCE) {
             line(out, "balance", (int) part.stat("up"));
             line(out, part.stat("knob") > 0 ? "balance_knob" : "balance_valve", Component.keybind("key.reikocars.brakes"));

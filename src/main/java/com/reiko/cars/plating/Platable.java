@@ -29,7 +29,7 @@ public final class Platable {
             "tips_carbon", "drive_rear_carbon", "belt_drive", "final_belt", "tank_plastic", "roofext_spare", "roofext_surf", "roofext_ski", "roofext_kayak", "roofext_tree",
             "roofext_burger", "roofext_hot_dog", "roofext_taco", "roofext_pizza", "roofext_donut", "roofext_cone", "roofext_coffee", "roofext_fish", "roofext_solar", "roofext_tent",
             "bags_leather", "bags_bedroll", "cargo_cooler", "whip_flag", "whip_led", "tongue_spare", "lights_handmade", "taillights_handmade", "brake_handmade", "chargepipe_rubber",
-            "fueltank_plastic", com.reiko.cars.grips.GripDesign.WHEEL, com.reiko.cars.grips.GripDesign.KNOB, "grille_handmade", "bumper_front_handmade", "bumper_rear_handmade", "spoiler_handmade", "nosbottle_carbon", "purge_lit", "overflow_plastic", "coolhose_rubber", "coolhose_silicone",
+            "fueltank_plastic", com.reiko.cars.grips.GripDesign.WHEEL, com.reiko.cars.grips.GripDesign.KNOB, com.reiko.cars.seats.SeatDesign.PART, "grille_handmade", "bumper_front_handmade", "bumper_rear_handmade", "spoiler_handmade", "nosbottle_carbon", "purge_lit", "overflow_plastic", "coolhose_rubber", "coolhose_silicone",
             "springs_handmade", "shocks_handmade", "fork_handmade", "bikeshocks_handmade");
 
     private Platable() {

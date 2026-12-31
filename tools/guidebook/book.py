@@ -1098,6 +1098,23 @@ entry('custom', 'own_grips', 'Wheels and Shift Knobs', 'reikocars:carving_bench'
          'signals, wipers, radio, cruise control and more.$(br2)$(l)Copy$() and $(l)Paste$() share designs.'),
 ], sort=2)
 
+entry('custom', 'own_seats', 'Seats by Hand', 'reikocars:seat_bench', [
+    text(f'At a {I("seat_bench")} you make seats of your own: $(l)buckets$(), or a $(l)bench$() all the way across. Start from one of thirteen, and $(l)drag the dots$() to change its shape.$(br2)Weld the frame from steel, aluminum, copper or '
+         'brass, or glue it from wood, bamboo or carbon fiber. Pick what goes behind you, what it stands on, and the foam.'),
+    craft('seat_bench'),
+    image('own_seats', 'Drag it round to see all of it.'),
+    text('On the $(l)Cover$() page, pick a fabric, a pattern, three colors and piping. Or carry a roll from a ' + L('custom/interiors', 'Sewing Machine') + ' and click $(l)Use My Roll$(): the seats take that, and no leather or wool.$(br2)'
+         '$(l)Extras:$() holes, a harness, and a badge or up to four letters.'),
+    image('seat_weld', 'Watch the bars under it.'),
+    text('$(l)Making them:$()$(li)$(l)Weld$() each joint: hold, and move along the seam till every bar is green$(li)$(l)Carve$() the foam: follow the line. Soft foam wanders$(li)$(l)Cover$() them: hold a clip, pull it away, and let go in the '
+         'green. Do opposite sides in turn, or it sits crooked'),
+    image('seat_cover', 'Pull too hard, and it tears.'),
+    text('$(l)Deep sides$(), firm foam and suede hold you in place, so the car turns quicker. $(l)Soft, thick$() seats are comfortable, and quicker off the road. A $(l)harness$() is as good as any racing belt.$(br2)A steady hand makes '
+         'better ones, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' lets you.'),
+    image('seat_love', 'Love Seat, from the creative menu.'),
+    text('They go where any other seats would, in custom cars, trucks and buses. A bench leaves a gap for a shifter on the floor.$(br2)Karts, buggies, motorcycles and tractors keep their own.$(br2)$(l)Copy$() and $(l)Paste$() share designs.'),
+], sort=2)
+
 entry('custom', 'own_body_kit', 'Your Own Body Kit', 'reikocars:body_kit_bench', [
     text(f'At a {I("body_kit_bench")} you draw $(l)grilles, front bumpers, rear bumpers$() and $(l)spoilers$() of your own. Start from one of the 30 there are, or from what you\'re holding.$(br)$(li)$(l)Shape:$() drag its corners or '
          'edges$(li)$(l)Above:$() how far it comes out$(li)$(l)Parts:$() put things on it$(li)$(l)Look:$() metals, colors, a name$(li)$(l)On a Car:$() see it on before you make it'),
@@ -1650,7 +1667,7 @@ entry('custom', 'interiors', 'Custom Interiors', 'reikocars:sewing_machine', [
     craft('sewing_machine'),
     image('interior_sewing', 'Drag the part to turn it.'),
     text(f'$(l)Putting it on:$() hold a roll, look at a seat, a door, the dashboard, the wheel or the roof, and click {USE}. Hold {K("key.sneak")} to do the '
-         'whole inside at once. It takes one roll a part. Motorcycles\' saddles can be covered too.$(br2)A dye on a covered seat changes its main color.'),
+         'whole inside at once. It takes one roll a part. Motorcycles\' saddles can be covered too.$(br2)A dye on a covered seat changes its main color. You can also ' + L('custom/own_seats', 'make the seats yourself') + '.'),
     image('interior_covers', 'Tan leather, and dice to go with it.'),
     text('$(l)Shifters$() move with the gears. A short throw changes gear a little quicker.$(br2)$(l)Gauges$() show what the car\'s really doing: revs, '
          'boost, oil, water, volts. A clock tells the time, and a compass the way.$(br2)$(l)Mirror hangers$() swing as you drive. They need a windshield '

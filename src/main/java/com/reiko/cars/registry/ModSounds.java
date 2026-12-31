@@ -301,6 +301,13 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SPRING_BOING = register("springs.boing");
     public static final Supplier<SoundEvent> SPRING_CLICK = register("springs.click");
     public static final Supplier<SoundEvent> SPRING_SNAP = register("springs.snap");
+    // Somebody making seats of their own.
+    public static final Supplier<SoundEvent> SEAT_WELD = register("seats.weld");
+    public static final Supplier<SoundEvent> SEAT_GLUE = register("seats.glue");
+    public static final Supplier<SoundEvent> SEAT_CARVE = register("seats.carve");
+    public static final Supplier<SoundEvent> SEAT_STRETCH = register("seats.stretch");
+    public static final Supplier<SoundEvent> SEAT_CLIP = register("seats.clip");
+    public static final Supplier<SoundEvent> SEAT_TEAR = register("seats.tear");
     // Casting engine blocks: a block knocked out of its sand; the boring bar, cutting and chattering.
     public static final Supplier<SoundEvent> CASTING_SHAKEOUT = register("casting.shakeout");
     public static final Supplier<SoundEvent> CASTING_BORE = register("casting.bore");
