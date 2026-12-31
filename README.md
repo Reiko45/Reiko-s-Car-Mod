@@ -38,7 +38,7 @@ to. Turn your own **brake discs** and bore the calipers at a **Brake Bench**, se
 own **dashboard** at a **Dashboard Bench**, every gauge, switch, vent and screen of it, then saw it out and wire it up by hand. Add **axles** until it
 has **six or eight wheels**, and steer with all of them: round in a tight circle, off at an angle like a crab, or straight sideways into a parking
 space. Bend and weld your own **exhaust headers** at a **Header Bench**, where how long the pipes are and which way they go change the power and the
-sound.
+sound. Carve, wrap and stitch your own **steering wheels and shifters** at a **Carving Bench**, with buttons that work.
 
 Or start from nothing: at a **Frame Table** you draw **a frame of your own**, tube by tube, for a body as long, low, wide or tall as you like, test how much it twists, then cut the
 tubes and weld every joint.
@@ -877,7 +877,7 @@ the button is grayed out and JEI marks the missing parts in red.
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 23 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
-[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, exhaust headers [you bend yourself](#headers-of-your-own), 34 for
+[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, exhaust headers [you bend yourself](#headers-of-your-own), steering wheels and shifters [you carve yourself](#steering-wheels-and-shifters-of-your-own), 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 23 that make [a workshop on wheels](#mobile-workshops), 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 35 for [turbos](#building-a-turbo), 33 for [superchargers](#building-a-supercharger), 59 for [fuel systems](#building-a-fuel-system), 3 [engine computers](#engine-computers), 11 for [more axles and steering with all of them](#more-axles-and-steering-with-all-of-them), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
 
@@ -2841,6 +2841,36 @@ motorcycles, off-road toys, tractors or trailers).
 
 Three cars in the creative menu have one: Grand Occasion, After Dark and Long Way Home.
 
+### Steering wheels and shifters of your own
+
+At a **Carving Bench** you draw a steering wheel or a shifter for a custom car, and make it by hand. There are ten of each to start from. They go on where any other would. Karts, buggies and tractors take the wheel but not the shifter, and
+nothing with handlebars takes either.
+
+| Page | What you do there |
+| --- | --- |
+| Shape | Drag the dots to pull the rim in or out, or make the knob thicker or thinner. Click on the wheel to put in spokes or take them out. Pick the size, the rim, how far the middle sits back, and whether the top or bottom's left open |
+| Wrap | Pick what it's carved from (19 materials) and what goes around it (8 kinds, two at a time). Click a part to say where. Pick the stitch, the thread and a mark at the top |
+| Middle | For a wheel: a horn button, soft pad, plain cap or quick release, with an emblem, rings or up to three letters, paddles, a spinner, and up to four buttons |
+| Lever | For a shifter: how long the lever is and how far it's bent, the boot, and what it stands on |
+
+**Making one** takes up to four steps:
+
+1. **Carve** it down to the green line, a little at a time. Wood and stone chip if you rush, and what's below the line stays gone.
+2. **Oil** what stays bare until every bar reaches the line, but not until it runs.
+3. **Wrap** it: go round the ring with the mouse. The faster you go, the harder it pulls. Stay in the green.
+4. **Sew** it up: start in the ringed hole, hold to pull the thread tight, and let go in the green. Cord and rubber need no sewing.
+
+A steady hand makes a better one, as far as your rank in [the machine shop](#the-machine-shop) allows.
+
+**What it does:**
+
+- **Steering:** a small wheel turns a car quicker, and a big one a truck or a bus. It also helps to have a good hold of it: suede is best, fur is worst, and grooves for your fingers add a little.
+- **Shifting:** paddles, or one of the three shortest levers, shift a little quicker. A **heavy knob** takes up to 60% off the grinding of a [worn gearbox](#building-a-gearbox).
+- **The horn:** look at the middle of the wheel from the driver's seat and **right-click**.
+- **The buttons** do any of the jobs a switch on [a dashboard of your own](#a-dashboard-of-your-own) does: signals, wipers, radio, hazards, cruise control, doors and so on.
+
+**Copy** gives a code for a design (`RKV1-...`) to share. Three cars in the creative menu have them: Old Flame, White Knuckles and Hands Full.
+
 ### The dash screen
 
 A custom car takes a screen on its dash, from the bench's **Wiring** tab: a **Clip-On Screen** that plugs into the lighter, a **Dash Touchscreen**, or a
@@ -3836,7 +3866,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 293 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 298 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3999,6 +4029,11 @@ before it (or the one before that) is done.
 | Potato, Potato | Make headers with one pipe 9 inches longer than another, just for the sound | Round the Bend |
 | Under Wraps | Put wrapped headers of your own between an engine and its turbo | Round the Bend |
 | In Full Song (goal) | Put a car on the Dyno whose own headers add 8% power or more; 50 experience | Round the Bend |
+| Get a Grip | Make a steering wheel of your own at a Carving Bench | Some Assembly Required |
+| Stick With It | Make a shifter of your own at a Carving Bench | Get a Grip |
+| Steady as She Goes (challenge) | Make a steering wheel or a shifter that comes out 95 out of 100 or better; 50 experience | Get a Grip |
+| Warm and Fuzzy | Make a steering wheel covered in fur | Get a Grip |
+| Heavy-Handed (goal) | Turn a knob so heavy it halves the grinding of a worn gearbox; 25 experience | Stick With It |
 | Straight and Narrow | Set a car up on an Alignment Rack | Some Assembly Required |
 | On Rails (goal) | Pick a car's springs and shocks yourself, and line it up to corner 5% harder than it did; 50 experience | Straight and Narrow |
 | Read the Rubber (goal) | Read a warm tire that's just as hot at both edges, on a car that's set up to corner; 50 experience | Straight and Narrow |
@@ -4203,6 +4238,7 @@ optional `min`, so a datapack can add its own.
 | Header Bench | lever, blaze rod, iron ingot on top, blast furnace, iron block, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Brake Bench | iron ingot, grindstone, iron ingot on top, redstone, iron block, redstone across the middle, planks, crafting table, planks along the bottom |
 | Dashboard Bench | glass, leather, redstone on top, iron ingot, redstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
+| Carving Bench | leather, string, iron gear on top, iron ingot, log, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Lamp Bench | glass pane, redstone lamp, glass pane on top, iron ingots across the middle, planks, crafting table, planks along the bottom |
 | Glass Bench | glass on top, iron ingot, grindstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Suction Cups | iron ingots along the top, a slimeball under each end, black dye under those |
@@ -4682,7 +4718,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, superchargers built by hand, fuel systems built by hand, exhaust headers made by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, superchargers built by hand, fuel systems built by hand, exhaust headers made by hand, steering wheels and shifters made by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -4748,6 +4784,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=headers    # the Header Bench and its screens, bending and welding a set, all there are to start from, three cars that have them, and them on bare engines, with a turbo or without (or headers:bench,screens,make,wall,cars,engines,turbo)
 ./gradlew runClient -Pshowcase=brakes     # the Brake Bench and its screens, making a brake and truing one up, eight brakes, three cars that have them, discs glowing at dusk, the balance and wheels locking (or brakes:bench,make,true,wall,cars,glow,hero,balance,drive)
 ./gradlew runClient -Pshowcase=ownboard   # the Dashboard Bench and its screens, sawing one out and wiring it up, all eleven to start from, from the driver's seat of nine cars, switches, vents and gloveboxes by hand, at night, driving, and three cars that have them (or ownboard:bench,screen,make,wall,slots,seats,hands,night,cars,drive)
+./gradlew runClient -Pshowcase=grips      # the Carving Bench and its screens, a wheel and a shifter made by hand, all twenty to start from, from the driver's seat of eight cars, the horn and buttons by hand, and three cars that have them (or grips:bench,screens,make,knob,wall,close,cars,seats,hands,toys)
 ./gradlew runClient -Pshowcase=glass      # lights of your own on eight cars, by day and at night (or glass:wall, windows, hero, benches, lampbench, glassbench, hands, open)
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)
 ./gradlew runClient -Pshowcase=plan       # the Build Planner's pages, and a first build at a few places along the way (or plan:start,parts,list,pick,steps)
@@ -4868,7 +4905,7 @@ of `car/CarType.java`.
 The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
 benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button), `junk.py` (crushed
 cars, scrap heaps, tire stacks and corrugated fence), `sewing.py` (the sewing machine), `garage.py` (the car lift and the engine hoist, in the pieces that move), `collection.py` (the storage lift and the key rack), `tuning.py` (the engine stand, the dyno and its rollers, the alignment rack and its turn plates) and
-`machining.py` (the lathe and the milling machine), `wheelshop.py` (the wheel foundry, the tire press, the tire machine and the wheel balancer), `frametable.py` (the frame table), `platingshop.py` (the buffing wheel, the plating tank and the engraver's bench), `glassbench.py` (the lamp bench and the glass bench), `brakebench.py` (the brake bench), `headerbench.py` (the header bench); `doors.py` draws the garage doors' textures. What's drawn in code
+`machining.py` (the lathe and the milling machine), `wheelshop.py` (the wheel foundry, the tire press, the tire machine and the wheel balancer), `frametable.py` (the frame table), `platingshop.py` (the buffing wheel, the plating tank and the engraver's bench), `glassbench.py` (the lamp bench and the glass bench), `brakebench.py` (the brake bench), `headerbench.py` (the header bench), `carvingbench.py` (the carving bench); `doors.py` draws the garage doors' textures. What's drawn in code
 has to match them: a pump is two blocks tall and faces north, its screen's face at z = 3, 19 to 26 pixels up, and its
 sign's face at z = 3, 28 to 32 up, because that's where the lit price and the fuel's name are drawn.
 
@@ -4972,6 +5009,7 @@ src/main/java/com/reiko/cars/
 ├── wheels/               rims and tires of players' own: what's drawn (WheelDesign, RimDesign, TireDesign, TreadPattern) and its shape (WheelShapes, made as it's needed), casting and curing (Forming, Pouring, Curing: run on the client, and again on the server from what was done), putting them together (Mounting, the Tire Machine and the Wheel Balancer), how well they're balanced (Balance) and what that does on the road (Wobble)
 ├── composite/            body parts of cloth and resin: what one's made of (Composite, Fiber, Weave), which can be (Moldable), the mold and what's lying in it (Mold), the two machines (CompositeShop, CompositeMenu), and what's done by hand (HandJob: Rolling on a Bed, Baking, Trimming)
 ├── axles/                axles past the second: which there are, which wheels turn and drive (Axles), the ways of steering with all of them (SteerMode), how each wheel looks (Wheels); where there's room for one is custom/AxleRoom, and the arches custom/WheelArches
+├── grips/                steering wheels and shifters of players' own: what's drawn (GripDesign, with a Choice for everything there is to pick, Stuff and Covering for what it's made of and wrapped in, GripPreset to start from), its shape and colors (GripForm, GripShapes, GripPaint, made as they're needed), making them (GripWork: run on the client, and again on the server from what the hand did), and what a driver's looking at (GripAim)
 ├── headers/              exhaust headers of players' own: what's drawn (HeaderDesign, HeaderPlan), which way that makes the pipes go and what's in their way (HeaderRoute, Flank), making them longer or even (HeaderFit), what they do to an engine (HeaderFlow), their shape (HeaderShapes, made as it's needed), and making them (HeaderWork: run on the client, and again on the server from what was done; HeaderMenu); custom/HeaderPipes puts them on a car
 ├── brakes/               brakes of players' own: what's drawn (BrakeDesign) and its shape (BrakeShapes, made as it's needed), making one (BrakeWork: run on the client, and again on the server from what was done; BrakeMenu), how hot they are and what that does (CarBrakes, on whichever side drives the car; Disc and Stopping have nothing of the game in them), and discs that aren't flat any more (Warp)
 ├── glass/                lights and glass of players' own: the shape of either (Outline, Shears), what's drawn (LampDesign with its LampCells, PaneDesign with its PaneArt) and what there is to start from (LampPreset, PanePreset), lights' shapes (LampShapes, made as they're needed) and when each lamp's lit (LampDesign.lit, by its tag and a LampState), what's been done to a part's windows (Glazing) and doing it (Glazier), the two benches (GlassMenu) and the hand work at them (Tracing: run on the client, and again on the server from what was done). custom/GlassMesh cuts the windows into a part's mesh, and custom/WindowFitting says where one can go; client/glass has the screens, holding a pane up to a car, and the glow
@@ -5056,6 +5094,7 @@ tools/plating/            draws the patterns there are to engrave (patterns.py)
 tools/shining/            writes the names, texts and recipes of the plating machines and of what looks after paint, and draws its tools, the wax haze, the coating's shimmer and the beads of rain (assets.py); their sounds are tools/sounds/shining.py, and where each ready-made car's paint is is tools/models/skins.py (run it again after changing a car's shape)
 tools/composite/          writes the names, texts, recipes and block states of the Layup Table, the Autoclave, the cloths and the Patch Kit, and draws their icons (assets.py); their sounds are tools/sounds/composites.py, and the machines' models tools/models/compositeshop.py
 tools/axles/              writes the words about more axles and steering with all wheels (assets.py); the parts are in tools/custom/axlelist.py, and their shapes in tools/models/custom_axles.py
+tools/grips/              writes the Carving Bench's names, texts, recipe and block states (assets.py); the parts are in tools/custom/partslist.py, their shapes are made by grips/GripShapes.java, and the sounds are in tools/sounds/grips.py
 tools/headers/            writes the Header Bench's names, texts, recipe and block states (assets.py), and finds the bends there are to start from (Ready.java, which writes headers/HeaderReady.java); the part is in tools/custom/headerlist.py, its shape is made by headers/HeaderShapes.java, and the sounds are in tools/sounds/headers.py
 tools/brakes/             writes the Brake Bench's names, texts, recipe and block states (assets.py); the parts that set the balance are in tools/custom/brakelist.py, their shapes in tools/models/custom_brakes.py, and the sounds in tools/sounds/brakes.py
 tools/glass/              writes the Lamp Bench's and the Glass Bench's names, texts, recipes and block states, and draws the suction cups (assets.py); their sounds are tools/sounds/glass.py, and tools/models/custom_lamps.py measures where each frame has room for lights (data/reikocars/custom/lamps.json)
