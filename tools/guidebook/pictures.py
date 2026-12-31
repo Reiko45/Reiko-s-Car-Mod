@@ -138,6 +138,8 @@ CROPS = {
     'junkyard_brush': ('wrecks_brush_1', 230, 70, 740, 420),
     'custom_nitrous': ('build_14_nitrous', 370, 130, 854, 480),
     'custom_livery': ('trade_03_livery_flames', 238, 0, 612, 374),  # -Pshowcase=trade
+    'first_build': ('plan_step_fit', 0, 0, 550, 290),  # -Pshowcase=plan:steps
+    'planner': ('plan_hero_boost', 256, 52, 834, 318),  # -Pshowcase=plan:hero
     'blueprint': ('trade_11_parts', 122, 32, 730, 448),
     'paint_booth': ('booth_spraying_1', 235, 95, 645, 395),  # -Pshowcase=paint:booth, and paint:lineup
     'paint_screen': ('booth_screen_shift', 90, 26, 764, 454),

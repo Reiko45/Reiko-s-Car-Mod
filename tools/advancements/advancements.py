@@ -171,6 +171,8 @@ ADVANCEMENTS = [
     ('matching_set', 'fresh_threads', 'reikocars:seat_tuck', 'Matching Set', 'Have everything inside a custom car covered in the same upholstery', 'matching_interior', 0,
      'goal', 0),
     ('on_paper', 'some_assembly', 'reikocars:blueprint', 'On Paper', 'Draw a blueprint of a custom car', 'blueprint', 0, 'task', 0),
+    ('drawing_board', 'on_paper', 'minecraft:spyglass', 'Drawing Board', 'Plan a car in the Build Planner, and draw it on a blueprint', 'planned', 0, 'task', 0),
+    ('one_step', 'some_assembly', 'reikocars:car_wrench', 'One Step at a Time', 'Build a car with the First Build showing you how, and drive it 100 blocks', 'first_build', 0, 'task', 50),
     ('flames_make_it_faster', 'some_assembly', 'minecraft:blaze_powder', 'Flames Make It Faster', 'Paint flames on a custom car at a Tuning Bench', 'flames', 0,
      'task', 0),
     ('hitch_it_yourself', 'some_assembly', 'reikocars:tandem_trailer_frame', 'Hitch It Yourself', 'Build a trailer from the frame up, ready for the road',

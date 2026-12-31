@@ -692,6 +692,17 @@ public final class HandTools {
         }
     }
 
+    /** Draws {@code fitted} where it goes on {@code car}, see-through and all one {@code argb}: for the first build's sake, with nothing in hand. */
+    public static void ghost(RenderLevelStageEvent event, CustomCar car, PartSlot slot, Fitted fitted, int argb) {
+        Layout layout = car.layout();
+        MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        for (Piece piece : layout.pieces(slot, fitted)) {
+            RenderType type = RenderType.entityTranslucent(com.reiko.cars.client.interior.Dressed.texture(piece.mesh, null));
+            write(car, layout, piece, event.getCamera().getPosition(), event.getPoseStack().last(), buffers.getBuffer(type), argb);
+            buffers.endBatch(type);
+        }
+    }
+
     private static int outlineColor(Target at) {
         if (at.no != null) {
             return BAD;
@@ -1040,6 +1051,12 @@ public final class HandTools {
         for (FormattedCharSequence line : font.split(text, widest)) {
             lines.add(new Line(line, color));
         }
+    }
+
+    /** As much of {@code text} as there's {@code width} for. */
+    public static FormattedCharSequence fit(Font font, Component text, int width) {
+        return font.width(text) <= width ? text.getVisualOrderText() : net.minecraft.locale.Language.getInstance().getVisualOrder(
+                net.minecraft.network.chat.FormattedText.composite(font.substrByWidth(text, width - font.width("...")), net.minecraft.network.chat.FormattedText.of("...")));
     }
 
     private static int widest(Font font, List<Line> lines) {

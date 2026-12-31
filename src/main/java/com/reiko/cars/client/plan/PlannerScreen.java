@@ -511,9 +511,14 @@ public final class PlannerScreen extends Screen {
     private void initList() {
         int half = across / 2;
         int y = top + down - 25;
-        int wide = (half - 14 - 3) / 2;
+        int wide = (half - 14 - 6) / 3;
         draw = small(over != null ? "plan.reikocars.redraw" : "plan.reikocars.draw", left + 8, y, wide, 17, button -> draw());
         small("gui.reikocars.blueprint.copy", left + 8 + wide + 3, y, wide, 17, button -> copy());
+        small("plan.reikocars.walk", left + 8 + 2 * (wide + 3), y, wide, 17, button -> {
+            com.reiko.cars.client.guide.FirstBuildScreen.start(plan);
+            keep();
+            minecraft.setScreen(null);
+        });
         int x = left + half + 1;
         int each = (across - half - 10) / 2;
         kinds = new Button[] {small("gui.reikocars.blueprint.parts", x, top + TOP, each, 13, button -> count(false)),
@@ -893,8 +898,13 @@ public final class PlannerScreen extends Screen {
                 graphics.renderTooltip(font, Paint.describe(paint), mouseX, mouseY);
             }
             Line line = lineAt(mouseX, mouseY);
-            if (line != null && line.fitted != null) {
-                graphics.renderTooltip(font, line.fitted.part().displayName(), mouseX, mouseY);
+            if (line != null && line.pick.what == What.PART) {
+                List<Component> about = new ArrayList<>(List.of(line.fitted != null ? line.fitted.part().displayName() : line.name));
+                Component why = com.reiko.cars.client.guide.FirstBuildHud.why(line.pick.in != null ? line.pick.in.kind : line.pick.slot.kind);
+                if (why != null) {
+                    about.add(why.copy().withStyle(ChatFormatting.GRAY));
+                }
+                graphics.renderTooltip(font, about.stream().flatMap(each -> font.split(each, 180).stream()).toList(), mouseX, mouseY);
             }
         }
     }

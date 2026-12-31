@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:on_paper",
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.reikocars.drawing_board.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.drawing_board.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "planned": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "planned"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "planned"
+    ]
+  ]
+}

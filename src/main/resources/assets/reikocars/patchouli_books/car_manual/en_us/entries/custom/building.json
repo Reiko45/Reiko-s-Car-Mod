@@ -18,6 +18,10 @@
     },
     {
       "type": "patchouli:text",
+      "text": "$(l)New to it?$() $(l:custom/first_build)Your first build$(/l) takes an easy car and tells you what to do next, from the bare frame to the first drive.$(br2)$(l)Got something in mind?$() The $(l:custom/planner)Build Planner$(/l) tries any part on any car, on paper, before you've made a thing."
+    },
+    {
+      "type": "patchouli:text",
       "text": "$(li)Make a frame and some parts at a $(item)Parts Bench$() ($(l:custom/parts_bench)the next page$(/l)), or draw $(l:custom/own_frame)a frame of your own$(/l).$(li)Put the frame down: it stands on jacks.$(li)Hold a part and look at the frame. A $(l)green$() ghost shows where it goes; click $(k:key.use) to put it there. If it's $(l)red$(), the panel beside it says why.$(li)Do its bolts up with a $(item)Mechanic's Wrench$()."
     },
     {

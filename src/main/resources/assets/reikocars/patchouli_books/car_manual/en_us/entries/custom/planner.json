@@ -1,0 +1,28 @@
+{
+  "name": "The Build Planner",
+  "icon": "minecraft:spyglass",
+  "category": "reikocars:custom",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Try any part on any car before you make it. $(c:/planner)Click here$(/c), or press $(l)Planner$() at a $(l:custom/parts_bench)Parts Bench$(/l).$(br2)Start from a finished car, a bare frame, an idea, a friend's code or the car next to you."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/planner.png"
+      ],
+      "border": true,
+      "text": "A turbo: more power, a little more weight, and a shorter range."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Pick a place on the car, then point at a part: it's on the car, with what it changes in green or red. Click to keep it. A part brings along what it needs, takes off what's in its way, or says why it won't go.$(br2)$(l)Finish it$() fills in what the car still needs to drive."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Shopping List$() counts what's still to make, and what that takes.$(li)$(l)Draw it$(): on a blank $(l:custom/blueprints)blueprint$(/l)$(li)$(l)Copy code$(): for a friend$(li)$(l)Build it$(): be walked through building it, as with $(l:custom/first_build)your first$(/l)$(br2)Drag to turn the car, scroll to zoom. Your last 60 plans are kept."
+    }
+  ]
+}

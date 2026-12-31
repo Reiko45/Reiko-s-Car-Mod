@@ -21,6 +21,10 @@
       "type": "patchouli:crafting",
       "recipe": "reikocars:car_engine",
       "text": "The engine is built round a BuildCraft Combustion Engine."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "That's a car that comes ready made. To put one together yourself, bolt by bolt, start with $(l:custom/first_build)your first build$(/l): pick one of four easy cars, and it shows you each step on the car itself."
     }
   ],
   "priority": true

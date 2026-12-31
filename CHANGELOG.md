@@ -3,6 +3,26 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.88.0
+
+- **The Build Planner.** Try any part on any car before you make it. Press **Planner** at the Parts Bench, or type `/planner`: there's no block to craft.
+  - Start from a **finished car**, a **bare frame**, one of the dozens of **ideas**, the car standing next to you, or a friend's code.
+  - Pick a place on the car, from the list or **by clicking the car itself**, and what fits there shows below. **Point at a part and it's on the car**, with what it does to the car's power, weight, top speed,
+    pickup, braking, cornering, range and price, in green or red.
+  - It knows what goes with what. A part that needs another brings it along, one that's in the way comes off, and one that can't go says why.
+  - **Finish it** fills in whatever the car still needs to drive. **Add the rest** gives it brakes, a body, lights and an interior.
+  - Turn the car, zoom in, take its body off, paint it or put the lot on another frame. Undo and redo go back a hundred steps.
+  - The **Shopping List** says what's still to make and what that takes, counting what you're carrying. Draw the plan on a blank blueprint, copy its code, or press **Build it** to be walked through building it.
+  - Plans are kept by themselves, the last 60 of them, in every world.
+- **Your First Build**, for new players. Press **First Build** at the Parts Bench, or type `/firstbuild`, and pick one of four easy cars: a Yard Kart, a Little Runabout, an Everyday Compact or a First Pickup.
+  - A panel says **what to do next**, what it takes, what you're short of, and why a car needs it. It starts at crafting the bench and ends 100 blocks down the road.
+  - The next part shows as a **blue ghost where it goes**, with an arrow over it, and the bolts you missed get an arrow too.
+  - At the bench, **Make these** makes everything the step takes in one go.
+  - It goes by the car as it stands. Do things in another order, or put on another part, and it keeps up.
+- Two advancements (One Step at a Time and Drawing Board), and two entries in the Car Manual.
+- **Fixed:** the Workhorse in the creative menu had an engine too big for its own frame, so nobody could have built it. It has a smaller diesel now. The Parts Bench's **Blueprint** button no longer overlaps the
+  Tractors tab.
+
 ## 1.87.0
 
 - **Mobile workshops.** A service truck that brings the garage to whatever broke down: 23 parts on their own **Workshop** tab of the Parts Bench. Two **service bodies** go on a pickup, a

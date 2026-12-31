@@ -150,6 +150,7 @@ public final class BlueprintItem extends Item {
             player.getInventory().placeItemBackInInventory(stack(blueprint));
             CarAdvancements.award(player, "blueprint");
         }
+        CarAdvancements.award(player, "planned");
         player.level().playSound(null, player.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.PLAYERS, 0.8F, 1.0F);
         return true;
     }

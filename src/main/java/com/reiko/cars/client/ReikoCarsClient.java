@@ -158,6 +158,8 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.brakes.BrakeClient::onScroll);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.DriverControls::onScroll);
         NeoForge.EVENT_BUS.addListener(HandTools::draw);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.guide.FirstBuildHud::drawMarks);
+        NeoForge.EVENT_BUS.addListener(ReikoCarsClient::registerCommands);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.custom.SeamLines::drawArcs);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.bodyshop.SpotMarks::draw);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.care.CareMarks::draw);
@@ -392,11 +394,24 @@ public final class ReikoCarsClient {
         event.registerSpriteSet(com.reiko.cars.registry.ModParticles.SOAP_BUBBLE.get(), com.reiko.cars.client.wiring.BubbleParticle.Provider::new);
     }
 
+    /** /firstbuild and /planner: the player's own, so that a line in the chat or in the manual can open them. */
+    private static void registerCommands(net.neoforged.neoforge.client.event.RegisterClientCommandsEvent event) {
+        event.getDispatcher().register(net.minecraft.commands.Commands.literal("firstbuild").executes(context -> later(() -> com.reiko.cars.client.guide.FirstBuildScreen.open(null))));
+        event.getDispatcher().register(net.minecraft.commands.Commands.literal("planner").executes(context -> later(() -> com.reiko.cars.client.plan.PlannerScreen.open(null))));
+    }
+
+    /** Once the chat's shut: it closes whatever's open after a command. */
+    private static int later(Runnable open) {
+        Minecraft.getInstance().tell(() -> Minecraft.getInstance().tell(open));
+        return 1;
+    }
+
     private static void registerHud(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, ReikoCars.id("car_dashboard"), new CarHud());
         event.registerAbove(VanillaGuiLayers.HOTBAR, ReikoCars.id("off_road_panel"), new com.reiko.cars.client.offroad.OffRoadHud());
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, ReikoCars.id("gps"), new GpsHud());
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("drift_score"), new com.reiko.cars.client.drift.DriftHud());
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("first_build"), com.reiko.cars.client.guide.FirstBuildHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("custom_car_panel"), HandTools::drawPanel);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("badge_hint"), com.reiko.cars.client.badge.BadgeHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("switches"), com.reiko.cars.client.wiring.SwitchHud::draw);
@@ -565,6 +580,7 @@ public final class ReikoCarsClient {
         LocalPlayer player = minecraft.player;
         MachineControls.tick(minecraft);
         HandTools.tick(minecraft);
+        com.reiko.cars.client.guide.FirstBuildHud.tick(minecraft);
         com.reiko.cars.client.badge.BadgeHands.tick(minecraft);
         com.reiko.cars.client.wrap.WrapHands.tick(minecraft);
         com.reiko.cars.client.stripe.StripeHands.tick(minecraft);

@@ -24,7 +24,8 @@ hills and fills dips as it drives, a **wheel loader** scoops up loose earth and 
 lifts vehicles and blocks, with what's inside them, and sets them down where you like.
 
 And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
-and seats from over 1,400 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. Build the
+and seats from over 1,400 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color.
+New to it? **Your First Build** walks you through an easy car a step at a time, and the **Build Planner** tries any part on any car before you make it. Build the
 engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
 what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
 practiced hand makes better parts than the bench can, and signs them, and at a **Sheet Metal Bench** you roll, fold, cut and weld
@@ -2788,6 +2789,46 @@ A custom car is worth what's in it. Each part has a value, more for a better gra
 The dealership's screens, and the screen of a custom car that's for sale, show a card beside them with the car turning,
 what it can do, and what it's worth, part by part.
 
+### The Build Planner
+
+Try any part on any car before you make it. Press **Planner** at a Parts Bench, **Plan a car** on a blank blueprint, or type
+`/planner` anywhere. (There's a key for it in the controls, too, which is on nothing until you pick one.)
+
+- **Start:** a finished car on any frame, the bare frame, one of dozens of ideas, a plan of yours, the custom car standing by you, or
+  a friend's code.
+- **Parts:** every place on the car is down the left, with what's in it; what it can't drive without is in red. Pick a place there, or
+  click the car itself, and everything that fits shows at the bottom. **Point at a part** and it's on the car, with what that changes on the
+  right: power, weight, top speed, pickup, braking, cornering, range, price and class. Click to keep it.
+- **It knows what goes with what.** A part that needs another brings it along, and one that's in the way comes off; it says so
+  both before and after. A part that can't go on says why.
+- **Finish it** fills in whatever the car still needs to drive, and **Add the rest** the brakes, body, lights and interior.
+- **The frame** changes too: what fits the new one moves over. **Paint** the whole car, or just one part of it.
+- **The car:** drag to turn it, scroll to zoom, drag with the other button to move it, and take its **Body** off to see what's under it. Ctrl+Z
+  and Ctrl+Y undo and redo. Ctrl+C copies its code, and Ctrl+V starts from one you've copied.
+- **Shopping List:** what's still to make, counting what's on the car you're building and what you're carrying, or the materials for all
+  of it. **Draw it** puts the plan on a blank blueprint you have on you, **Copy code** is for friends, and **Build it** walks you through
+  building it, a step at a time.
+
+Plans are kept by themselves, on your own computer (`reikocars/plans.txt` in the game's folder): the last 60, in every world.
+
+### Your first build
+
+New to this? Press **First Build** at a Parts Bench, or type `/firstbuild`, and pick a car:
+
+| Car | Parts | Iron | |
+| --- | --- | --- | --- |
+| Yard Kart | 30 | 54 | A mower engine and a seat. The quickest thing to build, if not to drive. |
+| Little Runabout | 44 | 178 | Tiny, cheap and hard to get wrong. Two seats. |
+| Everyday Compact | 46 | 191 | Four doors, four seats, and the quickest of the four. |
+| First Pickup | 44 | 208 | Two seats and a bed to put things in. Tows a small trailer. |
+
+From there it's one step at a time, from crafting the bench to driving the car's first 100 blocks. A panel says what to do, what it takes, what
+you're short of, and why a car needs it. The next part shows as a **blue ghost** where it goes, with an arrow over it. At the bench, **Make
+these** makes everything the step takes. The screen you picked the car on puts the panel away, or stops it.
+
+It goes by the car as it stands and by what you're carrying, so you can do things in any order, and put on other parts than it says. It works for any
+plan: **Build it** on the planner's shopping list has it walk you through one of your own.
+
 ### Blueprints
 
 A **blueprint** is a custom car on paper: its frame, every part and grade, its paint and its livery.
@@ -3581,7 +3622,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 260 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 262 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3832,6 +3873,8 @@ before it (or the one before that) is done.
 | Popped Off | Blow a hose off your charge pipes | Under Pressure |
 | Shrapnel | Spin a turbo's wheel until it bursts | Under Pressure |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
+| Drawing Board | Plan a car in the Build Planner, and draw it on a blueprint | On Paper |
+| One Step at a Time | Build a car with the First Build showing you how, and drive it 100 blocks; 50 experience | Some Assembly Required |
 | Flames Make It Faster | Paint flames on a custom car at a Tuning Bench | Some Assembly Required |
 | Farm Strong (goal) | Build a custom tractor or a combine from the frame up | Built, Not Bought |
 | Field Day | Hitch a tool to a tractor, let it down and work a field with it | Some Assembly Required |
@@ -4449,6 +4492,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=brakes     # the Brake Bench and its screens, making a brake and truing one up, eight brakes, three cars that have them, discs glowing at dusk, the balance and wheels locking (or brakes:bench,make,true,wall,cars,glow,hero,balance,drive)
 ./gradlew runClient -Pshowcase=glass      # lights of your own on eight cars, by day and at night (or glass:wall, windows, hero, benches, lampbench, glassbench, hands, open)
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)
+./gradlew runClient -Pshowcase=plan       # the Build Planner's pages, and a first build at a few places along the way (or plan:start,parts,list,pick,steps)
 ./gradlew runClient -Pshowcase=four       # the car that's handmade all through, turbo cars and brake cars in carbon fiber, turbos on frames of your own, a service truck in carbon fiber with that car on its crane, and all of it from the driver's seat (or four:hero,mixes,shop,seat,bench)
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
@@ -4632,6 +4676,8 @@ src/main/java/com/reiko/cars/
 ├── car/                  the car entity and its types, CarDeliveries (moving a car anywhere, loaded or not), fuel (CarFuel, CarTank), wear and tear (CarCondition), crash damage (CarDamage: dents, glass, lamps, pulling), the car item, WorkVehicles (sirens, healing, tipping, mixing) and CarSignals (turn signals, hazards, the alarm)
 ├── construction/         the construction machines: what they share (Machine), the blades (Grader), Excavator, Bulldozer, WheelLoader and Crane, their arms' geometry (ArmGeometry), and digging, heaping and loading trucks (Earthworks)
 ├── custom/               custom cars: the frames (FrameKind) and parts (CustomParts, PartSlot, Grade), a car's build and what it can do (Build, BuildStats), CustomCar, working on one by hand (Assembly, PartPicker), the Parts Bench with its part_fabrication recipes, what a car's worth (Worth), and blueprints (Blueprint, their codes, and ShoppingList); engines built by hand (Engines, EnginePower, the Engine Stand; Workpiece is what a car and a stand have in common) and Dial, what a dyno adjusts; what the driver works (Gearbox: the clutch, the revs and the gears; Stance: the car sitting, leaning and hopping on its suspension); what opens (OpenState: which doors, tops, headlights and wings are open and why; Leaf and Leaves: how each one moves); rust (Rust, WireBrushItem, BrushingRecipe) and the wrecks with it (Wrecks); and custom trailers: CustomTrailer, their frames (TrailerFrame), what they carry and bear (TrailerStats), and working on them (TrailerAssembly); and restomods: what can be changed on a ready-made car (Restomod) and what that does to it (RestomodStats)
+├── plan/                 the Build Planner's rules: what goes on with what on a car that's only on paper (Planner), and what it comes to (Figure); client/plan has its screen and the plans that are kept
+├── guide/                the Car Manual, and being walked through a build: the cars to begin with (Starters), what comes next (BuildSteps), what's kept with the player (FirstBuild) and the server's side of it (FirstBuilds); client/guide has the panel, the marks in the world and the screen
 ├── badge/                players' own badges: the drawing (Badge, its code, its Inks), drawing one (Canvas, Stamp), which are on a car and where (Badges, BadgePlace), and the item that puts them there
 ├── wrap/                 players' own wraps: the drawing (Wrap, its code, packed by Squeeze), its five sides (View), drawing one (Sketch, Pattern, Motif, Picture), and the item that puts them on; client/wrap has the designer and how one's laid over a car's faces (WrapMap, WrapSkin, WrapLook)
 ├── stripe/               pinstripes: one line (Line), a car's worth of them and their code (Stripes), and the brush; client/stripe has the hands that pull them and how they're laid on a car

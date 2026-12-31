@@ -110,6 +110,9 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     @Nullable
     private Blueprint blueprint;
     private int ticks;
+    private Button first;
+    /** Whether it's been laid out once: what's shown when it opens isn't shown again when the window changes size. */
+    private boolean opened;
     private float yaw = 215.0F;
     private long lastFrame = Util.getMillis();
     private boolean draggingPart;
@@ -181,15 +184,32 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         Button planner = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.parts_bench.planner"), button -> com.reiko.cars.client.plan.PlannerScreen.open(this))
                 .bounds(leftPos + WIDTH - 9 - 50, topPos + LIST_Y + 2, 50, 12).build());
         planner.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.parts_bench.planner.hint")));
+        first = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.parts_bench.first"), button -> {
+            if (makesStep()) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.reiko.cars.network.FirstBuildPayload(com.reiko.cars.network.FirstBuildPayload.MAKE));
+            } else {
+                com.reiko.cars.client.guide.FirstBuildScreen.open(this);
+            }
+        }).bounds(leftPos + RIGHT_X + 3, topPos + LIST_Y + 2, 64, 12).build());
         plan = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.parts_bench.blueprint"), button -> openPlan())
-                .bounds(leftPos + WIDTH - 112, topPos + 4, 60, 12).build());
+                .bounds(leftPos + WIDTH - 110, topPos + 4, 59, 12).build());
         plan.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.parts_bench.blueprint.hint")));
-        blueprint = BlueprintItem.carriedBy(minecraft.player);
+        blueprint = blueprint(minecraft.player);
+        com.reiko.cars.client.guide.FirstBuildHud.look(minecraft.player);
+        if (!opened && com.reiko.cars.guide.FirstBuild.of(minecraft.player).isOn()) {
+            planned = true;
+            scroll = 0.0F;
+            picked = null;
+        }
         planned &= blueprint != null;
         if (index() < 0 && !menu.recipes().isEmpty()) {
             picked = menu.recipes().getFirst().id();
         }
         layOut();
+        if (!opened && planned && com.reiko.cars.guide.FirstBuild.of(minecraft.player).isOn()) {
+            pickMissing();
+        }
+        opened = true;
         if (scroll < 0.0F) {
             // Down to what was asked for.
             int at = index();
@@ -259,9 +279,32 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         planned = true;
         scroll = 0.0F;
         layOut();
-        // The first thing it's short of.
-        rows.stream().flatMap(row -> row.cells.stream()).filter(cell -> cell.wanted != null && cell.wanted.missing() > 0).findFirst().ifPresent(this::pick);
+        pickMissing();
         refresh();
+    }
+
+    /** Picks the first thing the plan's short of. */
+    private void pickMissing() {
+        rows.stream().flatMap(row -> row.cells.stream()).filter(cell -> cell.wanted != null && cell.wanted.missing() > 0).findFirst().ifPresent(this::pick);
+    }
+
+    /** What they're building: what they're being shown how to, or else what's on the blueprint they have on them. */
+    @Nullable
+    private static Blueprint blueprint(net.minecraft.world.entity.player.Player player) {
+        com.reiko.cars.guide.FirstBuild guide = com.reiko.cars.guide.FirstBuild.of(player);
+        return guide.isOn() ? guide.plan() : BlueprintItem.carriedBy(player);
+    }
+
+    /** Whether the step they're at is one for here: then there's a button that makes all of it. */
+    private static boolean makesStep() {
+        com.reiko.cars.guide.BuildSteps.Now now = com.reiko.cars.client.guide.FirstBuildHud.now();
+        return now != null && (now.task() == com.reiko.cars.guide.BuildSteps.Task.MAKE || now.task() == com.reiko.cars.guide.BuildSteps.Task.FRAME);
+    }
+
+    /** Whether {@code line}'s something that step takes. */
+    private static boolean isNow(ShoppingList.Line line) {
+        return makesStep() && com.reiko.cars.client.guide.FirstBuildHud.now().needs().stream().anyMatch(need -> !need.met()
+                && (line.part() == null ? CustomPartItem.of(need.stack()) == null : line.part().equals(CustomPartItem.of(need.stack()))));
     }
 
     private void pick(Cell cell) {
@@ -344,8 +387,14 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
         rows.add(new Row(Component.translatable(list.missing() == 0 ? "gui.reikocars.parts_bench.all_made" : "gui.reikocars.parts_bench.to_make", list.missing()),
                 List.of(), HEADER));
         int y = 2 * HEADER + 2;
+        if (makesStep()) { // what the step they're at takes, before the rest
+            rows.set(1, new Row(com.reiko.cars.client.guide.FirstBuildHud.now().chapter().displayName(), List.of(), HEADER));
+            y = layOutLines(list.lines().stream().filter(line -> line.missing() > 0 && isNow(line)).toList(), y);
+            rows.add(new Row(Component.translatable("gui.reikocars.parts_bench.later"), List.of(), y + 2));
+            y += HEADER + 2;
+        }
         for (PartKind.Group each : PartKind.Group.values()) {
-            y = layOutLines(list.lines().stream().filter(line -> line.missing() > 0 && line.group() == each).toList(), y);
+            y = layOutLines(list.lines().stream().filter(line -> line.missing() > 0 && line.group() == each && !isNow(line)).toList(), y);
         }
         List<ShoppingList.Line> had = list.lines().stream().filter(line -> line.missing() == 0).toList();
         if (!had.isEmpty() && list.missing() > 0) {
@@ -388,6 +437,11 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
             }
         }
         plan.visible = blueprint != null;
+        boolean now = makesStep();
+        com.reiko.cars.guide.FirstBuild guide = com.reiko.cars.guide.FirstBuild.of(minecraft.player);
+        first.visible = guide.isOn() || guide.built() == 0; // (whoever's built one knows how; the planner walks them through any other)
+        first.setMessage(Component.translatable(now ? "gui.reikocars.parts_bench.step" : "gui.reikocars.parts_bench.first"));
+        first.setTooltip(Tooltip.create(Component.translatable(now ? "gui.reikocars.parts_bench.step.hint" : "gui.reikocars.parts_bench.first.hint")));
         int index = index();
         PartRecipe recipe = index < 0 ? null : recipe(index);
         boolean graded = recipe != null && recipe.isGraded();
@@ -427,7 +481,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
     protected void containerTick() {
         super.containerTick();
         if (++ticks % 5 == 0) {
-            blueprint = BlueprintItem.carriedBy(minecraft.player);
+            blueprint = blueprint(minecraft.player);
             if (planned) {
                 planned = blueprint != null;
                 layOut();

@@ -1,0 +1,25 @@
+{
+  "name": "Your First Build",
+  "icon": "reikocars:car_wrench",
+  "category": "reikocars:custom",
+  "sortnum": -1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "New to this? $(c:/firstbuild)Click here$(/c), or press $(l)First Build$() at a $(l:custom/parts_bench)Parts Bench$(/l), and pick one of four easy cars.$(br2)A panel then says what to do next, what it takes and why, from crafting the bench to the first drive."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/first_build.png"
+      ],
+      "border": true,
+      "text": "The engine goes there."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The next part shows as a $(l)blue ghost$() where it goes, with an arrow over it. At the bench, $(l)Make these$() makes everything the step takes.$(br2)It goes by the car as it stands. Do things in another order, or put on other parts, and it keeps up. The screen you picked the car on puts the panel away."
+    }
+  ],
+  "priority": true
+}

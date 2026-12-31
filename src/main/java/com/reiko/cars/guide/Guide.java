@@ -77,6 +77,9 @@ public final class Guide {
         if (!player.getInventory().add(manual)) {
             player.drop(manual, false);
         }
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("first_build.reikocars.hello", net.minecraft.network.chat.Component.translatable("first_build.reikocars.hello.link")
+                .withStyle(style -> style.withColor(net.minecraft.ChatFormatting.GOLD).withUnderlined(true)
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/firstbuild")))), false);
         persisted.putBoolean(GIVEN, true);
         player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
         return true;

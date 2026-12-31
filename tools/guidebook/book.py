@@ -187,6 +187,8 @@ entry('getting_started', 'first_car', 'Your First Car', 'reikocars:sedan', [
          '$(li)Fill it up at a pump (' + L('fuel/pumps', 'Gas and Diesel Pumps') + ') and drive off (' + L('driving/controls', 'Controls') + ').'),
     craft('tire', None, 'Tires are made from dried kelp and black dye.'),
     craft('car_engine', None, 'The engine is built round a BuildCraft Combustion Engine.'),
+    text('That\'s a car that comes ready made. To put one together yourself, bolt by bolt, start with ' + L('custom/first_build', 'your first build') +
+         ': pick one of four easy cars, and it shows you each step on the car itself.'),
 ], sort=1, priority=True)
 
 entry('getting_started', 'workbench', 'The Car Workbench', 'reikocars:car_workbench', [
@@ -724,6 +726,9 @@ entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', 
          'you put in it.$(br2)There are $(l)20 frames$() and over 550 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ', ' + L('custom/toys', 'quads, karts and buggies') + ' and '
          + L('custom/trailers', 'trailers') + '.'),
     image('custom_stages', 'Halfway there: running gear, wheels and seats, and no body yet.'),
+    text('$(l)New to it?$() ' + L('custom/first_build', 'Your first build') + ' takes an easy car and tells you what to do next, from the bare frame to the '
+         'first drive.$(br2)$(l)Got something in mind?$() The ' + L('custom/planner', 'Build Planner') + ' tries any part on any car, on paper, before '
+         'you\'ve made a thing.'),
     text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + '), or draw ' + L('custom/own_frame', 'a frame of your own') + '.'
          f'$(li)Put the frame down: it stands on jacks.$(li)Hold a part and look at the frame. A $(l)green$() ghost shows where it '
          f'goes; click {USE} to put it there. If it\'s $(l)red$(), the panel beside it says why.$(li)Do its bolts up with a '
@@ -1354,6 +1359,24 @@ entry('custom', 'plating', 'Plating and Engraving', 'reikocars:plating_tank', [
          '$(br2)All of it adds to what a part\'s worth, gold the most.'),
     image('plated_car', 'Chrome, with gold edges and scrolls in ink.'),
 ], sort=6)
+
+entry('custom', 'first_build', 'Your First Build', 'reikocars:car_wrench', [
+    text('New to this? $(c:/firstbuild)Click here$(/c), or press $(l)First Build$() at a ' + L('custom/parts_bench', 'Parts Bench') + ', and pick one of four easy cars.$(br2)A panel then says what to do next, '
+         'what it takes and why, from crafting the bench to the first drive.'),
+    image('first_build', 'The engine goes there.'),
+    text('The next part shows as a $(l)blue ghost$() where it goes, with an arrow over it. At the bench, $(l)Make these$() makes everything the step takes.$(br2)'
+         'It goes by the car as it stands. Do things in another order, or put on other parts, and it keeps up. The screen you picked the car on puts the panel away.'),
+], sort=-1, priority=True)
+
+entry('custom', 'planner', 'The Build Planner', 'minecraft:spyglass', [
+    text('Try any part on any car before you make it. $(c:/planner)Click here$(/c), or press $(l)Planner$() at a ' + L('custom/parts_bench', 'Parts Bench') + '.$(br2)Start from a finished car, a bare frame, an idea, '
+         'a friend\'s code or the car next to you.'),
+    image('planner', 'A turbo: more power, a little more weight, and a shorter range.'),
+    text('Pick a place on the car, then point at a part: it\'s on the car, with what it changes in green or red. Click to keep it. A part brings along what it needs, takes off what\'s in its way, or says why it won\'t '
+         'go.$(br2)$(l)Finish it$() fills in what the car still needs to drive.'),
+    text('$(l)Shopping List$() counts what\'s still to make, and what that takes.$(li)$(l)Draw it$(): on a blank ' + L('custom/blueprints', 'blueprint') + '$(li)$(l)Copy code$(): for a friend$(li)$(l)Build it$(): be '
+         'walked through building it, as with ' + L('custom/first_build', 'your first') + '$(br2)Drag to turn the car, scroll to zoom. Your last 60 plans are kept.'),
+], sort=8)
 
 entry('custom', 'blueprints', 'Blueprints', 'reikocars:blueprint', [
     text(f'A $(item)Blueprint$() is a custom car on paper: its frame, its parts, its paint. Click {USE} on your car with a blank one to '
