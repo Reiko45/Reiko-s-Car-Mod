@@ -32,6 +32,8 @@ import com.reiko.cars.headers.HeaderDesign;
 import com.reiko.cars.headers.HeaderLayout;
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.electric.hand.CellPreset;
+import com.reiko.cars.electric.hand.CoilPreset;
 import com.reiko.cars.gears.Cases;
 import com.reiko.cars.paint.Paint;
 import com.reiko.cars.paint.PaintFinish;
@@ -115,6 +117,7 @@ public final class Examples {
     private static final List<Wild> TOGETHER = new ArrayList<>();
     private static final List<Wild> PIPED = new ArrayList<>();
     private static final List<Wild> CAST = new ArrayList<>();
+    private static final List<Wild> WOUND = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
     private static final List<Wild> ASSISTED = new ArrayList<>();
     private static final List<Wild> OWN = new ArrayList<>();
@@ -631,6 +634,26 @@ public final class Examples {
         cast("ring_ding", CarType.MOTOCROSS_FRAME, 0x2FA84F, "fork_long_travel clamps_billet swingarm_long_travel bars_motocross clocks_digital fairing_number mudguard_motocross tank_motocross saddle_motocross tail_motocross "
                         + "brakelight_led intake_pods pipes_chamber chain_gold sprocket_short tire_bike_knobby pegs_serrated battery_bike_lithium radiator_bike guard_skid_plate panel_shrouds",
                 engine("block_two_stroke", Grade.RACE, 0x24272C, "barrels_plated reeds_carbon crank_light pistons_race heads_aluminum"));
+        // Electric motorcycles with a battery somebody's put together, and two cars; their coils, their rotors and their cells are all made by hand.
+        wound("no_smoking", CarType.SUPERBIKE_FRAME, 0xE9EDF0, "fork_upside_down clamps_billet swingarm_race bars_clip_on clocks_digital lamp_led mudguard_sport pack_bike_six bms_race cooler_plate port_ring saddle_sport "
+                        + "tail_cowl brakelight_led chain_gold sprocket_short rim_bike_race#1E2126 tire_bike_sport brake_bike_radial pegs_rearset fairing_race mirror_bike_sport underglow_bike_neon#3AF0D0",
+                "block_hub_dual", Grade.RACE, 0x1E2126, "inverter_carbide jacket_oil", CoilPreset.SQUARE_DEAL, CoilPreset.HOLD_TIGHT, CellPreset.SHORT_FUSE);
+        wound("current_affair", CarType.CAFE_FRAME, 0x8C2F39, "clamps_billet bars_clubman clocks_twin lamp_round mudguard_blade pack_bike_four bms_smart cooler_fan port_home saddle_cafe tail_loop brakelight_round pegs_rearset "
+                        + "panel_number mirror_bike_bar_end rim_bike_wire tire_bike_sport",
+                "block_hub_motor", Grade.SPORT, 0xC9A24B, "inverter_silicon jacket_fins", CoilPreset.GILDED, CoilPreset.EVERY_OTHER, CellPreset.EVERYDAY);
+        wound("loose_wire", CarType.MOTOCROSS_FRAME, 0xF26B1D, "fork_long_travel clamps_billet swingarm_long_travel bars_motocross clocks_digital fairing_number mudguard_motocross pack_bike_two bms_basic cooler_fan port_home "
+                        + "saddle_motocross tail_motocross brakelight_led chain_gold sprocket_short tire_bike_knobby pegs_serrated guard_skid_plate panel_shrouds",
+                "block_hub_motor", Grade.SPORT, 0x24272C, "inverter_silicon jacket_fins", CoilPreset.STUMP_PULLER, CoilPreset.BEAR_HUG, CellPreset.COFFEE_BREAK);
+        wound("no_hurry", CarType.TOURER_FRAME, 0x2E5E6B, "clamps_chrome bars_pullback clocks_twin lamp_round mudguard_classic pack_bike_six bms_smart cooler_plate port_fast saddle_touring tail_stretched brakelight_cat_eye "
+                        + "belt_drive rim_bike_mag tire_bike_whitewall brake_bike_twin pegs_floorboards fairing_batwing bags_hard bags_top_box guard_highway panel_oval mirror_bike_teardrop",
+                "block_hub_dual", Grade.STOCK, 0xD8DCE0, "inverter_silicon jacket_water", CoilPreset.STREET, CoilPreset.EVERY_OTHER, CellPreset.LONG_WAY_ROUND);
+        wound("charge_account", CarType.COMPACT_FRAME, 0x9BC4B2, "transmission_single pack_tray bms_smart cooler_fan port_home front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_two_tone "
+                        + "windshield_clear roof_soft rear_round taillights_round bumper_rear_chrome skirts_plain mirror_chrome rim_hubcap tire_whitewall seat_cloth wheel_wood dash_basic trim=plaid/plain/B0563A/9BC4B2/FFF6E8",
+                "block_electric", Grade.STOCK, 0xD9B45A, "inverter_silicon jacket_water", CoilPreset.STREET, CoilPreset.FRIDGE_DOOR, CellPreset.OLD_FAITHFUL);
+        wound("cordless", CarType.ROADSTER_FRAME, 0x2B4C9B, "transmission_single diff_limited suspension_coilover brake_ceramic radiator_large pack_floor bms_race cooler_chiller port_fast front_oval grille_closed lights_round "
+                        + "bumper_front_chrome hood_louvered fenders_sweep door_retro windshield_split roof_open rear_boat taillights_round bumper_rear_chrome skirts_boards mirror_chrome rim_wire tire_sport "
+                        + "seat_leather wheel_wood dash_engine_turned gauges_brass trim=leather/pleats/7A2E1E/7A2E1E/E8D8B8",
+                "block_electric_dual", Grade.SPORT, 0xC9A24B, "inverter_carbide jacket_oil", CoilPreset.SCREAMER, CoilPreset.WHIRLWIND, CellPreset.EVERYDAY);
         blown("early_bird", CarType.COMPACT_FRAME, 0xF3C53C, "intake_cold_air pump_high_flow radiator_large exhaust_dual tips_chrome transmission_manual6 suspension_coilover steering_quick brake_sport "
                         + "front_round grille_mesh lights_round bumper_front_sport hood_vented fenders_flared door_plain windshield_tinted roof_hard rear_notchback taillights_round bumper_rear_sport "
                         + "skirts_sport spoiler_lip mirror_door rim_mesh#2A2C31 tire_sport seat_sport wheel_sport dash_digital shifter_short gauges_pillar trim=plaid/plain/2A2C31/F3C53C/F0F0EA",
@@ -1333,6 +1356,28 @@ public final class Examples {
 
     public static Wild cast(String id) {
         return CAST.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** One with a motor and a battery made by hand: {@code coils} and {@code rotor} in {@code housing}, and as many modules of {@code cells} as its case has room for. */
+    private static void wound(String id, CarType type, int color, String parts, String housing, Grade grade, int metal, String inside, CoilPreset coils, CoilPreset rotor, CellPreset cells) {
+        CustomPart whole = CustomParts.get(housing.replace("block_", "engine_"));
+        Fitted motor = engine(housing, grade, metal, inside);
+        motor = motor.withInside(motor.inside().with(PartSlot.STATOR, Fitted.tight(coils.design.made())).with(PartSlot.ROTOR, Fitted.tight(rotor.design.made())));
+        Build build = build(type, color, whole.id() + " " + parts).with(PartSlot.ENGINE, motor);
+        int room = build.slots().stream().map(build::part).filter(java.util.Objects::nonNull).mapToInt(part -> (int) part.stat("modules")).max().orElse(0);
+        for (PartSlot slot : PartSlot.MODULES.subList(0, room)) {
+            build = build.with(slot, Fitted.tight(cells.design.made()));
+        }
+        WOUND.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** With motors wound and batteries made by hand: four motorcycles that plug in, and two cars. */
+    public static List<Wild> wound() {
+        return List.copyOf(WOUND);
+    }
+
+    public static Wild wound(String id) {
+        return WOUND.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Three with exhaust headers somebody bent and welded: tangled, howling, and lopsided on purpose. */

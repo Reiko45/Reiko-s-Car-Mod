@@ -60,7 +60,7 @@ public final class HandShapes {
                 case "electric_dual" -> new Can(new float[][] {{-4.4F, -0.6F}, {0.6F, 4.0F}}, 2.6F, 2.5F, false);
                 case "electric_rig" -> new Can(new float[][] {{-5.6F, -2.3F}, {-1.7F, 1.6F}, {2.2F, 5.5F}}, 3.4F, 2.7F, false);
                 case "hub_motor" -> new Can(new float[][] {{-2.3F, 2.2F}}, 3.0F, 2.3F, true);
-                case "hub_dual" -> new Can(new float[][] {{-3.6F, 3.5F}}, 3.1F, 2.55F, true);
+                case "hub_dual" -> new Can(new float[][] {{-3.5F, 3.2F}}, 3.1F, 2.4F, true);
                 default -> ALONE;
             };
         }

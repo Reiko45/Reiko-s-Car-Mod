@@ -2,6 +2,7 @@ package com.reiko.cars.dev;
 
 import static com.reiko.cars.dev.DevShowcase.aim;
 import static com.reiko.cars.dev.DevShowcase.at;
+import static com.reiko.cars.dev.DevShowcase.custom;
 import static com.reiko.cars.dev.DevShowcase.server;
 import static com.reiko.cars.dev.DevShowcase.shot;
 
@@ -11,6 +12,7 @@ import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.EngineStandBlock;
 import com.reiko.cars.custom.EngineStandBlockEntity;
 import com.reiko.cars.custom.Engines;
+import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.PartSlot;
@@ -36,7 +38,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** DEV ONLY: motors wound and batteries made by hand: {@code ./gradlew runClient -Pshowcase=hand:benches}, or screens, wind, magnets, bars, cells, wall, stands. */
+/** DEV ONLY: motors wound and batteries made by hand: {@code ./gradlew runClient -Pshowcase=hand:benches}, or screens, wind, magnets, bars, cells, wall, stands, bikes, cars. */
 final class HandShowcase {
     private static final BlockPos WINDING = new BlockPos(0, -60, 0);
     private static final BlockPos CELL = new BlockPos(2, -60, 0);
@@ -56,7 +58,7 @@ final class HandShowcase {
             });
         });
         int t = 24;
-        for (String one : only.isEmpty() ? List.of("benches", "screens", "wind", "magnets", "bars", "cells", "wall", "stands") : only) {
+        for (String one : only.isEmpty() ? List.of("benches", "screens", "wind", "magnets", "bars", "cells", "wall", "stands", "bikes", "cars") : only) {
             t = switch (one) {
                 case "benches" -> benches(t);
                 case "screens" -> screens(t);
@@ -67,6 +69,8 @@ final class HandShowcase {
                 case "cells" -> make(t, CellPreset.EVERYDAY.design, "cells");
                 case "bags" -> make(t, CellPreset.LONG_WAY_ROUND.design, "bags");
                 case "wall" -> wall(t);
+                case "bikes" -> finished(t, true);
+                case "cars" -> finished(t, false);
                 default -> stands(t);
             };
         }
@@ -248,5 +252,39 @@ final class HandShowcase {
         Fitted out = Engines.stock(CustomParts.get(housing), Grade.STOCK);
         out = out.withInside(out.inside().with(PartSlot.STATOR, Fitted.tight(coils.design.made())).with(PartSlot.ROTOR, Fitted.tight(rotor.design.made())));
         return whole ? out : out.withInside(out.inside().without(PartSlot.INVERTER).without(PartSlot.MOTOR_COOLING));
+    }
+
+    /** The finished ones: from in front, from the other side, and up close. */
+    private static int finished(int t, boolean bikes) {
+        List<Examples.Wild> all = Examples.wound().stream().filter(each -> each.type().isBike() == bikes).toList();
+        double z = bikes ? 80.0 : 40.0;
+        at(t, mc -> {
+            mc.options.hideGui = true;
+            aim(mc, 40.0, -59.35, z, 3.6, 1.1, 6.0);
+            server(mc, player -> {
+                for (int i = 0; i < all.size(); i++) {
+                    Examples.Wild each = all.get(i);
+                    custom(player.serverLevel(), each.type(), each.build(), 40.0 + i * 14.0, z, 0.0F).setColor(each.color());
+                }
+            });
+        });
+        for (int i = 0; i < all.size(); i++) {
+            Examples.Wild each = all.get(i);
+            double x = 40.0 + i * 14.0;
+            int now = t + 24 + i * 50;
+            at(now, mc -> {
+                mc.options.fov().set(38);
+                aim(mc, x, bikes ? -59.5 : -59.35, z + 0.2, bikes ? 2.6 : 3.6, 1.1, bikes ? 1.6 : each.type().length / 2.0 + 3.6);
+            });
+            snap(now + 12, "car_" + each.id());
+            at(now + 13, mc -> aim(mc, x, bikes ? -59.35 : -59.35, z, bikes ? -1.6 : -3.6, bikes ? 0.7 : 1.1, bikes ? 0.6 : -each.type().length / 2.0 - 3.6));
+            snap(now + 24, "far_" + each.id());
+            at(now + 25, mc -> aim(mc, x, -59.35, z + 0.15, bikes ? 1.3 : 2.4, bikes ? 0.35 : 0.2, bikes ? 0.15 : 0.4));
+            snap(now + 36, "near_" + each.id());
+            at(now + 37, mc -> aim(mc, x, -59.35, z - 0.1, bikes ? -1.2 : 1.6, bikes ? 0.25 : 0.2, bikes ? 0.1 : 0.3));
+            snap(now + 48, "side_" + each.id());
+        }
+        at(t + 25 + all.size() * 50, mc -> mc.options.fov().set(70));
+        return t + 26 + all.size() * 50;
     }
 }

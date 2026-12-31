@@ -35,6 +35,15 @@ WORDS = [
     ("block.reikocars.winding_bench", "Winding Bench"),
     ("block.reikocars.cell_bench", "Cell Bench"),
     ("part_stat.reikocars.corner_up", "Weaker low down, and pulls on to higher speeds"),
+    # ---- motorcycles with a battery that's built up ----
+    ("item.reikocars.part.fits_both", "Custom car and motorcycle part: %s"),
+    ("part_stat.reikocars.backbone", "Too long for a mini bike"),
+    ("part_stat.reikocars.long_backbone", "Too long for a mini bike or a dirt bike"),
+    ("custom.reikocars.short_backbone", "The %s is longer than this frame's backbone. Use a shorter case, or a frame with a longer backbone."),
+    *[(f"part_slot.reikocars.bike_module_{i}", f"Battery Module {i}") for i in range(1, 7)],
+    ("part_slot.reikocars.bike_pack_manager", "Pack Manager"),
+    ("part_slot.reikocars.bike_pack_cooler", "Pack Cooler"),
+    ("part_slot.reikocars.bike_charge_port", "Charge Port"),
     # ---- what there is to choose from ----
     (E + "stator", "%s-Tooth %s Stator"),
     (E + "rotor", "%s-Pole %s Rotor"),

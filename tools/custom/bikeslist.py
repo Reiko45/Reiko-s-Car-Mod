@@ -8,6 +8,7 @@ car, and these only on a motorcycle:
   ratio    how the sprocket's geared, in steps of the dyno's dial: below 0 is quicker away, above it faster in the end
   fixed    1 for a fairing that's bolted to the frame, instead of turning with the bars
   solo     1 for a saddle with no room for a passenger
+  spine    for a battery case: how long a tank the frame has to have room for, in pixels
 """
 
 FRAMES = {
@@ -37,6 +38,7 @@ PARTS = {
     "engine_triple": ("Inline-Triple Engine", 61, "11 iron, 4 iron_gear, 1 gold_gear, 4 redstone, 2 piston", dict(hp=112, size=3, burn=.9, redline=1.25, rpm=9400, litres=.8, cylinders=3), "Three cylinders, and a howl of its own. Needs a radiator."),
     "engine_inline_four": ("Screaming Inline Four", 65, "12 iron, 4 iron_gear, 2 gold_gear, 4 redstone, 2 piston", dict(hp=172, size=4, burn=1.1, heat=1.05, redline=1.55, rpm=12200, litres=1.0, cylinders=4), "A liter, four cylinders and twelve thousand revs. Needs a big radiator."),
     "engine_hub_motor": ("Electric Bike Motor", 31, "6 iron, 8 copper, 1 gold_gear, 4 redstone", dict(hp=82, size=1, heat=.2, fuel=2, redline=1.25, rpm=9000), "Whirrs, and it's gone. Needs a bike battery pack and a single-speed box."),
+    "engine_hub_dual": ("Big Electric Bike Motor", 54, "9 iron, 14 copper, 2 gold_gear, 6 redstone, 1 quartz", dict(hp=164, size=3, burn=1.6, heat=.3, fuel=2, redline=1.3, rpm=10500), "Two windings in one can, as wide as an inline four. Hold on with both hands, and bring a battery that can keep up."),
     # ---- what bolts to the engine ----
     "intake_airbox": ("Airbox", 2, "2 iron, 1 wool", dict(roar=.1), "A box behind the carburetors with a filter in it."),
     "intake_teardrop": ("Teardrop Air Cleaner", 2, "3 iron", dict(power=.05, roar=.3), "Chrome, out on the engine's right, where your knee goes."),
@@ -67,6 +69,9 @@ PARTS = {
     "tank_jerry": ("Jerrycan Tank", 6, "3 iron, 1 bucket", dict(tank=3), "An actual jerrycan, strapped on its back."),
     "pack_bike": ("Bike Battery Pack", 38, "3 iron, 1 battery", dict(tank=2.2), "Where the tank would be, for an electric build. Charge it at a charging station."),
     "pack_bike_large": ("Large Bike Battery Pack", 72, "5 iron, 2 battery, 1 gold", dict(tank=4.6), "Hangs down round the motor too. Twice as far, and twice as heavy."),
+    "pack_bike_two": ("Two-Module Bike Case", 9, "3 iron, 2 copper", dict(modules=2, spine=5.1), "Sits where the gas tank would, open at the sides, with a painted lid. Slide two battery modules in, and a manager on top."),
+    "pack_bike_four": ("Four-Module Bike Case", 13, "5 iron, 3 copper", dict(modules=4, spine=7.4), "Four modules stood in a row like books. Needs a frame with a long enough backbone."),
+    "pack_bike_six": ("Six-Module Bike Case", 18, "7 iron, 5 copper", dict(modules=6, spine=7.4), "Four in a row, and one hung on each side over the motor. It'll go a long way, and it'll be heavy the whole way."),
     "pump_petcock": ("Petcock", 1, "1 copper, 1 nugget", dict(rating=96, up=2, down=2), "A brass tap and gravity. Feeds up to 96 hp."),
     "pump_bike": ("Bike Fuel Pump", 1, "1 iron, 1 copper, 1 redstone", dict(rating=290, up=4, down=4), "Feeds up to 290 hp."),
     # ---- power to the wheel ----

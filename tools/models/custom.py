@@ -38,7 +38,7 @@ import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
 BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_bike_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "custom_assist", "custom_brakes", "custom_sheet", "custom_crash", "restomods", "custom_expedition", "custom_setup", "custom_axles", "custom_turbo", "custom_blower", "custom_fuel", "custom_nitrous", "custom_cooling", "custom_workshop",
-         "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits",
+         "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits", "bike_electric",
          "toy_frames", "toy_wheels", "toy_engines", "toy_body", "toy_bits",
          "farm_parts")
 OUT = os.path.join(kit.ROOT, "src/main/resources/assets/reikocars/custom")
@@ -336,6 +336,7 @@ def variants(kind):
             "mount": {"floor": 1, "under": -1}, "camera": {"cam": "cam", "screen": "screen"}, "alarm": {"led": "led", "box": "box"}, "cruise": {"stalk": "stalk", "nose": "nose"}, "stalk": {"stalk": "stalk"}, "foot": {"foot": "foot"}, "balance": {"foot": "foot", "knob": "knob"}, "park": {"eye": "eye", "panel": "panel"}, "speaker": {"pod": None} | {k: d for k, d in D.DOORS.items() if d.front},
             "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS},
             "cell": {"one": 14.0, "tall": 22.4},  # (under a roof; and out in the open, as high as the cab in front of it)
+            "module": {"one": None, "side": "side", "up": "up"}, "onbike": {"one": None, "bike": "bike"},  # (a battery's modules, coolers and ports, on a car and on a motorcycle)
             "bike": B.FRAMES, "sprung": {k: f for k, f in B.FRAMES.items() if not f.hard}, "bike_engine": B.ENGINES, "bike_gas": B.GAS, "bike_wheel": B.WHEELS,
             "bike_pipes": B.FRAMES | B.GAS}[kind]
 
@@ -602,7 +603,7 @@ def sizes():
     cast = {k: {"size": list(E.SIZES.get(k) or custom_mech.ENGINES["engine_" + k]), "crank": [f.axis, 0.0]} for k, f in E.CASTABLE.items()} | {
         k: {"size": [f.like.top, f.like.wide, f.like.half, 0], "crank": [f.axis, f.cz], "bike": True} for k, f in BE.CASTABLE.items()}
     data = {"frames": frames, "cast": cast, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in farm_wheels.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
-        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()} | {"block_" + k: [e.top, e.wide, e.half, 0] for k, e in ((k, B.ENGINES["engine_" + k]) for k in [*BE.FAMILIES, "hub_motor"])} | {
+        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()} | {"block_" + k: [e.top, e.wide, e.half, 0] for k, e in ((k, B.ENGINES["engine_" + k]) for k in [*BE.FAMILIES, "hub_motor", "hub_dual"])} | {
         "block_handmade": list(custom_mech.ENGINES["engine_v8"])} | {k: [round(q, 3) for q in v] for k, v in (custom_gears.SIZES | custom_turbo.SIZES | custom_blower.SIZES | custom_fuel.SIZES | custom_nitrous.SIZES | custom_cooling.SIZES).items()}}
     text = json.dumps(data)
     path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/frames.json")

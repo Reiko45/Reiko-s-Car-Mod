@@ -55,7 +55,7 @@ public final class Assembly {
         if (build.work().tacked() > 0) {
             return Component.translatable("custom.reikocars.weld.joints_to_do", build.work().tacked());
         }
-        if (part.isBike() != frame.bike && !frame.takesWheel(part)) {
+        if (part.isBike() != frame.bike && !frame.takesWheel(part) && !frame.takesPack(part)) {
             return Component.translatable(frame.toy != null ? "custom.reikocars.not_for_toys" : frame.bike ? "custom.reikocars.for_cars" : part.isToyOnly() ? "custom.reikocars.for_toys"
                     : "custom.reikocars.for_bikes", part.displayName());
         }

@@ -334,7 +334,7 @@ public final class CustomPartItem extends Item {
         if (charge != null) {
             tooltip.add(Component.translatable("item.reikocars.part.charge", Math.round(charge * 100)).withStyle(ChatFormatting.GRAY));
         }
-        tooltip.add(Component.translatable(part.isToyOnly() ? "item.reikocars.part.fits_toy" : part.isBike() ? "item.reikocars.part.fits_bike" : "item.reikocars.part.fits", part.kindName()).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable(part.isToyOnly() ? "item.reikocars.part.fits_toy" : part.isBike() ? "item.reikocars.part.fits_bike" : BikePack.isShared(part) ? "item.reikocars.part.fits_both" : "item.reikocars.part.fits", part.kindName()).withStyle(ChatFormatting.DARK_GRAY));
         if (part.takesParts() ? !isBuilt(stack) : part.group() == PartKind.Group.ENGINE || part.kind().goesInCase()) {
             tooltip.add(Component.translatable(part.isCase() ? "item.reikocars.part.case_on_stand" : part.group() == PartKind.Group.GEARS ? "item.reikocars.part.in_case" : part.group() == PartKind.Group.BLOWER ? "item.reikocars.part.in_blower" : part.group() == PartKind.Group.FUEL ? "item.reikocars.part.in_fuel" : part.group() == PartKind.Group.NITROUS ? "item.reikocars.part.in_nitrous" : part.group() == PartKind.Group.COOLING ? "item.reikocars.part.in_cooling" : part.kind().goesInCase() ? "item.reikocars.part.in_turbo" : "item.reikocars.part.on_stand")
                     .withStyle(ChatFormatting.DARK_GRAY));

@@ -1,0 +1,28 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 9
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 14
+    },
+    {
+      "tag": "c:gears/gold",
+      "count": 2
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 6
+    },
+    {
+      "tag": "c:gems/quartz",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:engine_hub_dual"
+  }
+}

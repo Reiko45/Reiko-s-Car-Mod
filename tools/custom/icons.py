@@ -201,7 +201,7 @@ def built(id):
     if family == "handmade":
         family = "v8"
     pieces = [load(id)]
-    for part in BUILT_ROTARY if family == "rotary" else BUILT_ELECTRIC if family.startswith("electric") or family == "hub_motor" else BUILT_TWO_STROKE if family == "two_stroke" else ("barrels_aluminum",) + BUILT if bike else BUILT:
+    for part in BUILT_ROTARY if family == "rotary" else BUILT_ELECTRIC if family.startswith("electric") or family.startswith("hub_") else BUILT_TWO_STROKE if family == "two_stroke" else ("barrels_aluminum",) + BUILT if bike else BUILT:
         pieces.append(load(part, family if os.path.exists(RES + "custom/%s/%s.mesh" % (part, family)) else "one"))
     return custom.together([(m, (0, 0, 0)) for m in pieces])
 

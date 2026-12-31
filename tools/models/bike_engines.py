@@ -185,6 +185,25 @@ def engine_hub_motor(m, e):
         path(m, [(x, 5.8, -2.1), (x, 5.2, -2.9), (x, 3.6, -2.4)], 0.2, HV, name="cable")
 
 
+def engine_hub_dual(m, e):
+    """As wide as a four, with two windings in the one can and a controller for each."""
+    y, z = e.crank
+    P.tube(m, "trim", (-3.4, y, z), (3.3, y, z), 2.4, M.on(M.brushed((104, 108, 118), 0.06, edged=False), fins((104, 108, 118))), 16, "motor", "bigmotor")
+    P.tube(m, "trim", (-0.35, y, z), (0.35, y, z), 2.55, M.brushed((204, 118, 66)), 16, "motor_band", "motorband")
+    for a, b in ((-3.75, -3.3), (3.2, 3.7)):
+        P.tube(m, "trim", (a, y, z), (b, y, z), 2.55, ALU, 16, "motor_end", "bigmotorend")
+    P.tube(m, "trim", (3.7, y, z), (3.95, y, z), 1.1, HV, 10, "motor_hub", "bigmotorhub")
+    P.tube(m, "trim", (-3.95, y, z), (-3.75, y, z), 1.1, BLACK, 10, "motor_hub", "bigmotorhub")
+    dark = coated((52, 54, 60))
+    for s in (-1, 1):
+        a, b = sorted((s * 0.15, s * 3.3))
+        m.box("trim", a, 5.45, -2.3, b, 6.6, 2.1, {"*": dark, "up": M.on(fins((74, 77, 84)), M.letters("HV", (240, 200, 40)))}, name="controller")
+        for x in (0.8, 1.7, 2.6):
+            path(m, [(s * x, 5.9, -2.2), (s * x, 5.3, -2.95), (s * x, 3.7, -2.5)], 0.2, HV, name="cable")
+    m.box("trim", -2.4, 0, -1.5, 2.4, 0.9, 2.5, ALU, name="motor_mount")
+    m.box("trim", -2.8, 0.7, 1.4, 2.8, 5.2, 2.6, ALU, name="motor_mount")
+
+
 # ---------------------------------------------------------------- what feeds it: made for each engine, at its foot
 
 def throats(e):
@@ -335,7 +354,7 @@ def ignition_mapped(m, e):
 
 def stator(m, e, mat, r=1.6, badge=None):
     y, z = e.crank
-    w = {"engine_mower": 1.9, "engine_two_stroke": 1.9, "engine_thumper": 2.1, "engine_vtwin": 2.0, "engine_big_vtwin": 2.2, "engine_hub_motor": 2.85,
+    w = {"engine_mower": 1.9, "engine_two_stroke": 1.9, "engine_thumper": 2.1, "engine_vtwin": 2.0, "engine_big_vtwin": 2.2, "engine_hub_motor": 2.85, "engine_hub_dual": 3.95,
          "engine_kart": 2.7, "engine_fan_twin": 4.5, "engine_sled_twin": 3.0, "engine_flat_four": 2.1, "engine_sand_v8": 2.6}.get(e.id, e.wide * 0.72)
     side_cover(m, -1, w + (1.0 if e.id == "engine_mower" else 0), y, z - 0.4, r if e.half > 2 else min(r, 1.55), mat, 0.55, badge=badge)
 
@@ -626,7 +645,7 @@ CORE = M.mesh((22, 23, 26), (92, 95, 101), 0.75)
 PARTS = {n: ("one", lambda m, fn=fn, n=n: fn(m, D.ENGINES[n])) for n, fn in (
     ("engine_mower", engine_mower), ("engine_two_stroke", engine_two_stroke), ("engine_thumper", engine_thumper), ("engine_parallel_twin", engine_parallel_twin),
     ("engine_vtwin", engine_vtwin), ("engine_big_vtwin", engine_big_vtwin), ("engine_triple", engine_triple), ("engine_inline_four", engine_inline_four),
-    ("engine_hub_motor", engine_hub_motor))}
+    ("engine_hub_motor", engine_hub_motor), ("engine_hub_dual", engine_hub_dual))}
 PARTS |= {"intake_airbox": ("bike_gas", intake_airbox), "intake_teardrop": ("bike_gas", intake_teardrop), "intake_pods": ("bike_gas", intake_pods),
           "intake_trumpets": ("bike_gas", intake_trumpets), "intake_ram_air": ("bike_gas", intake_ram_air), "turbo_bike": ("bike_gas", turbo_bike)}
 PARTS |= {"ignition_points": ("bike_gas", ignition_points), "ignition_cdi": ("bike_gas", ignition_cdi), "ignition_mapped": ("bike_gas", ignition_mapped)}

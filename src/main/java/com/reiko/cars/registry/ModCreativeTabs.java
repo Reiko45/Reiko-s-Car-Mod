@@ -324,6 +324,7 @@ public final class ModCreativeTabs {
                 Examples.cooled().forEach(each -> output.accept(each.stack()));
                 Examples.piped().forEach(each -> output.accept(each.stack()));
                 Examples.cast().forEach(each -> output.accept(each.stack()));
+                Examples.wound().forEach(each -> output.accept(each.stack()));
                 Examples.trips().forEach(each -> output.accept(each.stack()));
                 Examples.service().forEach(each -> output.accept(each.stack()));
                 Examples.setUp().forEach(each -> output.accept(each.stack()));

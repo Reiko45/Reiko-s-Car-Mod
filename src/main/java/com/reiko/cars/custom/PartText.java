@@ -598,6 +598,9 @@ public final class PartText {
     private static void electric(List<Component> out, CustomPart part, float good) {
         if (part.stat("modules") > 0) {
             line(out, "modules", (int) part.stat("modules"));
+            if (part.stat("spine") > 0) {
+                line(out, part.stat("spine") > 6.0F ? "long_backbone" : "backbone");
+            }
         }
         if (part.stat("store") > 0) {
             line(out, "pack", String.format(Locale.ROOT, "%,d", Math.round(part.stat("store") * good * 1000) * 10));

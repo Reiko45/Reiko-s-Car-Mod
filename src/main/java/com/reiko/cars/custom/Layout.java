@@ -1237,9 +1237,18 @@ public final class Layout {
                     // One of somebody's own is made as long as the backbone it's on.
                     BikeStance is = BikeStance.of(frame);
                     out.add(piece(slot, fitted, part.shape(), new Place(com.reiko.cars.bikeparts.BikePartShapes.fits(is), 0.0F, is.backY, is.backZ, false, false, com.reiko.cars.bikeparts.BikePartShapes.falls(is)), Rides.BODY, 0, 0, 0));
+                } else if (part.stat("modules") > 0.0F) {
+                    onBackbone(out, slot, fitted, part);
                 } else {
                     all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
                 }
+            }
+            case PACK_MODULE, PACK_MANAGER, PACK_COOLER -> onBackbone(out, slot, fitted, build.part(PartSlot.FUEL_TANK));
+            // Out past its side covers, if it has any.
+            case CHARGE_PORT -> {
+                CustomPart sides = build.part(PartSlot.SKIRTS);
+                float reach = sides == null ? 0.0F : frame.places(PartSlot.SKIRTS.id()).stream().map(place -> place.mesh(sides.id()).max[0]).max(Float::compare).orElse(0.0F);
+                out.add(piece(slot, fitted, part.id(), BikePack.port(frame, reach), Rides.BODY, 0, 0, 0));
             }
             case HEADLIGHTS -> {
                 CustomPart fairing = build.part(PartSlot.FRONT_END);
@@ -1255,6 +1264,15 @@ public final class Layout {
             case DIFFERENTIAL -> all(out, slot, fitted, part.id(), slot.id(), Rides.REAR_AXLE);
             case KICKSTAND -> all(out, slot, fitted, part.id(), slot.id(), Rides.STAND);
             default -> all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+        }
+    }
+
+    /** Something of a battery that's built up of modules, on the backbone; as it'd be in the case {@code pack}, or if that's not one, in the biggest there's room for. */
+    private void onBackbone(List<Piece> out, PartSlot slot, Fitted fitted, @Nullable CustomPart pack) {
+        int modules = pack == null || pack.stat("modules") <= 0.0F ? BikePack.room(frame.backbone) : (int) pack.stat("modules");
+        Place at = BikePack.place(frame, slot, modules);
+        if (at != null) {
+            out.add(piece(slot, fitted, fitted.part().shape(), at, Rides.BODY, 0, 0, 0));
         }
     }
 
