@@ -44,7 +44,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** DEV ONLY: keys people cut and fobs they draw themselves: {@code ./gradlew runClient -Pshowcase=ownkeys:bench}, or screen, make, slots, hand, rack, fobs, valet, drive, ignition. */
+/** DEV ONLY: keys people cut and fobs they draw themselves: {@code ./gradlew runClient -Pshowcase=ownkeys:bench}, or screen, make, slots, hand, rack, fobs, valet, drive, ignition, wheels. */
 final class KeysShowcase {
     private static final BlockPos BENCH = new BlockPos(0, -60, 0);
     private static final BlockPos RACK = new BlockPos(20, -58, 0);
@@ -79,6 +79,7 @@ final class KeysShowcase {
                 case "fobs" -> fobs(t);
                 case "valet" -> valet(t);
                 case "ignition" -> ignition(t);
+                case "wheels" -> wheels(t);
                 default -> drive(t);
             };
         }
@@ -339,6 +340,49 @@ final class KeysShowcase {
         snap(t + 36, "valet_list");
         at(t + 37, mc -> mc.setScreen(null));
         return t + 39;
+    }
+
+    /** The same, next to steering wheels of somebody's own: from where the driver sits, and nearer. */
+    private static int wheels(int t) {
+        KeyPreset[] presets = {KeyPreset.OLD_TIMER, KeyPreset.SPORT, KeyPreset.SWEETHEART};
+        List<Examples.Wild> held = Examples.held();
+        int fov = Minecraft.getInstance().options.fov().get();
+        for (int i = 0; i < held.size(); i++) {
+            Examples.Wild each = held.get(i);
+            KeyPreset preset = presets[i % presets.length];
+            CustomCar[] its = new CustomCar[1];
+            at(t, mc -> {
+                mc.options.hideGui = true;
+                mc.options.fov().set(70);
+                server(mc, player -> {
+                    player.stopRiding();
+                    its[0] = custom(player.serverLevel(), each.type(), each.build(), 0.5, 60.0, 0.0F);
+                    its[0].setColor(each.color());
+                    its[0].setOwner(player);
+                    its[0].setLockCode(Teeth.lock(Teeth.of(3, 6, 2, 5, 7, 1, 4)));
+                    hold(player, key(its[0], preset.design));
+                    player.startRiding(its[0], true);
+                });
+            });
+            at(t + 14, mc -> {
+                mc.player.setYRot(0.0F);
+                mc.player.setXRot(34.0F);
+            });
+            snap(t + 24, "wheels_" + each.id());
+            at(t + 25, mc -> {
+                mc.options.fov().set(40);
+                mc.player.setYRot(13.0F);
+                mc.player.setXRot(57.0F);
+            });
+            snap(t + 32, "wheels_" + each.id() + "_near");
+            at(t + 33, mc -> server(mc, player -> {
+                player.stopRiding();
+                its[0].discard();
+            }));
+            t += 36;
+        }
+        at(t, mc -> mc.options.fov().set(fov));
+        return t + 2;
     }
 
     /** At the wheel, looking down at what's in the ignition. */
