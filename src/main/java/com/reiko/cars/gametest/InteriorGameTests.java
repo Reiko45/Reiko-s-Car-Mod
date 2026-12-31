@@ -317,7 +317,8 @@ public final class InteriorGameTests {
                 com.reiko.cars.custom.Layout layout = com.reiko.cars.custom.Layout.of(frame, Examples.of(type));
                 for (PartSlot slot : PartSlot.of(part.kind())) {
                     if (frame.takes(slot, part)) {
-                        layout.pieces(slot, part).stream().map(piece -> piece.mesh.part + "/" + piece.mesh.model).filter(name -> InteriorGameTests.class.getResource("/assets/reikocars/custom/" + name + ".cover.png") == null)
+                        // (Seats somebody's made have theirs worked out by the game, and not in a file.)
+                        layout.pieces(slot, part).stream().filter(piece -> !piece.mesh.isUpholstered()).map(piece -> piece.mesh.part + "/" + piece.mesh.model).filter(name -> InteriorGameTests.class.getResource("/assets/reikocars/custom/" + name + ".cover.png") == null)
                                 .forEach(missing::add);
                     }
                 }
