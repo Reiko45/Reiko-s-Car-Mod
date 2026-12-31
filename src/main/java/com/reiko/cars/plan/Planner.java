@@ -14,9 +14,13 @@ import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
+import com.reiko.cars.custom.HeaderPipes;
 import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.dashboard.DashDesign;
+import com.reiko.cars.dashboard.DashPreset;
+import com.reiko.cars.headers.HeaderDesign;
 import com.reiko.cars.tune.EngineTune;
 import com.reiko.cars.tune.Harness;
 import com.reiko.cars.turbo.Turbos;
@@ -321,7 +325,46 @@ public final class Planner {
             dropped.add(mended.build.get(PartSlot.DRIVETRAIN));
             return new Try(drive.build, drive.added, dropped, null);
         }
-        return mended;
+        return wanted.containsKey(PartSlot.HEADERS) ? mended : piped(frame, build, mended);
+    }
+
+    /** {@code tried} with headers on it that were drawn up like those that were on {@code before}, if those had to come off: for the engine there is now, and for whether a turbo stands on them. */
+    private static Try piped(FrameKind frame, Build before, Try tried) {
+        Fitted old = before.get(PartSlot.HEADERS);
+        CustomPart from = before.part(PartSlot.ENGINE);
+        CustomPart to = tried.build.part(PartSlot.ENGINE);
+        if (!tried.fits() || old == null || tried.build.has(PartSlot.HEADERS) || from == null || to == null || HeaderPipes.layout(to) == null || !(old.part().design() instanceof HeaderDesign design)) {
+            return tried;
+        }
+        HeaderDesign.Preset was = HeaderPipes.preset(design, from);
+        if (was == null) {
+            return tried; // (nobody but whoever bent them knows how they'd bend them for this one)
+        }
+        HeaderDesign.Preset now = HeaderPipes.isTurbo(tried.build.part(PartSlot.BOOST)) ? HeaderDesign.Preset.TURBO : was == HeaderDesign.Preset.TURBO ? HeaderDesign.Preset.LONG_TUBE : was;
+        Fitted made = Fitted.tight(CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(now, to))).withColor(old.color());
+        Try with = put(new Frame(frame), Map.of(PartSlot.HEADERS, made), tried.build, null);
+        return with.clean() ? new Try(with.build, with(tried.added, made), tried.dropped, null) : tried;
+    }
+
+    // ---- what's drawn up already ----
+
+    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, and dashboards. */
+    public static List<CustomPart> ready(Build build, PartKind kind) {
+        CustomPart engine = build.part(PartSlot.ENGINE);
+        if (kind == PartKind.HEADERS && engine != null && HeaderPipes.layout(engine) != null) {
+            boolean turbo = HeaderPipes.isTurbo(build.part(PartSlot.BOOST));
+            return java.util.Arrays.stream(HeaderDesign.Preset.values()).filter(preset -> (preset == HeaderDesign.Preset.TURBO) == turbo)
+                    .map(preset -> CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(preset, engine))).toList();
+        }
+        return kind != PartKind.DASHBOARD ? List.of() : java.util.Arrays.stream(DashPreset.values()).filter(preset -> preset != DashPreset.BLANK)
+                .map(preset -> CustomParts.get(DashDesign.PART).with(preset.design)).toList();
+    }
+
+    /** What {@code part} is called: and if it's a set of headers that was drawn up already, which. */
+    public static Component name(Build build, CustomPart part) {
+        CustomPart engine = build.part(PartSlot.ENGINE);
+        HeaderDesign.Preset preset = engine != null && part.design() instanceof HeaderDesign design ? HeaderPipes.preset(design, engine) : null;
+        return preset == null || preset == HeaderDesign.Preset.TURBO ? part.displayName() : Component.translatable("plan.reikocars.ready", preset.displayName(), part.displayName());
     }
 
     private static List<Fitted> with(List<Fitted> parts, Fitted more) {
@@ -416,7 +459,8 @@ public final class Planner {
                 rest = rest.without(drive); // (there's nothing left for them to turn)
             }
         }
-        return put(new Frame(frame), Map.of(), rest, null);
+        Try out = put(new Frame(frame), Map.of(), rest, null);
+        return places.contains(PartSlot.HEADERS) ? out : piped(frame, build, out);
     }
 
     /** The same inside what's in {@code slot}. */

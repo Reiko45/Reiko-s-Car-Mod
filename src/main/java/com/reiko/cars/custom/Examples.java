@@ -85,6 +85,7 @@ public final class Examples {
     private static final List<Wild> BRAKED = new ArrayList<>();
     private static final List<Wild> DASHED = new ArrayList<>();
     private static final List<Wild> AXLED = new ArrayList<>();
+    private static final List<Wild> TOGETHER = new ArrayList<>();
     private static final List<Wild> PIPED = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
     private static final List<Wild> ASSISTED = new ArrayList<>();
@@ -680,6 +681,7 @@ public final class Examples {
         own("workhorse", "Workhorse", "van pickup hauler", "cabin=14 back=10 tail=16 belt=4 front_wheel=7 rear_wheel=8 width=8", LADDER, STEEL, 0, 0x2F63A6, "engine_diesel_i4 transmission_heavy drive_four suspension_heavy");
         own("featherweight", "Featherweight", "hot_rod roadster sport", "dash=10 cabin=-3 tail=-8 front_track=4 rear_wheel=7 belt=-1", SPACE, ALLOY, 0, 0xD8DDE3, "engine_i4 rim_wire seat_race");
         byHand();
+        allHands();
     }
 
     private Examples() {
@@ -822,6 +824,33 @@ public final class Examples {
         Fitted control = build.get(PartSlot.BRAKE_BALANCE);
         BY_HAND.add(new Wild("no_half_measures", design.type(), color, build.with(PartSlot.BRAKE_BALANCE,
                 control.withSetting(control.setting() + new com.reiko.cars.brakes.Stopping(frame, build).stepsOff(1.0))), Wiring.NONE));
+    }
+
+    /** Six wheels, and everything that makes it go (or tells how fast) by hand: the engine, a supercharger with carburetors on top of it, headers, and the dashboard. */
+    private static void allHands() {
+        int color = 0x0F5C63;
+        CustomPart block = CustomParts.get("block_big_v8");
+        Build build = build(CarType.CRUISER_FRAME, color, "stretch=12 xaxle_drive steering_crab radiator_race battery_heavy ignition_race alternator_high exhaust_x_pipe tips_chrome transmission_heavy diff_locking "
+                + "suspension_coilover brake_ceramic front_shark grille_bars lights_quad bumper_front_chrome hood_cutout fenders_flared door_two_tone windshield_tinted roof_hard rear_fastback taillights_tall "
+                + "bumper_rear_chrome skirts_sport spoiler_lip mirror_chrome rim_muscle#D8DCE2 tire_slick seat_leather wheel_wood shifter_pistol trim=leather/diamonds/B8642A/B8642A/F2E6C8")
+                .with(PartSlot.ENGINE, engine("block_big_v8", Grade.RACE, 0xB8642A, "crank_forged rods_forged pistons_forged gasket_copper heads_aluminum cam_sport covers_finned oil_pan_deep"));
+        build = Blowers.driven(build.with(PartSlot.BOOST, Blowers.cut(geared("blowercase_big", Grade.RACE, "blowerbearings_angular blowerrotors_billet blowergears_straight blowernose_heavy blowerbase_plain blowerbypass_panel"),
+                new RotorCut(14.0, RotorCut.Lobes.THREE, 80, 9, RotorCut.Even.DEAD))), "crankpulley_billet", 7.0, "blowerpulley_billet", 5.0, "blowerbelt_race");
+        for (Fitted each : List.of(
+                FuelSystems.jetted(geared("carb_four", Grade.RACE, "throats_annular floatbowl_race jets_emulsion squirter_piston airhorn_cleaner"), 50.0, block, new EnginePower(build.get(PartSlot.ENGINE), build).boost),
+                FuelSystems.sized(geared("pumpbody_twin", Grade.RACE, "pumpmotor_brushless pumprotor_gerotor strainer_fine"), PartSlot.PUMP_ROTOR, 40.0),
+                FuelSizes.sized(Fitted.tight(CustomParts.get("fuelline_braided")), 0.625),
+                Fitted.tight(CustomParts.get("fueltank_cell")).withSetting(new TankShape(11, 3, 7, 3, TankShape.Weld.FINE).setting()),
+                Fitted.tight(CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(HeaderDesign.Preset.LONG_TUBE, block))),
+                Fitted.tight(CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART).with(com.reiko.cars.dashboard.DashPreset.HOT_ROD.design.draft().named("All Hands").done())).withColor(color))) {
+            build = build.with(PartSlot.of(each.part().kind()).getFirst(), each);
+        }
+        TOGETHER.add(new Wild("all_hands", CarType.CRUISER_FRAME, color, build, Wiring.NONE));
+    }
+
+    /** What people build by hand, all on one car. */
+    public static List<Wild> together() {
+        return List.copyOf(TOGETHER);
     }
 
     /** Where it all comes together. */

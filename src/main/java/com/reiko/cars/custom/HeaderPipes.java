@@ -75,6 +75,12 @@ public final class HeaderPipes {
         });
     }
 
+    /** Which of those that are ready made for {@code engine} {@code design} is, or null if somebody's bent it some other way. */
+    @Nullable
+    public static HeaderDesign.Preset preset(HeaderDesign design, CustomPart engine) {
+        return layout(engine) != design.layout() ? null : java.util.Arrays.stream(HeaderDesign.Preset.values()).filter(preset -> ready(preset, engine).equals(design)).findFirst().orElse(null);
+    }
+
     /** {@code engine} on a stand with these on it and a straight pipe behind them: what it'd make, and what it'd sound like. */
     public static Tried tried(CustomPart engine, HeaderDesign design) {
         Build build = Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(engine)).with(PartSlot.EXHAUST, Fitted.tight(CustomParts.get("exhaust_straight")));

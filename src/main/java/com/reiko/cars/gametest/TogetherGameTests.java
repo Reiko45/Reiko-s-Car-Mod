@@ -6,6 +6,7 @@ import static com.reiko.cars.gametest.CarGameTests.leave;
 import static com.reiko.cars.gametest.CarGameTests.run;
 
 import com.reiko.cars.ReikoCars;
+import com.reiko.cars.blower.Blowers;
 import com.reiko.cars.brakes.BrakeDesign;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.care.Skin;
@@ -29,6 +30,7 @@ import com.reiko.cars.custom.WindowFitting;
 import com.reiko.cars.electric.ElectricDrive;
 import com.reiko.cars.electric.ElectricDrive.Mode;
 import com.reiko.cars.expedition.JerryCanItem;
+import com.reiko.cars.fuel.TankShape;
 import com.reiko.cars.gears.Cases;
 import com.reiko.cars.glass.Glazing.Pane;
 import com.reiko.cars.glass.Glazing;
@@ -39,6 +41,7 @@ import com.reiko.cars.glass.PanePreset;
 import com.reiko.cars.hoist.EngineSwap;
 import com.reiko.cars.logbook.Logbook.Kind;
 import com.reiko.cars.network.SecurityPayload;
+import com.reiko.cars.plan.Planner;
 import com.reiko.cars.plating.Plating;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.security.Fob;
@@ -783,6 +786,157 @@ public final class TogetherGameTests {
             BuildStats after = new BuildStats(frame, build);
             check(helper, after.canRun() && after.storageRows == before.storageRows && after.mass < before.mass && after.stopping.own && after.horsepower > before.horsepower, each.id() + " is as good a workshop, lighter and quicker: "
                     + before.mass + " to " + after.mass + ", " + before.horsepower + " to " + after.horsepower + ", " + before.storageRows + " to " + after.storageRows + ", " + after.problems);
+        }
+        helper.succeed();
+    }
+
+    /** How far {@code pieces} reach each way, as the frame's drawn: {least x, y, z, most x, y, z}. */
+    private static float[] reach(List<Layout.Piece> pieces) {
+        float[] out = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+        for (Layout.Piece piece : pieces) {
+            for (int i = 0; i < piece.mesh.corners.length; i += 3) {
+                float[] at = piece.raw(piece.mesh.corners[i], piece.mesh.corners[i + 1], piece.mesh.corners[i + 2]);
+                for (int k = 0; k < 3; k++) {
+                    out[k] = Math.min(out[k], at[k]);
+                    out[k + 3] = Math.max(out[k + 3], at[k]);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static String numbers(float[] all) {
+        StringBuilder out = new StringBuilder();
+        for (float each : all) {
+            out.append(Math.round(each * 10.0F) / 10.0F).append(' ');
+        }
+        return out.toString();
+    }
+
+    /** Whatever feeds an engine stands on whatever supercharger's on top of it, its fuel gets up there, and the two of them drive. */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void carburetorsStandOnSuperchargers(GameTestHelper helper) {
+        List<CustomPart> blowers = CustomParts.of(PartKind.BOOST).stream().filter(CustomPart::isBlowerCase).toList();
+        List<CustomPart> feeds = CustomParts.of(PartKind.INTAKE).stream().filter(CustomPart::isFuelCase).toList();
+        check(helper, blowers.size() == 4 && feeds.size() >= 9, "all of them: " + blowers + ", " + feeds);
+        int stood = 0;
+        for (CarType type : List.of(CarType.CRUISER_FRAME, CarType.HOT_ROD_FRAME, CarType.PICKUP_FRAME)) {
+            FrameKind frame = FrameKind.of(type);
+            Build bare = Planner.fit(frame, Planner.without(frame, Examples.of(type), List.of(PartSlot.HOOD, PartSlot.BOOST)).build(), List.of(PartSlot.ENGINE), CustomParts.get("engine_v8"), Grade.STOCK, 0).build();
+            for (CustomPart blower : blowers) {
+                for (CustomPart feed : feeds) {
+                    if (!frame.takes(PartSlot.INTAKE, feed) || Assembly.refusal(frame, bare.without(PartSlot.INTAKE), PartSlot.INTAKE, com.reiko.cars.custom.Engines.stock(feed, Grade.STOCK)) != null) {
+                        continue; // (it's for a diesel)
+                    }
+                    String both = feed.id() + " on " + blower.id() + " in a " + type.id();
+                    Planner.Try first = Planner.fit(frame, bare, List.of(PartSlot.BOOST), blower, Grade.STOCK, 0);
+                    Planner.Try tried = Planner.fit(frame, first.build(), List.of(PartSlot.INTAKE), feed, Grade.STOCK, 0);
+                    Planner.Try lines = Planner.fit(frame, tried.build(), List.of(PartSlot.FUEL_LINES), CustomParts.get("fuelline_braided"), Grade.STOCK, 0);
+                    check(helper, first.fits() && tried.fits() && lines.fits() && lines.build().has(PartSlot.BOOST, blower.id()) && lines.build().has(PartSlot.INTAKE, feed.id()), both + " goes: " + tried.no() + ", " + lines.dropped());
+                    Build build = lines.build();
+                    PlannerGameTests.checkOrder(helper, type, build);
+                    BuildStats stats = new BuildStats(frame, build);
+                    check(helper, stats.canRun() && stats.engine.supercharger != null && Blowers.blows(build), both + " blows: " + stats.problems + ", " + stats.engine.boost + "; " + PlannerGameTests.says(first) + "; " + PlannerGameTests.says(tried) + "; " + PlannerGameTests.says(lines));
+                    Layout layout = Layout.of(frame, build);
+                    float[] under = reach(layout.pieces(PartSlot.BOOST, build.get(PartSlot.BOOST)));
+                    float[] on = reach(layout.pieces(PartSlot.INTAKE, build.get(PartSlot.INTAKE)));
+                    float[] up = reach(layout.pieces(PartSlot.FUEL_LINES, build.get(PartSlot.FUEL_LINES)));
+                    float raised = Blowers.raises(blower);
+                    if (raised > 0.0F) {
+                        float[] low = reach(Layout.of(frame, bare.with(PartSlot.INTAKE, build.get(PartSlot.INTAKE))).pieces(PartSlot.INTAKE, build.get(PartSlot.INTAKE)));
+                        check(helper, Math.abs(on[1] - low[1] - raised) < 0.01F && on[4] > under[4], both + " stands on it: " + numbers(on) + "over " + numbers(under));
+                        stood++;
+                    }
+                    check(helper, up[4] > on[1] && up[4] < on[4] + 1.0F, both + " gets its fuel up there: " + numbers(up) + "to " + numbers(on));
+                }
+            }
+        }
+        check(helper, stood >= 40, "that many stand on one: " + stood);
+        helper.succeed();
+    }
+
+    /** What hangs under a car or goes along it keeps clear of any more axles there are: tanks of every shape, their lines, and headers. */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void moreAxlesLeaveRoomForTheRest(GameTestHelper helper) {
+        List<CustomPart> tanks = CustomParts.of(PartKind.TANK).stream().filter(CustomPart::isOwnTank).toList();
+        int went = 0;
+        for (Examples.Wild each : Examples.axled()) {
+            FrameKind frame = Planner.frame(each.type(), each.build());
+            List<PartSlot> tires = PartSlot.of(PartKind.TIRE).stream().filter(slot -> slot.extraAxle() != null && each.build().has(slot)).toList();
+            if (tires.isEmpty() || each.build().part(PartSlot.FUEL_TANK).isPack()) {
+                continue;
+            }
+            for (CustomPart tank : tanks) {
+                for (boolean big : new boolean[] {false, true}) {
+                    if (!frame.takes(PartSlot.FUEL_TANK, tank)) {
+                        continue;
+                    }
+                    Build build = each.build().without(PartSlot.HEADERS);
+                    TankShape shape = TankShape.of(Fitted.tight(tank));
+                    double[] room = TankShape.room(frame, tank);
+                    for (int side = 0; big && side < 3; side++) {
+                        shape = shape.with(side, TankShape.within(tank, side, room[side]));
+                    }
+                    Fitted made = Fitted.tight(tank).withSetting(shape.setting());
+                    if (Assembly.refusal(frame, build.without(PartSlot.FUEL_TANK), PartSlot.FUEL_TANK, made) != null) {
+                        continue;
+                    }
+                    went++;
+                    build = Planner.fit(frame, build.with(PartSlot.FUEL_TANK, made), List.of(PartSlot.FUEL_LINES), CustomParts.get("fuelline_steel"), Grade.STOCK, 0).build();
+                    for (CustomPart headers : Planner.ready(build, PartKind.HEADERS)) {
+                        Planner.Try with = Planner.fit(frame, build, List.of(PartSlot.HEADERS), headers, Grade.STOCK, 0);
+                        build = with.clean() ? with.build() : build;
+                    }
+                    check(helper, new BuildStats(frame, build).canRun(), each.id() + " runs on a " + tank);
+                    Layout layout = Layout.of(frame, build);
+                    for (PartSlot tire : tires) {
+                        float[] wheel = reach(layout.pieces(tire, build.get(tire)));
+                        for (PartSlot slot : List.of(PartSlot.FUEL_TANK, PartSlot.FUEL_LINES, PartSlot.HEADERS)) {
+                            for (Layout.Piece piece : build.has(slot) ? layout.pieces(slot, build.get(slot)) : List.<Layout.Piece>of()) {
+                                for (int i = 0; i < piece.mesh.corners.length; i += 3) {
+                                    float[] at = piece.raw(piece.mesh.corners[i], piece.mesh.corners[i + 1], piece.mesh.corners[i + 2]);
+                                    boolean in = true;
+                                    for (int k = 0; k < 3; k++) {
+                                        in &= at[k] > wheel[k] + 0.3F && at[k] < wheel[k + 3] - 0.3F;
+                                    }
+                                    check(helper, !in, each.id() + "'s " + slot + " (" + build.part(slot) + ") is in its " + tire + ": " + numbers(at) + "in " + numbers(wheel));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        check(helper, went >= 20, "that many tanks went on: " + went);
+        helper.succeed();
+    }
+
+    /** The one that has all there is to make by hand under its hood is all there, is in no danger, and stays what it is. */
+    @GameTest(template = EMPTY)
+    public static void allHandsIsAllThere(GameTestHelper helper) {
+        for (Examples.Wild each : Examples.together()) {
+            Build build = each.build();
+            FrameKind frame = Planner.frame(each.type(), build);
+            PlannerGameTests.checkOrder(helper, each.type(), build);
+            BuildStats stats = new BuildStats(frame, build);
+            check(helper, stats.canRun() && stats.problems.isEmpty(), each.id() + " runs: " + stats.problems);
+            check(helper, stats.engine.supercharger != null && stats.engine.fuel != null && com.reiko.cars.custom.HeaderPipes.of(build) != null && com.reiko.cars.dashboard.DashDesign.on(build) != null
+                    && build.has(PartSlot.EXTRA_AXLE_1), each.id() + " has some of everything");
+            check(helper, stats.engine.risk() == null && stats.engine.knock < 1.0, each.id() + " is in no danger: " + stats.engine.risk() + ", " + stats.engine.knock);
+            ReikoCars.LOGGER.info("{}: {} hp, {} kg, {} boost, {} parts", each.id(), Math.round(stats.horsepower), Math.round(stats.mass), stats.engine.boost, build.slots().size());
+            Blueprint plan = new Blueprint("", "", each.type(), build, each.color(), com.reiko.cars.tuning.Livery.PLAIN);
+            Blueprint.Reading read = Blueprint.read(plan.code());
+            check(helper, plan.code().length() < Blueprint.LONGEST_CODE && read.blueprint() != null && read.blueprint().build().equals(build), each.id() + "'s code, of " + plan.code().length() + " letters: " + read);
+            ByteBuf buffer = Unpooled.buffer();
+            Build.STREAM_CODEC.encode(buffer, build);
+            check(helper, Build.STREAM_CODEC.decode(buffer).equals(build) && buffer.readableBytes() == 0, each.id() + " gets sent whole");
+            CustomCar car = (CustomCar) CarGameTests.car(helper, each.type());
+            car.setBuild(build);
+            CustomCar again = (CustomCar) CarGameTests.car(helper, each.type());
+            again.load(car.saveWithoutId(new CompoundTag()));
+            check(helper, again.build().equals(car.build()), each.id() + " comes back as it went");
+            again.discard();
+            car.discard();
         }
         helper.succeed();
     }

@@ -12,6 +12,7 @@ import com.reiko.cars.custom.BlueprintItem;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.BuildStats;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.FrameKind;
@@ -29,6 +30,7 @@ import com.reiko.cars.key.CarKeys;
 import com.reiko.cars.network.CustomCarActionPayload;
 import com.reiko.cars.plan.Planner;
 import com.reiko.cars.registry.ModBlocks;
+import com.reiko.cars.wheels.Mounting;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.welding.Seams;
 import com.reiko.cars.tuning.Livery;
@@ -64,7 +66,7 @@ public final class FirstBuildGameTests {
         List<Blueprint> plans = new ArrayList<>();
         Starters.all().forEach(each -> plans.add(each.plan("")));
         java.util.Arrays.stream(CarType.values()).filter(CarType::isCustom).forEach(type -> plans.add(new Blueprint("", "", type, Examples.of(type), 0, Livery.PLAIN)));
-        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.piped(), Examples.dashed(), Examples.axled())
+        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.piped(), Examples.dashed(), Examples.axled(), Examples.together())
                 .forEach(list -> list.forEach(each -> plans.add(new Blueprint(each.id(), "", each.type(), each.build(), 0, Livery.PLAIN))));
         int most = 0;
         for (Blueprint plan : plans) {
@@ -166,6 +168,10 @@ public final class FirstBuildGameTests {
                 case WRENCH -> player.getInventory().setItem(35, new ItemStack(ModItems.CAR_WRENCH.get()));
                 case FRAME, MAKE -> {
                     makes++;
+                    if (now.task() == BuildSteps.Task.FRAME && BuildSteps.madeAt(now.needs().getFirst().stack()) == ModBlocks.FRAME_TABLE.get()) { // (on a frame of somebody's own)
+                        player.getInventory().add(now.needs().getFirst().stack().copy());
+                        continue;
+                    }
                     // what this step takes, and no more than that
                     var recipes = PartRecipe.sorted(player.level().getRecipeManager());
                     for (BuildSteps.Need need : now.needs()) {
@@ -181,10 +187,23 @@ public final class FirstBuildGameTests {
                     BuildSteps.Now after = BuildSteps.now(player, guide, car);
                     check(helper, after.task() != now.task(), id + ": all of it made: " + now + ", then " + after);
                 }
+                case MAKE_OWN -> {
+                    for (BuildSteps.Need need : now.needs()) {
+                        CustomPart part = CustomPartItem.of(need.stack());
+                        check(helper, !need.met() && BuildSteps.madeAt(need.stack()) != null && FirstBuilds.recipe(PartRecipe.sorted(player.level().getRecipeManager()), need, plan) < 0, id + " needs it, and only their own bench makes it: " + need);
+                        plan.build().fitted().stream().filter(fitted -> fitted.part().listed().equals(part)).limit(need.needed() - need.have()).forEach(fitted -> player.getInventory().add(CustomPartItem.stack(fitted)));
+                    }
+                }
+                case MOUNT_TIRE -> {
+                    ItemStack rim = player.getInventory().items.stream().filter(stack -> CustomPartItem.of(stack) != null && CustomPartItem.of(stack).kind() == com.reiko.cars.custom.PartKind.RIM && !Mounting.isWheel(stack)).findFirst().orElseThrow();
+                    ItemStack tire = player.getInventory().items.stream().filter(stack -> CustomPartItem.of(stack) != null && CustomPartItem.of(stack).kind() == com.reiko.cars.custom.PartKind.TIRE).findFirst().orElseThrow();
+                    player.getInventory().add(Mounting.wheel(rim.split(1), tire.split(1), 0));
+                }
                 case PUT_DOWN -> {
                     ItemStack frame = player.getInventory().items.stream().filter(stack -> stack.is(ModItems.car(plan.frame()))).findFirst().orElseThrow();
+                    Build bare = com.reiko.cars.custom.CustomCarItem.build(frame);
                     frame.shrink(1);
-                    car = put(helper, plan.frame(), Build.EMPTY, new Vec3(3.5, 1.0, 3.5));
+                    car = put(helper, plan.frame(), bare, new Vec3(3.5, 1.0, 3.5));
                     car.setOwner(player);
                     FirstBuilds.look(player);
                     check(helper, car.getUUID().equals(FirstBuild.of(player).car()), "it's the one they put down");
@@ -211,6 +230,10 @@ public final class FirstBuildGameTests {
                 case LET_IN -> car.setBuild(java.util.Objects.requireNonNull(com.reiko.cars.plan.Planner.longer(car.frame(), car.build(), 1)));
                 case LOWER_ROOF -> car.setBuild(car.build().withWork(car.build().work().withForm(car.build().work().form().chopped(car.build().work().form().chop() + 1))));
                 case WELD -> {
+                    if (car.build().work().tacked() > 0) {
+                        car.setBuild(car.build().withWork(Metalwork.of(car.build().work().form().design(), true)));
+                        continue;
+                    }
                     Seam seam = Seams.isOpen(car.frame(), car.build(), Seam.MIDDLE) ? Seam.MIDDLE : Seam.ROOF;
                     car.setBuild(car.build().withWork(car.build().work().with(seam, Seams.indexes(car.frame(), car.build(), seam), Metalwork.GOOD)));
                 }
@@ -286,6 +309,28 @@ public final class FirstBuildGameTests {
             }
             var list = com.reiko.cars.custom.ShoppingList.of(new Blueprint("", "", CarType.PICKUP_FRAME, Examples.axled("six_shooter").build(), 0, Livery.PLAIN), null, List.of(new ItemStack(ModItems.BODY_SECTION.get(), 3)));
             check(helper, list.lines().stream().anyMatch(line -> line.sections() && line.needed() == 4 && line.carried() == 3 && line.missing() == 1), "four sections on the list: " + list.lines().getFirst());
+        } finally {
+            helper.killAllEntities();
+            leave(helper, player);
+        }
+        helper.succeed();
+    }
+
+    /** What only somebody's own hands make is theirs to make, and they're told where: headers, a dashboard, or wheels, brakes and lights. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void doingAsToldSendsThemToEveryBench(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            for (Examples.Wild each : List.of(Examples.piped().getFirst(), Examples.dashed().getFirst(), Examples.handmade().getFirst(), Examples.together().getFirst())) {
+                build(helper, player, new Blueprint(each.id(), "", each.type(), each.build().without(PartSlot.ENGINE_COMPUTER), each.color(), Livery.PLAIN), each.id());
+                helper.destroyBlock(new BlockPos(1, 1, 3));
+            }
+            for (CustomPart part : com.reiko.cars.custom.CustomParts.ALL) {
+                if (part.isHandmade()) {
+                    check(helper, BuildSteps.madeAt(CustomPartItem.fresh(part)) != null, part.id() + " has a bench it's made at");
+                }
+            }
         } finally {
             helper.killAllEntities();
             leave(helper, player);

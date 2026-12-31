@@ -439,7 +439,7 @@ public final class PlannerScreen extends Screen {
         switch (shelf) {
             case IDEAS -> {
                 for (List<Examples.Wild> each : List.of(Examples.rods(), Examples.wild(), Examples.own(), Examples.weathered(), Examples.wired(), Examples.duty(), Examples.electric(), Examples.homes(),
-                        Examples.trips(), Examples.service(), Examples.geared(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.piped(), Examples.dashed(), Examples.axled(), Examples.setUp(), Examples.braked(), Examples.light(), Examples.assisted(), Examples.handmade(), Examples.farm())) {
+                        Examples.trips(), Examples.service(), Examples.geared(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.piped(), Examples.dashed(), Examples.axled(), Examples.together(), Examples.setUp(), Examples.braked(), Examples.light(), Examples.assisted(), Examples.handmade(), Examples.farm())) {
                     each.forEach(idea -> {
                         String key = "plan.reikocars.idea." + idea.id();
                         String name = net.minecraft.client.resources.language.I18n.exists(key) ? net.minecraft.client.resources.language.I18n.get(key) : "";
@@ -661,7 +661,7 @@ public final class PlannerScreen extends Screen {
         lines.add(new Line(line.pick, line.name, line.fitted, line.wanted, line.inside, y, line.height));
     }
 
-    /** What there is to put in the place that's picked: whatever the bench makes, what's there, and what they've made themselves and have on them. */
+    /** What there is to put in the place that's picked: whatever the bench makes, what's there, what they've made themselves and have on them, and what's drawn up already for them to make. */
     private void findOptions() {
         options = new ArrayList<>();
         frames = pick.what == What.FRAME ? ofSide(side(plan.frame())) : List.of();
@@ -680,6 +680,7 @@ public final class PlannerScreen extends Screen {
                 all.add(part);
             }
         }
+        all.addAll(Planner.ready(plan.build(), kind()));
         CustomParts.of(kind()).stream().filter(makeable::contains).forEach(all::add);
         if (pick.in != null) {
             Fitted engine = plan.build().get(pick.slot);
@@ -1009,7 +1010,7 @@ public final class PlannerScreen extends Screen {
         List<Integer> colors = new ArrayList<>();
         if (page == Page.PARTS && pointed != null && !(pointed instanceof Integer)) {
             Planner.Try now = tries.get(pointed);
-            Component name = pointed instanceof CustomPart part ? part.displayName() : Component.translatable("item.reikocars." + ((CarType) pointed).id());
+            Component name = pointed instanceof CustomPart part ? Planner.name(plan.build(), part) : Component.translatable("item.reikocars." + ((CarType) pointed).id());
             add(out, colors, name, 0xFFFFFFFF, width);
             if (pointed instanceof CustomPart part && height > 90) {
                 add(out, colors, part.about(), 0xFFB9CDE6, width);

@@ -15,9 +15,11 @@ import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
+import com.reiko.cars.custom.HeaderPipes;
 import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.headers.HeaderDesign;
 import com.reiko.cars.plan.Planner;
 import java.util.List;
 import net.minecraft.gametest.framework.GameTest;
@@ -50,7 +52,7 @@ public final class PlannerGameTests {
         return build.slots().stream().map(slot -> slot + "=" + build.part(slot)).toList().toString();
     }
 
-    private static String says(Planner.Try tried) {
+    static String says(Planner.Try tried) {
         return says(tried.build()) + ", added " + tried.added().stream().map(Fitted::part).toList() + ", dropped " + tried.dropped().stream().map(Fitted::part).toList() + (tried.no() == null ? "" : ", " + tried.no().getString());
     }
 
@@ -79,7 +81,7 @@ public final class PlannerGameTests {
     public static void plansGoTogetherByHand(GameTestHelper helper) {
         frames().forEach(type -> checkOrder(helper, type, Examples.of(type)));
         List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(),
-                Examples.driven(), Examples.fed(), Examples.piped(), Examples.dashed(), Examples.axled(), Examples.wired(), Examples.weathered(), Examples.assisted()).forEach(list -> list.forEach(each -> checkOrder(helper, each.type(), each.build())));
+                Examples.driven(), Examples.fed(), Examples.piped(), Examples.dashed(), Examples.axled(), Examples.together(), Examples.wired(), Examples.weathered(), Examples.assisted()).forEach(list -> list.forEach(each -> checkOrder(helper, each.type(), each.build())));
         helper.succeed();
     }
 
@@ -170,6 +172,44 @@ public final class PlannerGameTests {
         Planner.Try stacks = fit(CarType.HOT_ROD_FRAME, Examples.of(CarType.HOT_ROD_FRAME), PartSlot.HOOD, "hood_flat");
         check(helper, stacks.fits() && !stacks.dropped().isEmpty() && stacks.build().has(PartSlot.HOOD, "hood_flat"), "a flat hood wants the stacks off: " + says(stacks));
         checkOrder(helper, CarType.HOT_ROD_FRAME, stacks.build());
+        helper.succeed();
+    }
+
+    /** Headers are there to be picked for whatever engine's planned, and change along with it; and so are dashboards. */
+    @GameTest(template = EMPTY)
+    public static void plansBendHeaders(GameTestHelper helper) {
+        CarType type = CarType.CRUISER_FRAME;
+        FrameKind frame = FrameKind.of(type);
+        Build build = Planner.without(frame, Examples.of(type), List.of(PartSlot.BOOST, PartSlot.HOOD)).build();
+        List<CustomPart> ready = Planner.ready(build, PartKind.HEADERS);
+        check(helper, ready.size() == 5 && java.util.stream.Stream.of("Everyday", "Long Tube", "Rumbler").allMatch(name -> ready.stream().anyMatch(part -> Planner.name(build, part).getString().startsWith(name + ": "))),
+                "five to pick from: " + ready.stream().map(part -> Planner.name(build, part).getString()).toList());
+        for (CustomPart part : ready) {
+            Planner.Try on = Planner.fit(frame, build, List.of(PartSlot.HEADERS), part, Grade.STOCK, 0);
+            check(helper, on.fits() && part.equals(on.build().part(PartSlot.HEADERS)) && new BuildStats(frame, on.build()).canRun(), part + " goes on: " + says(on));
+        }
+        Build race = Planner.fit(frame, build, List.of(PartSlot.HEADERS), CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(HeaderDesign.Preset.RACE, build.part(PartSlot.ENGINE))), Grade.STOCK, 0).build();
+        Planner.Try six = fit(type, race, PartSlot.ENGINE, "engine_i6");
+        check(helper, HeaderPipes.of(six.build()) != null && HeaderPipes.of(six.build()).layout() == com.reiko.cars.headers.HeaderLayout.I6
+                && HeaderPipes.preset(HeaderPipes.of(six.build()), six.build().part(PartSlot.ENGINE)) == HeaderDesign.Preset.RACE, "the same sort for a six: " + says(six));
+        Planner.Try turbo = fit(type, race, PartSlot.BOOST, "turbocore_single");
+        check(helper, turbo.fits() && HeaderPipes.of(turbo.build()) != null && HeaderPipes.of(turbo.build()).plan().turbo(), "turbo headers for a turbo: " + says(turbo));
+        check(helper, Planner.ready(turbo.build(), PartKind.HEADERS).equals(List.of(turbo.build().part(PartSlot.HEADERS))), "and there are no others for one");
+        Planner.Try plain = Planner.without(frame, turbo.build(), List.of(PartSlot.BOOST));
+        check(helper, HeaderPipes.of(plain.build()) != null && !HeaderPipes.of(plain.build()).plan().turbo(), "and without it, ordinary ones: " + says(plain));
+        check(helper, !Planner.without(frame, race, List.of(PartSlot.HEADERS)).build().has(PartSlot.HEADERS), "off is off");
+        Planner.Try motor = fit(type, race, PartSlot.ENGINE, "engine_electric");
+        check(helper, motor.fits() && !motor.build().has(PartSlot.HEADERS) && Planner.ready(motor.build(), PartKind.HEADERS).isEmpty(), "none for a motor: " + says(motor));
+        // Somebody's own bends are nobody else's to change.
+        HeaderDesign own = HeaderPipes.of(race).withPlan(HeaderPipes.of(race).plan().withTube(HeaderPipes.of(race).plan().tube() - 1));
+        Planner.Try other = fit(type, race.with(PartSlot.HEADERS, com.reiko.cars.custom.Fitted.tight(CustomParts.get(HeaderDesign.PART).with(own))), PartSlot.ENGINE, "engine_i6");
+        check(helper, other.fits() && !other.build().has(PartSlot.HEADERS) && other.dropped().stream().anyMatch(part -> part.part().kind() == PartKind.HEADERS), "they come off: " + says(other));
+        List<CustomPart> dashes = Planner.ready(build, PartKind.DASHBOARD);
+        check(helper, dashes.size() >= 10, "dashboards: " + dashes);
+        for (CustomPart part : dashes) {
+            Planner.Try on = Planner.fit(frame, build, List.of(PartSlot.DASHBOARD), part, Grade.STOCK, 0);
+            check(helper, on.fits() && part.equals(on.build().part(PartSlot.DASHBOARD)), part + " goes in: " + says(on));
+        }
         helper.succeed();
     }
 

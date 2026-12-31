@@ -97,8 +97,9 @@ public final class FirstBuildHud {
         if (before == null || now == null || before.task() != now.task() || before.slot() != now.slot() || before.chapter() != now.chapter()) {
             changed = net.minecraft.Util.getMillis();
         }
-        if (ticks % (EVERY * 5) == 0 || before == null) {
-            bench = BuildSteps.bench(player);
+        if (ticks % (EVERY * 5) == 0 || before == null || now != null && before.task() != now.task()) {
+            net.minecraft.world.level.block.Block own = now != null && now.task() == Task.MOUNT_TIRE ? com.reiko.cars.registry.ModBlocks.TIRE_MACHINE.get() : now != null && (now.task() == Task.MAKE_OWN || now.task() == Task.FRAME) ? BuildSteps.madeAt(now.needs().getFirst().stack()) : null;
+            bench = own == null ? BuildSteps.bench(player) : BuildSteps.bench(player, own);
         }
         lacking = now == null || now.task() != Task.MAKE && now.task() != Task.FRAME ? List.of() : lacking(player, guide, now);
     }
@@ -162,7 +163,7 @@ public final class FirstBuildHud {
             why = I18n.exists(about) ? Component.translatable(about) : null;
         }
         List<FormattedCharSequence> because = why == null ? List.of() : font.split(why, inner);
-        List<BuildSteps.Need> needs = at.task() == Task.FIT || at.task() == Task.TIGHTEN ? List.of() : at.needs();
+        List<BuildSteps.Need> needs = at.task() == Task.FIT || at.task() == Task.TIGHTEN || at.task() == Task.MOUNT_TIRE && bench != null ? List.of() : at.needs();
         int rows = Math.min(MOST, needs.size());
         int lack = lacking.isEmpty() ? 0 : 22 + (lacking.size() - 1) / 6 * 18;
         int height = 33 + what.size() * 9 + (rows == 0 ? 0 : rows * 13 + 3 + (needs.size() > rows ? 10 : 0)) + (lack == 0 ? 0 : lack + 10) + (because.isEmpty() ? 0 : because.size() * 9 + 3);
@@ -238,7 +239,8 @@ public final class FirstBuildHud {
         FirstBuild guide = FirstBuild.of(player);
         return switch (at.task()) {
             case BENCH -> Component.translatable(at.needs().getFirst().met() ? "first_build.reikocars.bench.put" : "first_build.reikocars.bench");
-            case FRAME, MAKE -> Component.translatable("first_build.reikocars." + at.task().name().toLowerCase(Locale.ROOT) + (bench == null ? ".away" : ""));
+            case FRAME, MAKE -> Component.translatable("first_build.reikocars." + at.task().name().toLowerCase(Locale.ROOT)
+                    + (BuildSteps.madeAt(at.needs().getFirst().stack()) != null ? ".own" : bench == null ? ".away" : ""));
             case PUT_DOWN, KEY -> at.task().line(use, sneak);
             case GO_BACK -> {
                 if (guide.at() == null || !guide.at().dimension().equals(player.level().dimension())) {
@@ -247,6 +249,8 @@ public final class FirstBuildHud {
                 Vec3 to = guide.at().pos().getCenter().subtract(player.position());
                 yield at.task().line((int) to.horizontalDistance(), Component.translatable("first_build.reikocars.way." + way(to)));
             }
+            case MAKE_OWN -> at.task().line(BuildSteps.madeAt(at.needs().getFirst().stack()).getName());
+            case WELD -> Component.translatable(car != null && car.build().work().tacked() > 0 ? "first_build.reikocars.weld.joints" : "first_build.reikocars.weld");
             case FIT -> at.task().line(at.part().part().displayName(), use);
             case STAND -> Component.translatable(at.needs().getFirst().met() ? "first_build.reikocars.stand.put" : "first_build.reikocars.stand", Engines.name(at.part()));
             case MOUNT, FIT_IN -> at.task().line(at.part().part().displayName(), use);
@@ -285,7 +289,7 @@ public final class FirstBuildHud {
         }
         float time = minecraft.level.getGameTime() % 24000 + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         switch (at.task()) {
-            case FRAME, MAKE -> {
+            case FRAME, MAKE, MAKE_OWN, MOUNT_TIRE -> {
                 if (bench != null) {
                     arrow(event, Vec3.atBottomCenterOf(bench).add(0.0, 1.35, 0.0), time, 0xFFC83D);
                 }

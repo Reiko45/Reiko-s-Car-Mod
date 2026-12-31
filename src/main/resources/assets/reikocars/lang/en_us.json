@@ -12694,5 +12694,11 @@
   "plan.reikocars.idea.snake_charmer": "Snake Charmer",
   "plan.reikocars.idea.high_note": "High Note",
   "plan.reikocars.idea.potato_potato": "Potato Potato",
-  "part_why.reikocars.headers": "Carry the exhaust off the engine. How long the pipes are decides at what speed they help most."
+  "part_why.reikocars.headers": "Carry the exhaust off the engine. How long the pipes are decides at what speed they help most.",
+  "first_build.reikocars.make_own": "This gets made by hand, the way you want it, at a %s. Any other that fits here will do as well.",
+  "plan.reikocars.ready": "%s: %s",
+  "plan.reikocars.idea.all_hands": "All Hands",
+  "first_build.reikocars.frame.own": "This one stands on a frame that somebody drew. Lay the same one out at a Frame Table, and weld it up.",
+  "first_build.reikocars.weld.joints": "The frame's only tacked together. Weld every joint: hold the Welder on it, with Welding Rods on you, and let go before it gets too hot.",
+  "first_build.reikocars.mount_tire": "Get your tires on their rims at a Tire Machine: a rim first, then its tire. They go on the car as one."
 }

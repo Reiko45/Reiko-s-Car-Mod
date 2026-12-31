@@ -1,11 +1,13 @@
 package com.reiko.cars.guide;
 
+import com.reiko.cars.brakes.BrakeDesign;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.Blueprint;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.BuildStats;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.CustomCarItem;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
 import com.reiko.cars.custom.EngineStandBlockEntity;
@@ -18,11 +20,16 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.ShoppingList;
 import com.reiko.cars.custom.WrenchItem;
+import com.reiko.cars.dashboard.DashDesign;
+import com.reiko.cars.glass.LampDesign;
+import com.reiko.cars.headers.HeaderDesign;
 import com.reiko.cars.key.CarKeys;
 import com.reiko.cars.plan.Planner;
 import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.welding.Seams;
+import com.reiko.cars.wheels.Mounting;
+import com.reiko.cars.wheels.WheelDesign;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -33,6 +40,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -88,6 +96,10 @@ public final class BuildSteps {
         WELD,
         /** Make what this chapter's short of. */
         MAKE,
+        /** Make one yourself: it's drawn up and worked by hand, at a bench of its own. */
+        MAKE_OWN,
+        /** Get tires they've pressed themselves onto their rims, at a Tire Machine: those go on the car together. */
+        MOUNT_TIRE,
         /** Put on what's been made. */
         FIT,
         TIGHTEN,
@@ -226,6 +238,12 @@ public final class BuildSteps {
         }
         Build on = car.build();
         int done = (int) plan.build().slots().stream().filter(slot -> on.has(slot) && on.get(slot).isTight()).count();
+        int tacked = on.work().tacked();
+        if (tacked > 0) { // (a frame of somebody's own, new off the Frame Table: nothing goes on that yet)
+            List<Need> needs = new ArrayList<>(List.of(need(player, new ItemStack(ModItems.WELDER.get()), 1), need(player, new ItemStack(ModItems.WELDING_ROD.get()), tacked)));
+            needs.sort(Comparator.comparing(Need::met));
+            return new Now(Task.WELD, Chapter.START, List.copyOf(needs), null, null, null, done, of);
+        }
         Now longer = reshape(player, plan, car, Metalwork.Seam.MIDDLE, Chapter.START, done, of); // (while there's nothing on it yet to cut through)
         if (longer != null) {
             return longer;
@@ -241,10 +259,15 @@ public final class BuildSteps {
             if (!open.isEmpty()) {
                 List<Need> needs = needs(player, car.frame(), plan.build(), open);
                 if (needs.stream().anyMatch(need -> !need.met())) {
-                    return new Now(Task.MAKE, part.chapter, needs, null, null, null, done, of);
+                    return make(part.chapter, needs, done, of);
                 }
                 PartSlot next = open.stream().filter(slot -> car.refusal(slot, plan.build().get(slot)) == null).findFirst().orElse(open.getFirst());
-                return new Now(Task.FIT, part.chapter, needs, next, plan.build().get(next), car.refusal(next, plan.build().get(next)), done, of);
+                Component no = car.refusal(next, plan.build().get(next));
+                ItemStack tire = next.kind == PartKind.RIM || next.kind == PartKind.TIRE ? player.getInventory().items.stream().filter(stack -> Mounting.byHand(player, stack) != null).findFirst().orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+                if (!tire.isEmpty() && next.kind == PartKind.RIM) {
+                    return new Now(Task.MOUNT_TIRE, part.chapter, List.of(need(player, new ItemStack(ModBlocks.TIRE_MACHINE.get()), 1)), null, null, null, done, of);
+                }
+                return new Now(Task.FIT, part.chapter, needs, next, plan.build().get(next), no == null && next.kind == PartKind.TIRE && !tire.isEmpty() ? Mounting.byHand(player, tire) : no, done, of);
             }
             Now loose = loose(player, car, on, part.slots, part.chapter, done, of);
             if (loose != null) {
@@ -269,6 +292,32 @@ public final class BuildSteps {
             return new Now(Task.FUEL, Chapter.ROAD, List.of(), null, null, null, done, of);
         }
         return car.odometer() < DRIVE ? new Now(Task.DRIVE, Chapter.ROAD, List.of(), null, null, null, done, of) : null;
+    }
+
+    /** They're short of some of {@code needs}: those that the Parts Bench makes all at once, and then the others, one bench at a time. */
+    private static Now make(Chapter chapter, List<Need> needs, int done, int of) {
+        List<Need> bench = needs.stream().filter(need -> madeAt(need.stack()) == null).toList();
+        if (bench.stream().anyMatch(need -> !need.met())) {
+            return new Now(Task.MAKE, chapter, bench, null, null, null, done, of);
+        }
+        Block at = madeAt(needs.stream().filter(need -> !need.met()).findFirst().orElseThrow().stack());
+        return new Now(Task.MAKE_OWN, chapter, needs.stream().filter(need -> !need.met() && madeAt(need.stack()) == at).toList(), null, null, null, done, of);
+    }
+
+    /** Where {@code stack} gets made, if it's a part (or a frame) that people draw up and work by hand; or null if the Parts Bench turns it out. */
+    @Nullable
+    public static Block madeAt(ItemStack stack) {
+        CustomPart part = CustomPartItem.of(stack);
+        return part == null ? CustomCarItem.build(stack).work().form().design() == null ? null : ModBlocks.FRAME_TABLE.get() : switch (part.id()) {
+            case WheelDesign.RIM -> ModBlocks.WHEEL_FOUNDRY.get();
+            case WheelDesign.TIRE -> ModBlocks.TIRE_PRESS.get();
+            case BrakeDesign.PART -> ModBlocks.BRAKE_BENCH.get();
+            case HeaderDesign.PART -> ModBlocks.HEADER_BENCH.get();
+            case DashDesign.PART -> ModBlocks.DASH_BENCH.get();
+            case LampDesign.HEADLIGHTS, LampDesign.TAILLIGHTS -> ModBlocks.LAMP_BENCH.get();
+            case "hood_handmade", "fenders_handmade" -> ModBlocks.SHEET_BENCH.get();
+            default -> null;
+        };
     }
 
     /** Before there's a car: what it takes to have a frame on the ground. */
@@ -358,7 +407,7 @@ public final class BuildSteps {
                 player.getInventory().items.stream().filter(stack -> CustomPartItem.of(stack) != null && CustomPartItem.of(stack).listed().equals(part)).mapToInt(ItemStack::getCount).sum(), count)));
         needs.sort(Comparator.comparing(Need::met));
         if (needs.stream().anyMatch(need -> !need.met())) {
-            return new Now(Task.MAKE, chapter, List.copyOf(needs), null, null, null, done, of);
+            return make(chapter, needs, done, of);
         }
         if (stand == null) {
             return new Now(Task.STAND, chapter, List.of(need(player, new ItemStack(ModBlocks.ENGINE_STAND.get()), 1)), null, planned, null, done, of);
@@ -432,8 +481,10 @@ public final class BuildSteps {
 
     /** What the places {@code open} take, and how much of it they're carrying: anything else that goes there will do as well. */
     private static List<Need> needs(Player player, FrameKind frame, Build plan, List<PartSlot> open) {
-        List<ItemStack> carried = new ArrayList<>(player.getInventory().items);
-        carried.addAll(player.getInventory().offhand);
+        List<ItemStack> carried = new ArrayList<>();
+        for (ItemStack stack : com.google.common.collect.Iterables.concat(player.getInventory().items, player.getInventory().offhand)) {
+            carried.addAll(Mounting.isWheel(stack) ? List.of(Mounting.rim(stack), Mounting.tireOf(stack)) : List.of(stack));
+        }
         int[] left = carried.stream().mapToInt(ItemStack::getCount).toArray();
         Map<CustomPart, int[]> counts = new LinkedHashMap<>();
         for (PartSlot slot : open) {
@@ -466,10 +517,16 @@ public final class BuildSteps {
     /** The Parts Bench by {@code player}, or null. */
     @Nullable
     public static BlockPos bench(Player player) {
+        return bench(player, ModBlocks.PARTS_BENCH.get());
+    }
+
+    /** The nearest {@code bench} by {@code player}, or null. */
+    @Nullable
+    public static BlockPos bench(Player player, Block bench) {
         BlockPos at = player.blockPosition();
         BlockPos nearest = null;
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-BENCH, -4, -BENCH), at.offset(BENCH, 4, BENCH))) {
-            if (player.level().getBlockState(pos).is(ModBlocks.PARTS_BENCH.get()) && (nearest == null || pos.distSqr(at) < nearest.distSqr(at))) {
+            if (player.level().getBlockState(pos).is(bench) && (nearest == null || pos.distSqr(at) < nearest.distSqr(at))) {
                 nearest = pos.immutable();
             }
         }
