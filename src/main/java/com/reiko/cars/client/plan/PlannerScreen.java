@@ -239,6 +239,17 @@ public final class PlannerScreen extends Screen {
         reveal();
     }
 
+    /** Has the frame picked, and made that many Body Sections longer: for the dev showcase. */
+    public void showFrame(int sections) {
+        page = Page.PARTS;
+        choose(new Pick(What.FRAME, null, null));
+        for (int i = 0; i < sections; i++) {
+            more(true);
+        }
+        rebuildWidgets();
+        reveal();
+    }
+
     /** Has the list on the left show the line that's picked. */
     private void reveal() {
         lines.stream().filter(line -> pick.equals(line.pick)).findFirst().ifPresent(line -> {
