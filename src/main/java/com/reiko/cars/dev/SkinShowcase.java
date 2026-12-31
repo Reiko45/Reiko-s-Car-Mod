@@ -23,6 +23,12 @@ import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.interior.Fabric;
+import com.reiko.cars.interior.Stitch;
+import com.reiko.cars.interior.Upholstery;
+import com.reiko.cars.plating.Engraving;
+import com.reiko.cars.plating.Plating;
+import com.reiko.cars.tuning.Livery;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -30,9 +36,10 @@ import java.util.Set;
 import net.minecraft.client.CameraType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Blocks;
 
-/** Fairings, tails and saddles of people's own: ./gradlew runClient -Pshowcase=skins (or skins:looks, bench, drag, make, f0, g1, k2). */
+/** Fairings, tails and saddles of people's own: ./gradlew runClient -Pshowcase=skins (or skins:looks, bench, drag, make, bikes, ride, over, drawn, guide, f0, g1, k2). */
 final class SkinShowcase {
     private static final List<CustomCar> BIKES = new ArrayList<>();
     private static final int[] COLORS = {0xB3261E, 0x1F4E9E, 0xE9E6DC, 0x2F6B45, 0x24272C, 0xF2C318, 0x7A2A6E, 0xD96A1D, 0x3E4650};
@@ -62,11 +69,27 @@ final class SkinShowcase {
                 case "bench" -> bench(t);
                 case "drag" -> drag(t);
                 case "bikes" -> bikes(t);
+                case "ride" -> ride(t);
+                case "over" -> over(t);
+                case "drawn" -> drawn(t);
                 case "make" -> make(t);
+                case "guide" -> guide(t);
                 default -> close(t, one);
             };
         }
         at(t + 10, mc -> mc.stop());
+    }
+
+    /** What the Car Manual has to say about them. */
+    private static int guide(int t) {
+        for (int page = 0; page < 12; page += 2) {
+            int from = page;
+            at(t, mc -> com.reiko.cars.guide.Guide.open("custom/own_bodywork", from));
+            at(t + 8, mc -> shot(mc, "skins_60_guide_" + from / 2));
+            t += 10;
+        }
+        at(t, mc -> mc.setScreen(null));
+        return t + 2;
     }
 
     /** The bench's screen, with one of each to start from on each kind of motorcycle, and every page of what there is to pick. */
@@ -114,6 +137,113 @@ final class SkinShowcase {
             at(t + 17, mc -> aim(mc, 0.0, -59.4, 0.0, 1.5, 1.0, -1.9));
             at(t + 21, mc -> shot(mc, "skins_20_" + each.id() + "_b"));
             t += 23;
+        }
+        return t;
+    }
+
+    /** Somebody on each of them: with the bars straight, and turned. */
+    private static int ride(int t) {
+        for (Examples.Wild each : Examples.bodied()) {
+            at(t, mc -> {
+                mc.options.hideGui = true;
+                mc.options.fov().set(50);
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                server(mc, player -> {
+                    clear();
+                    CustomCar bike = custom(player.serverLevel(), each.type(), each.build(), 0.0, 0.0, 90.0F);
+                    bike.setColor(each.color());
+                    bike.setOwner(player);
+                    BIKES.add(bike);
+                    player.startRiding(bike, true);
+                });
+            });
+            for (int i = 0; i < 2; i++) {
+                int side = i;
+                at(t + 12 + i * 8, mc -> {
+                    mc.options.keyLeft.setDown(side == 1);
+                    mc.player.setYRot(side == 0 ? 180.0F : 225.0F);
+                    mc.player.setXRot(12.0F);
+                    mc.player.yRotO = mc.player.getYRot();
+                });
+                at(t + 18 + i * 8, mc -> shot(mc, "skins_21_" + each.id() + "_" + side));
+            }
+            at(t + 28, mc -> {
+                mc.options.keyLeft.setDown(false);
+                server(mc, net.minecraft.server.level.ServerPlayer::stopRiding);
+            });
+            t += 31;
+        }
+        at(t, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        return t + 1;
+    }
+
+    /** Whatever goes over paint: flames, a race number and stripes, a wrap, plating with engraving, a badge, and another cover off a roll. */
+    private static int over(int t) {
+        String[] ids = {"tailwind", "easy_chair", "paper_cut", "bubble_trouble", "bat_out_of_town", "sitting_duck"};
+        for (int i = 0; i < ids.length; i++) {
+            int n = i;
+            Examples.Wild one = Examples.bodied(ids[i]);
+            at(t, mc -> {
+                mc.options.hideGui = true;
+                mc.options.fov().set(44);
+                server(mc, player -> {
+                    clear();
+                    Build build = one.build();
+                    if (n == 3 || n == 4) {
+                        Plating plating = n == 3 ? new Plating(Plating.Metal.GOLD, Plating.Sheen.MIRROR, 97, 96, null, PlatingShowcase.engraved("scrolls", Engraving.Place.ALL_OVER, Engraving.Fill.INK, DyeColor.RED, ""))
+                                : new Plating(Plating.Metal.CHROME, Plating.Sheen.MIRROR, 97, 96, null, null);
+                        for (PartSlot slot : List.of(PartSlot.FRONT_END, PartSlot.REAR_BODY)) {
+                            build = build.with(slot, build.get(slot).withPlating(plating));
+                        }
+                    }
+                    if (n == 5 || n == 1) {
+                        build = build.with(PartSlot.SEATS, build.get(PartSlot.SEATS).withCover(new Upholstery(n == 5 ? Fabric.PLAID : Fabric.VELVET, n == 5 ? Stitch.PLAIN : Stitch.DIAMONDS, 0x1F5A38, 0xEDE2C6, 0xF2F3F1)));
+                    }
+                    CustomCar bike = custom(player.serverLevel(), one.type(), build, 0.0, 0.0, 90.0F);
+                    bike.setColor(n == 0 ? 0x202226 : one.color());
+                    BIKES.add(bike);
+                    switch (n) {
+                        case 0 -> bike.setLivery(Livery.PLAIN.withFlames(Livery.FIRE, Livery.Flames.LONG));
+                        case 1 -> bike.setLivery(Livery.of(27, DyeColor.WHITE));
+                        case 2 -> bike.setWrap(DevShowcaseWraps.drawn().get(3));
+                        case 5 -> bike.setBadges(com.reiko.cars.badge.Badges.all(DevShowcaseBadges.drawn().get(1)));
+                        default -> {
+                        }
+                    }
+                });
+            });
+            at(t + 1, mc -> aim(mc, 0.0, -59.45, 0.0, -1.5, 0.75, -1.9));
+            at(t + 18, mc -> shot(mc, "skins_30_" + n + "_a"));
+            at(t + 19, mc -> aim(mc, 0.0, -59.4, 0.0, 1.5, 1.0, -1.9));
+            at(t + 23, mc -> shot(mc, "skins_30_" + n + "_b"));
+            t += 25;
+        }
+        return t;
+    }
+
+    /** On frames that people have drawn, as different as they come. */
+    private static int drawn(int t) {
+        List<FrameDesign> all = BikeShowcase.odd();
+        for (int i = 0; i < all.size(); i += 2) {
+            int first = i;
+            at(t, mc -> {
+                mc.options.hideGui = true;
+                mc.options.fov().set(60);
+                server(mc, player -> {
+                    clear();
+                    for (int j = 0; j < 2; j++) {
+                        int n = first + j;
+                        FrameDesign design = all.get(n);
+                        Build build = with(Examples.over(design, COLORS[n % 9], ""), COLORS[n % 9], FairingDesign.Preset.values()[n % 9].design, TailDesign.Preset.values()[(n + 3) % 8].design, SaddleDesign.Preset.values()[(n + 5) % 8].design);
+                        CustomCar bike = custom(player.serverLevel(), design.type(), build, j * 3.0 - 1.5, 0.0, 90.0F);
+                        bike.setColor(COLORS[n % 9]);
+                        BIKES.add(bike);
+                    }
+                });
+            });
+            at(t + 2, mc -> aim(mc, 0.0, -59.45, 0.0, -0.3, 1.1, -2.9));
+            at(t + 20, mc -> shot(mc, "skins_40_" + (first / 2)));
+            t += 22;
         }
         return t;
     }
