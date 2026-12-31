@@ -1890,7 +1890,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         Component name = form.half() != Metalwork.Half.WHOLE ? Component.translatable("custom.reikocars.weld.half_" + form.half().getSerializedName(), shortName(form.design(), type))
                 : form.rear() != null ? Component.translatable("custom.reikocars.weld.two_halves", shortName(form.design(), type), shortName(form.rearDesign(), form.rear()))
-                : form.design() != null ? form.design().name.isEmpty() ? Component.translatable(form.design().isBike() ? "chassis.reikocars.bike" : "chassis.reikocars.car") : form.design().displayName()
+                : form.design() != null ? form.design().name.isEmpty() ? Component.translatable("chassis.reikocars." + (form.design().isBike() ? "bike" : form.design().isBus() ? "bus" : form.design().isHeavy() ? "rig" : "car")) : form.design().displayName()
                 : Component.translatable("entity.reikocars." + type.id());
         return past == Past.WRECK ? Component.translatable("custom.reikocars.wreck", name) : name;
     }
@@ -2926,7 +2926,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         FrameKind frame = frame();
         float z = frame.bulkhead + frame.sleeper - 4.0F;
-        return PartPicker.toWorld(this, new float[] {4.0F - frame.width, (bed == 0 ? BED : frame.roof + UPPER_BED) + 0.6F + layout().rise(z), z});
+        return PartPicker.toWorld(this, new float[] {4.0F - frame.width, (bed == 0 ? BED : frame.roofAt(z) + UPPER_BED) + 0.6F + layout().rise(z), z});
     }
 
     @Override

@@ -103,7 +103,7 @@ final class Lettering {
             float tall = size * rows();
             float wide = size * columns;
             for (float z = frame.nose + wide / 2.0F + 1.0F; z <= frame.tail - wide / 2.0F - 1.0F; z += 1.0F) {
-                for (float y = low + tall / 2.0F + 0.4F; y <= frame.roof + 4.0F - tall / 2.0F; y += 0.5F) {
+                for (float y = low + tall / 2.0F + 0.4F; y <= frame.highest + 4.0F - tall / 2.0F; y += 0.5F) {
                     boolean across = z - wide / 2.0F < frame.bulkhead - 1.0F && z + wide / 2.0F > frame.bulkhead + 1.0F; // (half on the cab, half on what's behind it)
                     float score = size * 1.4F - (across ? 0.3F : 0.0F) - Math.abs(z - wantedZ) * 0.012F - (y > belt ? 0.0F : Math.abs(y - floor - side * 0.68F) * 0.02F);
                     if (score > best && fits(panels, y, z, tall + size * 1.6F, wide + size * 2.0F)) {

@@ -332,7 +332,7 @@ final class CustomCarModel extends CarModel {
         Arrays.fill(colors, Fitted.PRIMER);
         FrameKind frame = layout.frame;
         if (frame != null) {
-            shine.shape(0.0F, 1.5F - frame.roof / 32.0F, (frame.nose + frame.tail) / 32.0F, frame.width / 16.0F, frame.roof / 16.0F, (frame.tail - frame.nose) / 16.0F);
+            shine.shape(0.0F, 1.5F - frame.highest / 32.0F, (frame.nose + frame.tail) / 32.0F, frame.width / 16.0F, frame.highest / 16.0F, (frame.tail - frame.nose) / 16.0F);
             wheelShine = new PaintShine().shape(0.0F, 0.0F, 0.0F, 0.8F, 0.9F, 0.9F);
         } else if (layout.trailer != null) {
             TrailerFrame trailer = layout.trailer;

@@ -1064,6 +1064,11 @@ public final class FrameKind {
         return shell == null || shell.lines == null ? roof : shell.roof + shell.lines.roof(z);
     }
 
+    /** The same for how far out its sides are there. */
+    public float widthAt(float z) {
+        return shell == null || shell.lines == null ? width : width + shell.lines.side(z);
+    }
+
     /** How high the hood is over the middle of the engine, {@code z} from the car's middle. */
     public float hoodAt(float z) {
         return belt + (hood[0] - belt) * Math.min(1.0F, Math.max(0.0F, (cowl - z) / hood[2]));

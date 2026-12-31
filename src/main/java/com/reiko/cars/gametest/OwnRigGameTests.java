@@ -33,28 +33,49 @@ public final class OwnRigGameTests {
         return FrameDesign.of("", Metal.STEEL, FrameDesign.BARE, nose, cabin, tail, false, new int[0], List.of(), List.of());
     }
 
+    private static <T> T any(RandomSource random, List<T> values) {
+        return values.get(random.nextInt(values.size()));
+    }
+
+    /** A body nobody's drawn any tubes for, made out of any three, and with its sizes and lines any way they can be, or not at all. */
+    static FrameDesign shape(RandomSource random, boolean sized) {
+        FrameDesign out = plain(any(random, FrameDesign.HEAVY_NOSES), any(random, FrameDesign.HEAVY_CABINS), any(random, FrameDesign.HEAVY_TAILS)).of(any(random, List.of(Metal.values())));
+        for (FrameDesign.Measure measure : out.measures()) {
+            int[] range = out.range(measure);
+            if (sized && random.nextInt(3) > 0) {
+                out = out.with(measure, range[0] + random.nextInt(range[1] - range[0] + 1));
+            }
+        }
+        return out;
+    }
+
     @GameTest(template = EMPTY, timeoutTicks = 400)
     public static void zzLook(GameTestHelper helper) {
-        for (CarType nose : FrameDesign.HEAVY_NOSES) {
-            for (CarType cabin : FrameDesign.HEAVY_CABINS) {
-                for (CarType tail : FrameDesign.HEAVY_NOSES) {
-                    FrameDesign shape = plain(nose, cabin, tail);
-                    if (shape.nose != nose || shape.cabin != cabin || shape.tail != tail) {
-                        continue;
-                    }
-                    for (FrameTemplate template : LAID) {
-                        long start = System.nanoTime();
-                        FrameDesign design = template.on(shape);
-                        FrameTest test = FrameKind.of(design).test();
-                        if (FrameTemplate.LADDER != template && test.faults.isEmpty() && com.reiko.cars.chassis.Drafting.template(design) == template) {
-                            continue;
-                        }
-                        System.out.printf("LOOK %s %s %s %s: j%d t%d tubing %d mass %.0f stiff %.2f strong %.2f sag %.1f guard %.2f %dms %s%n", nose.id(), cabin.id(), tail.id(), template, design.joints.size(), design.tubes.size(),
-                                test.tubing, test.mass, test.stiffness, test.strength, test.sag * 1000, test.guard, (System.nanoTime() - start) / 1000000, test.faults.stream().map(f -> f.what() + "" + f.where() + (f.what() == FrameTest.Fault.What.MOUNT ? test.mounts.get(f.where()).what().toString() : "")).toList());
-                    }
+        RandomSource random = RandomSource.create(23);
+        int[] bad = new int[LAID.size()];
+        int[] weak = new int[LAID.size()];
+        long[] took = new long[LAID.size()];
+        for (com.reiko.cars.custom.Examples.Wild each : com.reiko.cars.custom.Examples.rigs()) {
+            FrameTest test = FrameKind.of(each.build().work().form().design()).test();
+            System.out.printf("LOOK %s stiff %.0f strong %.2f %s%n", each.id(), test.stiffness, test.strength, test.faults.stream().map(f -> f.what() + "" + f.where()).toList());
+        }
+        for (int i = 0; i < 80; i++) {
+            FrameDesign shape = shape(random, true);
+            for (FrameTemplate template : LAID) {
+                long start = System.nanoTime();
+                FrameDesign design = template.on(shape);
+                FrameTest test = FrameKind.of(design).test();
+                took[LAID.indexOf(template)] += System.nanoTime() - start;
+                weak[LAID.indexOf(template)] += test.faults.isEmpty() ? 0 : 1;
+                if (!test.isSound()) {
+                    bad[LAID.indexOf(template)]++;
+                    System.out.printf("LOOK %d %s %s %s %s %s j%d t%d: %s%n", i, template, shape.nose.id(), shape.cabin.id(), shape.tail.id(), java.util.Arrays.toString(shape.sizes()), design.joints.size(), design.tubes.size(),
+                            test.faults.stream().map(f -> f.what() + "" + f.where() + (f.what() == FrameTest.Fault.What.MOUNT ? test.mounts.get(f.where()).what().toString() + test.mounts.get(f.where()).x() + "," + test.mounts.get(f.where()).y() + "," + test.mounts.get(f.where()).z()
+                                    : f.where() >= 0 && f.what() != FrameTest.Fault.What.LOOSE ? design.joints.get(design.tubes.get(f.where()).a()) + "-" + design.joints.get(design.tubes.get(f.where()).b()) : "")).toList());
                 }
             }
         }
+        System.out.println("LOOK bad " + java.util.Arrays.toString(bad) + " weak " + java.util.Arrays.toString(weak) + " ms " + java.util.Arrays.toString(java.util.Arrays.stream(took).map(ns -> ns / 80000000L).toArray()));
         helper.succeed();
     }
 

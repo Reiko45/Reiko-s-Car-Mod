@@ -183,6 +183,11 @@ public final class RigLines {
         };
     }
 
+    /** Whether there's anything there for a dot to bend: behind the cab of a big rig, only if there's room for a sleeper. */
+    public boolean bends(Line line) {
+        return line != Line.ROOF_BEHIND && line != Line.ROOF_TAIL || !shell.design.tail.isRigFrame() || shell.sleeper() > 0.0F;
+    }
+
     /** How far back from the car's middle a dot is. */
     public float where(Line line) {
         FrameDesign design = shell.design;
@@ -285,7 +290,7 @@ public final class RigLines {
     }
 
     /** How far round it all is, 0 to 1: a low nose, a windshield that's laid back and a back that's drawn in all let the wind by. */
-    double slips() {
+    public double slips() {
         FrameDesign design = shell.design;
         double front = Math.clamp(-side.at(shell.front) / 5.0, -0.4, 1.0) * 0.3 + Math.clamp(lean / 5.0, -0.6, 1.0) * 0.35
                 + (FrameDesign.isFlat(design.nose) ? 0.0 : Math.clamp(-hood.at(shell.front) / 4.6, -0.6, 1.0) * 0.15);
@@ -327,7 +332,7 @@ public final class RigLines {
     public List<float[]> trace(boolean above, @Nullable Boolean ofHood) {
         List<float[]> out = new ArrayList<>();
         float from = above ? shell.front : Boolean.TRUE.equals(ofHood) ? shell.front : shell.cowl + SCREEN;
-        float to = above ? shell.design.tail.isRigFrame() ? shell.bulkhead : shell.back : Boolean.TRUE.equals(ofHood) ? shell.cowl : shell.design.tail.isRigFrame() ? shell.bulkhead + SLEEPER : shell.back;
+        float to = above ? shell.design.tail.isRigFrame() ? shell.bulkhead : shell.back : Boolean.TRUE.equals(ofHood) ? shell.cowl : shell.design.tail.isRigFrame() ? shell.bulkhead + (shell.sleeper() > 0.0F ? SLEEPER : 0.0F) : shell.back;
         int n = Math.max(2, Math.round(to - from));
         for (int i = 0; i <= n; i++) {
             float z = from + (to - from) * i / n;

@@ -374,10 +374,9 @@ public final class TrailerTableScreen extends ShopScreenBase<FrameTableMenu> {
             case SHAPE -> {
                 rows.add(new Row(shared("row.kind"), () -> shared("kind.trailer"), by -> {
                     // (Whatever there was of one of those, if there was any.)
-                    boolean bike = by < 0;
+                    FrameTableScreen.Kind kind = by < 0 ? FrameTableScreen.Kind.BUS : FrameTableScreen.Kind.CAR;
                     FrameDesign was = menu.lastFrame != null ? menu.lastFrame : menu.design();
-                    FrameDesign fresh = FrameDesign.blank(bike ? CarType.BOBBER_FRAME : CarType.MIDSIZE_FRAME);
-                    frames(was.isBike() == bike ? was : FrameTemplate.usual(fresh).on(fresh));
+                    frames(FrameTableScreen.Kind.of(was) == kind ? was : kind.fresh());
                 }, null, null, null, null, shared("row.kind.hint")));
                 pick("template", template::displayName, by -> {
                     template = next(TrailerTemplate.values(), template, by);

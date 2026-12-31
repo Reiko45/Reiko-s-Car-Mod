@@ -184,7 +184,7 @@ public enum FrameTemplate {
                 case SPACE -> rig.truss(false);
                 default -> rig.truss(true);
             }
-            return Drafting.tidy(shape.with(rig.joints, rig.tubes));
+            return rig.on(shape);
         }
         Draft draft = new Draft(FrameKind.of(empty));
         switch (this) {

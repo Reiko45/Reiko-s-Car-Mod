@@ -6,17 +6,25 @@ import static com.reiko.cars.dev.DevShowcase.custom;
 import static com.reiko.cars.dev.DevShowcase.server;
 import static com.reiko.cars.dev.DevShowcase.shot;
 
+import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.chassis.FrameDesign;
+import com.reiko.cars.chassis.FrameTableBlock;
+import com.reiko.cars.chassis.FrameTableBlockEntity;
+import com.reiko.cars.chassis.FrameTableMenu;
 import com.reiko.cars.chassis.FrameTemplate;
+import com.reiko.cars.client.chassis.FrameTableScreen;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Metalwork;
+import com.reiko.cars.registry.ModBlocks;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -48,6 +56,7 @@ final class OwnRigShowcase {
         for (String one : what) {
             t = switch (one) {
                 case "templates" -> templates(t);
+                case "screens" -> screens(t);
                 case "bare" -> all(t, true);
                 case "lineup" -> all(t, false);
                 default -> one(t, one.replace("+", ""), one.endsWith("+"));
@@ -65,6 +74,57 @@ final class OwnRigShowcase {
         CustomCar car = custom(level, one.type(), bare ? Build.EMPTY.withWork(one.build().work()) : one.build(), x, z, yaw);
         car.setColor(one.color());
         CARS.add(car);
+    }
+
+    private static FrameTableScreen screen(Minecraft mc) {
+        return (FrameTableScreen) mc.screen;
+    }
+
+    /** The Frame Table with some of them on it; one pulled about by its dots; and every kind there is, by clicking on that. */
+    private static int screens(int t) {
+        BlockPos table = new BlockPos(0, -60, 0);
+        at(t, mc -> server(mc, player -> {
+            clear();
+            for (FrameDesign.Metal metal : FrameDesign.Metal.values()) {
+                player.getInventory().add(new ItemStack(FrameTableBlockEntity.tube(metal), 64));
+            }
+            player.serverLevel().setBlockAndUpdate(table, ModBlocks.FRAME_TABLE.get().defaultBlockState().setValue(FrameTableBlock.FACING, Direction.NORTH));
+            FrameTableMenu.open(player, (FrameTableBlockEntity) player.serverLevel().getBlockEntity(table));
+        }));
+        t += 14;
+        Object[][] shown = {{"tubes", "long_way_home", 3, 0, 0, 0}, {"lines_side", "long_way_home", 0, 4, 0, 0}, {"lines_top", "streamliner", 1, 4, 0, 0}, {"lines_3d", "night_owl", 3, 4, 0, 0},
+                {"sizes", "streamliner", 3, 2, 0, 0}, {"body", "moving_day", 3, 1, 0, 0}, {"twist", "streamliner", 3, 3, 1, 1}, {"load", "long_way_home", 0, 3, 1, 2}};
+        for (Object[] one : shown) {
+            FrameDesign design = Examples.rig((String) one[1]).build().work().form().design();
+            at(t, mc -> screen(mc).demo(design, (int) one[2], (int) one[3], (int) one[4], (int) one[5]));
+            at(t + 5, mc -> shot(mc, "ownrigs_3_" + one[0]));
+            t += 6;
+        }
+        FrameDesign plain = FrameDesign.blank(CarType.DAY_CAB_FRAME);
+        at(t, mc -> screen(mc).demo(FrameTemplate.LADDER.on(plain), 0, 4, 0, 0));
+        at(t + 4, mc -> {
+            screen(mc).demoPull("hood_tip", 0.0, 12.0);
+            screen(mc).demoPull("roof_front", 10.0, 6.0);
+            screen(mc).demoPull("roof_tail", 0.0, -14.0);
+            ReikoCars.LOGGER.info("LOOK pulled to {}", java.util.Arrays.toString(screen(mc).demoDesign().sizes()));
+        });
+        at(t + 8, mc -> shot(mc, "ownrigs_3_pulled"));
+        t += 9;
+        for (int i = 0; i < 4; i++) {
+            int now = i;
+            at(t, mc -> {
+                if (now == 0) {
+                    screen(mc).demo(FrameTableBlockEntity.fresh(), 3, 1, 0, 0);
+                } else {
+                    screen(mc).demoStep(0);
+                }
+            });
+            at(t + 5, mc -> shot(mc, "ownrigs_3_kind_" + now));
+            t += 6;
+        }
+        at(t, mc -> mc.player.closeContainer());
+        at(t + 1, mc -> server(mc, player -> player.serverLevel().removeBlock(table, false)));
+        return t + 2;
     }
 
     /** All of them side by side, from the front and from behind. */

@@ -48,7 +48,7 @@ public final class FrameTest {
     private static final double HEAVY_TWIST = 9000.0;
     private static final double HEAVY_ENGINE = 1350.0;
     private static final double HEAVY_BODY = 2300.0;
-    private static final double HEAVY_PIN = 5000.0;
+    private static final double HEAVY_PIN = 4600.0;
     private static final double HEAVY_PANELS = 260.0;
     private static final double HEAVY_LENGTH = 26.0;
     private static final double HEAVY_STIFF = 3.0;

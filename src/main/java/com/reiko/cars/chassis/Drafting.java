@@ -148,7 +148,7 @@ public final class Drafting {
         if (laid != null) {
             return laid.on(to);
         }
-        if (from.isBike() != to.isBike()) {
+        if (from.isBike() != to.isBike() || from.isHeavy() != to.isHeavy()) {
             return FrameTemplate.usual(to).on(to);
         }
         if (from.isBike()) {
@@ -156,14 +156,18 @@ public final class Drafting {
         }
         FrameKind was = FrameKind.of(bare(from));
         FrameKind is = FrameKind.of(bare(to));
-        float[] fromZ = {was.nose, was.frontAxle, was.cowl, was.bulkhead, was.rearAxle, was.tail};
-        float[] toZ = {is.nose, is.frontAxle, is.cowl, is.bulkhead, is.rearAxle, is.tail};
-        float[] fromY = {0.0F, was.radius, was.belt, was.eave(), was.roof};
-        float[] toY = {0.0F, is.radius, is.belt, is.eave(), is.roof};
+        boolean under = was.frontAxle > was.cowl; // (with no nose, the front wheels are under the cabin)
+        float[] fromZ = under ? new float[] {was.nose, was.cowl, was.frontAxle, was.bulkhead, was.rearAxle, was.tail} : new float[] {was.nose, was.frontAxle, was.cowl, was.bulkhead, was.rearAxle, was.tail};
+        float[] toZ = under ? new float[] {is.nose, is.cowl, is.frontAxle, is.bulkhead, is.rearAxle, is.tail} : new float[] {is.nose, is.frontAxle, is.cowl, is.bulkhead, is.rearAxle, is.tail};
+        java.util.Arrays.sort(toZ); // (one that has a nose now may not have had, and the other way round)
         List<Joint> joints = new ArrayList<>();
         for (Joint joint : from.joints) {
-            joints.add(new Joint(Math.round(joint.x() * is.width / was.width), Math.round(along(fromY, toY, joint.py()) * FrameDesign.HALF),
-                    Math.round((along(fromZ, toZ, joint.pz() + was.cowl) - is.cowl) * FrameDesign.HALF)));
+            float z = joint.pz() + was.cowl;
+            float to_ = along(fromZ, toZ, z);
+            float[] fromY = {0.0F, was.radius, was.belt, was.eave(), was.roofAt(z)};
+            float[] toY = {0.0F, is.radius, is.belt, is.eave(), is.roofAt(to_)};
+            joints.add(new Joint(Math.round(joint.x() * is.widthAt(to_) / was.widthAt(z)), Math.round(along(fromY, toY, joint.py()) * FrameDesign.HALF),
+                    Math.round((to_ - is.cowl) * FrameDesign.HALF)));
         }
         return to.with(joints, from.tubes);
     }

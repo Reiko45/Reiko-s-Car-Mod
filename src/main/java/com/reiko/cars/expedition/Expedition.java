@@ -473,7 +473,7 @@ public final class Expedition {
     public float breathesAt(boolean snorkel) {
         FrameKind frame = car.frame();
         float rise = car.layout().rise(frame.cowl);
-        return (snorkel ? frame.roof + rise + stat(PartSlot.SNORKEL, "breathes") : Math.max(LOWEST, frame.belt + rise + BREATHES_AT)) / 16.0F;
+        return (snorkel ? frame.roofAt(frame.cowl + 6.0F) + rise + stat(PartSlot.SNORKEL, "breathes") : Math.max(LOWEST, frame.belt + rise + BREATHES_AT)) / 16.0F;
     }
 
     /** How deep the water is where its engine is, in blocks over the bottom of its wheels: 0 out of it. */

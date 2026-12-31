@@ -246,7 +246,7 @@ public final class BuildStats {
         // ---- weight and shape ----
         // (What goes on a garden tractor is a small one of its sort.)
         this.mass = frame.mass + sums.mass * (frame.type == com.reiko.cars.car.CarType.GARDEN_TRACTOR_FRAME ? 0.35 : 1.0) + 75.0;
-        double bluff = frame.width / 13.0 * frame.roof / 28.8;
+        double bluff = frame.width / 13.0 * frame.highest / 28.8;
         double open = (build.has(PartSlot.FRONT_END) ? 0.0 : 0.08) + (build.has(PartSlot.HOOD) ? 0.0 : 0.02) + (build.has(PartSlot.WINDSHIELD) ? 0.0 : 0.05)
                 + (build.isCovered() ? 0.0 : 0.03) + (build.has(PartSlot.REAR_BODY) ? 0.0 : 0.05) + (build.has(PartSlot.FENDERS) ? 0.0 : 0.02)
                 + (build.has(PartSlot.DOOR_FL) && build.has(PartSlot.DOOR_FR) ? 0.0 : 0.02);
@@ -262,7 +262,7 @@ public final class BuildStats {
             bluff /= 1.6;
             open = 0.0;
         }
-        double drag = Math.max(bike ? 0.3 : 0.5, bluff * (1.0 + sums.drag + open + 0.004 * (Dial.FRONT_HEIGHT.get(build) + Dial.REAR_HEIGHT.get(build)) / 2.0));
+        double drag = Math.max(bike ? 0.3 : 0.5, bluff * (1.0 + sums.drag + open + 0.004 * (Dial.FRONT_HEIGHT.get(build) + Dial.REAR_HEIGHT.get(build)) / 2.0)) * (1.0 - 0.2 * (frame.shell == null || frame.shell.lines == null ? 0.0 : frame.shell.lines.slips())); // (and lines that let the wind by)
 
         // ---- going, stopping and turning ----
         this.handling = Handling.of(frame, build, mass);

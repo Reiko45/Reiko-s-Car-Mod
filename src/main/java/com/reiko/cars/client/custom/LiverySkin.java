@@ -248,7 +248,7 @@ final class LiverySkin {
     private static void findNumber(Layout layout, NativeImage picture, List<Patch> patches, List<Patch> trim, LiveryPaint paint) {
         int start = Mth.floor(layout.frame.nose) - 4;
         int across = (Mth.ceil(layout.frame.tail) + 4 - start) * FINE;
-        int up = (Mth.ceil(layout.frame.roof) + 6) * FINE;
+        int up = (Mth.ceil(layout.frame.highest) + 6) * FINE;
         // How far out the paint is there, and the trim.
         float[][] painted = new float[2][across * up];
         float[][] covered = new float[2][across * up];

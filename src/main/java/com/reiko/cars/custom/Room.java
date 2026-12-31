@@ -104,7 +104,7 @@ public final class Room {
     /** The side of a bus that what's in {@code slot} is let into, or hung on; null if it isn't, or it's not a bus. */
     @Nullable
     private static PartSlot side(FrameKind frame, PartSlot slot) {
-        if (!frame.rearType.isBusFrame()) {
+        if (!frame.hasBusSides()) {
             return null;
         }
         return slot == PartSlot.COUNTER || slot == PartSlot.MENU_BOARD ? PartSlot.DOOR_RR : slot == PartSlot.AWNING ? PartSlot.DOOR_RL : null;

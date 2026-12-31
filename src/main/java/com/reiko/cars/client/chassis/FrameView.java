@@ -118,7 +118,7 @@ final class FrameView {
 
     /** Gets ready to draw a frame of {@code kind} in that much of the screen. */
     void frame(FrameKind kind, float x0, float y0, float x1, float y1) {
-        frame(kind.nose, kind.tail, kind.width, kind.roof, kind.bike ? 10.0F : 5.0F, x0, y0, x1, y1); // (bars can stand well above a motorcycle)
+        frame(kind.nose, kind.tail, kind.width, kind.highest, kind.bike ? 10.0F : 5.0F, x0, y0, x1, y1); // (bars can stand well above a motorcycle)
     }
 
     /** The same for anything that goes from {@code nose} to {@code tail}, as far as {@code width} to each side and up to {@code roof}, with that much {@code over} it. */

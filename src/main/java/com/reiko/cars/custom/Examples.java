@@ -146,7 +146,7 @@ public final class Examples {
 
     private static final java.util.Set<PartSlot> NOSE = java.util.EnumSet.of(PartSlot.FRONT_END, PartSlot.GRILLE, PartSlot.HEADLIGHTS, PartSlot.HOOD, PartSlot.FRONT_BUMPER);
     private static final java.util.Set<PartSlot> CABIN = java.util.EnumSet.of(PartSlot.WINDSHIELD, PartSlot.ROOF, PartSlot.DOOR_FL, PartSlot.DOOR_RL, PartSlot.SEATS, PartSlot.DASHBOARD, PartSlot.STEERING_WHEEL, PartSlot.MIRRORS, PartSlot.FENDERS);
-    private static final java.util.Set<PartSlot> TAIL = java.util.EnumSet.of(PartSlot.REAR_BODY, PartSlot.TAILLIGHTS, PartSlot.REAR_BUMPER);
+    private static final java.util.Set<PartSlot> TAIL = java.util.EnumSet.of(PartSlot.REAR_BODY, PartSlot.TAILLIGHTS, PartSlot.REAR_BUMPER, PartSlot.SLEEPER);
 
     static {
         add(CarType.MICRO_FRAME, 0xE3B23C, "engine_i3 exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro "
@@ -2035,7 +2035,7 @@ public final class Examples {
             return build(frame, color, String.join(" ", own)).withWork(Metalwork.of(design, true));
         }
         if (design.isHeavy()) { // (what moves something that size, and holds onto a trailer)
-            for (String usual : (design.isBus() ? BUS : design.tail.isRigFrame() ? RIG : HEAVY).split(" ")) {
+            for (String usual : (design.tail.isRigFrame() ? RIG : design.isBus() ? BUS : HEAVY).split(" ")) {
                 CustomPart part = CustomParts.get(usual);
                 if (own.stream().noneMatch(name -> !name.contains("=") && CustomParts.get(name.replaceAll("^front:|#.*", "")).kind() == part.kind())) {
                     own.add(usual);

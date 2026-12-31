@@ -57,7 +57,7 @@ final class WrapFaces {
     private static WrapMap.Bounds bounds(Layout layout) {
         FrameKind frame = layout.frame;
         if (!frame.bike) {
-            return new WrapMap.Bounds(frame.width, frame.floor, frame.roof, frame.nose, frame.tail);
+            return new WrapMap.Bounds(frame.width, frame.floor, frame.highest, frame.nose, frame.tail);
         }
         float[] box = {3.0F, frame.belt - 6.0F, frame.belt + 4.0F, frame.cowl, frame.tail};
         boolean any = false;

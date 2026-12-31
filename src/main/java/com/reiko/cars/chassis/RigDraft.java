@@ -17,8 +17,10 @@ final class RigDraft {
     private final FrameTest room;
     final List<Joint> joints = new ArrayList<>();
     final List<Tube> tubes = new ArrayList<>();
-    /** How far out its rails are, and its sides. */
+    /** How far out its rails are, by the engine if that's in front; how far they are past it, to go between its back wheels; and how far out its sides are. */
     private static final float RAIL = 5.4F;
+    private final float between;
+    private final float pastEngine;
     private final float side;
     /** How far under the floor its sides' lowest tubes are. */
     private static final float UNDER = 1.2F;
@@ -33,6 +35,77 @@ final class RigDraft {
         this.ahead = kind.nose + 2.0F;
         this.behind = kind.tail - 2.0F;
         this.longBody = kind.rearType.isBusFrame();
+        float tires = Float.MAX_VALUE;
+        for (FrameKind.Place tire : kind.places("tire_rl")) {
+            tires = Math.min(tires, Math.abs(tire.x()));
+        }
+        this.between = (float) Math.floor(Math.min(RAIL, tires - 1.9F - room.design.half(Gauge.BOX) * 0.5F - 0.1F) * 2.0F) / 2.0F;
+        float engine = kind.places("engine").getFirst().z();
+        this.pastEngine = engine > kind.bulkhead ? kind.nose : engine + 9.0F;
+    }
+
+    /** How far out its rails are, {@code z} back. */
+    private float out(float z) {
+        return z < pastEngine ? RAIL : between;
+    }
+
+    /** All of it that holds together, on {@code shape}, and whatever's still loose on it held up with a strut of its own. */
+    FrameDesign on(FrameDesign shape) {
+        dropLoose();
+        FrameDesign out = Drafting.tidy(shape.with(joints, tubes));
+        for (int tries = 0; tries < 4; tries++) {
+            FrameTest test = FrameTest.of(FrameKind.of(out));
+            List<Mount> loose = test.faults.stream().filter(fault -> fault.what() == FrameTest.Fault.What.MOUNT).map(fault -> test.mounts.get(fault.where())).toList();
+            if (loose.isEmpty()) {
+                break;
+            }
+            for (Mount mount : loose) {
+                strut(mount, tries);
+            }
+            out = Drafting.tidy(shape.with(joints, tubes));
+        }
+        return out;
+    }
+
+    private static final float[][] STRUTS = {{-1.5F, 0.0F}, {-1.5F, 2.0F}, {-1.5F, -2.0F}, {-3.0F, 0.0F}, {-3.0F, 3.0F}, {-3.0F, -3.0F}, {-4.5F, 0.0F}, {-4.5F, 4.0F}, {-4.5F, -4.0F}, {-6.0F, 0.0F}};
+
+    /** One from the nearest rail to near what {@code mount} is for. */
+    private void strut(Mount mount, int from) {
+        for (int i = from; i < STRUTS.length; i++) {
+            float z = mount.z() + STRUTS[i][1];
+            int rail = onRail(z);
+            Joint is = joints.get(rail);
+            int end = at(Math.max(is.px() + 1.0F, mount.x() + STRUTS[i][0]), mount.y() - (mount.what() == Mount.What.SEAT ? 0.9F : 0.0F), z);
+            if (rail != end && isClear(Gauge.STANDARD, rail, end)) {
+                run(Gauge.STANDARD, rail, end);
+                return;
+            }
+        }
+    }
+
+    /** Takes out whatever isn't joined to most of the rest. */
+    private void dropLoose() {
+        int[] part = new int[joints.size()];
+        for (int i = 0; i < part.length; i++) {
+            part[i] = i;
+        }
+        for (boolean more = true; more;) {
+            more = false;
+            for (Tube tube : tubes) {
+                int low = Math.min(part[tube.a()], part[tube.b()]);
+                more |= part[tube.a()] != low || part[tube.b()] != low;
+                part[tube.a()] = low;
+                part[tube.b()] = low;
+            }
+        }
+        int[] sizes = new int[part.length];
+        tubes.forEach(tube -> sizes[part[tube.a()]]++);
+        int most = 0;
+        for (int i = 0; i < sizes.length; i++) {
+            most = sizes[i] > sizes[most] ? i : most;
+        }
+        int keep = most;
+        tubes.removeIf(tube -> part[tube.a()] != keep);
     }
 
     // ---------------------------------------------------------------- with a pencil
@@ -53,6 +126,12 @@ final class RigDraft {
         return room.isClear(new float[] {from.px(), from.py(), from.pz() + kind.origin}, new float[] {to.px(), to.py(), to.pz() + kind.origin}, room.design.half(gauge));
     }
 
+    private boolean isClearAcross(Gauge gauge, int a, int b) {
+        Joint from = joints.get(a);
+        Joint to = joints.get(b);
+        return room.isClear(new float[] {from.px(), from.py(), from.pz() + kind.origin}, new float[] {-to.px(), to.py(), to.pz() + kind.origin}, room.design.half(gauge));
+    }
+
     /** From each to the next, but for what there's something in the way of. */
     private void run(Gauge gauge, int... along) {
         for (int i = 1; i < along.length; i++) {
@@ -70,14 +149,14 @@ final class RigDraft {
 
     /** Right across. */
     private void rung(Gauge gauge, int joint) {
-        if (joint >= 0) {
+        if (joint >= 0 && isClearAcross(gauge, joint, joint)) {
             add(new Tube(joint, joint, true, gauge));
         }
     }
 
     /** Corner to corner, both ways. */
     private void cross(Gauge gauge, int a, int b) {
-        if (a >= 0 && b >= 0) {
+        if (a >= 0 && b >= 0 && isClearAcross(gauge, a, b)) {
             add(new Tube(Math.min(a, b), Math.max(a, b), true, gauge));
         }
     }
@@ -179,12 +258,12 @@ final class RigDraft {
             boolean wide = room && z > from + 5.0F && z < to - 5.0F;
             if (wide != in && room) { // (straight across to there, and on)
                 float bend = wide ? from : to;
-                rails.add(at(RAIL, rail(bend), bend));
+                rails.add(at(out(bend), rail(bend), bend));
                 float next = wide ? from + 5.0F : to - 5.0F;
                 rails.add(wide ? rails.size() : rails.size() - 1, at(out, rail(next) - 0.4F, next));
                 in = wide;
             }
-            int joint = at(wide ? out : RAIL, rail(z) - (wide ? 0.4F : 0.0F), z);
+            int joint = at(wide ? out : out(z), rail(z) - (wide ? 0.4F : 0.0F), z);
             rails.add(joint);
             rung(Gauge.HEAVY, joint);
         }
@@ -209,7 +288,7 @@ final class RigDraft {
             if (z > front + 1.0F && z < back - 1.0F) {
                 spine.add(at(0.0F, rail(z), z));
             } else {
-                int joint = at(RAIL, rail(z), z);
+                int joint = at(out(z), rail(z), z);
                 rung(Gauge.HEAVY, joint);
                 (z <= front + 1.0F ? first : last).add(joint);
             }
@@ -234,7 +313,7 @@ final class RigDraft {
     void truss(boolean over) {
         List<Integer> rails = new ArrayList<>();
         for (float z : rungs()) {
-            int joint = at(RAIL, rail(z), z);
+            int joint = at(out(z), rail(z), z);
             rails.add(joint);
             rung(Gauge.STANDARD, joint);
         }
@@ -247,7 +326,7 @@ final class RigDraft {
             for (int each : rails) {
                 float z = joints.get(each).pz() + kind.origin;
                 if (z > kind.bulkhead - 14.0F && !isByAxle(z)) {
-                    int foot = at(RAIL, rail(z) - 3.4F, z);
+                    int foot = at(out(z), rail(z) - 3.4F, z);
                     run(Gauge.STANDARD, each, foot);
                     if (!lower.isEmpty()) {
                         run(Gauge.STANDARD, lower.getLast(), foot);
@@ -339,7 +418,7 @@ final class RigDraft {
 
     /** The joint on a rail there, or a new one in it. */
     private int onRail(float z) {
-        return on(RAIL, z);
+        return on(out(z), z);
     }
 
     private int onSpine(float z) {
