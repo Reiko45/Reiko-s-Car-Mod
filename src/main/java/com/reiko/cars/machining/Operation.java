@@ -150,6 +150,9 @@ public record Operation(String id, Machine machine, Look look) {
             case BOTTLE_VALVE -> List.of(lathe("stem", Look.TURN), mill("ports", Look.PORT));
             case NITROUS_SOLENOID, STAGE_FUEL_SOLENOID -> List.of(lathe("pins", Look.TURN), mill("housing", Look.CURVE));
             case STAGE_JETS -> List.of(lathe("stem", Look.TURN), mill("bores", Look.BORE));
+            case FAN, IMPELLER -> List.of(lathe("hubs", Look.TURN), mill("blades", Look.CURVE), lathe("balance", Look.FACE));
+            case WATER_PUMP -> List.of(mill("bearings", Look.BORE), mill("volute", Look.CURVE), mill("ports", Look.PORT));
+            case OIL_COOLER -> List.of(mill("fins", Look.TEETH), mill("tanks", Look.FACE));
             // Whatever else comes in grades some day: once on each machine.
             default -> List.of(lathe("shaft", Look.TURN), mill("housing", Look.CURVE));
         };

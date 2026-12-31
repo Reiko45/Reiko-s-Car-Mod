@@ -1,7 +1,9 @@
 package com.reiko.cars.service;
 
 import com.reiko.cars.climate.Coolant;
+import com.reiko.cars.cooling.CoolingSystem;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.service.Places.Place;
 import com.reiko.cars.service.Places.What;
@@ -82,14 +84,17 @@ public record Reading(String id, Component value, Component usual, int off) {
         boolean diesel = Symptoms.isDiesel(car);
         double heat = car.heat();
         out.add(new Reading("rpm", plain("%.0f", Math.round(rpm / 10.0) * 10.0), plain("%.0f - %.0f", car.stats().engine.idle, car.stats().engine.redline), 0));
-        out.add(new Reading("heat", degrees(heat, fahrenheit), words("under", degrees(CustomCar.HOT, fahrenheit)), off(heat > CustomCar.HOT, heat > CustomCar.OVERHEATED)));
+        out.add(new Reading("heat", degrees(heat, fahrenheit), words("under", degrees(car.hotAt(), fahrenheit)), off(heat > car.hotAt(), heat > car.boilsAt())));
         if (car.build().has(PartSlot.RADIATOR)) {
             boolean stuck = is.has(Fault.THERMOSTAT);
             double through = heat < 60.0 ? CustomCar.COLD + (heat - CustomCar.COLD) * 0.3 : stuck ? CustomCar.COLD + 9.0 : heat - 11.0; // (it opens when the engine's warm)
             out.add(new Reading("radiator", degrees(through, fahrenheit), words(heat < 60.0 ? "radiator_cold" : "radiator_hot"), off(false, stuck && heat >= 60.0)));
-            boolean wants = heat > 88.0;
-            boolean dead = is.has(Fault.FAN_RELAY);
-            out.add(new Reading("fan", words(!wants ? "fan_off" : dead ? "fan_dead" : "fan_on"), words("fan_usual"), off(false, wants && dead)));
+            Fitted fan = CoolingSystem.on(car.build(), PartSlot.FAN);
+            boolean own = CoolingSystem.core(car.build()) != null;
+            boolean turned = own && fan != null && CoolingSystem.spun(fan.part()) != CoolingSystem.MOTOR; // (by the engine, whenever that's running)
+            boolean wants = turned || heat > 88.0;
+            boolean dead = is.has(Fault.FAN_RELAY) && Fault.FAN_RELAY.canBe(car);
+            out.add(new Reading("fan", words(own && fan == null ? "fan_none" : !wants ? "fan_off" : dead ? "fan_dead" : "fan_on"), words("fan_usual"), off(false, wants && dead)));
         }
         if (Coolant.isUsedBy(car)) {
             float level = car.coolant();

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "reikocars:block/cooling_bench"
+    },
+    "facing=east": {
+      "model": "reikocars:block/cooling_bench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "reikocars:block/cooling_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "reikocars:block/cooling_bench",
+      "y": 270
+    }
+  }
+}

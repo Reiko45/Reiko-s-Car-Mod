@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:keep_your_cool",
+  "display": {
+    "icon": {
+      "id": "reikocars:radcore_aluminum"
+    },
+    "title": {
+      "translate": "advancements.reikocars.cold_blooded.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.cold_blooded.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cool_thousand": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "cool_thousand"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cool_thousand"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

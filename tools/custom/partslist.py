@@ -257,6 +257,21 @@ And its nitrous, for one that's been built by hand (com.reiko.cars.nitrous; the 
   spreads, mist   how much more of it burns, for being spread about or sprayed finer
   window   1 for a controller that waits for the revs; "stages" for one that brings them in one after another; "ramps" for one that can do that gently
   purge    where one comes out: 1 in front of the windshield, 2 behind the front wheels, 3 up at the back of the hood
+
+And how it's kept cool (com.reiko.cars.cooling; the parts are in coolinglist.py, and 8 and 9 are the "cases" of a radiator and a water pump):
+
+  sheds    how much heat a radiator's core gets rid of for its size (1); or the horsepower's worth that pipes do on the way
+  rank, ranks how thick each row of its tubes is, in centimeters, and the most there can be          metal  what it weighs for its size
+  bars     the most pressure it holds, in bar, and what hoses do                                     cap    what a radiator cap holds it at
+  spun     what turns a fan, or a water pump: 1 a belt, 2 a belt with a clutch, 3 a motor            fans   how many there are side by side
+  moves    how much a fan or a pump moves, for its size (1)                                          draws  what it takes out of the battery
+  covers   how much of a core that the fan doesn't reach a shroud lets it pull through, 0 to 1       blocks how much wind it keeps out, at speed
+  ducts    how much more of the wind goes through it                                                 returns  the share of what boils over that it gets back
+  pint     how much more coolant there's room for, as a share
+  flows    how much an impeller moves, or a thermostat lets by (1)                                   tip    how fast one can go before it only makes froth (1)
+  melts    what a thermostat opens at, in degrees C                                                  burns  fuel burned, for how warm that keeps it (1)
+  sinks    how much heat an oil cooler gets rid of for its size (1)                                  share  the most of an engine's heat that goes into its oil
+  fanned   1 if it has a fan of its own                                                              wets   1 for one that's cooled by the coolant
 """
 
 import assistlist
@@ -273,6 +288,7 @@ import expeditionlist
 import farmlist
 import fuellist
 import nitrouslist
+import coolinglist
 import setuplist
 import turbolist
 import workshoplist
@@ -1361,10 +1377,12 @@ PARTS |= fuellist.PARTS
 KINDS |= fuellist.KINDS
 PARTS |= nitrouslist.PARTS
 KINDS |= nitrouslist.KINDS
+PARTS |= coolinglist.PARTS
+KINDS |= coolinglist.KINDS
 
-KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES | turbolist.CASES | blowerlist.CASES | fuellist.CASES | nitrouslist.CASES  # the Parts Bench lists blocks and cases on their own
+KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES | turbolist.CASES | blowerlist.CASES | fuellist.CASES | nitrouslist.CASES | coolinglist.CASES  # the Parts Bench lists blocks and cases on their own
 
-BUILT = gearlist.BUILT | turbolist.BUILT | blowerlist.BUILT | fuellist.BUILT | nitrouslist.BUILT  # what's in a case, once it's all there
+BUILT = gearlist.BUILT | turbolist.BUILT | blowerlist.BUILT | fuellist.BUILT | nitrouslist.BUILT | coolinglist.BUILT  # what's in a case, once it's all there
 
 # And motorcycles.
 FRAMES |= bikeslist.FRAMES

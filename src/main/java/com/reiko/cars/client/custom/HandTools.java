@@ -916,6 +916,9 @@ public final class HandTools {
             BuildStats stats = whole.stats();
             add(car, font, widest, Component.translatable("custom.reikocars.panel.ready"), GOOD);
             add(car, font, widest, Component.translatable("custom.reikocars.class", stats.letter(), stats.score), 0xFFA8B0BA);
+            if (com.reiko.cars.cooling.CoolingSystem.cools(at.slot)) { // (how warm all of that keeps it, when that's what they're looking at)
+                com.reiko.cars.cooling.CoolingText.onCar(whole.build(), stats.cooling).forEach(line -> add(car, font, widest, line, 0xFFA8B0BA));
+            }
         } else if (problems.isEmpty() && at.car instanceof Restomod mods) {
             add(car, font, widest, Component.translatable("custom.reikocars.panel.ready"), GOOD);
             com.reiko.cars.client.CarsClientConfig.SpeedUnit unit = com.reiko.cars.client.CarsClientConfig.speedUnit();

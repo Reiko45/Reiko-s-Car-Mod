@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:core_values",
+  "display": {
+    "icon": {
+      "id": "reikocars:cooling_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.soldering_on.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.soldering_on.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fine_solder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "fine_solder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "fine_solder"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

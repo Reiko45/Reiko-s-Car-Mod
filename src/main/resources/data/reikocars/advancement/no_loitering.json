@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:core_values",
+  "display": {
+    "icon": {
+      "id": "reikocars:radcap_race"
+    },
+    "title": {
+      "translate": "advancements.reikocars.no_loitering.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.no_loitering.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fanless_boil": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "fanless_boil"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "fanless_boil"
+    ]
+  ]
+}

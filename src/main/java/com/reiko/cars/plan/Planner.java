@@ -541,7 +541,8 @@ public final class Planner {
 
     private static Fitted usual(FrameKind frame, PartSlot slot, CustomPart part) {
         Fitted there = Examples.of(frame.type).get(slot);
-        return there != null && there.part().equals(part) && part.takesParts() ? there : fresh(part, Grade.STOCK, slot, frame.bike, part.factoryColor(), null);
+        Fitted out = there != null && there.part().equals(part) && part.takesParts() ? there : fresh(part, Grade.STOCK, slot, frame.bike, part.factoryColor(), null);
+        return com.reiko.cars.cooling.CoolingSystem.within(frame, out);
     }
 
     /** Every part that might go there, the most usual first: what the other parts call for (a battery pack, for a motor) and nothing else. */

@@ -414,6 +414,9 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
         if (part.isOwnBottle()) { // (empty: what's in them is the car's to weigh)
             mass = (float) com.reiko.cars.nitrous.BottleShape.of(setting).mass(part) * grade.mass;
         }
+        if (part.isRadiatorCore()) {
+            mass = (float) com.reiko.cars.cooling.CoolingSystem.mass(part, setting) * grade.mass;
+        }
         for (Fitted in : inside.fitted()) {
             mass += in.part.mass() * in.grade.mass * part.stat("scale", 1.0F);
         }

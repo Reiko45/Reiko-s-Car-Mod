@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:core_values",
+  "display": {
+    "icon": {
+      "id": "reikocars:coolhose_rubber"
+    },
+    "title": {
+      "translate": "advancements.reikocars.letting_off_steam.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.letting_off_steam.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "burst_hose": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "burst_hose"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "burst_hose"
+    ]
+  ]
+}

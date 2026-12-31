@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:go_with_the_flow",
+  "display": {
+    "icon": {
+      "id": "reikocars:radfan_twin"
+    },
+    "title": {
+      "translate": "advancements.reikocars.keep_your_cool.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.keep_your_cool.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_cooling": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_cooling"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_cooling"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

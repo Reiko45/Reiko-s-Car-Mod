@@ -525,7 +525,7 @@ final class CustomCarModel extends CarModel {
     }
 
     private static boolean isPulley(PartSlot slot) {
-        return slot == PartSlot.CRANK_PULLEY || slot == PartSlot.BLOWER_PULLEY;
+        return slot == PartSlot.CRANK_PULLEY || slot == PartSlot.BLOWER_PULLEY || slot == PartSlot.WATER_PUMP;
     }
 
     /** Puts by face {@code i} of a brake, which is {@code face} by now, if it's one that glows. */
@@ -708,7 +708,7 @@ final class CustomCarModel extends CarModel {
     /** Whether what's in {@code slot} is under a shut hood, or under the floor: out of sight from any way off. */
     private static boolean isBuried(Layout layout, PartSlot slot) {
         return layout.frame != null && !layout.frame.bike && switch (slot) {
-            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, RADIATOR, BATTERY, CHARGE_PIPES, INTERCOOLER, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT, HEADERS, NITROUS_STAGE_1, NITROUS_STAGE_2, NITROUS_STAGE_3 -> !layout.frame.rearEngine && layout.build.has(PartSlot.HOOD)
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, RADIATOR, BATTERY, CHARGE_PIPES, INTERCOOLER, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT, HEADERS, NITROUS_STAGE_1, NITROUS_STAGE_2, NITROUS_STAGE_3, WATER_PUMP, COOLANT_HOSES, OIL_COOLER -> !layout.frame.rearEngine && layout.build.has(PartSlot.HOOD)
                     && !layout.build.has(PartSlot.HOOD, "hood_cutout") && layout.build.has(PartSlot.FRONT_END);
             case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, FUEL_PUMP, STEERING, SWAY_BARS -> layout.build.has(PartSlot.DOOR_FL)
                     && layout.build.has(PartSlot.SEATS);
@@ -796,7 +796,7 @@ final class CustomCarModel extends CarModel {
                 continue;
             }
             Faces faces = paint ? mover.paint : mover.rest;
-            if (faces.count == 0 || isPulley(mover.slot) && !nearer && isBuried(layout, mover.slot)) {
+            if (faces.count == 0 || (isPulley(mover.slot) || mover.slot == PartSlot.RADIATOR) && !nearer && isBuried(layout, mover.slot)) {
                 continue;
             }
             poseStack.pushPose();

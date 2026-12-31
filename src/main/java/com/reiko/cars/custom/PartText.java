@@ -2,6 +2,7 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.blower.BlowerText;
 import com.reiko.cars.car.FuelType;
+import com.reiko.cars.cooling.CoolingText;
 import com.reiko.cars.gears.Cases;
 import com.reiko.cars.fuel.FuelText;
 import com.reiko.cars.nitrous.NitrousText;
@@ -82,6 +83,9 @@ public final class PartText {
         }
         if (built.part().isNitrousCase()) {
             return NitrousText.built(built);
+        }
+        if (built.part().isCoolingCase()) {
+            return CoolingText.built(built);
         }
         List<Component> out = new ArrayList<>();
         GearTrain train = new GearTrain(Build.EMPTY.with(PartSlot.of(built.part().kind()).getFirst(), built));
@@ -267,7 +271,7 @@ public final class PartText {
         if (part.kind() == PartKind.BOOST) {
             share(out, "heat", part.stat("heat") * 0.5F);
         }
-        if (part.kind() == PartKind.RADIATOR) {
+        if (part.kind() == PartKind.RADIATOR && !part.isRadiatorCore()) { // (how much a core cools is up to how big it's cut: see CoolingText)
             line(out, "radiator", Math.round(part.stat("cool") * good));
         } else {
             share(out, "cool", part.stat("cool"));
@@ -468,13 +472,14 @@ public final class PartText {
         BlowerText.stats(out, part, good);
         FuelText.stats(out, part, good);
         NitrousText.stats(out, part);
+        CoolingText.stats(out, part, good);
         setup(out, part, good);
         axles(out, part);
         if (part.kind() == PartKind.SHOCKS && part.stat("up") > 0) {
             line(out, "clicks", (int) (part.stat("up") + part.stat("down")));
         } else if ((part.kind() == PartKind.SWAY_BAR || part.kind() == PartKind.STEERING) && part.stat("up") > 0) {
             line(out, "adjusts_rack");
-        } else if (part.stat("up") > 0 && part.kind() != PartKind.EXTRA_AXLE && part.group() != PartKind.Group.GEARS && part.group() != PartKind.Group.BLOWER && part.kind() != PartKind.BRAKE && part.kind() != PartKind.BRAKE_BALANCE && Sizes.of(part) == null && !FuelText.isMeasured(part) && !NitrousText.isMeasured(part)) {
+        } else if (part.stat("up") > 0 && part.kind() != PartKind.EXTRA_AXLE && part.group() != PartKind.Group.GEARS && part.group() != PartKind.Group.BLOWER && part.kind() != PartKind.BRAKE && part.kind() != PartKind.BRAKE_BALANCE && Sizes.of(part) == null && !FuelText.isMeasured(part) && !NitrousText.isMeasured(part) && !CoolingText.isMeasured(part)) {
             line(out, part.isTurboCore() ? "adjusts_boost" : "adjusts");
         }
         if (part.stat("spare") > 0) {

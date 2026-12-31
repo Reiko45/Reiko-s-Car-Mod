@@ -1,6 +1,8 @@
 package com.reiko.cars.service;
 
+import com.reiko.cars.cooling.CoolingSystem;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.registry.ModItems;
 import java.util.Locale;
@@ -48,7 +50,15 @@ public enum Fault {
 
     /** Whether it could go wrong on {@code car}. */
     public boolean canBe(CustomCar car) {
-        return !car.isElectric() && car.build().has(on) && car.build().has(PartSlot.ENGINE);
+        if (car.isElectric() || !car.build().has(on) || !car.build().has(PartSlot.ENGINE)) {
+            return false;
+        }
+        // (With what's been built by hand: there's no relay for a fan that a belt turns, and nothing to stick in a plate with a hole in it.)
+        return switch (this) {
+            case FAN_RELAY -> CoolingSystem.core(car.build()) == null || CoolingSystem.on(car.build(), PartSlot.FAN) instanceof Fitted fan && CoolingSystem.spun(fan.part()) == CoolingSystem.MOTOR;
+            case THERMOSTAT -> !(CoolingSystem.on(car.build(), PartSlot.THERMOSTAT) instanceof Fitted own && own.part().is("thermostat_plate"));
+            default -> true;
+        };
     }
 
     /** What puts it right; null for terminals, which only want cleaning with a wire brush. */

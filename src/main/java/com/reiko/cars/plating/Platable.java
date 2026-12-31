@@ -23,13 +23,13 @@ public final class Platable {
             PartKind.TONGUE, PartKind.SLEEPER, PartKind.EXTRA_AXLE, PartKind.CAB_LIGHTS, PartKind.COMPRESSOR_COVER, PartKind.CHARGE_PIPES, PartKind.CRANK_PULLEY, PartKind.BLOWER_PULLEY,
             PartKind.BLOWER_NOSE, PartKind.BLOWER_BASE, PartKind.AIR_HORNS,
             PartKind.BARRELS, PartKind.NITROUS_STAGE, PartKind.NITROUS_SOLENOID, PartKind.BOTTLE_VALVE, PartKind.PURGE,
-            PartKind.FUEL_RAIL, PartKind.FLOAT_BOWL, PartKind.THROTTLE, PartKind.PUMP, PartKind.HEADERS);
+            PartKind.FUEL_RAIL, PartKind.FLOAT_BOWL, PartKind.THROTTLE, PartKind.PUMP, PartKind.HEADERS, PartKind.WATER_PUMP, PartKind.RADIATOR_CAP, PartKind.OVERFLOW, PartKind.COOLANT_HOSES);
     /** What isn't metal, whatever kind of thing it is: carbon fiber, leather, canvas, rubber, plastic, lights that somebody's built with trim of their own, a disc that pads have to bite on, or a hot dog. */
     private static final Set<String> OTHERWISE = Set.of("hood_carbon", "roof_carbon", "roof_carson", "canopy_surrey", "farm_roof_umbrella", "panel_leather", "muffler_carbon",
             "tips_carbon", "drive_rear_carbon", "belt_drive", "final_belt", "tank_plastic", "roofext_spare", "roofext_surf", "roofext_ski", "roofext_kayak", "roofext_tree",
             "roofext_burger", "roofext_hot_dog", "roofext_taco", "roofext_pizza", "roofext_donut", "roofext_cone", "roofext_coffee", "roofext_fish", "roofext_solar", "roofext_tent",
             "bags_leather", "bags_bedroll", "cargo_cooler", "whip_flag", "whip_led", "tongue_spare", "lights_handmade", "taillights_handmade", "brake_handmade", "chargepipe_rubber",
-            "fueltank_plastic", com.reiko.cars.grips.GripDesign.WHEEL, com.reiko.cars.grips.GripDesign.KNOB, "grille_handmade", "bumper_front_handmade", "bumper_rear_handmade", "spoiler_handmade", "nosbottle_carbon", "purge_lit");
+            "fueltank_plastic", com.reiko.cars.grips.GripDesign.WHEEL, com.reiko.cars.grips.GripDesign.KNOB, "grille_handmade", "bumper_front_handmade", "bumper_rear_handmade", "spoiler_handmade", "nosbottle_carbon", "purge_lit", "overflow_plastic", "coolhose_rubber", "coolhose_silicone");
 
     private Platable() {
     }

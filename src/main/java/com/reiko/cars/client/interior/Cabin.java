@@ -125,7 +125,7 @@ public final class Cabin implements Needles.Reading {
             double to = !on ? 0.0 : switch (what) {
                 case "speed" -> Math.abs(pace) / Math.max(0.1, car.topGear()) * 0.86;
                 case "rpm" -> revs * 0.82;
-                case "temp" -> (car.heat() - CustomCar.COLD) / (CustomCar.OVERHEATED - CustomCar.COLD) * 0.82;
+                case "temp" -> (car.heat() - CustomCar.COLD) / (car.boilsAt() - CustomCar.COLD) * 0.82;
                 case "fuel" -> car.fuelFraction();
                 case "oil" -> (0.3 + 0.4 * revs) * (0.25 + 0.75 * car.condition().get(Part.OIL));
                 case "volts" -> 0.2 + 0.45 * car.charge() + (car.isElectric() ? 0.0 : 0.08);

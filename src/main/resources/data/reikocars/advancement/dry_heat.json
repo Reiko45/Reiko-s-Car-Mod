@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:keep_your_cool",
+  "display": {
+    "icon": {
+      "id": "reikocars:radcore_heavy"
+    },
+    "title": {
+      "translate": "advancements.reikocars.dry_heat.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.dry_heat.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cool_desert": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "cool_desert"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cool_desert"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

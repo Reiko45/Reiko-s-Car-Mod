@@ -191,6 +191,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue TURBO_FAILURES;
     public static final ModConfigSpec.BooleanValue SUPERCHARGER_FAILURES;
     public static final ModConfigSpec.BooleanValue NITROUS_FAILURES;
+    public static final ModConfigSpec.BooleanValue COOLING_FAILURES;
     public static final ModConfigSpec.BooleanValue FUEL_LEAKS;
     public static final ModConfigSpec.BooleanValue FUEL_STARVATION;
     public static final ModConfigSpec.BooleanValue RESTOMODS;
@@ -880,6 +881,9 @@ public final class CarsConfig {
         NITROUS_FAILURES = builder
                 .comment("Whether nitrous that's built up by hand may break things when there's too much of it: pistons melt, an engine that's hardly turning coughs it all back up, and bottles and lines let go when they get too hot. (Kits that come in one piece never do.)")
                 .define("nitrousFailures", true);
+        COOLING_FAILURES = builder
+                .comment("Whether a radiator that was soldered badly drips, and coolant hoses burst with more pressure in them than they hold. Only for cooling that's built by hand.")
+                .define("coolingFailures", true);
         FUEL_LEAKS = builder
                 .comment("Whether a tank welded up by hand loses fuel through whatever holes were missed, and fuel lines do with more pressure in them than they hold.")
                 .define("fuelLeaks", true);

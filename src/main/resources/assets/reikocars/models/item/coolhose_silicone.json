@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/coolhose_silicone_paint",
+    "layer1": "reikocars:item/part/coolhose_silicone_rest"
+  }
+}

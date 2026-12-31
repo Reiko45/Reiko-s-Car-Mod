@@ -288,7 +288,7 @@ public final class Wrecks {
         }
         float even = switch (slot.kind) {
             // What few cars have in the first place.
-            case UNDERGLOW, CRANKSHAFT, RODS, PISTONS, GASKETS, HEADS, CAMSHAFT, VALVETRAIN, TIMING, COVERS, OIL_PAN, FLYWHEEL, FUEL_LINES, NITROUS_LINES, NITROUS_STAGE, NITROUS_CONTROLLER, PURGE -> 0.0F;
+            case UNDERGLOW, CRANKSHAFT, RODS, PISTONS, GASKETS, HEADS, CAMSHAFT, VALVETRAIN, TIMING, COVERS, OIL_PAN, FLYWHEEL, FUEL_LINES, NITROUS_LINES, NITROUS_STAGE, NITROUS_CONTROLLER, PURGE, COOLANT_HOSES -> 0.0F;
             case BOOST, SPEAKERS -> 0.06F;
             case SUBWOOFER, AMPLIFIER -> 0.03F;
             case HYDRAULIC_PUMPS -> 0.015F;
@@ -330,7 +330,7 @@ public final class Wrecks {
             case SHIFTER, GAUGES, CHARM, CLIMATE, WIPERS, BOOST, SPEAKERS, SUBWOOFER, AMPLIFIER, MUFFLER, NITROUS, CAGE, SPOILER, ROOF_EXTRA, WINCH, PLOW, TOW_GEAR, LIGHT_BAR, DOOR_HINGES, JET, HULL, WATER_DRIVE, ROLLERS, TRACK, CAB_LIGHTS, SLEEPER, STOP_ARM,
                     HORN, GADGET_LIGHTS, FUSE_BOX, SWITCH_PANEL, SMOKE_MAKER, DOOR_OPENERS, BACKUP_CAMERA, HYDRAULIC_PUMPS, ORNAMENT, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING,
                     ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS, SNORKEL, CAN_RACK, WATER_TANK, DRAWERS, BAGGER,
-                    CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE, CHARGE_PIPES, INTERCOOLER, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT, FUEL_LINES, HEADERS,
+                    CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE, CHARGE_PIPES, INTERCOOLER, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT, FUEL_LINES, HEADERS, WATER_PUMP, COOLANT_HOSES, OIL_COOLER,
                     NITROUS_LINES, NITROUS_STAGE, NITROUS_CONTROLLER, PURGE, CRANE, PARTS_DRAWERS, WORKBENCH, SHOP_POWER, FLUIDS, WORK_LIGHT -> even;
             default -> (float) Math.pow(even, Mth.lerp(left, 2.1F, 0.12F));
         };
@@ -361,7 +361,7 @@ public final class Wrecks {
 
     /** Whether it's of a sort they had back then: not electric. (Nor a panel somebody shaped by hand, nor a turbo, a fuel system or nitrous they built up: nobody throws those out.) */
     private static boolean isOld(CustomPart part) {
-        return !part.isElectric() && com.reiko.cars.bodykit.KitDesign.What.of(part.id()) == null && !com.reiko.cars.turbo.Turbos.isPart(part) && !com.reiko.cars.blower.Blowers.isPart(part) && part.group() != PartKind.Group.FUEL && part.group() != PartKind.Group.NITROUS && com.reiko.cars.sheet.Panel.of(part) == null && switch (part.kind()) {
+        return !part.isElectric() && com.reiko.cars.bodykit.KitDesign.What.of(part.id()) == null && !com.reiko.cars.turbo.Turbos.isPart(part) && !com.reiko.cars.blower.Blowers.isPart(part) && part.group() != PartKind.Group.FUEL && part.group() != PartKind.Group.NITROUS && part.group() != PartKind.Group.COOLING && com.reiko.cars.sheet.Panel.of(part) == null && switch (part.kind()) {
             case ENGINE -> part.id().startsWith("engine_");
             case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL -> !part.isCase();
             case UNDERGLOW, ENGINE_COMPUTER -> false;

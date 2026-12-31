@@ -731,7 +731,7 @@ public final class FrameKind {
         }
         return switch (slot.kind.group) {
             case ENGINE, TRAILER, GEARS, FARM, FARM_BODY, FARM_TOOLS, IMPLEMENT -> false;
-            case TURBO, BLOWER, FUEL -> !slot.isInside() && !places("engine").isEmpty();
+            case TURBO, BLOWER, FUEL, COOLING -> !slot.isInside() && !places("engine").isEmpty();
             // (A bottle's a mechanical thing, and goes where a kit's does.)
             case NITROUS -> !slot.isInside() && !places("engine").isEmpty() && !places("nitrous").isEmpty() && (slot != PartSlot.NITROUS_CONTROLLER && slot != PartSlot.PURGE || !places(slot.id()).isEmpty());
             case ADDONS -> !places(slot == PartSlot.LIGHT_BAR ? "beacon_bar" : slot.id()).isEmpty();
@@ -800,7 +800,7 @@ public final class FrameKind {
         if (bare && (part.isTurboCore() || part.isBlowerCase())) {
             return Component.translatable("custom.reikocars.no_room_for_pipes", part.displayName());
         }
-        if (bare && part.group() == PartKind.Group.FUEL) {
+        if (bare && (part.group() == PartKind.Group.FUEL || part.group() == PartKind.Group.COOLING)) {
             return Component.translatable("custom.reikocars.no_room_for_fuel", part.displayName());
         }
         if ((bare || bike || farm) && part.group() == PartKind.Group.NITROUS) {

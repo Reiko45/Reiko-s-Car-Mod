@@ -1092,7 +1092,7 @@ entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
     text('$(l)Getting it to the road:$() the $(l)fuel pump$() and the $(l)transmission$() only pass on so many horsepower, so a big '
          'engine needs good ones. The panel says if one\'s holding it back.$(li)$(l)Front$(), $(l)rear$() or $(l)all-wheel drive$(): '
          'front is light and good in snow, rear gets away harder, and all four pull hardest but weigh the most.'),
-    text('$(l)Heat:$() a powerful engine needs a big $(l)radiator$(). If the gauge on the dashboard turns red, ease off: past boiling, '
+    text('$(l)Heat:$() a powerful engine needs a big $(l)radiator$(), or ' + L('custom/cooling', 'your own') + '. If the gauge on the dashboard turns red, ease off: past boiling, '
          'the engine wears out fast. The desert makes it worse: see ' + L('custom/climate', 'Heat and Cold') + '.$(br2)$(l)Battery:$() it runs the engine\'s electrics, and the $(l)alternator$() charges it. If '
          'it goes flat, rub $(item)Redstone Dust$() on the car.'),
     text(f'$(l)Nitrous:$() hold {K("nitrous")} for a hard shove, for a few seconds a bottle. It heats the engine and wears it. Fill the '
@@ -1296,6 +1296,41 @@ entry('custom', 'spraying', 'Jets and Purges', 'reikocars:purge_tower', [
     text('$(l)What holds it back:$() the panel says what\'s too small: the nozzle, a solenoid, the valve, the lines, or the fuel pump.$(br2)The clutch counts too. More than the gearbox carries, and it only slips.'),
     image('nitrous_dyno', 'Violet is with the nitrous on.'),
     text(L('custom/dyno', 'The Dyno') + ' draws what it makes with the nitrous on, stage by stage.$(br2)Nitrous of your own doesn\'t go on motorcycles, off-road toys or tractors.'),
+], sort=4)
+
+entry('custom', 'cooling', 'Cooling by Hand', 'reikocars:radcore_brass', [
+    text(f'Radiators from the bench come in one piece, and work as they always have. You can build all of it yourself, to $(l)match your engine\'s heat$().$(br2)The parts are on the Cooling page of the '
+         + L('custom/parts_bench', 'Parts Bench') + f'. Radiators and water pumps go together on an {I("engine_stand")}.'),
+    image('cooling_stages', 'Core, fan, shroud, cap, bottle.'),
+    text('$(l)A radiator:$() a core, then a $(l)fan$(), a $(l)shroud$() behind it, a $(l)cap$() and an $(l)overflow bottle$(). It works with only a core and a cap.$(br2)$(l)A water pump:$() a body, an $(l)impeller$() and a '
+         '$(l)thermostat$().$(br2)$(l)Hoses$() and $(l)oil coolers$() go straight on the car, once the engine and the radiator are in.'),
+    image('cooling_hood', 'Brass, copper, and a fan on a belt.'),
+    craft('cooling_bench'),
+    text(f'$(l)Your own sizes:$() hold a core, a fan, an impeller, hoses or an oil cooler, and click {USE} on a {I("cooling_bench")}.$(br2)With a car beside it, it draws $(l)how warm that will run$() from standing still to flat out: '
+         'blue with what you\'re making, amber as it is now, red where it boils.'),
+    image('cooling_core', 'Two rows, for 320 hp.'),
+    text('$(l)Solder$() a core once it\'s cut. Hold the torch on a tube, and let go when its gauge is in the $(l)green$(). The tubes beside it warm up too, so don\'t go straight down the line.$(br2)Leave one that isn\'t tight, and it '
+         '$(l)drips$(). Get all eight just right, and it holds a quarter more pressure.'),
+    image('cooling_solder', 'Four done, four to go.'),
+    text('Too much pressure $(l)bursts a hose$(), or a seam. The coolant ends up on the road, and the engine boils. Do the bolts on the hoses up again, or solder the core again, and '
+         + L('custom/climate', 'fill it up') + '.$(br2)Built cooling doesn\'t go on motorcycles, off-road toys or tractors.'),
+], sort=4)
+
+entry('custom', 'matching_cooling', 'Fans, Pumps and Caps', 'reikocars:radfan_twin', [
+    text('A core gets rid of so much heat, if there\'s enough $(l)air$() going through it and enough $(l)water$() going round.$(br2)Bigger is better. More $(l)rows$() and more $(l)fins$() help too, but they\'re harder to blow through, so '
+         'they want a good fan or a lot of speed.'),
+    text('$(l)At speed$() the wind does the work. $(l)In traffic$() there\'s only the fan. With none, it\'s light and costs no power, and it boils at the lights.$(br2)$(l)Shrouds$() let a fan pull through the whole core. A plastic one gets '
+         'in the wind\'s way a bit, one with flaps doesn\'t, and ducts help at speed.'),
+    image('cooling_panel', 'Point a wrench at any of it.'),
+    text('$(l)Belt-driven:$() cheap, but takes more and more horsepower the faster the engine turns, and does little at idle.$(li)$(l)Clutch:$() the same, but lets go before that gets bad.$(li)$(l)Electric:$() takes none, only current. It fits any '
+         'car, wherever its engine is.$(li)$(l)Twin:$() two, for a wide core.'),
+    text('$(l)Impellers:$() a bigger one moves more at low revs, and makes $(l)froth$() sooner at high ones. A closed one can turn a lot faster.$(br2)$(l)Hoses:$() wider ones carry more heat, and hold less pressure.$(br2)Whatever carries '
+         'least is the limit, and the panel says what that is.'),
+    text('$(l)Caps:$() more pressure in, and it boils later: 112 degrees with the ordinary one, 122 with a two-bar cap. But the hoses and the seams have to hold it. Rubber hoses hold less than silicone, and braided ones or copper pipes '
+         'the most.$(br2)A $(l)bottle$() catches what boils over and gives it back.'),
+    text('$(l)Thermostats$() keep an engine from running too cold. A $(l)cool$() one makes it knock later and burn a bit more. A $(l)warm$() one burns less. A $(l)plate$() never shuts, so it takes longest to get warm.$(br2)$(l)Oil coolers$() take a '
+         'share of the heat, and the oil lasts longer. They\'re all that cools an $(l)air-cooled$() engine, besides the wind.'),
+    image('cooling_steam', 'No fan, and the lights are red.'),
 ], sort=4)
 
 entry('custom', 'computers', 'Engine Computers', 'reikocars:tuning_laptop', [

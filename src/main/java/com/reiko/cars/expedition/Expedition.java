@@ -584,7 +584,7 @@ public final class Expedition {
         if (car.isInWater()) {
             keepAir();
         }
-        if (car.tickCount % 20 == 0 && isPumping() && car.water() >= TOPS_UP_WITH && Coolant.isUsedBy(car) && car.coolant() < 0.9F && car.heat() < CustomCar.OVERHEATED) {
+        if (car.tickCount % 20 == 0 && isPumping() && car.water() >= TOPS_UP_WITH && Coolant.isUsedBy(car) && car.coolant() < 0.9F && car.heat() < car.boilsAt()) {
             float before = car.coolant();
             car.setCoolant(Math.min(1.0F, before + TOPS_UP), before * car.antifreeze() / (before + TOPS_UP));
             car.setWater(car.water() - TOPS_UP_WITH);

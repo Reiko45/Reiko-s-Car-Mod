@@ -1,0 +1,64 @@
+{
+  "name": "Cooling by Hand",
+  "icon": "reikocars:radcore_brass",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Radiators from the bench come in one piece, and work as they always have. You can build all of it yourself, to $(l)match your engine's heat$().$(br2)The parts are on the Cooling page of the $(l:custom/parts_bench)Parts Bench$(/l). Radiators and water pumps go together on an $(item)Engine Stand$()."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cooling_stages.png"
+      ],
+      "border": true,
+      "text": "Core, fan, shroud, cap, bottle."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)A radiator:$() a core, then a $(l)fan$(), a $(l)shroud$() behind it, a $(l)cap$() and an $(l)overflow bottle$(). It works with only a core and a cap.$(br2)$(l)A water pump:$() a body, an $(l)impeller$() and a $(l)thermostat$().$(br2)$(l)Hoses$() and $(l)oil coolers$() go straight on the car, once the engine and the radiator are in."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cooling_hood.png"
+      ],
+      "border": true,
+      "text": "Brass, copper, and a fan on a belt."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:cooling_bench"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Your own sizes:$() hold a core, a fan, an impeller, hoses or an oil cooler, and click $(k:key.use) on a $(item)Cooling Bench$().$(br2)With a car beside it, it draws $(l)how warm that will run$() from standing still to flat out: blue with what you're making, amber as it is now, red where it boils."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cooling_core.png"
+      ],
+      "border": true,
+      "text": "Two rows, for 320 hp."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Solder$() a core once it's cut. Hold the torch on a tube, and let go when its gauge is in the $(l)green$(). The tubes beside it warm up too, so don't go straight down the line.$(br2)Leave one that isn't tight, and it $(l)drips$(). Get all eight just right, and it holds a quarter more pressure."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cooling_solder.png"
+      ],
+      "border": true,
+      "text": "Four done, four to go."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Too much pressure $(l)bursts a hose$(), or a seam. The coolant ends up on the road, and the engine boils. Do the bolts on the hoses up again, or solder the core again, and $(l:custom/climate)fill it up$(/l).$(br2)Built cooling doesn't go on motorcycles, off-road toys or tractors."
+    }
+  ]
+}

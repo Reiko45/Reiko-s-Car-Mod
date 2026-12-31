@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:core_values",
+  "display": {
+    "icon": {
+      "id": "reikocars:impeller_closed"
+    },
+    "title": {
+      "translate": "advancements.reikocars.go_with_the_flow.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.go_with_the_flow.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "waterpump_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "waterpump_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "waterpump_builder"
+    ]
+  ]
+}

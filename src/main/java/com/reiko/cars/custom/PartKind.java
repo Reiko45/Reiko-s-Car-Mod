@@ -263,7 +263,19 @@ public enum PartKind {
     STAGE_FUEL_SOLENOID(Group.NITROUS, 2, false),
     STAGE_JETS(Group.NITROUS, 1, false),
     NITROUS_CONTROLLER(Group.NITROUS, 2, false),
-    PURGE(Group.NITROUS, 2, false);
+    PURGE(Group.NITROUS, 2, false),
+    // What a radiator's built up from, round its core, and a water pump, in its body, on the same stand an engine is; and what goes between those and the engine, on the
+    // car. See the cooling package. (A core's a RADIATOR, like the ones that come in one piece.)
+    FAN(Group.COOLING, 4, true),
+    SHROUD(Group.COOLING, 4, false),
+    RADIATOR_CAP(Group.COOLING, 1, false),
+    OVERFLOW(Group.COOLING, 2, false),
+    WATER_PUMP(Group.COOLING, 4, true),
+    IMPELLER(Group.COOLING, 1, true),
+    THERMOSTAT(Group.COOLING, 2, false),
+    /** (What's done up on those is their clamps.) */
+    COOLANT_HOSES(Group.COOLING, 4, false),
+    OIL_COOLER(Group.COOLING, 4, true);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -291,7 +303,9 @@ public enum PartKind {
         /** Carburetors, fuel injection, pumps and tanks that are built by hand, and the lines between them. */
         FUEL,
         /** Nitrous that's built by hand: bottles, lines, stages, and what fires them. */
-        NITROUS;
+        NITROUS,
+        /** Radiators and water pumps that are built up by hand, with their fans, and the hoses and oil coolers that go with them. */
+        COOLING;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -334,9 +348,9 @@ public enum PartKind {
         return Component.translatable("part_kind.reikocars." + (group == Group.FARM_TOOLS || group == Group.IMPLEMENT ? "" : "farm_") + id());
     }
 
-    /** Whether it goes inside something that's built up by hand on an Engine Stand, but isn't an engine: a gearbox, a driveline, an axle, a turbo, a supercharger, a carburetor, a pump, a bottle or a nozzle. */
+    /** Whether it goes inside something that's built up by hand on an Engine Stand, but isn't an engine: a gearbox, a driveline, an axle, a turbo, a supercharger, a carburetor, a pump, a bottle, a nozzle or a radiator. */
     public boolean goesInCase() {
-        return group == Group.GEARS || group == Group.FUEL && this != FUEL_LINES || group == Group.TURBO && this != CHARGE_PIPES && this != INTERCOOLER && this != BLOW_OFF
+        return group == Group.GEARS || group == Group.COOLING && this != WATER_PUMP && this != COOLANT_HOSES && this != OIL_COOLER || group == Group.FUEL && this != FUEL_LINES || group == Group.TURBO && this != CHARGE_PIPES && this != INTERCOOLER && this != BLOW_OFF
                 || group == Group.BLOWER && this != CRANK_PULLEY && this != BLOWER_PULLEY && this != BLOWER_BELT
                 || group == Group.NITROUS && this != NITROUS_LINES && this != NITROUS_STAGE && this != NITROUS_CONTROLLER && this != PURGE;
     }

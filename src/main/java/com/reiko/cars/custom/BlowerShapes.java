@@ -259,7 +259,7 @@ public final class BlowerShapes {
     }
 
     /** One face with a bit of a skin's square {@code kind} on it: from {@code u0} to {@code u1} across that and from {@code v0} to {@code v1} along it. */
-    private static void square(PartMesh.Maker out, PartMesh skin, int kind, float[][] at, float u0, float u1, float v0, float v1, float x, float y, float z) {
+    static void square(PartMesh.Maker out, PartMesh skin, int kind, float[][] at, float u0, float u1, float v0, float v1, float x, float y, float z) {
         int face = TurboShapes.square(skin, kind);
         int zero = TurboShapes.corner(skin, face, false, false) * 2;
         int across = TurboShapes.corner(skin, face, true, false) * 2;
@@ -403,7 +403,7 @@ public final class BlowerShapes {
         return Math.floorMod((int) Math.floor(gone * STEPS), STEPS);
     }
 
-    private static PartMesh loop(PartMesh skin, float[] a, float ra, float[] b, float rb, float wide, float ahead, float front) {
+    static PartMesh loop(PartMesh skin, float[] a, float ra, float[] b, float rb, float wide, float ahead, float front) {
         // Round the one, straight to the other, round that and back: the way the crankshaft goes, which is over the top to the engine's left.
         double way = Math.atan2(b[1] - a[1], b[0] - a[0]);
         double apart = Math.hypot(b[0] - a[0], b[1] - a[1]);

@@ -71,6 +71,12 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> FUEL_BENCH_SCREW = register("fuel_bench.screw");
     public static final Supplier<SoundEvent> FUEL_BENCH_SPRAY = register("fuel_bench.spray");
     public static final Supplier<SoundEvent> FUEL_BENCH_DAB = register("fuel_bench.dab");
+    /** A Cooling Bench cutting something to size, a hammer on a fan's blades, and solder running into a seam; a radiator's fan with a motor, looped; and a coolant hose bursting. */
+    public static final Supplier<SoundEvent> COOLING_BENCH_CUT = register("cooling_bench.cut");
+    public static final Supplier<SoundEvent> COOLING_BENCH_BEND = register("cooling_bench.bend");
+    public static final Supplier<SoundEvent> COOLING_BENCH_SOLDER = register("cooling_bench.solder");
+    public static final Supplier<SoundEvent> COOLING_FAN = register("cooling.fan");
+    public static final Supplier<SoundEvent> COOLING_BURST = register("cooling.burst");
     /** An engine that stumbles over what its carburetor gives it, and one that isn't getting any; and an electric fuel pump, looped. */
     public static final Supplier<SoundEvent> FUEL_COUGH = register("fuel.cough");
     public static final Supplier<SoundEvent> FUEL_STARVES = register("fuel.starves");

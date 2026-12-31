@@ -72,6 +72,9 @@ public record Showing(PartSlot slot, Layout layout) {
                     .with(PartSlot.NITROUS, Engines.stock(CustomParts.get("nosbottle_aluminum"), Grade.STOCK)).with(PartSlot.NITROUS_STAGE_1, Engines.stock(CustomParts.get("nosstage_plate"), Grade.STOCK))
                     .with(PartSlot.DASHBOARD, Fitted.tight(CustomParts.get("dash_basic"))).without(slot);
         }
+        if (slot == PartSlot.COOLANT_HOSES || slot == PartSlot.OIL_COOLER) { // (from a radiator to the engine and back)
+            under = Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_i4"))).with(PartSlot.RADIATOR, Engines.stock(CustomParts.get("radcore_aluminum"), Grade.STOCK));
+        }
         if (slot == PartSlot.DOOR_HINGES) {
             for (PartSlot door : PartSlot.of(PartKind.DOOR)) { // (they're on the doors)
                 under = frame.has(door) ? under.with(door, Fitted.tight(CustomParts.get("door_plain"))) : under;
