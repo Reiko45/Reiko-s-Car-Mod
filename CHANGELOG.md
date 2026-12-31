@@ -15,6 +15,7 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
 - **It matters where you're hit.** With a cage of your own, a crash is only kept off where there are bars in the way. Door bars keep a door from coming in, good ones over your head stand up to a **monster truck**, bare bars near a head hurt
   more, and padding and nets help. Ready-made cages are just as good all round as they were.
 - **Three finished cars** in the creative menu and the planner's Ideas have one: Gilded Cage, a Cruiser with a birdcage plated in gold; Monkey Bars, with rungs over the seats; and Rib Cage, a hot rod that's all bones.
+- **Cages follow whatever cab you've drawn.** On a frame of your own, a big rig's or a bus's too, the bars bend along with the roof and the sides, and the bench shows them inside it.
 - Five advancements (from Raising the Bar to Cage Match) and an entry in the Car Manual.
 
 ## 1.108.0

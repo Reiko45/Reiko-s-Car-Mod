@@ -12,6 +12,9 @@ import static com.reiko.cars.gametest.WeldingGameTests.job;
 import static com.reiko.cars.gametest.WeldingGameTests.weld;
 
 import com.reiko.cars.ReikoCars;
+import com.reiko.cars.cage.CageDesign;
+import com.reiko.cars.cage.CagePreset;
+import com.reiko.cars.cage.CageRoom;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.chassis.Drafting;
 import com.reiko.cars.chassis.FrameDesign;
@@ -331,6 +334,38 @@ public final class OwnRigGameTests {
             check(helper, frame.seats.size() >= 2 && frame.shell.across() > 1.5F && frame.shell.across() < 4.2F && frame.shell.tall() > 1.5F && frame.shell.tall() < 5.5F, design + " is " + frame.shell.across() + " by " + frame.shell.tall());
         }
         check(helper, wrong.isEmpty(), wrong.size() + " without a shape: " + wrong.subList(0, Math.min(8, wrong.size())));
+        helper.succeed();
+    }
+
+    /** A roll cage somebody's made goes in any cab there is to draw, and bends along with its roof and its sides: never through them, nor short of them. */
+    @GameTest(template = EMPTY)
+    public static void cagesFollowTheRoof(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(77);
+        List<Build> builds = new ArrayList<>(Examples.rigs().stream().map(Examples.Wild::build).toList());
+        for (int i = 0; i < 12; i++) {
+            builds.add(Examples.over(any(random, LAID).on(shape(random)), 0x808080, ""));
+        }
+        for (Build with : builds) {
+            Build build = with.without(PartSlot.ROLL_CAGE);
+            FrameDesign design = build.work().form().design();
+            FrameKind frame = FrameKind.of(design);
+            for (CagePreset preset : List.of(CagePreset.FULL, CagePreset.RALLY)) {
+                Fitted cage = Fitted.tight(CustomParts.get(CageDesign.PART).with(preset.design(CageRoom.of(frame))));
+                check(helper, Assembly.refusal(frame, build, PartSlot.ROLL_CAGE, cage) == null, preset + " goes in " + design);
+                BuildStats stats = new BuildStats(frame, build.with(PartSlot.ROLL_CAGE, cage));
+                check(helper, stats.cage != null && stats.cage.measured() && stats.crashShare <= new BuildStats(frame, build).crashShare, preset + " was made for " + design);
+                float over = -99.0F;
+                float out = -99.0F;
+                for (Layout.Piece piece : Layout.of(frame, build.with(PartSlot.ROLL_CAGE, cage)).pieces(PartSlot.ROLL_CAGE, cage.part())) {
+                    for (int c = 0; c < piece.mesh.corners.length; c += 3) {
+                        float[] at = piece.raw(piece.mesh.corners[c], piece.mesh.corners[c + 1], piece.mesh.corners[c + 2]);
+                        over = Math.max(over, at[1] - frame.roofAt(at[2]));
+                        out = Math.max(out, Math.abs(at[0]) - frame.widthAt(at[2]));
+                    }
+                }
+                check(helper, over < -0.5F && over > -4.0F && out < -0.5F, preset + " in " + design + ": " + over + " over its roof, " + out + " out of its sides");
+            }
+        }
         helper.succeed();
     }
 

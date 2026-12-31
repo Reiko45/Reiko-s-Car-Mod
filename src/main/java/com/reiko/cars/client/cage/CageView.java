@@ -16,6 +16,7 @@ import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.FrameKind;
+import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Rust;
@@ -55,6 +56,9 @@ final class CageView {
     private int color;
     @Nullable
     private CageRoom room;
+    /** Where a cage goes in it. In a cabin somebody's drawn, that bends one along with the roof and the sides. */
+    private FrameKind.Place place;
+    private Layout layout;
 
     private float x0;
     private float y0;
@@ -77,7 +81,16 @@ final class CageView {
             build = Examples.of(type);
             color = 0xC9CED6;
         }
+        place = frame.places(PartSlot.ROLL_CAGE.id()).getFirst();
         build = build.without(PartSlot.ROLL_CAGE).without(PartSlot.ROOF_EXTRA).withWork(com.reiko.cars.custom.Metalwork.NONE);
+        if (car != null && frame == car.frame() && car.build().work().form().design() != null) {
+            // (Drawn up as it was before anybody cut it: a cage is bent along with it when that's done.)
+            com.reiko.cars.chassis.FrameDesign design = car.build().work().form().design();
+            frame = FrameKind.of(design, frame.type);
+            place = frame.places(PartSlot.ROLL_CAGE.id()).getFirst();
+            build = build.withWork(com.reiko.cars.custom.Metalwork.of(design, true));
+        }
+        layout = Layout.of(frame, build);
     }
 
     /** Whether the car it's shown in is somebody's. */
@@ -91,18 +104,46 @@ final class CageView {
         this.y0 = y0;
         this.x1 = x1;
         this.y1 = y1;
-        view.frame(frame.cowl, frame.cowl + room.back, room.wide - 1.0F, room.floor, room.roof, 4.0F, x0, y0, x1, y1);
+        float wide = 0.0F;
+        float high = 0.0F;
+        for (float z : new float[] {room.windshield[0], room.middle, room.back}) {
+            wide = Math.max(wide, there(new float[] {room.wide - 1.0F, room.belt, z})[0]);
+            high = Math.max(high, there(new float[] {0.0F, room.roof, z})[1]);
+        }
+        view.frame(there(new float[] {0.0F, room.belt, 0.0F})[2], there(new float[] {0.0F, room.belt, room.back})[2], wide, there(new float[] {0.0F, room.floor, room.middle})[1], high, 4.0F, x0, y0, x1, y1);
+    }
+
+    /** Where in the car a place in the cabin is. */
+    private float[] there(float[] at) {
+        float[] out = place.fitting(at[0], at[1], at[2]);
+        out = new float[] {out[0] + place.x(), out[1] + place.y(), out[2] + place.z()};
+        out[1] += layout.rise(out[2]); // (one on tall springs has its cabin up in the air)
+        return out;
+    }
+
+    /** And the other way about: what place in the cabin that is. */
+    private float[] back(float[] at) {
+        float[] out = {at[0], at[1], at[2] - frame.cowl};
+        for (int i = 0; i < 16; i++) { // (nothing's bent so far that this doesn't end up at it)
+            float[] now = there(out);
+            for (int k = 0; k < 3; k++) {
+                out[k] += at[k] - now[k];
+            }
+        }
+        return out;
+    }
+
+    private boolean isBent() {
+        return place.bend() != null;
     }
 
     Vector3f onScreen(float[] at) {
-        return view.onScreen(at[0], at[1], at[2] + frame.cowl);
+        return view.onScreen(there(at));
     }
 
     /** What place in the cabin's under the mouse, as far away as {@code through}. */
     float[] under(double mouseX, double mouseY, float[] through) {
-        float[] out = view.under(mouseX, mouseY, new float[] {through[0], through[1], through[2] + frame.cowl});
-        out[2] -= frame.cowl;
-        return out;
+        return back(view.under(mouseX, mouseY, there(through)));
     }
 
     // ---- what's under the mouse ----
@@ -177,19 +218,18 @@ final class CageView {
     void car(GuiGraphics graphics, int paper, int fade) {
         view.body(graphics, CustomLook.of(frame, build, Rust.CLEAN), build, color, 0.0F, paper, 0);
         view.layer(graphics, PEOPLE, to -> {
-            float cowl = frame.cowl;
             for (int row = 0; row < room.rows.length; row++) {
-                float z = room.rows[row] + cowl;
+                float z = room.rows[row];
                 if (room.rows[row] >= room.back + 2.0F) {
                     continue; // (they're well behind it)
                 }
                 for (int side = -1; side <= 1; side += 2) {
                     float x = side * room.out;
                     float[] head = room.heads().getFirst();
-                    to.tube(new float[] {x, room.seat + 1.4F, z}, new float[] {x, room.seat + 9.0F, z + 0.6F}, 1.9F, PERSON);
-                    to.tube(new float[] {x, head[1] - 1.1F, z + 0.4F}, new float[] {x, head[1] + 0.9F, z + 0.4F}, 1.7F, PERSON);
+                    to.tube(there(new float[] {x, room.seat + 1.4F, z}), there(new float[] {x, room.seat + 9.0F, z + 0.6F}), 1.9F, PERSON);
+                    to.tube(there(new float[] {x, head[1] - 1.1F, z + 0.4F}), there(new float[] {x, head[1] + 0.9F, z + 0.4F}), 1.7F, PERSON);
                     for (int leg = -1; leg <= 1; leg += 2) {
-                        to.tube(new float[] {x + leg * 1.1F, room.seat + 0.9F, z}, new float[] {x + leg * 1.2F, room.seat + 1.3F, z - 5.4F}, 0.9F, PERSON);
+                        to.tube(there(new float[] {x + leg * 1.1F, room.seat + 0.9F, z}), there(new float[] {x + leg * 1.2F, room.seat + 1.3F, z - 5.4F}), 0.9F, PERSON);
                     }
                 }
             }
@@ -209,25 +249,33 @@ final class CageView {
 
     private void bar(FrameView.Tubes to, CageShapes.Path path, int color, float more) {
         for (int i = 1; i < path.line().size(); i++) {
-            to.tube(back(path.line().get(i - 1)), back(path.line().get(i)), path.half() + more, color);
+            tube(to, path.line().get(i - 1), path.line().get(i), path.half() + more, color);
         }
     }
 
-    private float[] back(float[] at) {
-        return new float[] {at[0], at[1], at[2] + frame.cowl};
+    /** One that follows the roof and the sides wherever they've been bent. */
+    private void tube(FrameView.Tubes to, float[] a, float[] b, float half, int color) {
+        int pieces = isBent() ? Math.max(1, Mth.ceil(Math.sqrt(Mth.square(a[0] - b[0]) + Mth.square(a[1] - b[1]) + Mth.square(a[2] - b[2])) / 2.5F)) : 1;
+        float[] from = there(a);
+        for (int i = 1; i <= pieces; i++) {
+            float t = i / (float) pieces;
+            float[] next = there(new float[] {Mth.lerp(t, a[0], b[0]), Mth.lerp(t, a[1], b[1]), Mth.lerp(t, a[2], b[2])});
+            to.tube(from, next, half, color);
+            from = next;
+        }
     }
 
     /** One that's only being thought about, from {@code a} to {@code b}. */
     void maybe(GuiGraphics graphics, float[] a, float[] b, float half, int color) {
-        view.layer(graphics, BARS, to -> to.tube(back(a), back(b), half, color));
+        view.layer(graphics, BARS, to -> tube(to, a, b, half, color));
     }
 
     /** All of it, as it'd be in the car: painted, padded and all. */
     void made(GuiGraphics graphics, CageDesign design) {
         CustomPart part = CageLook.part(design);
-        PartMesh mesh = PartMesh.of(part.shape(), room.id);
+        PartMesh mesh = place.fitting(PartMesh.of(part.shape(), room.id));
         PoseStack pose = view.pose(graphics, BARS);
-        pose.translate(0.0F, 0.0F, frame.cowl);
+        pose.translate(place.x(), place.y() + layout.rise(there(new float[] {0.0F, room.belt, room.middle})[2]), place.z());
         graphics.flush();
         Lighting.setupForEntityInInventory();
         CageLook.draw(mesh, part.factoryColor(), -1, null, null, pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);

@@ -63,6 +63,7 @@ final class CageShowcase {
                 case "wall" -> wall(t);
                 case "cars" -> cars(t);
                 case "others" -> others(t);
+                case "drawn" -> drawn(t);
                 case "guide" -> guide(t);
                 default -> sit(t);
             };
@@ -390,6 +391,29 @@ final class CageShowcase {
         for (int i = 0; i < types.length; i++) {
             Build build = Examples.of(types[i]).with(PartSlot.ROLL_CAGE, fitted(cages[i].design(CageRoom.of(FrameKind.of(types[i]))))).without(PartSlot.ROOF).without(PartSlot.WINDSHIELD);
             t = car(t, types[i].id(), types[i], build, 0x9AA0A8, 100.0 + i * 14.0);
+        }
+        return t;
+    }
+
+    /** In cabs somebody's drawn, where it bends along with the roof: at the bench with one next to it, and with the roof off. */
+    private static int drawn(int t) {
+        CagePreset[] cages = {CagePreset.FULL, CagePreset.RALLY, CagePreset.SHOW, CagePreset.FULL};
+        int i = 0;
+        t += 30;
+        for (Examples.Wild each : List.of(Examples.rigs().get(0), Examples.rigs().get(1), Examples.own().get(0), Examples.own().get(1))) {
+            Build build = each.build().without(PartSlot.ROLL_CAGE);
+            CageDesign cage = cages[i].design(CageRoom.of(FrameKind.of(build.work().form().design())));
+            open(t, null);
+            at(t + 1, mc -> server(mc, player -> custom(player.serverLevel(), each.type(), build, 5.5, 0.0, 0.0F).setColor(each.color())));
+            show(t + 16, cage, CageScreen.BARS, "drawn_" + each.id());
+            at(t + 23, mc -> screen(mc).look(From.SIDE, 0.0F, 0.0F));
+            snap(t + 27, "drawn_" + each.id() + "_side");
+            show(t + 28, cage, CageScreen.FINISH, "drawn_" + each.id() + "_made");
+            at(t + 35, mc -> {
+                screen(mc).look(From.FREE, 0.0F, 0.0F);
+                mc.setScreen(null);
+            });
+            t = car(t + 37, "open_" + each.id(), each.type(), build.with(PartSlot.ROLL_CAGE, fitted(cage)).without(PartSlot.ROOF).without(PartSlot.WINDSHIELD), 0x9AA0A8, 300.0 + i++ * 14.0);
         }
         return t;
     }

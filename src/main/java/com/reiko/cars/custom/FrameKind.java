@@ -49,7 +49,7 @@ public final class FrameKind {
             return fitting(PartMesh.of(part, model));
         }
 
-        PartMesh fitting(PartMesh mesh) {
+        public PartMesh fitting(PartMesh mesh) {
             return bend == null ? mesh : bend.of(mesh);
         }
 
@@ -60,7 +60,7 @@ public final class FrameKind {
     }
 
     /** What a place does to what goes there, on a body of somebody's own design. */
-    interface Bend {
+    public interface Bend {
         PartMesh of(PartMesh mesh);
 
         /** Where a point of it goes, by where it was on the part as it's made. */
