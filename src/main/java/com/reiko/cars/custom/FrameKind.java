@@ -73,6 +73,9 @@ public final class FrameKind {
 
     private static final Map<CarType, FrameKind> ALL = new EnumMap<>(CarType.class);
     private static final Map<String, EngineSize> ENGINES = new HashMap<>();
+    /** What the file says about each bus's frame, for making one with more rows of seats or fewer; and those there've been. */
+    private static final Map<CarType, JsonObject> BUSES = new EnumMap<>(CarType.class);
+    private static final Map<Map.Entry<CarType, Integer>, FrameKind> ROWED = new java.util.concurrent.ConcurrentHashMap<>();
     /** What can be changed on each ready-made car: as it's worked on, then for drawing it with its hood up, and with it shut. */
     private static final Map<CarType, FrameKind[]> RESTOMODS = new EnumMap<>(CarType.class);
     /** What an engine hangs from on an Engine Hoist: nowhere for anything but the engine, and what's bolted to it. */
@@ -116,6 +119,8 @@ public final class FrameKind {
     public final float width;
     public final float belt;
     public final float roof;
+    /** The top of its roof where that's highest: only on one somebody's drawn is that anywhere else. */
+    public final float highest;
     public final float floor;
     public final float track;
     public final float deck;
@@ -199,6 +204,9 @@ public final class FrameKind {
         for (CarType type : CarType.values()) {
             if (type.isCustom()) {
                 ALL.put(type, new FrameKind(type, type.ordinal(), false, json.getAsJsonObject("frames").getAsJsonObject(type.id())));
+                if (type.isBusFrame()) {
+                    BUSES.put(type, json.getAsJsonObject("frames").getAsJsonObject(type.id()));
+                }
             }
         }
         json.getAsJsonObject("engines").entrySet().forEach(entry -> {
@@ -251,7 +259,7 @@ public final class FrameKind {
         this.rearAxle = axles[1];
         this.width = json.get("width").getAsFloat();
         this.belt = json.get("belt").getAsFloat();
-        this.roof = json.get("roof").getAsFloat();
+        this.roof = this.highest = json.get("roof").getAsFloat();
         this.floor = json.get("floor").getAsFloat();
         this.track = number(json, "track", 0.0F);
         this.rearLift = lift;
@@ -342,17 +350,18 @@ public final class FrameKind {
         this.bulkhead = shell.bulkhead;
         this.frontAxle = shell.frontAxle;
         this.rearAxle = shell.rearAxle;
-        this.wheels = cabin.wheels;
+        this.wheels = shell.heavy ? shell.tail.wheels : cabin.wheels;
         // The further apart its axles, the wider it turns.
         this.turnRate = cabin.turnRate * (float) Math.sqrt((cabin.rearAxle - cabin.frontAxle) / Math.max(8.0F, rearAxle - frontAxle));
         this.width = shell.width;
         this.belt = this.rearBelt = shell.belt;
-        this.roof = shell.roof;
+        this.roof = shell.roof + (shell.lines == null ? 0.0F : shell.lines.lowest());
+        this.highest = shell.roof + (shell.lines == null ? 0.0F : shell.lines.highest());
         this.floor = cabin.floor;
         this.track = shell.frontTrack;
         this.rearTrack = shell.rearTrack;
         this.deck = shell.deck();
-        this.sleeper = 0.0F;
+        this.sleeper = shell.sleeper();
         this.hood = new float[] {shell.hoodAtNose(), belt, cowl - nose};
         this.rake = 0.0F;
         this.neck = new float[2];
@@ -434,7 +443,7 @@ public final class FrameKind {
         this.doorway = new float[2];
         this.doors = 0;
         this.seats = this.upright = is.hips;
-        this.roof = seats.getFirst()[1] + 12.0F;
+        this.roof = this.highest = seats.getFirst()[1] + 12.0F;
         this.backbone = is.tank();
         places.putAll(shell.places());
         tips.putAll(shell.pipes(base.tips));
@@ -495,6 +504,7 @@ public final class FrameKind {
         this.belt = front.belt;
         this.rearBelt = rear.belt;
         this.roof = Math.max(front.roof - form.chop(), rear.roof - form.rearChop());
+        this.highest = Math.max(front.highest - form.chop(), rear.highest - form.rearChop());
         this.floor = front.floor;
         this.track = front.track;
         this.rearTrack = rear.track;
@@ -637,7 +647,7 @@ public final class FrameKind {
 
     /** How long it is, in blocks: as long as any on its frame, and whatever more or less it's been made. */
     public float length() {
-        FrameKind own = shell != null ? shell.cabin : bikeShell != null ? bikeShell.base : bodywork != null ? bodywork.front : this;
+        FrameKind own = shell != null ? of(shell.cabin.type) : bikeShell != null ? bikeShell.base : bodywork != null ? bodywork.front : this;
         return own == this ? type.length : own.length() + ((tail - nose) - (own.tail - own.nose)) / 16.0F;
     }
 
@@ -729,6 +739,24 @@ public final class FrameKind {
             throw new IllegalArgumentException(type + " isn't a frame");
         }
         return kind;
+    }
+
+    /** A bus's own frame with {@code rows} more rows of seats in it than it comes with, for one of somebody's own to start from. */
+    static FrameKind rowed(CarType type, int rows) {
+        return rows == 0 ? of(type) : ROWED.computeIfAbsent(Map.entry(type, rows), key -> {
+            BusRows by = BusRows.of(BUSES.get(type), rows);
+            FrameKind kind = BusRows.made(BUSES.get(type), rows, json -> new FrameKind(type, type.ordinal(), false, json));
+            kind.places.replaceAll((name, places) -> places.stream().map(place -> {
+                Bend bend = by.bend(name, place);
+                return bend == null ? place : place.bent(bend);
+            }).toList());
+            return kind;
+        });
+    }
+
+    /** Whether its back doors are a bus's whole sides, with all its windows, and don't open: on one of somebody's own, whatever it has behind. */
+    public boolean hasBusSides() {
+        return shell != null ? type.isBusFrame() : rearType.isBusFrame();
     }
 
     /** What can be changed on a ready-made car of {@code type}, and where it goes; null if nothing can. */
@@ -995,7 +1023,7 @@ public final class FrameKind {
         if (farm && FARM_NAMES.contains(slot)) {
             return Component.translatable("part_slot.reikocars.farm_" + (type == CarType.COMBINE_FRAME && (slot == PartSlot.PLOW || slot == PartSlot.SKIRTS) ? "combine_" : "") + slot.id());
         }
-        if (rearType.isBusFrame() && (slot == PartSlot.DOOR_RL || slot == PartSlot.DOOR_RR)) {
+        if (hasBusSides() && (slot == PartSlot.DOOR_RL || slot == PartSlot.DOOR_RR)) {
             return Component.translatable("part_slot.reikocars.bus_" + slot.id()); // (a whole side, with all its windows)
         }
         return single && slot.corner() == 2 ? Component.translatable("part_slot.reikocars." + slot.kind.id() + "_rear") : slot.displayName();
@@ -1029,6 +1057,11 @@ public final class FrameKind {
         public Component displayName() {
             return Component.translatable("custom.reikocars.toy." + name().toLowerCase(java.util.Locale.ROOT));
         }
+    }
+
+    /** How high its roof is, {@code z} back from its middle: the same all along, but on one somebody's drawn the lines of. */
+    public float roofAt(float z) {
+        return shell == null || shell.lines == null ? roof : shell.roof + shell.lines.roof(z);
     }
 
     /** How high the hood is over the middle of the engine, {@code z} from the car's middle. */

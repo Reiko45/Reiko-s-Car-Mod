@@ -1151,7 +1151,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
             b = view.onScreen(to.px() * (left ? -1 : 1), to.py(), to.pz() + body.origin);
             dot(graphics, b, 1.5F, PICKED);
         }
-        Ink.line(graphics, a.x, a.y, b.x, b.y, Math.max(1.0F, gauge.half * view.scale()), 0xC0000000 | PICKED);
+        Ink.line(graphics, a.x, a.y, b.x, b.y, Math.max(1.0F, design.half(gauge) * view.scale()), 0xC0000000 | PICKED);
     }
 
     private void drawCorners(GuiGraphics graphics, int mouseX, int mouseY) {

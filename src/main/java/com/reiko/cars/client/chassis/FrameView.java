@@ -212,8 +212,8 @@ final class FrameView {
                 float t = long_ < 0.01F ? 0.0F : Mth.clamp((float) ((mouseX - p.x) * dx + (mouseY - p.y) * dy) / long_, 0.0F, 1.0F);
                 float far = (float) Math.hypot(p.x + dx * t - mouseX, p.y + dy * t - mouseY);
                 float near = Mth.lerp(t, p.z, q.z);
-                float worse = Math.max(0.0F, far - tube.gauge().half * scale) - near * 0.01F;
-                if (far < Math.max(NEAR_TUBE, tube.gauge().half * scale + 1.0F) && worse < best) {
+                float worse = Math.max(0.0F, far - design.half(tube.gauge()) * scale) - near * 0.01F;
+                if (far < Math.max(NEAR_TUBE, design.half(tube.gauge()) * scale + 1.0F) && worse < best) {
                     best = worse;
                     out = new Hit(-1, i, side < 0 && from != From.SIDE, new float[] {Mth.lerp(t, a[0], b[0]), Mth.lerp(t, a[1], b[1]), Mth.lerp(t, a[2], b[2])});
                 }
@@ -300,7 +300,7 @@ final class FrameView {
             for (int side = 1; side >= -1; side -= 2) {
                 float[] a = moved(design, cowl, tube.a(), side, moved, twisted);
                 float[] b = moved(design, cowl, tube.b(), tube.across() ? -side : side, moved, twisted);
-                tube(pose, to, a, b, tube.gauge().half, tube.gauge().isSquare() ? 4 : SIDES, colors.applyAsInt(i));
+                tube(pose, to, a, b, design.half(tube.gauge()), tube.gauge().isSquare() ? 4 : SIDES, colors.applyAsInt(i));
             }
         }
         graphics.flush();

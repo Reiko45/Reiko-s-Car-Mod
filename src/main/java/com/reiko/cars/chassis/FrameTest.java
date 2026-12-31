@@ -44,6 +44,14 @@ public final class FrameTest {
     private static final double BIKE_PLATES = 3.0;
     /** How stiff one has to be to be as good as those anybody can buy, in newton meters to a degree: against a car's. */
     private static final double BIKE_STIFF = 0.4;
+    /** And for a big rig or a bus: how hard it's twisted, its engine and gearbox, its body, what a trailer puts on its back, its floors, and how much steel there is in a length of its tubing. */
+    private static final double HEAVY_TWIST = 9000.0;
+    private static final double HEAVY_ENGINE = 1350.0;
+    private static final double HEAVY_BODY = 2300.0;
+    private static final double HEAVY_PIN = 5000.0;
+    private static final double HEAVY_PANELS = 260.0;
+    private static final double HEAVY_LENGTH = 26.0;
+    private static final double HEAVY_STIFF = 3.0;
     /** Two of a mount's legs have to be this far apart on the frame to be any use, in pixels. */
     private static final float SPREAD = 2.6F;
 
@@ -108,6 +116,8 @@ public final class FrameTest {
     /** How a motorcycle stands, or null for a car's. */
     @Nullable
     private final BikeStance stance;
+    /** Whether it's a big rig's or a bus's. */
+    private final boolean heavy;
     /** On a motorcycle: the node that's its front axle, and its back one. */
     private int frontNode = -1;
     private int rearNode = -1;
@@ -120,6 +130,7 @@ public final class FrameTest {
         this.kind = kind;
         this.design = kind.form.design();
         this.stance = kind.bikeShell == null ? null : kind.bikeShell.stance;
+        this.heavy = design.isHeavy();
         this.mounts = Mount.of(kind);
         this.mountNodes = new int[mounts.size()];
         this.loads = new float[design.tubes.size()];
@@ -133,8 +144,8 @@ public final class FrameTest {
             metal += long_ * area(each.gauge());
         }
         this.length = tube;
-        this.tubing = (int) Math.ceil(metal * Metal.STEEL.heavy / LENGTH - 1.0E-6);
-        double weight = (stance == null ? PANELS : BIKE_PLATES) + metal * design.metal.heavy;
+        this.tubing = (int) Math.ceil(metal * Metal.STEEL.heavy / (heavy ? HEAVY_LENGTH : LENGTH) - 1.0E-6);
+        double weight = (heavy ? HEAVY_PANELS : stance == null ? PANELS : BIKE_PLATES) + metal * design.metal.heavy;
         for (Joint joint : design.joints) {
             nodes.add(new double[] {joint.px(), joint.py(), joint.pz() + kind.origin});
         }
@@ -171,7 +182,7 @@ public final class FrameTest {
 
     /** What it'd fetch, in dollars, welded up. */
     public double value() {
-        return (stance == null ? 26.0 : 14.0) + tubing * switch (design.metal) {
+        return (heavy ? 90.0 : stance == null ? 26.0 : 14.0) + tubing * switch (design.metal) {
             case STEEL -> 3.4;
             case CHROMOLY -> 6.0;
             case ALLOY -> 5.0;
@@ -189,7 +200,7 @@ public final class FrameTest {
 
     /** How stiff one like this has to be, against a car's. */
     public double scale() {
-        return stance == null ? 1.0 : BIKE_STIFF;
+        return heavy ? HEAVY_STIFF : stance == null ? 1.0 : BIKE_STIFF;
     }
 
     /** How a motorcycle steers: quick, or steady. */
@@ -380,7 +391,7 @@ public final class FrameTest {
             for (int side = 1; side >= -1; side -= 2) {
                 float[] a = at(tube.a(), side);
                 float[] b = at(tube.b(), tube.across() ? -side : side);
-                Fault fault = inTheWay(a, b, tube.gauge().half, i);
+                Fault fault = inTheWay(a, b, design.half(tube.gauge()), i);
                 if (fault != null && faults.stream().noneMatch(other -> other.what == fault.what && other.where == fault.where)) {
                     faults.add(fault);
                 }
@@ -417,6 +428,9 @@ public final class FrameTest {
         if (blocks(a, b, half, 2.9F, 5.6F, 2.8F)) {
             return new Fault(Fault.What.ENGINE, Component.translatable("chassis.reikocars.fault.engine"), tube);
         }
+        if (heavy) {
+            return byWheel(a, b, half) ? new Fault(Fault.What.WHEEL, Component.translatable("chassis.reikocars.fault.wheel"), tube) : null;
+        }
         for (int end = 0; end < 2; end++) {
             float r = end == 0 ? kind.frontWheel : kind.rearWheel;
             float z = end == 0 ? kind.frontAxle : kind.rearAxle;
@@ -430,6 +444,25 @@ public final class FrameTest {
             }
         }
         return null;
+    }
+
+    /** Whether a tube goes through one of a big rig's or a bus's wheels: it may have two each side at the back, and more axles than one. */
+    private boolean byWheel(float[] a, float[] b, float half) {
+        for (String name : new String[] {"tire_fl", "tire_rl"}) {
+            List<FrameKind.Place> tires = kind.places(name);
+            float r = name.equals("tire_fl") ? kind.frontWheel : kind.rearWheel;
+            for (FrameKind.Place tire : tires) {
+                float x = Math.abs(tire.x());
+                for (int side = -1; side <= 1; side += 2) {
+                    float in = side * (x - 1.9F);
+                    float out = side * (x + 2.2F);
+                    if (crosses(a, b, Math.min(in, out), kind.radius - r, tire.z() - r * 0.94F, Math.max(in, out), kind.radius + r * 0.9F, tire.z() + r * 0.94F, half * 0.5F)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /** The same on a motorcycle: whoever's on it, its engine and gearbox, its wheels wherever they go, its tank, and its fork when that's turned. */
@@ -486,7 +519,7 @@ public final class FrameTest {
     /** Whether any tube would go through that engine. */
     public boolean blocks(FrameKind.EngineSize engine) {
         for (Tube tube : design.tubes) {
-            if (blocks(at(tube.a(), 1), at(tube.b(), tube.across() ? -1 : 1), tube.gauge().half, engine)) {
+            if (blocks(at(tube.a(), 1), at(tube.b(), tube.across() ? -1 : 1), design.half(tube.gauge()), engine)) {
                 return true;
             }
         }
@@ -607,23 +640,28 @@ public final class FrameTest {
 
     /** How thick a tube's wall is, against a car's: a motorcycle's is lighter stuff. */
     private double walls() {
-        return stance == null ? 1.0 : 0.7;
+        return stance == null ? design.stout() : 0.7;
+    }
+
+    /** How thick one is, in meters. */
+    private double across(Gauge gauge) {
+        return gauge.across * design.stout() / 1000.0;
     }
 
     double area(Gauge gauge) {
-        double D = gauge.across / 1000.0;
+        double D = across(gauge);
         double d = D - 2.0 * gauge.wall * walls() / 1000.0;
         return gauge.isSquare() ? D * D - d * d : Math.PI / 4.0 * (D * D - d * d);
     }
 
     private double bends(Gauge gauge) {
-        double D = gauge.across / 1000.0;
+        double D = across(gauge);
         double d = D - 2.0 * gauge.wall * walls() / 1000.0;
         return gauge.isSquare() ? (D * D * D * D - d * d * d * d) / 12.0 : Math.PI / 64.0 * (D * D * D * D - d * d * d * d);
     }
 
     private double twists(Gauge gauge) {
-        double D = gauge.across / 1000.0;
+        double D = across(gauge);
         double t = gauge.wall * walls() / 1000.0;
         return gauge.isSquare() ? t * (D - t) * (D - t) * (D - t) : 2.0 * bends(gauge);
     }
@@ -729,7 +767,7 @@ public final class FrameTest {
         int n = nodes.size() * 6;
         // What it carries: half of each, the other half's on the other side.
         double[] weight = new double[n];
-        double share = (stance == null ? BODY : BIKE_BODY) / 2.0 / design.joints.size();
+        double share = (heavy ? HEAVY_BODY : stance == null ? BODY : BIKE_BODY) / 2.0 / design.joints.size();
         for (int i = 0; i < design.joints.size(); i++) {
             weight[i * 6 + 1] -= share * GRAVITY;
         }
@@ -748,14 +786,15 @@ public final class FrameTest {
             switch (mount.what()) {
                 case FRONT_SPRING -> {
                     arm = mount.x() * METER;
-                    twist[at] = TWIST / (2.0 * arm);
+                    twist[at] = (heavy ? HEAVY_TWIST : TWIST) / (2.0 * arm);
                     held.add(at);
                 }
                 case REAR_SPRING -> {
                     held.add(at);
                     heldTwisted.add(at);
                 }
-                case ENGINE -> weight[at] -= ENGINE / 2.0 * GRAVITY;
+                case ENGINE -> weight[at] -= (heavy ? HEAVY_ENGINE : ENGINE) / 2.0 * GRAVITY;
+                case FIFTH_WHEEL -> weight[at] -= HEAVY_PIN / 2.0 * GRAVITY;
                 case SEAT -> weight[at] -= SOMEBODY * GRAVITY;
                 case ENGINE_FRONT, ENGINE_BACK -> weight[at] -= BIKE_ENGINE / 4.0 * GRAVITY;
                 case SADDLE_FRONT, SADDLE_BACK -> weight[at] -= RIDER * kind.seats.size() / 4.0 * GRAVITY;
@@ -797,7 +836,7 @@ public final class FrameTest {
                 worst = Math.max(worst, load);
             }
         }
-        return new double[] {(stance == null ? TWIST : BIKE_TWIST) / Math.max(1.0E-6, angle), most * 1000.0, 1.0 / worst};
+        return new double[] {(heavy ? HEAVY_TWIST : stance == null ? TWIST : BIKE_TWIST) / Math.max(1.0E-6, angle), most * 1000.0, 1.0 / worst};
     }
 
     /** How hard {@code beam} is worked by {@code much} of one load and {@code more} of the other, at whichever of its ends is worse, in pascals. */
@@ -824,7 +863,7 @@ public final class FrameTest {
                 force[i] += own[i][j] * moved[j];
             }
         }
-        double out = beam.gauge.across / 2000.0;
+        double out = across(beam.gauge) / 2.0;
         double worst = 0.0;
         for (int e = 0; e < 2; e++) {
             double pull = Math.abs(force[e * 6]) / area(beam.gauge) + Math.hypot(force[e * 6 + 4], force[e * 6 + 5]) * out / bends(beam.gauge);

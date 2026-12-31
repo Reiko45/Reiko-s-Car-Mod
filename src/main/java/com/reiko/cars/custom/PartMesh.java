@@ -338,8 +338,11 @@ public final class PartMesh {
         /** Done with the four corners of one that's as face {@code face} of {@code of} is, which looked along {@code x}, {@code y}, {@code z}. */
         void face(PartMesh of, int face, float x, float y, float z) {
             tags[faces] = of.tag(face);
-            face(of.bones[face], of.flags[face], x, y, z);
+            face(of.bones[face], plain ? of.flags[face] & ~PLUG : of.flags[face], x, y, z);
         }
+
+        /** Whether what's being made is a bit of a body's side that's always there, though what it's like is cut out where a counter goes. */
+        boolean plain;
 
         /** Done with the four corners of one on {@code bone}, by its number in the files, that's looking more or less along {@code x}, {@code y}, {@code z}. */
         void face(int bone, int flag, float x, float y, float z) {

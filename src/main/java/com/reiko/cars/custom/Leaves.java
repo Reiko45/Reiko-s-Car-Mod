@@ -67,7 +67,7 @@ final class Leaves {
         }
         ServiceLeaves.onTruck(layout, chosen::put);
         for (PartSlot slot : PartSlot.DOORS) {
-            if ((slot == PartSlot.DOOR_RL || slot == PartSlot.DOOR_RR) && layout.frame.rearType.isBusFrame()) {
+            if ((slot == PartSlot.DOOR_RL || slot == PartSlot.DOOR_RR) && layout.frame.hasBusSides()) {
                 continue; // that's the bus's whole side
             }
             // (One on a car that's been cut through is in two pieces, and there may be some that doesn't move with it.)

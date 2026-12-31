@@ -18,7 +18,9 @@ public record Mount(What what, float x, float y, float z) {
         FRONT_SPRING(8.0F, true), REAR_SPRING(8.0F, true), FRONT_ARM(7.0F, true), REAR_ARM(7.0F, true), ENGINE(8.0F, true), SEAT(9.0F, true), RADIATOR(9.0F, false),
         /** On a motorcycle: the bottom and the top of its steering head, its engine's two ends, the seat's two ends, and either the back axle, or what the swingarm turns on and the top of its springs. */
         HEAD_LOW(2.4F, true), HEAD_TOP(2.4F, true), ENGINE_FRONT(4.6F, true), ENGINE_BACK(4.6F, true), SADDLE_FRONT(3.4F, true), SADDLE_BACK(3.8F, true), AXLE(2.4F, true), PIVOT(3.0F, true),
-        SHOCK(3.6F, true);
+        SHOCK(3.6F, true),
+        /** On a big rig: what a trailer's pin drops into. */
+        FIFTH_WHEEL(8.0F, true);
 
         /** How long its legs can be, in pixels, and whether a car's no good without them. */
         public final float reach;
@@ -46,6 +48,19 @@ public record Mount(What what, float x, float y, float z) {
         out.add(new Mount(What.REAR_SPRING, rear[0], rear[1], frame.rearAxle));
         out.add(new Mount(What.FRONT_ARM, 4.2F, frame.radius - 0.4F, frame.frontAxle));
         out.add(new Mount(What.REAR_ARM, 4.2F, frame.radius - 0.4F, frame.rearAxle));
+        boolean heavy = frame.type.isHeavyFrame();
+        if (heavy) { // (it may have two axles back there: each has springs of its own)
+            List<FrameKind.Place> axles = frame.places("rear_suspension");
+            out.set(1, new Mount(What.REAR_SPRING, rear[0], rear[1], axles.getFirst().z()));
+            out.set(3, new Mount(What.REAR_ARM, 4.2F, frame.radius - 0.4F, axles.getFirst().z()));
+            for (FrameKind.Place axle : axles.subList(1, axles.size())) {
+                out.add(new Mount(What.REAR_SPRING, rear[0], rear[1], axle.z()));
+                out.add(new Mount(What.REAR_ARM, 4.2F, frame.radius - 0.4F, axle.z()));
+            }
+            if (frame.rearType.isRigFrame()) {
+                out.add(new Mount(What.FIFTH_WHEEL, 5.0F, frame.radius + 7.0F, frame.places("fifth_wheel").getFirst().z()));
+            }
+        }
         FrameKind.Place engine = frame.places("engine").getFirst();
         out.add(new Mount(What.ENGINE, 3.9F, engine.y() + 1.9F, engine.z()));
         for (float[] hips : frame.seats) {

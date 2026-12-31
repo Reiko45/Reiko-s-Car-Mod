@@ -49,7 +49,7 @@ public enum FrameTemplate {
 
     /** The one most people would start from. */
     public static FrameTemplate usual(FrameDesign design) {
-        return design.isBike() ? DOUBLE : SPACE;
+        return design.isBike() ? DOUBLE : design.isHeavy() ? LADDER : SPACE;
     }
 
     public String id() {
@@ -68,7 +68,7 @@ public enum FrameTemplate {
         if (this == BLANK) {
             return shape.with(List.of(), List.of());
         }
-        return shape.isBike() ? bike(shape) : settled(drawn(shape));
+        return shape.isBike() ? bike(shape) : shape.isHeavy() ? heavy(shape) : settled(drawn(shape));
     }
 
     /** Whether it's {@code design}'s tubes, and nobody's changed any. */
@@ -83,6 +83,10 @@ public enum FrameTemplate {
             FrameDesign laid = bike(design);
             return laid.joints.equals(design.joints) && laid.tubes.equals(design.tubes);
         }
+        if (design.isHeavy()) {
+            FrameDesign laid = heavy(design);
+            return laid.joints.equals(design.joints) && laid.tubes.equals(design.tubes);
+        }
         // (Working out how it settles takes a moment, so not if it can't be this.)
         FrameDesign drawn = drawn(design);
         if (design.tubes.size() > drawn.tubes.size() || !drawn.joints.containsAll(design.joints)) {
@@ -94,6 +98,25 @@ public enum FrameTemplate {
 
     /** What a motorcycle's tubes come to, however it stands and whatever they're made of. */
     private record Laid(FrameTemplate how, CarType type, List<Integer> sizes, FrameDesign.Metal metal) {
+    }
+
+    /** The same for a big rig's or a bus's: by its body with no tubes, and which way they're laid. */
+    private static final java.util.Map<java.util.Map.Entry<FrameTemplate, FrameDesign>, FrameDesign> HEAVY_LAID = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>(64, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(java.util.Map.Entry<java.util.Map.Entry<FrameTemplate, FrameDesign>, FrameDesign> eldest) {
+            return size() > 64;
+        }
+    });
+
+    private FrameDesign heavy(FrameDesign shape) {
+        FrameDesign plain = Drafting.bare(shape).of(shape.metal);
+        java.util.Map.Entry<FrameTemplate, FrameDesign> key = java.util.Map.entry(this, plain);
+        FrameDesign laid = HEAVY_LAID.get(key);
+        if (laid == null) {
+            laid = settled(drawn(plain));
+            HEAVY_LAID.put(key, laid);
+        }
+        return shape.with(laid.joints, laid.tubes);
     }
 
     /** The last few, as working one out takes a moment. */
@@ -152,6 +175,17 @@ public enum FrameTemplate {
 
     private FrameDesign drawn(FrameDesign shape) {
         FrameDesign empty = shape.with(List.of(), List.of());
+        if (shape.isHeavy()) {
+            RigDraft rig = new RigDraft(FrameKind.of(empty));
+            switch (this) {
+                case LADDER -> rig.rails(false);
+                case PERIMETER -> rig.rails(true);
+                case BACKBONE -> rig.spine();
+                case SPACE -> rig.truss(false);
+                default -> rig.truss(true);
+            }
+            return Drafting.tidy(shape.with(rig.joints, rig.tubes));
+        }
         Draft draft = new Draft(FrameKind.of(empty));
         switch (this) {
             case LADDER -> draft.rails(5.8F, Gauge.BOX, Gauge.HEAVY);

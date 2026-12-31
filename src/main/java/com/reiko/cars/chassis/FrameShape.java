@@ -34,8 +34,8 @@ public final class FrameShape {
     private static final float BEAD = 0.21F;
     private static final int SHEET = 128;
 
-    /** The end of a tube at a joint: which, the way it goes from there, and how thick it is. */
-    public record End(int tube, float[] way, Gauge gauge) {
+    /** The end of a tube at a joint: which, the way it goes from there, and how thick it is, {@code stout} times what that is on a car. */
+    public record End(int tube, float[] way, Gauge gauge, float stout) {
         /** What there is instead of a tube on a motorcycle's steering head: that, one way along it or the other. */
         static final int HEAD = -2;
 
@@ -44,7 +44,7 @@ public final class FrameShape {
         }
 
         float half() {
-            return isHead() ? HEAD_HALF : gauge.half;
+            return isHead() ? HEAD_HALF : gauge.half * stout;
         }
     }
 
@@ -229,13 +229,13 @@ public final class FrameShape {
     }
 
     /** The corners of a tube's outline round its middle, clockwise looking along {@code way}. */
-    private static float[][] round(float[] way, Gauge gauge) {
+    private static float[][] round(float[] way, Gauge gauge, float stout) {
         float[] side = Math.abs(way[1]) > 0.94F ? new float[] {1.0F, 0.0F, 0.0F} : new float[] {way[2], 0.0F, -way[0]};
         float out = dot(side, way);
         side = way(new float[3], new float[] {side[0] - way[0] * out, side[1] - way[1] * out, side[2] - way[2] * out});
         float[] up = {way[1] * side[2] - way[2] * side[1], way[2] * side[0] - way[0] * side[2], way[0] * side[1] - way[1] * side[0]};
         int n = gauge.isSquare() ? 4 : gauge == Gauge.THIN ? 6 : 8;
-        float r = gauge.isSquare() ? gauge.half * 1.4142F : gauge.half * 1.05F;
+        float r = gauge.half * stout * (gauge.isSquare() ? 1.4142F : 1.05F);
         float[][] round = new float[n][];
         for (int i = 0; i < n; i++) {
             double turn = 2.0 * Math.PI * (i + 0.5) / n;
@@ -253,7 +253,7 @@ public final class FrameShape {
     private void tube(float[] a, float[] b, Gauge gauge, boolean twice, int seed) {
         float[] way = way(a, b);
         float all = length(new float[] {b[0] - a[0], b[1] - a[1], b[2] - a[2]});
-        float[][] round = round(way, gauge);
+        float[][] round = round(way, gauge, design.stout());
         int n = round.length;
         Patch patch = gauge.isSquare() ? box : tube;
         float rows = gauge.isSquare() ? 8.0F : 16.0F / n;
@@ -285,17 +285,17 @@ public final class FrameShape {
                     continue;
                 }
                 int other = way == 0 ? tube.b() : tube.a();
-                out.add(new End(i, way(at, test.at(other, tube.across() ? -side : side)), tube.gauge()));
+                out.add(new End(i, way(at, test.at(other, tube.across() ? -side : side)), tube.gauge(), design.stout()));
                 if (middle && !design.joints.get(other).isMiddle()) {
-                    out.add(new End(i, way(at, test.at(other, -side)), tube.gauge()));
+                    out.add(new End(i, way(at, test.at(other, -side)), tube.gauge(), design.stout()));
                 }
             }
         }
         if (!out.isEmpty() && design.isAtHead(joint)) { // (it goes right through, whatever's welded to it)
             float[][] head = design.stance.head();
             float[] up = way(new float[] {0.0F, head[0][0], head[0][1]}, new float[] {0.0F, head[1][0], head[1][1]});
-            out.add(new End(End.HEAD, up, Gauge.BOX));
-            out.add(new End(End.HEAD, new float[] {0.0F, -up[1], -up[2]}, Gauge.BOX));
+            out.add(new End(End.HEAD, up, Gauge.BOX, 1.0F));
+            out.add(new End(End.HEAD, new float[] {0.0F, -up[1], -up[2]}, Gauge.BOX, 1.0F));
         }
         out.sort(Comparator.comparingInt((End end) -> end.isHead() ? -100 : -(end.gauge.ordinal() + (out.stream().anyMatch(other -> dot(other.way, end.way) < -0.9F && other.gauge.ordinal() >= end.gauge.ordinal()) ? 10 : 0))));
         return out;
@@ -311,7 +311,7 @@ public final class FrameShape {
             if (end.isHead()) {
                 continue;
             }
-            float[][] round = round(end.way, end.gauge);
+            float[][] round = round(end.way, end.gauge, end.stout);
             float[] along = new float[round.length];
             boolean through = false;
             for (int k = 0; k < i; k++) {
@@ -372,7 +372,7 @@ public final class FrameShape {
         }
         for (Ring ring : rings(test, joint, 1)) {
             int n = ring.corners();
-            float w = BEAD * (ring.end.gauge == Gauge.THIN ? 0.8F : ring.end.gauge.half > 0.5F ? 1.25F : 1.0F);
+            float w = BEAD * (ring.end.gauge == Gauge.THIN ? 0.8F : ring.end.gauge.half > 0.5F ? 1.25F : 1.0F) * ring.end.stout;
             for (int i = 0; i < n; i++) {
                 if (state == Metalwork.CUT && i % 3 != 0) {
                     continue; // only tacked: a spot here and there
@@ -402,7 +402,7 @@ public final class FrameShape {
     /** The open end of a tube that goes nowhere, capped. */
     private void end(float[] at, End end, boolean twice) {
         float[] back = {-end.way[0], -end.way[1], -end.way[2]};
-        float[][] round = round(back, end.gauge);
+        float[][] round = round(back, end.gauge, end.stout);
         int n = round.length;
         for (int i = 0; i < n; i += 2) {
             face(bone, 0, cap, twice, at.clone(), plus(at, back, 0.0F, round[(i + 2) % n]), plus(at, back, 0.0F, round[(i + 1) % n]), plus(at, back, 0.0F, round[i]), 0.0F, 0.0F, 8.0F, 8.0F);
@@ -411,7 +411,7 @@ public final class FrameShape {
 
     /** Fills the gap at the outside of a corner. */
     private void ball(float[] at, End end, boolean twice) {
-        float r = end.gauge.half * (end.gauge.isSquare() ? 1.12F : 1.0F);
+        float r = end.half() * (end.gauge.isSquare() ? 1.12F : 1.0F);
         int n = 8;
         for (int ring = 0; ring < 4; ring++) {
             double from = Math.PI * ring / 4.0;
@@ -464,6 +464,10 @@ public final class FrameShape {
                 case AXLE -> {
                     box(mount.x() - 0.22F, mount.y() - 1.0F, mount.z() - 1.1F, mount.x() + 0.22F, mount.y() + 0.9F, mount.z() + 1.3F, plate, plate);
                     round(new float[] {mount.x() + 0.22F, mount.y(), mount.z()}, new float[] {mount.x() + 0.6F, mount.y(), mount.z()}, 0.5F, 6, cap, true);
+                }
+                case FIFTH_WHEEL -> {
+                    box(mount.x() - 1.1F, mount.y() - 0.3F, mount.z() - 3.0F, mount.x() + 1.1F, mount.y() + 0.1F, mount.z() + 3.0F, plate, plate);
+                    box(mount.x() - 0.3F, mount.y() + 0.1F, mount.z() - 2.6F, mount.x() + 0.3F, mount.y() + 1.0F, mount.z() + 2.6F, plate, plate);
                 }
                 case SHOCK -> box(mount.x() - 0.35F, mount.y() - 0.5F, mount.z() - 0.5F, mount.x() + 0.1F, mount.y() + 0.5F, mount.z() + 0.5F, plate, plate);
                 default -> {
@@ -531,7 +535,7 @@ public final class FrameShape {
         float half = section[1][1] - 0.5F;
         float y = kind.floor;
         float z0 = kind.cowl;
-        float z1 = kind.bulkhead + 1.0F;
+        float z1 = kind.rearType.isBusFrame() ? kind.tail - 1.4F : kind.bulkhead + (design.isHeavy() ? -0.4F : 1.0F);
         sheet(floor, new float[] {-half, y, z0}, new float[] {half * 2.0F, 0.0F, 0.0F}, new float[] {0.0F, 0.0F, z1 - z0});
         sheet(under, new float[] {-half, y - 0.35F, z1}, new float[] {half * 2.0F, 0.0F, 0.0F}, new float[] {0.0F, 0.0F, z0 - z1});
         sheet(under, new float[] {half, y, z1}, new float[] {0.0F, 0.0F, z0 - z1}, new float[] {0.0F, -0.35F, 0.0F});
@@ -550,6 +554,33 @@ public final class FrameShape {
             sheet(wall, new float[] {wide, top, z - 0.15F}, new float[] {-wide * 2.0F, 0.0F, 0.0F}, new float[] {0.0F, y - top, 0.0F});
             sheet(wall, new float[] {-wide, top, z + 0.15F}, new float[] {wide * 2.0F, 0.0F, 0.0F}, new float[] {0.0F, y - top, 0.0F});
             sheet(cap, new float[] {-wide, top, z - 0.15F}, new float[] {wide * 2.0F, 0.0F, 0.0F}, new float[] {0.0F, 0.0F, 0.3F});
+        }
+        if (design.isHeavy()) {
+            wells(y);
+        }
+    }
+
+    /** Boxes in the floor over the wheels that come up through it: a bus's front ones, if it's flat in front. */
+    private void wells(float y) {
+        float top = kind.radius + kind.frontWheel + 1.6F;
+        if (top < y || kind.frontAxle < kind.cowl) {
+            return;
+        }
+        float in = kind.track - 3.2F;
+        float out = kind.section()[1][1] - 0.6F;
+        float z0 = kind.frontAxle - kind.frontWheel - 0.9F;
+        float z1 = kind.frontAxle + kind.frontWheel + 0.9F;
+        for (int s = -1; s <= 1; s += 2) {
+            float a = s < 0 ? -out : in;
+            float b = s < 0 ? -in : out;
+            sheet(floor, new float[] {a, top, z0}, new float[] {b - a, 0.0F, 0.0F}, new float[] {0.0F, 0.0F, z1 - z0});
+            sheet(wall, new float[] {a, top, z1}, new float[] {b - a, 0.0F, 0.0F}, new float[] {0.0F, y - top, 0.0F});
+            sheet(wall, new float[] {b, top, z0}, new float[] {a - b, 0.0F, 0.0F}, new float[] {0.0F, y - top, 0.0F});
+            if (s > 0) {
+                sheet(wall, new float[] {in, top, z0}, new float[] {0.0F, 0.0F, z1 - z0}, new float[] {0.0F, y - top, 0.0F});
+            } else {
+                sheet(wall, new float[] {-in, top, z1}, new float[] {0.0F, 0.0F, z0 - z1}, new float[] {0.0F, y - top, 0.0F});
+            }
         }
     }
 
