@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:knock_knock",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_door"
+    },
+    "title": {
+      "translate": "advancements.reikocars.four_of_a_kind.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.four_of_a_kind.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "four_doors": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "four_doors"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "four_doors"
+    ]
+  ]
+}

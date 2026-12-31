@@ -332,6 +332,7 @@ public enum PartSlot {
     THERMOSTAT(PartKind.THERMOSTAT, false),
     COOLANT_HOSES(PartKind.COOLANT_HOSES, false),
     OIL_COOLER(PartKind.OIL_COOLER, false),
+    TRUNK_LID(PartKind.TRUNK_LID, false),
     /** On a trailer of somebody's own that has that many. (Its wheels are in the slots a car's fourth axle's are.) */
     AXLE_4(PartKind.AXLE, true);
 
@@ -512,7 +513,7 @@ public enum PartSlot {
             case GAUGES, CLIMATE, RADAR -> List.of(DASHBOARD);
             case ROOF_EXTRA, CAB_LIGHTS -> List.of(ROOF);
             case STOP_ARM -> List.of(DOOR_RL); // (on a bus, that's its whole side)
-            case TAILLIGHTS, SPOILER, SUBWOOFER, AMPLIFIER, PUMPS, FIRE_PUMP, RESCUE, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING, CAN_RACK, DRAWERS,
+            case TAILLIGHTS, SPOILER, TRUNK_LID, SUBWOOFER, AMPLIFIER, PUMPS, FIRE_PUMP, RESCUE, BED, KITCHEN, CUPBOARDS, NOOK, COUNTER, MENU_BOARD, AWNING, CAN_RACK, DRAWERS,
                     CRANE, PARTS_DRAWERS, WORKBENCH, SHOP_POWER, FLUIDS, WORK_LIGHT -> List.of(REAR_BODY);
             case EXHAUST_TIPS, MUFFLER -> List.of(EXHAUST);
             case ROLLERS_LEFT, ROLLERS_RIGHT -> List.of(FRONT_SUSPENSION, REAR_SUSPENSION);

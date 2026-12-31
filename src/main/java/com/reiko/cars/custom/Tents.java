@@ -146,7 +146,7 @@ public final class Tents {
         if (at == null) { // (it only got there because something else has gone, or changed)
             at = frame.places("roof_extra").getFirst();
         }
-        float up = build.has(PartSlot.ROOF, "roof_high") && !Room.isBox(build) ? 5.6F : 0.0F;
+        float up = Room.isBox(build) ? 0.0F : Layout.overRoof(build);
         out.add(Layout.piece(PartSlot.ROOF_EXTRA, fitted, tent.id(), at, Layout.Rides.BODY, 0, up, 0));
         if (tent.is("roofext_tent") || tent.is("roofext_family") || tent.is("roofext_tarp")) {
             out.add(Layout.piece(PartSlot.ROOF_EXTRA, fitted, tent.id() + PACKED, at, Layout.Rides.BODY, 0, up, 0));

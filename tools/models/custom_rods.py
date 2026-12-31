@@ -625,8 +625,8 @@ def roof_carson(m, c):
 
 # ---------------------------------------------------------------- behind the doors
 
-def dome(m, r, z0, h, w=0.84, n=6, bone="leaf_paint", last=-0.2):
-    """A lid that swells up over the trunk: h(t) is how high its middle stands off the deck, t from its front edge to its back."""
+def domed(r, z0, h, w=0.84, n=6, last=-0.2):
+    """The cross-sections of a lid that swells up over the trunk: h(t) is how high its middle stands off the deck, t from its front edge to its back."""
     s, L = r.size, r.len - 0.25
     secs = []
     for i in range(n + 1):
@@ -635,12 +635,31 @@ def dome(m, r, z0, h, w=0.84, n=6, bone="leaf_paint", last=-0.2):
         y, k = R.deck(r, z), h(t)
         x = s.W * w * (1 - 0.10 * t * t)
         secs.append((z, [(x, y + 0.05 + last * t), (x * 0.86, y + 0.12 + k * 0.62), (x * 0.52, y + 0.2 + k * 0.94), (0, y + 0.25 + k)]))
+    return secs
+
+
+def dome(m, secs, bone="leaf_paint"):
+    """Such a lid, closed at both ends."""
     m.loft(bone, secs, M.paint, name="trunk", tol=0.05, out=(0, 1, 0), grow=1.2 / S)
     for (z, p), d in ((secs[0], -1), (secs[-1], 1)):
         ring = p + [(-x, y) for x, y in reversed(p[:-1])]
         if max(y for _, y in p) - p[0][1] > 0.3:
             m.panel(bone, [(x, y, z) for x, y in ring], M.paint, out=(0, 0, d), name="trunk")
-    return secs
+
+
+def coupe_glass(r):
+    """Where the foot of a coupe's back window is."""
+    return min(max(4.6, r.len * 0.30), 9.0)
+
+
+def coupe_lid(r, n=6):
+    """A lid that rolls down to the bumper."""
+    return domed(r, coupe_glass(r) + 0.4, lambda t: (0.15 + 1.5 * math.sin(math.pi * min(1.0, 0.10 + t * 0.86))) * (0.75 if r.size.heavy else 1.0), n=n)
+
+
+def turtle_lid(r, n=6):
+    """And a high round one, straight behind the seats."""
+    return domed(r, 2.6, lambda t: (0.5 + 1.9 * math.sin(math.pi * min(1.0, 0.16 + t * 0.80))) * (0.75 if r.size.heavy else 1.0), n=n)
 
 
 def beside(m, r, b, z0):
@@ -654,7 +673,7 @@ def rear_coupe(m, r):
     s, L = r.size, r.len
     b = R.lower(m, r, round_=s.W * 0.03)
     H = s.eave - s.belt
-    g = min(max(4.6, L * 0.30), 9.0)
+    g = coupe_glass(r)
     pts = [(1.7, s.eave - 0.1), (2.7, s.belt + H * 0.80), (g - 0.5, s.belt + H * 0.36), (g, R.deck(r, g) + 0.15)]
     R.shelf(m, r, g - 0.6)
     h = R.cab(m, r, pts[0][0])
@@ -673,7 +692,7 @@ def rear_coupe(m, r):
             m.rod("up_paint", h.at(*a, -0.15, q), h.at(*c, -0.15, q), 0.34, M.paint, "rear_curve")
     R.lid(m, r, b, 0.0, g + 0.4, "body")
     R.tray(m, r, 0.0)
-    secs = dome(m, r, g + 0.4, lambda t: (0.15 + 1.5 * math.sin(math.pi * min(1.0, 0.10 + t * 0.86))) * (0.75 if s.heavy else 1.0))
+    dome(m, coupe_lid(r))
     R.lining(m, r, g + 0.8, L - 0.8, s.W * 0.76)
     beside(m, r, b, g + 0.4)
     for q in (-1, 1):
@@ -706,7 +725,7 @@ def rear_turtle(m, r):
     R.lid(m, r, b, 0.0, 2.6, "body")
     R.tray(m, r, 1.0)
     beside(m, r, b, 2.6)
-    dome(m, r, 2.6, lambda t: (0.5 + 1.9 * math.sin(math.pi * min(1.0, 0.16 + t * 0.80))) * (0.75 if s.heavy else 1.0))
+    dome(m, turtle_lid(r))
     R.lining(m, r, 3.2, L - 0.8, s.W * 0.76)
     for x in (-0.42, 0.42):  # straps over it, and a handle
         z = 2.9

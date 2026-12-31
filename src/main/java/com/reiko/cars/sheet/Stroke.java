@@ -5,7 +5,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 
 /**
- * One thing done to a panel: with which tool, on the front fenders or the back ones or both, and on the other side of a hood too if it's
+ * One thing done to a panel: with which tool, on the front fenders or the back ones or both, and on the other side of a hood or a roof too if it's
  * {@code mirrored}. It goes from one point of the pattern to another, bent toward a third between them; {@code width} pixels either way, and from one
  * height to another. How {@code even} the hand was goes from 0 to 100. It's all kept in bytes, so that the same stroke is the same everywhere.
  */

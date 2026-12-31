@@ -480,7 +480,7 @@ public final class BuildStats {
             for (PartSlot slot : build.slots()) {
                 Fitted fitted = build.get(slot);
                 CustomPart part = fitted.part();
-                mass += fitted.mass();
+                mass += fitted.mass() - (slot == PartSlot.TRUNK_LID ? part.plain().mass() : 0.0F); // (the lid a rear came with goes, and that was as heavy as a steel one)
                 if (com.reiko.cars.composite.Moldable.takes(part)) {
                     shell += part.mass();
                     stronger += fitted.composite() == null ? 0.0 : part.mass() * (fitted.composite().strength() - 1.0);

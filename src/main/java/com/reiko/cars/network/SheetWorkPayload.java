@@ -1,6 +1,8 @@
 package com.reiko.cars.network;
 
 import com.reiko.cars.ReikoCars;
+import com.reiko.cars.sheet.Panel;
+import com.reiko.cars.sheet.SheetMetal;
 import com.reiko.cars.sheet.SheetTool;
 import com.reiko.cars.sheet.Stroke;
 import io.netty.buffer.ByteBuf;
@@ -10,7 +12,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Client to server: something done at the Sheet Metal Bench whose screen is open. What the rest means depends on the {@code action}. */
 public record SheetWorkPayload(int action, int value, Stroke stroke, String text) implements CustomPacketPayload {
-    /** Clamps fresh sheets on: {@code value} is the panel, and 8 times the metal. */
+    /** Clamps fresh sheets on: {@code value} is {@link #start}'s. */
     public static final int START = 0;
     /** Puts on the panel in the player's inventory slot {@code value}. */
     public static final int PUT_ON = 1;
@@ -36,6 +38,11 @@ public record SheetWorkPayload(int action, int value, Stroke stroke, String text
             Stroke.STREAM_CODEC, SheetWorkPayload::stroke,
             ByteBufCodecs.stringUtf8(64), SheetWorkPayload::text,
             SheetWorkPayload::new);
+
+    /** To start {@code count} of a {@code panel} out of a {@code metal}: the panel, 8 times the metal and 64 times how many. */
+    public static SheetWorkPayload start(Panel panel, SheetMetal metal, int count) {
+        return of(START, panel.ordinal() | metal.ordinal() << 3 | count << 6);
+    }
 
     public static SheetWorkPayload of(int action, int value) {
         return new SheetWorkPayload(action, value, NOTHING, "");

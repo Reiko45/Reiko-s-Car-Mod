@@ -14,19 +14,20 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Makes the meshes of panels shaped at a Sheet Metal Bench: a {@link PanelShape}, on whichever front or rear it's for. The surfaces they start
+ * Makes the meshes of panels shaped at a Sheet Metal Bench: a {@link PanelShape}, on whichever front, rear, door or cabin it's for. The surfaces they start
  * out as are in {@code data/reikocars/custom/sheets.json}, and what they're made to look like in the part's own picture, as dabs of paint and
  * metal: {@code tools/models/custom_sheet.py} makes both.
  */
 public final class SheetMesh {
-    /** The dabs in a part's picture, in the order they're in: its whole pattern, a bit of paint, bare steel, the dark, the underneath, and wire mesh. */
+    /** The dabs in a part's picture, in the order they're in: its whole pattern, a bit of paint, bare steel, the dark, the underneath, wire mesh, and a roof's lining. */
     private static final int PATTERN = 0;
     private static final int PAINT = 1;
     private static final int STEEL = 2;
     private static final int DARK = 3;
     private static final int UNDER = 4;
     private static final int WIRE = 5;
-    private static final int DABS = 6;
+    private static final int LINING = 6;
+    private static final int DABS = 7;
     /** Which of the files' bones what's painted is on, and what isn't. */
     private static final int BODY = 0;
     private static final int TRIM = 1;
@@ -38,8 +39,12 @@ public final class SheetMesh {
     /** How thick a panel looks. */
     private static final float THICK = 0.3F;
 
-    /** A surface to start from: its points, {@code u} along each of {@code v} rows. A {@code guard}'s all there is over its wheel; anything else lies on the body. */
-    private record Grid(int u, int v, boolean flip, boolean guard, boolean both, float[] at) {
+    /**
+     * A surface to start from: its points, {@code u} along each of {@code v} rows. A {@code guard}'s all there is over its wheel; any other fender lies
+     * on the body. One that's {@code fit} has a point everywhere the metal has a corner, and wants as many faces as that. A door has a handle at
+     * {@code grip}, as shares of its pattern, unless it doesn't open; and a roof's {@code lined}, that many pixels up.
+     */
+    private record Grid(int u, int v, boolean flip, boolean guard, boolean both, boolean fit, @Nullable float[] grip, float lined, float[] at) {
     }
 
     private static final Map<String, List<Grid>> GRIDS = new HashMap<>();
@@ -57,7 +62,9 @@ public final class SheetMesh {
                     for (int i = 0; i < at.length; i++) {
                         at[i] = points.get(i).getAsInt() / 100.0F;
                     }
-                    grids.add(new Grid(grid.get("u").getAsInt(), grid.get("v").getAsInt(), grid.get("flip").getAsBoolean(), grid.has("guard"), grid.has("both"), at));
+                    grids.add(new Grid(grid.get("u").getAsInt(), grid.get("v").getAsInt(), grid.get("flip").getAsBoolean(), grid.has("guard"), grid.has("both"), grid.has("fit"),
+                            grid.has("grip") ? new float[] {grid.getAsJsonArray("grip").get(0).getAsFloat(), grid.getAsJsonArray("grip").get(1).getAsFloat()} : null,
+                            grid.has("lined") ? grid.get("lined").getAsInt() / 100.0F : 0.0F, at));
                 });
                 GRIDS.put(kind + "/" + model, List.copyOf(grids));
             }
@@ -94,6 +101,17 @@ public final class SheetMesh {
         return mesh.part.endsWith("_rear") ? Stroke.REAR : Stroke.FRONT;
     }
 
+    /** Which surfaces in the file a part of one is made on: there are three sorts of trunk lid, for the three sorts of rear that have one. */
+    private static String surface(Panel panel, String part, int end) {
+        return switch (panel) {
+            case HOOD -> "hood";
+            case FENDERS -> end == Stroke.REAR ? "rear" : "front";
+            case DOOR -> "door";
+            case ROOF -> "roof";
+            case TRUNK -> part.replace(Panel.TRUNK.part, "trunk");
+        };
+    }
+
     private static boolean isDab(PartMesh raw, int face) {
         return raw.corners[face * 12 + 1] > 150.0F;
     }
@@ -127,6 +145,7 @@ public final class SheetMesh {
         private final PartMesh.Maker out;
         private final Dab[] dabs;
         private final int end;
+        private final List<Grid> grids;
         /** How many faces the pattern's cut into, across and down. */
         private final int nx;
         private final int ny;
@@ -134,6 +153,8 @@ public final class SheetMesh {
         // The surface being worked on: where each of its points is flat, which way is up from there, and how high it's been raised.
         private boolean guard;
         private float side = 1.0F;
+        /** How high up a roof's lining is, or 0 if there's none. */
+        private float lined;
         private final float[][] flat;
         private final float[][] way;
         private final float[] high;
@@ -146,8 +167,10 @@ public final class SheetMesh {
             this.out = new PartMesh.Maker(raw);
             this.dabs = dabs(raw);
             this.end = end(raw);
-            this.nx = panel == Panel.HOOD ? 30 : 28;
-            this.ny = panel == Panel.HOOD ? 20 : 8;
+            this.grids = GRIDS.getOrDefault(surface(panel, raw.part, end) + "/" + raw.model, List.of());
+            boolean fit = !grids.isEmpty() && grids.getFirst().fit;
+            this.nx = fit ? grids.getFirst().u - 1 : panel == Panel.HOOD ? 30 : 28;
+            this.ny = fit ? grids.getFirst().v - 1 : panel == Panel.HOOD ? 20 : 8;
             this.flat = new float[(nx + 1) * (ny + 1)][];
             this.way = new float[(nx + 1) * (ny + 1)][];
             this.high = new float[(nx + 1) * (ny + 1)];
@@ -163,17 +186,22 @@ public final class SheetMesh {
                     out.face(raw, face, raw.normals[face * 3], raw.normals[face * 3 + 1], raw.normals[face * 3 + 2]);
                 }
             }
-            String kind = panel == Panel.HOOD ? "hood/" : end == Stroke.REAR ? "rear/" : "front/";
             for (int j = 0; j <= ny; j++) {
                 for (int i = 0; i <= nx; i++) {
                     high[at(i, j)] = shape.height((float) i / nx * panel.width, (float) j / ny * panel.height, end);
                 }
             }
-            for (Grid grid : GRIDS.getOrDefault(kind + raw.model, List.of())) {
+            for (Grid grid : grids) {
                 lay(grid);
                 for (float q : grid.both ? new float[] {1.0F, -1.0F} : new float[] {1.0F}) {
                     side = q;
                     panel();
+                    if (lined > 0.0F) {
+                        lining();
+                    }
+                    if (grid.grip != null) {
+                        handle(grid.grip[0] * panel.width, grid.grip[1] * panel.height);
+                    }
                     for (int i = 0; i < shape.strokes.size(); i++) {
                         Stroke stroke = shape.strokes.get(i);
                         for (boolean over : stroke.isOn(end) ? PanelShape.sides(stroke) : new boolean[0]) {
@@ -201,21 +229,22 @@ public final class SheetMesh {
         /** Finds where each point of the pattern is, on {@code grid}. */
         private void lay(Grid grid) {
             guard = grid.guard;
+            lined = grid.lined;
             float[][] ways = new float[grid.u * grid.v][];
             for (int v = 0; v < grid.v; v++) {
                 for (int u = 0; u < grid.u; u++) {
                     float[] n = cross(minus(point(grid, Math.min(u + 1, grid.u - 1), v), point(grid, Math.max(u - 1, 0), v)),
                             minus(point(grid, u, Math.min(v + 1, grid.v - 1)), point(grid, u, Math.max(v - 1, 0))));
                     n = scaled(unit(n), grid.flip ? -1.0F : 1.0F);
-                    // (A fender comes out of a car's side more or less straight, whatever that does round the wheel's edge.)
-                    ways[v * grid.u + u] = panel == Panel.HOOD || grid.guard ? n : unit(mix(n, new float[] {1.0F, 0.0F, 0.0F}, 0.75F));
+                    // (A fender comes out of a car's side more or less straight, whatever that does round the wheel's edge, and a door does. They're the left ones.)
+                    ways[v * grid.u + u] = panel.top || grid.guard ? n : unit(mix(n, new float[] {panel == Panel.DOOR ? -1.0F : 1.0F, 0.0F, 0.0F}, 0.75F));
                 }
             }
             for (int j = 0; j <= ny; j++) {
                 for (int i = 0; i <= nx; i++) {
                     float u = (float) i / nx * (grid.u - 1);
                     // (A fender's edge is along the bottom of its pattern, and the first of its rows.)
-                    float v = (panel == Panel.HOOD ? (float) j / ny : 1.0F - (float) j / ny) * (grid.v - 1);
+                    float v = (panel == Panel.FENDERS ? 1.0F - (float) j / ny : (float) j / ny) * (grid.v - 1);
                     int iu = Math.min((int) u, grid.u - 2);
                     int iv = Math.min((int) v, grid.v - 2);
                     flat[at(i, j)] = mix(mix(point(grid, iu, iv), point(grid, iu + 1, iv), u - iu), mix(point(grid, iu, iv + 1), point(grid, iu + 1, iv + 1), u - iu), v - iv);
@@ -230,9 +259,9 @@ public final class SheetMesh {
             return new float[] {grid.at[i], grid.at[i + 1], grid.at[i + 2]};
         }
 
-        /** Whether it's the metal of a hood, or a guard over a wheel, rather than something that lies on a body that's there anyway. */
+        /** Whether it's all the metal there is, as it is of a hood, or a guard over a wheel, rather than something that lies on a body that's there anyway. */
         private boolean whole() {
-            return panel == Panel.HOOD || guard;
+            return panel != Panel.FENDERS || guard;
         }
 
         /** Where a point is, raised as far as it's been and {@code more}. */
@@ -248,12 +277,13 @@ public final class SheetMesh {
                 for (int i = 0; i < nx; i++) {
                     boolean hole = shape.isHole((i + 0.5F) / nx * panel.width, (j + 0.5F) / ny * panel.height, end);
                     float most = Math.max(Math.max(high[at(i, j)], high[at(i + 1, j)]), Math.max(high[at(i, j + 1)], high[at(i + 1, j + 1)]));
-                    kinds[j * nx + i] = hole ? panel == Panel.HOOD ? 0 : 2 : whole() || most > FLAT ? 1 : 0;
+                    // (What's cut in the side of a car has mesh behind it: there's nothing in there that wants looking at.)
+                    kinds[j * nx + i] = hole ? panel.top ? 0 : 2 : whole() || most > FLAT ? 1 : 0;
                 }
             }
             spread(1, 0.0F, false, BODY, PATTERN);
-            spread(2, panel == Panel.HOOD ? 0.0F : -THICK, false, TRIM, WIRE);
-            if (whole()) {
+            spread(2, -THICK, false, TRIM, WIRE);
+            if (whole() && panel != Panel.DOOR && panel != Panel.ROOF) { // (those have a lining)
                 spread(1, -THICK, true, TRIM, UNDER);
             }
             // Its edges, where they stand off what's under them; and round its holes.
@@ -362,8 +392,70 @@ public final class SheetMesh {
             // (A hood goes down to the car's edge from there, and a fender on into the wheel's well.)
             float[] c = guard ? raised(i1, j1, -THICK) : plus(flat[at(i1, j1)], way[at(i1, j1)], Math.min(0.0F, high[at(i1, j1)]) - 0.4F);
             float[] d = guard ? raised(i0, j0, -THICK) : plus(flat[at(i0, j0)], way[at(i0, j0)], Math.min(0.0F, high[at(i0, j0)]) - 0.4F);
+            if (panel == Panel.TRUNK && j0 == j1) { // (a round lid's closed at either end, right down to the deck)
+                float deck = Math.min(flat[at(0, j0)][1], flat[at(nx, j0)][1]) - 0.3F;
+                c = new float[] {c[0], Math.min(c[1], deck), flat[at(i1, j1)][2]};
+                d = new float[] {d[0], Math.min(d[1], deck), flat[at(i0, j0)][2]};
+            }
             float[] inside = mix(raised(i, j, 0.0F), raised(i + 1, j + 1, 0.0F), 0.5F);
             wall(BODY, PATTERN, a, b, c, d, i0, j0, i1, j1, minus(mix(a, b, 0.5F), inside));
+        }
+
+        /** What's under a roof's metal, flat from side to side: whatever's cut out of the one's cut out of the other. */
+        private void lining() {
+            float wide = Math.abs(flat[at(nx, 0)][0]) - 0.5F;
+            float front = flat[at(0, 0)][2] + 0.7F;
+            boolean[] done = new boolean[nx * ny];
+            for (int j = 0; j < ny; j++) {
+                for (int i = 0; i < nx; i++) {
+                    if (kind(i, j) != 1 || done[j * nx + i]) {
+                        continue;
+                    }
+                    int w = 1;
+                    while (i + w < nx && kind(i + w, j) == 1 && !done[j * nx + i + w]) {
+                        w++;
+                    }
+                    int h = 1;
+                    while (j + h < ny && isFree(i, j + h, w, 1, done)) {
+                        h++;
+                    }
+                    for (int b = j; b < j + h; b++) {
+                        java.util.Arrays.fill(done, b * nx + i, b * nx + i + w, true);
+                    }
+                    float[] shares = {(float) i / nx, (float) j / ny, (float) (i + w) / nx, (float) j / ny, (float) (i + w) / nx, (float) (j + h) / ny, (float) i / nx, (float) (j + h) / ny};
+                    face(TRIM, 0, LINING, under(i, j, wide, front), under(i + w, j, wide, front), under(i + w, j + h, wide, front), under(i, j + h, wide, front), shares, new float[] {0.0F, -1.0F, 0.0F});
+                }
+            }
+        }
+
+        private float[] under(int i, int j, float wide, float front) {
+            float[] at = flat[at(i, j)];
+            return new float[] {Mth.clamp(at[0], -wide, wide), lined, Math.max(at[2], front)};
+        }
+
+        /** What you open a door by. It's on whatever the metal does there, as far out as that goes. */
+        private void handle(float x, float y) {
+            float half = 1.3F;
+            float[] middle = on(x, y, 0.0F);
+            float[] out = up(x, y);
+            float most = 0.0F;
+            for (float at = -1.5F; at <= 1.5F; at += 0.5F) {
+                most = Math.max(most, dot(minus(on(x + at, y, 0.0F), middle), out));
+            }
+            float[][] near = new float[4][];
+            float[][] far = new float[4][];
+            for (int i = 0; i < 4; i++) {
+                float z = i == 0 || i == 3 ? -half : half;
+                float up = i < 2 ? 0.26F : -0.26F;
+                near[i] = plus(new float[] {middle[0], middle[1] + up, middle[2] + z}, out, 0.05F);
+                far[i] = plus(new float[] {middle[0], middle[1] + up, middle[2] + z}, out, most + 0.5F);
+            }
+            float[] all = {0.0F, 0.0F, 0.34F, 0.0F, 0.34F, 0.1F, 0.0F, 0.1F};
+            face(TRIM, 0, STEEL, far[0], far[1], far[2], far[3], all, out);
+            for (int i = 0; i < 4; i++) {
+                int n = (i + 1) % 4;
+                face(TRIM, 0, STEEL, near[i], near[n], far[n], far[i], all, minus(mix(far[i], far[n], 0.5F), mix(far[0], far[2], 0.5F)));
+            }
         }
 
         /** What shows of the metal's thickness between one face and the next, where there's a hole in one of them. */
@@ -378,7 +470,9 @@ public final class SheetMesh {
             float[] b = raised(i1, j1, 0.0F);
             float[] from = mix(raised(i, j, 0.0F), raised(i + 1, j + 1, 0.0F), 0.5F);
             float[] to = mix(raised(i2, j2, 0.0F), raised(i2 + 1, j2 + 1, 0.0F), 0.5F);
-            wall(BODY, PATTERN, a, b, raised(i1, j1, -deep), raised(i0, j0, -deep), i0, j0, i1, j1, scaled(minus(to, from), one ? -1.0F : 1.0F));
+            float[] c = lined > 0.0F ? new float[] {b[0], lined, b[2]} : raised(i1, j1, -deep);
+            float[] d = lined > 0.0F ? new float[] {a[0], lined, a[2]} : raised(i0, j0, -deep);
+            wall(BODY, PATTERN, a, b, c, d, i0, j0, i1, j1, scaled(minus(to, from), one ? -1.0F : 1.0F));
         }
 
         private void wall(int bone, int dab, float[] a, float[] b, float[] c, float[] d, int i0, int j0, int i1, int j1, float[] out) {
@@ -410,13 +504,13 @@ public final class SheetMesh {
             return way[at(i, j)];
         }
 
-        /** A point {@code along} the way the car goes, from its nose, and {@code across} that: on a hood, down its pattern, and on a fender, along it. */
+        /** A point {@code along} the way the car goes, from its nose, and {@code across} that: on a hood, down its pattern, and on a fender or a door, along it. */
         private float[] on(float across, float along, float lift, boolean hood) {
             return hood ? on(across, along, lift) : on(along, across, lift);
         }
 
         private void scoop(Stroke stroke, float[] box) {
-            boolean hood = panel == Panel.HOOD;
+            boolean hood = panel.top;
             float a0 = hood ? box[0] : box[1];
             float a1 = hood ? box[2] : box[3];
             float l0 = hood ? box[1] : box[0];
@@ -486,7 +580,7 @@ public final class SheetMesh {
         }
 
         private void louvers(Stroke stroke, float[] box) {
-            boolean hood = panel == Panel.HOOD;
+            boolean hood = panel.top;
             float a0 = hood ? box[0] : box[1];
             float a1 = hood ? box[2] : box[3];
             float l0 = hood ? box[1] : box[0];

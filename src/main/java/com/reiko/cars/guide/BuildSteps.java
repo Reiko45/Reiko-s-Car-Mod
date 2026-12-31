@@ -320,8 +320,7 @@ public final class BuildSteps {
             case GripDesign.WHEEL, GripDesign.KNOB -> ModBlocks.CARVING_BENCH.get();
             case "grille_handmade", "bumper_front_handmade", "bumper_rear_handmade", "spoiler_handmade" -> ModBlocks.BODY_KIT_BENCH.get();
             case LampDesign.HEADLIGHTS, LampDesign.TAILLIGHTS -> ModBlocks.LAMP_BENCH.get();
-            case "hood_handmade", "fenders_handmade" -> ModBlocks.SHEET_BENCH.get();
-            default -> null;
+            default -> com.reiko.cars.sheet.Panel.of(part) == null ? null : ModBlocks.SHEET_BENCH.get();
         };
     }
 

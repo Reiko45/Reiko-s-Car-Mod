@@ -29,7 +29,7 @@ step at a time, and the **Build Planner** tries any part on any car before you m
 block, a crank, pistons, heads and a cam, so no two are the same; then see what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel
 mixture and ride height. Feed it through **carburetors or injection** you've bored, jetted and matched yourself, and blow more air in with a **turbo**
 or a **supercharger** of your own. In a **machine shop**, a practiced hand makes better parts than the bench can, and signs them, and at a **Sheet
-Metal Bench** you roll, fold, cut and weld **hoods and fenders** of your own out of flat sheets. Draw your own **grille, bumpers and spoiler** at a
+Metal Bench** you roll, fold, cut and weld **hoods, fenders, doors, roofs and trunk lids** of your own out of flat sheets. Draw your own **grille, bumpers and spoiler** at a
 **Body Kit Bench**, cut them out with a torch and rivet them up, and the car's whole face is yours. Or make a mold of any body part, and lay it up in
 **carbon fiber** or **fiberglass** at a fraction of the weight, with the weave showing. **Shift** a manual gearbox yourself, clutch and all, and
 raise, drop, lean and **bounce** a car on hydraulics while you drive. Build the **gearbox, clutch, driveshaft and axle** by hand too, with gears
@@ -1014,12 +1014,13 @@ diamond gears).
 | Hoods | Flat Hood, Scooped Hood, Cowl Hood, Power-Dome Hood, Vented Hood, Louvered Hood, Cutout Hood, Carbon Hood, Butterfly Hood, Air Cleaner Hood, Center-Hinged Hood, Peaked Hood, Hand-Shaped Hood |
 | Fenders | Smooth Fenders, Flared Fenders, Wide-Body Fenders, Vented Fenders, Pontoon Fenders, Cycle Fenders, Clad Fenders, Riveted Over-Fenders, Box Fenders, Time Attack Fenders, Trophy Truck Fenders, Swept Fenders, Skirted Fenders, Bobbed Fenders, Louvered Hood Sides, Hand-Shaped Fenders |
 | Windshields and Windows | Clear Windshield, Tinted Windshield, Split Windshield, Visored Windshield, Race Windshield, Low Windshield, Aero Screens, Bowtie Visor Windshield, Panorama Windshield, Raked V Windshield |
-| Doors | Plain Door, Sculpted Door, Wood-Paneled Door, Two-Tone Door, Tube Door, Armored Door, Retro Door, Rig Door, Folding Bus Door, Coach Door, Shaved Door, Cut-Down Door |
+| Doors | Plain Door, Sculpted Door, Wood-Paneled Door, Two-Tone Door, Tube Door, Armored Door, Retro Door, Rig Door, Folding Bus Door, Coach Door, Shaved Door, Cut-Down Door, Hand-Shaped Door |
 | Door Hinges | Scissor Door Hinges, Butterfly Door Hinges, Gullwing Door Hinges, Coach Door Hinges |
-| Roofs | Hard Top, Carbon Roof, Ribbed Roof, Sunroof, Glass Roof, T-Top, Vinyl Top, Soft Top, Convertible Top, Flip-Over Roof, Folded Top, Targa Bar, High Roof, Scooped Roof, Padded Top |
+| Roofs | Hard Top, Carbon Roof, Ribbed Roof, Sunroof, Glass Roof, T-Top, Vinyl Top, Soft Top, Convertible Top, Flip-Over Roof, Folded Top, Targa Bar, High Roof, Scooped Roof, Padded Top, Hand-Shaped Roof |
 | Side Skirts | Plain Sills, Sport Skirts, Step Bars, Running Boards, Rock Sliders, Riveted Kit Side Blades, Box Kit Side Sills, Time Attack Side Floors, Trophy Truck Side Steps, Rig Steps |
 | Roll Cages | Roll Bar, Half Cage, Full Roll Cage, Rally Cage, Padded Show Cage |
 | Rear Bodies | Notchback Rear, Fastback Rear, Wagon Rear, Panel Rear, Rounded Rear, Pickup Bed, Flatbed, Tube Rear, Boat-Tail Rear, Bare Rig Deck, School Bus Rear, Coach Rear, Coupe Rear, Turtle-Deck Rear |
+| Trunk Lids | Hand-Shaped Trunk Lid (every rear that has a trunk comes with a plain one) |
 | Taillights | Block Taillights, Round Taillights, Taillight Bar, Tall Taillights, Fins, Smoked Taillights, Trailer Taillights, Bus Taillights, Rig Taillights, Blue Dot Taillights, Triple Taillights, Lantern Taillights |
 | Rear Bumpers | Chrome Rear Bumper, Smooth Rear Bumper, Diffuser Rear Bumper, Steel Step Bumper, Tube Rear Bumper, Split Rear Bumper, Riveted Kit Rear Bumper, Box Kit Rear Bumper, Time Attack Rear Bumper, Trophy Truck Rear Bumper, Bus Rear Bumper, Light Bar and Mud Flaps, Rear Nerf Bars, Continental Kit, Rear Roll Pan |
 | Hood Ornaments | Ram Ornament, Winged Lady Ornament, Rocket Ornament, Swan Ornament, Gold Eagle Ornament, Ender Dragon Ornament, Creeper Ornament, Skull Ornament, Axolotl Ornament |
@@ -1923,11 +1924,12 @@ for junk ones and engines that come in one piece (their blocks and what goes in 
 
 ### The Sheet Metal Bench
 
-Here you make a **hood** or a set of **fenders** that nobody else has, out of flat sheets, by hand. What you do to the metal shows on a car in the
+Here you make a **hood**, a set of **fenders**, a **door**, a **roof** or a **trunk lid** that nobody else has, out of flat sheets, by hand. What you do to the metal shows on a car in the
 picture beside it as you work: one of your own standing near, or any frame you like.
 
 1. Craft some **sheets**: steel (iron), copper, or alloy (iron and nether quartz). Right-click the bench, pick the metal and what it'll be, and
-   clamp it down. A hood takes four sheets, a set of fenders six.
+   clamp it down. A hood or a trunk lid takes four sheets, a roof five, a set of fenders six and a door three. Clamp down up to four doors on
+   top of each other, and they come out alike.
 2. Pick a tool, set how high and how wide it works, and draw along the metal. The needle shows your pace: **keep it in the gold** and it comes
    out even. What's laid on in one go is dragged from corner to corner, and then you stop the needle in the gold.
 3. Do as much as you like, up to 40 pieces of work. **Undo** takes back the last; right-click any of it, with any tool, to take it out again.
@@ -1938,7 +1940,7 @@ picture beside it as you work: one of your own standing near, or any frame you l
 | Rollers | Raises the metal in a smooth curve: bulges, flares, or a dip |
 | Folding Brake | Folds it along a sharp crease |
 | Bead Roller | A narrow ridge, or a groove |
-| Snips | Cuts a hole. The engine shows through it |
+| Snips | Cuts a hole. The engine shows through one in a hood, and daylight through one in a roof. In a door or a trunk lid there's mesh behind it |
 | Scoop | Welds one on, facing front or back, squared or rounded. It takes a sheet |
 | Louvers | Presses a row of slots |
 | Fin | Welds one on. It takes a sheet |
@@ -1949,12 +1951,19 @@ picture beside it as you work: one of your own standing near, or any frame you l
   out under it.
 - **The metals:** steel does as it's told. **Copper** goes furthest, but shows every slip of the hand. **Alloy** weighs under half as much, but doesn't
   stretch as far.
-- **It fits every frame** that takes a hood or fenders, stretched and chopped ones too: the shape is laid over that frame's own lines.
+- **It fits every frame** that takes such a panel, stretched and chopped ones too: the shape is laid over that frame's own lines. One door goes in any
+  doorway, left or right, front or back, and on a bus it's the whole side.
+- **Trunk lids** go on a Notchback, a Coupe or a Turtle-Deck Rear, where the plain one was, and open like it did. A fastback, a wagon or a pickup has none.
+- **Roofs** make room for what's on them: a rack, a light bar or a tent goes up with the highest point of the metal.
 - **The shape counts:** scoops, louvers and holes cool the engine; scoops, fins and tall shapes catch the wind, and so does rough work; a bulge or a hole
-  over the middle makes room for a tall engine; wide fenders turn better.
+  over the middle of a hood makes room for a tall engine; wide fenders turn better. Folds and ridges stiffen a door or a roof, so it takes harder hits,
+  and holes weaken it. Turn up the back edge of a trunk lid, or put fins on it, and it presses the back wheels down: up to 6% more grip at speed.
 - **How good it is** goes by how even all of it came out, and by your rank: it's the same practice as [the machine shop](#the-machine-shop)'s, with the same grades.
 - **Bare metal** is how it comes off the bench. Paint it on the car like any other panel, or don't. A blueprint shows
   the shape, but whoever builds from it works their own metal.
+
+**Three finished cars** in the creative menu are shaped by hand all over: **Second Skin**, a dark red Cruiser with creased doors and a ducktail; **Pretty Penny**, a
+Lowrider in bare copper; and **Rough Draft**, somebody's shaky first try at it, on a Compact.
 
 ### Grilles, bumpers and spoilers of your own
 
@@ -2002,7 +2011,7 @@ and the tanks, fairings, mudguards and hoods of motorcycles, off-road toys and t
 rusts. Chrome, glass, wood, leather and anything that lights up can't be. Two machines do it, and what you work on stays in your inventory.
 
 1. **Make a mold** at a **Layup Table**. Bring the part, some Fiberglass Cloth, Epoxy Resin and a honeycomb, and roll the resin in. You keep the part. A mold is good for up to 20 more, and the
-   better it's made, the longer it lasts and the better everything out of it looks. A hood you shaped at [the Sheet Metal Bench](#the-sheet-metal-bench) gives a mold of just that hood.
+   better it's made, the longer it lasts and the better everything out of it looks. A panel you shaped at [the Sheet Metal Bench](#the-sheet-metal-bench) gives a mold of just that panel.
 2. **Lay it up.** Pick the mold, the cloth that shows and how it's woven, what's behind it, how many layers (2 to 8), a honeycomb core or none, and the finish. The picture turns, and bars show
    the weight and the strength against steel. Then hold the mouse and roll: **from the middle out**, to chase the air over the edge. Dip the roller in the tray when it runs dry. Dry cloth is
    white, air shows as bubbles, and too much resin makes it heavy. It goes three layers at a time, and the resin doesn't stay runny forever.
@@ -4335,6 +4344,11 @@ before it (or the one before that) is done.
 | Old Hand (goal) | Become a Master Machinist; 50 experience | Chips Fly |
 | From a Flat Sheet | Shape a panel at a Sheet Metal Bench and put your name on it | Some Assembly Required |
 | One of One (goal) | Have a custom car with both a hood and fenders shaped by hand | From a Flat Sheet |
+| Knock, Knock | Shape a door of your own at a Sheet Metal Bench | From a Flat Sheet |
+| Four of a Kind (goal) | Shape four doors at once, all alike | Knock, Knock |
+| Raise the Roof | Shape a roof that stands 20 centimeters higher than a flat one | From a Flat Sheet |
+| Tail Feathers | Turn up the back edge of a trunk lid far enough to press the car down at speed | From a Flat Sheet |
+| Skin Deep (challenge) | Have a custom car whose hood, fenders, doors, roof and trunk lid were all shaped by hand; 100 experience | One of One |
 | Back of a Napkin | Draw a frame of your own at a Frame Table and cut the tubes for it | Some Assembly Required |
 | Good Bones (goal) | Weld every joint of a frame of your own; 25 experience | Back of a Napkin |
 | Hot Metal | Cast a rim of your own at a Wheel Foundry | Some Assembly Required |
@@ -5138,7 +5152,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=weather    # frosted, foggy and muddy windows being cleared, every kind of wiper in the rain, tire chains, heaters and coolers, winter, the desert and an icy bridge (or weather:frost,fog,mud,wipers,wiping,chains,units,winter,desert,bridge,cars,items for some of it)
 ./gradlew runClient -Pshowcase=sound      # sound systems showing off, by day and at night, speakers, mufflers and pipes, and the radio's and the dyno's screens (or sound:trunks,subs,cabin,pipes,close,screens for some of it)
 ./gradlew runClient -Pshowcase=machineshop # making a set of pistons on the Lathe and the Milling Machine and signing them, both machines at work, and their JEI page
-./gradlew runClient -Pshowcase=sheets     # hoods and fenders shaped by hand, on different frames (sheets:shapes on its own; or sheets:close, bench)
+./gradlew runClient -Pshowcase=sheets     # panels shaped by hand, on different frames (sheets:shapes on its own; or sheets:close, bench, doors, lids, hero, panels)
 ./gradlew runClient -Pshowcase=frames     # the Frame Table and its screen, welding a joint, six frames bare and as finished cars (or one of frames:table, screens, weld, bare, cars, hero)
 ./gradlew runClient -Pshowcase=wheels:shop,foundry,press,mount,balance,cars # the four wheel machines, drawing and casting a rim, drawing and curing a tire, putting them together, balancing the wheel, and three cars on wheels like that
 ./gradlew runClient -Pshowcase=setup      # suspension put together by hand, wheels leaning and pointing every way, the Alignment Rack and its screen, cars set up for corners, drifting, show and desert, and a tire read (or setup:cars,close,parts,drive,signs,rack)
@@ -5320,7 +5334,7 @@ the twist they were given, and belts round the pulleys that are there, are worke
 `custom_cooling.py` draws the radiators' skins, the fans, the pumps, the hoses' ends and the oil coolers. A core of any size, a fan with as many blades as it was given, the shroud round it, and which way the hoses go, are worked out by the game (`custom/CoolingShapes`).
 `custom_setup.py` draws the arms, springs, shocks and sway bars. Springs, shocks and top mounts are parts of their own, as long as they are at the height a car comes at: the game stretches them for the
 rest (`custom/Layout`).
-`custom_crash.py` draws the seat belts' reels and buckles and the airbags' covers. `custom_sheet.py` measures where a hood or a fender shaped by hand lies on each
+`custom_crash.py` draws the seat belts' reels and buckles and the airbags' covers. `custom_sheet.py` measures where a panel shaped by hand (a hood, a fender, a door, a roof, a trunk lid) lies on each
 frame, and writes that to `sheets.json`: run it again (`python3 tools/models/custom_sheet.py`) after changing a frame or adding one.
 `custom_lamps.py` measures where the lights go on each frame's nose and tail, for the ones players draw, and writes that to `lamps.json`: run that again too.
 `custom_wiring.py` draws the fuse boxes, switch panels, horns, lights and cameras; the switches, fuses and wires on them are drawn by the game

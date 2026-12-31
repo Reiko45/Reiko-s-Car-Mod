@@ -108,7 +108,7 @@ public final class SheetBenchBlock extends HorizontalDirectionalBlock implements
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            bench.put(held.split(1));
+            bench.put(SheetBenchBlockEntity.offTheTop(held));
             SheetBenchMenu.open(serverPlayer, bench);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);

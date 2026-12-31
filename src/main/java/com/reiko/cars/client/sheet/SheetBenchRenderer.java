@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.phys.AABB;
 
-/** The panel that's on a Sheet Metal Bench, lying on its table under the wheel. */
+/** The panel that's on a Sheet Metal Bench, or the few of them, lying on its table under the wheel. */
 public final class SheetBenchRenderer implements BlockEntityRenderer<SheetBenchBlockEntity> {
     /** How high the table is, by its model, in blocks. */
     private static final float TABLE = 13.2F / 16.0F;
@@ -29,7 +29,11 @@ public final class SheetBenchRenderer implements BlockEntityRenderer<SheetBenchB
         pose.translate(0.5F, TABLE, 0.5F);
         pose.mulPose(Axis.YP.rotationDegrees(-bench.getBlockState().getValue(SheetBenchBlock.FACING).toYRot() + 180.0F));
         pose.translate(0.0F, 0.0F, -0.08F);
-        PartPreview.drawPanel(panel, pose, buffers, light, overlay, 0.98F);
+        // (Doors that are made together lie on top of each other.)
+        for (int i = bench.count(); i > 0; i--) {
+            PartPreview.drawPanel(panel, pose, buffers, light, overlay, 0.98F);
+            pose.translate(0.0F, 0.035F, 0.0F);
+        }
         pose.popPose();
     }
 

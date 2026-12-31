@@ -46,6 +46,8 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import com.reiko.cars.sheet.PanelShape;
+import com.reiko.cars.sheet.SheetMetal;
 import com.reiko.cars.stripe.Stripes;
 import com.reiko.cars.cooling.CoolSizes;
 import com.reiko.cars.cooling.CoolSizes.Solder;
@@ -111,6 +113,7 @@ public final class Examples {
     private static final List<Wild> DASHED = new ArrayList<>();
     private static final List<Wild> HELD = new ArrayList<>();
     private static final List<Wild> KITTED = new ArrayList<>();
+    private static final List<Wild> SHAPED = new ArrayList<>();
     private static final List<Wild> AXLED = new ArrayList<>();
     private static final List<Wild> TOGETHER = new ArrayList<>();
     private static final List<Wild> PIPED = new ArrayList<>();
@@ -562,6 +565,20 @@ public final class Examples {
                         + "lights_round hood_louvered fenders_flared door_armored windshield_visor roof_hard rear_bed taillights_block skirts_rock mirror_truck roofext_lightbar rim_beadlock tire_mud seat_bomber "
                         + "wheel_rig shifter_truck charm_horseshoe",
                 KitPreset.SCRAPYARD.design, KitPreset.TRAIL_BOSS.design, KitPreset.WORK_STEP.design);
+        // Three whose every panel's been shaped by hand: one that fits like a glove, one nobody's going to paint, and somebody's first go at it.
+        SheetMetal steel = SheetMetal.STEEL;
+        SheetMetal copper = SheetMetal.COPPER;
+        shaped("second_skin", CarType.CRUISER_FRAME, 0x7C1430, false, "engine_big_v8 intake_triple transmission_manual6 radiator_large pump_high_flow battery_heavy exhaust_dual tips_chrome diff_limited suspension_lowered "
+                        + "brake_sport front_shark grille_mesh lights_round bumper_front_smooth windshield_tinted rear_notchback taillights_round bumper_rear_smooth skirts_sport mirror_race "
+                        + "rim_mesh#C9A24B tire_sport seat_leather wheel_wood dash_wood shifter_gated trim=leather/diamonds/E6DCC4/E6DCC4/7C1430",
+                com.reiko.cars.sheet.Samples.spear(steel), com.reiko.cars.sheet.Samples.hips(steel), com.reiko.cars.sheet.Samples.breather(steel), com.reiko.cars.sheet.Samples.bubbles(steel), com.reiko.cars.sheet.Samples.ducktail(steel));
+        shaped("pretty_penny", CarType.LOWRIDER_FRAME, copper.bare, true, "engine_v8 intake_carburetors transmission_auto3 radiator_large exhaust_dual tips_chrome suspension_air front_round grille_tube lights_frenched "
+                        + "bumper_front_pan windshield_split rear_turtle taillights_teardrop bumper_rear_pan mirror_peep rim_wire#C9A24B tire_thin_white seat_tuck wheel_banjo dash_wood shifter_column "
+                        + "charm_dice trim=leather/pleats/5A2A1C/5A2A1C/E9B98A",
+                com.reiko.cars.sheet.Samples.bulge(copper), com.reiko.cars.sheet.Samples.flares(copper), com.reiko.cars.sheet.Samples.creased(copper), com.reiko.cars.sheet.Samples.bubbles(copper), com.reiko.cars.sheet.Samples.slots(copper));
+        shaped("rough_draft", CarType.COMPACT_FRAME, 0x6F8F9C, true, "engine_i4 transmission_manual4 exhaust_stock front_boxy grille_bars lights_square bumper_front_tube windshield_clear rear_notchback taillights_block "
+                        + "bumper_rear_tube mirror_door rim_steel tire_mud seat_cloth charm_dice",
+                com.reiko.cars.sheet.Samples.shaky(com.reiko.cars.sheet.Samples.shaker(steel)), com.reiko.cars.sheet.Samples.shaky(com.reiko.cars.sheet.Samples.boxes(steel)), com.reiko.cars.sheet.Samples.shaky(com.reiko.cars.sheet.Samples.riveted(steel)), com.reiko.cars.sheet.Samples.shaky(com.reiko.cars.sheet.Samples.ribs(steel)), com.reiko.cars.sheet.Samples.shaky(com.reiko.cars.sheet.Samples.fins(steel)));
         axled("six_shooter", CarType.PICKUP_FRAME, 0x8C3A1F, "stretch=16 xaxle_drive engine_big_v8 intake_cold_air pump_high_flow radiator_large battery_heavy exhaust_dual tips_chrome transmission_heavy drive_four diff_locking "
                 + "suspension_heavy brake_sport front_boxy grille_punched lights_quad bumper_front_steel hood_louvered fenders_flared door_two_tone windshield_visor roof_hard rear_bed taillights_block "
                 + "bumper_rear_steel skirts_steps mirror_truck roofext_lightbar rim_beadlock#C9CED6 tire_all_terrain seat_lowback shifter_truck charm_horseshoe tank_long_range trim=leather/pleats/3A2418/8C3A1F/E9D9B8");
@@ -1098,6 +1115,28 @@ public final class Examples {
                 .with(PartSlot.ENGINE, poured(new BlockDesign(BlockLayout.VTWIN, false, 98, 92, BlockDesign.Metal.ALUMINUM, BlockDesign.Walls.THICK), Grade.SPORT, 0xC9A24B,
                         "crank_forged rods_forged pistons_forged heads_aluminum cam_sport covers_finned flywheel_light"));
         TOGETHER.add(new Wild("own_two_hands", CarType.CAFE_FRAME, color, build, Wiring.NONE));
+    }
+
+    /** One with every one of {@code panels} on it, wherever they go; {@code bare}, if they're to be left in their metal. */
+    private static void shaped(String id, CarType type, int color, boolean bare, String parts, PanelShape... panels) {
+        Build build = build(type, color, parts);
+        FrameKind frame = FrameKind.of(type).shaped(build.work());
+        for (PanelShape shape : panels) {
+            Fitted panel = Fitted.tight(CustomParts.get(shape.panel.part)).withShape(shape).withColor(bare ? shape.metal.bare : color);
+            for (PartSlot slot : shape.panel.slots()) {
+                build = frame.takes(slot, panel.part()) ? build.with(slot, panel) : build;
+            }
+        }
+        SHAPED.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** What's come off a Sheet Metal Bench, from one end to the other. */
+    public static List<Wild> shaped() {
+        return List.copyOf(SHAPED);
+    }
+
+    public static Wild shaped(String id) {
+        return SHAPED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** What people build by hand, all on one car; and on one motorcycle. */

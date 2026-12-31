@@ -70,6 +70,70 @@ public final class Samples {
                 stroke(p, SheetTool.LOUVERS, Stroke.FRONT, false, false, 4, 18, 1, 21, 3, 25, 4.6F, 0.0F, 0.6F, 0.6F, 95)));
     }
 
+    /** A door with a crease all along it that comes out further toward the back, and a bead under that. */
+    public static PanelShape creased(SheetMetal metal) {
+        Panel p = Panel.DOOR;
+        return PanelShape.of(p, metal, List.of(stroke(p, SheetTool.BRAKE, false, 0, 6.4F, 18, 5.2F, 3.0F, 0.6F, 1.5F), stroke(p, SheetTool.BEAD, false, 0.6F, 10.2F, 17.4F, 10.2F, 0.6F, 0.4F, 0.4F)));
+    }
+
+    /** One that swells toward the back wheels, with a scoop in it that feeds the brakes and slots ahead of that. */
+    public static PanelShape breather(SheetMetal metal) {
+        Panel p = Panel.DOOR;
+        return PanelShape.of(p, metal, List.of(stroke(p, SheetTool.WHEEL, Stroke.BOTH, false, false, 4, 3, 8, 11, 7.4F, 18, 7, 4.4F, 0.4F, 1.9F, 95),
+                stroke(p, SheetTool.SCOOP, Stroke.BOTH, false, false, 4, 11.5F, 5.4F, 14, 7, 17, 9, 0.0F, 1.5F, 1.5F, 95), stroke(p, SheetTool.LOUVERS, false, 5, 5.6F, 9.5F, 9, 0.0F, 0.5F, 0.5F)));
+    }
+
+    /** One that's all plates and rivets. */
+    public static PanelShape riveted(SheetMetal metal) {
+        Panel p = Panel.DOOR;
+        return PanelShape.of(p, metal, List.of(stroke(p, SheetTool.RIVETS, false, 1, 1, 17, 1, 0.0F, 0.0F, 0.0F), stroke(p, SheetTool.RIVETS, false, 1, 11, 17, 11, 0.0F, 0.0F, 0.0F),
+                stroke(p, SheetTool.BEAD, false, 1.6F, 2.4F, 16.4F, 9.8F, 0.7F, 0.4F, 0.4F), stroke(p, SheetTool.BEAD, false, 1.6F, 9.8F, 16.4F, 2.4F, 0.7F, 0.4F, 0.4F)));
+    }
+
+    /** A roof with a bubble over either seat, for a helmet each, and a dip between them. */
+    public static PanelShape bubbles(SheetMetal metal) {
+        Panel p = Panel.ROOF;
+        return PanelShape.of(p, metal, List.of(stroke(p, SheetTool.WHEEL, true, 6.4F, 4, 6.4F, 15, 5.0F, 1.7F, 1.3F)));
+    }
+
+    /** Four long ribs, a scoop over the windshield, and a row of rivets along the back. */
+    public static PanelShape ribs(SheetMetal metal) {
+        Panel p = Panel.ROOF;
+        return PanelShape.of(p, metal, List.of(stroke(p, SheetTool.BRAKE, true, 3.6F, 2, 3.6F, 16, 1.5F, 0.8F, 0.8F), stroke(p, SheetTool.BRAKE, true, 7.4F, 2, 7.4F, 16, 1.5F, 0.8F, 0.8F),
+                stroke(p, SheetTool.SCOOP, false, 9.4F, 2.4F, 14.6F, 8, 0.0F, 1.9F, 1.9F), stroke(p, SheetTool.RIVETS, false, 2, 17.2F, 22, 17.2F, 0.0F, 0.0F, 0.0F)));
+    }
+
+    /** Cut open from side to side, with a rolled edge round it: nothing but sky. */
+    public static PanelShape skylight(SheetMetal metal) {
+        Panel p = Panel.ROOF;
+        return PanelShape.of(p, metal, List.of(stroke(p, SheetTool.SNIPS, false, 5, 5, 19, 12, 0.0F, 0.0F, 0.0F), stroke(p, SheetTool.BEAD, false, 4, 4, 20, 4, 0.6F, 0.4F, 0.4F),
+                stroke(p, SheetTool.BEAD, false, 4, 13, 20, 13, 0.6F, 0.4F, 0.4F)));
+    }
+
+    /** A trunk lid whose back edge is turned up into a tail. */
+    public static PanelShape ducktail(SheetMetal metal) {
+        Panel p = Panel.TRUNK;
+        return PanelShape.of(p, metal, List.of(stroke(p, SheetTool.BRAKE, false, 0, 15.8F, 24, 15.8F, 5.0F, 2.9F, 2.9F), stroke(p, SheetTool.BEAD, true, 4.5F, 1.5F, 4.5F, 10, 0.6F, 0.4F, 0.4F)));
+    }
+
+    /** Six rows of louvers, pressed the way they did it for the salt flats. */
+    public static PanelShape slots(SheetMetal metal) {
+        Panel p = Panel.TRUNK;
+        return PanelShape.of(p, metal, List.of(stroke(p, SheetTool.LOUVERS, true, 2.6F, 3, 6, 13.5F, 0.0F, 0.6F, 0.6F), stroke(p, SheetTool.LOUVERS, true, 7.4F, 3, 11, 13.5F, 0.0F, 0.6F, 0.6F)));
+    }
+
+    /** A pair of fins that get taller toward the tail, and a crease down the middle. */
+    public static PanelShape fins(SheetMetal metal) {
+        Panel p = Panel.TRUNK;
+        return PanelShape.of(p, metal, List.of(stroke(p, SheetTool.FIN, true, 2.4F, 3, 1.4F, 15.6F, 0.0F, 0.5F, 3.0F), stroke(p, SheetTool.BRAKE, false, 12, 0, 12, 16, 3.6F, 0.4F, 1.3F)));
+    }
+
+    /** Every one of them in {@code metal}, a kind after another. */
+    public static List<PanelShape> all(SheetMetal metal) {
+        return List.of(bulge(metal), spear(metal), shaker(metal), open(metal), flares(metal), boxes(metal), hips(metal), creased(metal), breather(metal), riveted(metal), bubbles(metal), ribs(metal),
+                skylight(metal), ducktail(metal), slots(metal), fins(metal));
+    }
+
     /** What a first try comes out like. */
     public static PanelShape shaky(PanelShape shape) {
         return PanelShape.of(shape.panel, shape.metal, shape.strokes.stream().map(stroke -> stroke.withEven(12)).toList());

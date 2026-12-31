@@ -55,7 +55,7 @@ public final class Glazier {
         return door >= 0 ? Opens.ALL[door] : switch (slot) {
             case ROOF -> Opens.TOP;
             case HOOD -> Opens.HOOD;
-            case REAR_BODY -> Opens.TRUNK;
+            case REAR_BODY, TRUNK_LID -> Opens.TRUNK;
             default -> null;
         };
     }

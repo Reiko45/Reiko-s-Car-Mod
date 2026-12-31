@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:from_a_flat_sheet",
+  "display": {
+    "icon": {
+      "id": "reikocars:roof_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.raise_the_roof.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.raise_the_roof.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "raised_roof": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "raised_roof"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "raised_roof"
+    ]
+  ]
+}

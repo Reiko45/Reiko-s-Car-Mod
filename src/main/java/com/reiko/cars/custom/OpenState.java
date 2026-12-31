@@ -98,9 +98,9 @@ public final class OpenState implements Leaf.Openings {
         };
     }
 
-    /** Whether there's any point in opening it at the back: there's a home in there to look into. */
+    /** Whether there's any point in opening it at the back: there's a home in there to look into, or a lid somebody's made to show off. */
     public boolean hasBackDoor() {
-        return Room.isLivedIn(car.build()) && car.build().part(PartSlot.REAR_BODY).stat("opens") > 0.0F;
+        return car.build().has(PartSlot.TRUNK_LID) || Room.isLivedIn(car.build()) && car.build().part(PartSlot.REAR_BODY).stat("opens") > 0.0F;
     }
 
     /** Whether {@code part} is one that opens or moves by itself. */
@@ -111,6 +111,7 @@ public final class OpenState implements Leaf.Openings {
             case HEADLIGHTS -> part.stat("pops") > 0.0F || part.stat("shutters") > 0.0F;
             case SPOILER -> part.stat("active") > 0.0F;
             case HOOD -> !part.isBike() && !part.is("hood_cutout"); // (with an engine standing up through it, there's no call to)
+            case TRUNK_LID -> true;
             default -> false;
         };
     }
@@ -184,7 +185,7 @@ public final class OpenState implements Leaf.Openings {
                 case HEADLIGHTS -> switchLights(player);
                 case SPOILER -> switchWing(player);
                 case HOOD -> hood(!isOpen(Opens.HOOD));
-                case REAR_BODY -> openBack(player);
+                case REAR_BODY, TRUNK_LID -> openBack(player);
                 default -> {
                 }
             }

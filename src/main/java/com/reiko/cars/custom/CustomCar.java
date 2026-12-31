@@ -3701,7 +3701,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                 : ahead < -0.6 ? List.of(PartSlot.TOW_GEAR, PartSlot.TAILLIGHTS, PartSlot.BAGGER, PartSlot.STRAW_GEAR)
                 : List.of(PartSlot.MIRRORS, PartSlot.SKIRTS, PartSlot.FENDERS, PartSlot.EXHAUST, left > 0.0 ? PartSlot.DOOR_FL : PartSlot.DOOR_FR)
                 : ahead > 0.6 ? List.of(PartSlot.FRONT_BUMPER, PartSlot.GRILLE, PartSlot.HEADLIGHTS, PartSlot.HOOD, PartSlot.FENDERS, PartSlot.RADIATOR)
-                : ahead < -0.6 ? List.of(PartSlot.REAR_BUMPER, PartSlot.TAILLIGHTS, PartSlot.SPOILER, PartSlot.EXHAUST_TIPS,
+                : ahead < -0.6 ? List.of(PartSlot.REAR_BUMPER, PartSlot.TAILLIGHTS, PartSlot.SPOILER, PartSlot.TRUNK_LID, PartSlot.EXHAUST_TIPS,
                         PartSlot.EXHAUST)
                 : left > 0.0 ? List.of(PartSlot.DOOR_FL, PartSlot.DOOR_RL, PartSlot.MIRRORS, PartSlot.SKIRTS)
                 : List.of(PartSlot.DOOR_FR, PartSlot.DOOR_RR, PartSlot.MIRRORS, PartSlot.SKIRTS);

@@ -110,13 +110,13 @@ public final class SheetBenchMenu extends AbstractContainerMenu {
         int value = action.value();
         switch (action.action()) {
             case SheetWorkPayload.START -> {
-                if (value >= 0 && (value & 7) < Panel.values().length && value >> 3 < SheetMetal.ALL.size()) {
-                    bench.start(player, Panel.values()[value & 7], SheetMetal.ALL.get(value >> 3));
+                if (value >= 0 && (value & 7) < Panel.values().length && (value >> 3 & 7) < SheetMetal.ALL.size()) {
+                    bench.start(player, Panel.values()[value & 7], SheetMetal.ALL.get(value >> 3 & 7), value >> 6);
                 }
             }
             case SheetWorkPayload.PUT_ON -> {
                 if (value >= 0 && value < inventory.items.size() && SheetBenchBlockEntity.isPanel(inventory.items.get(value)) && bench.work().isEmpty()) {
-                    bench.put(inventory.items.get(value).split(1));
+                    bench.put(SheetBenchBlockEntity.offTheTop(inventory.items.get(value)));
                 }
             }
             case SheetWorkPayload.WORK -> bench.work(player, action.stroke());

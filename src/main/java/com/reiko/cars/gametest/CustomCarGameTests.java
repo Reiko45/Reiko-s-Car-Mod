@@ -505,6 +505,16 @@ public final class CustomCarGameTests {
                         }
                         continue;
                     }
+                    if (slot == PartSlot.TRUNK_LID) {
+                        // (It goes where there was one, and most of these have a back without.)
+                        for (String rear : List.of("rear_notchback", "rear_coupe", "rear_turtle")) {
+                            List<Layout.Piece> pieces = Layout.of(frame, whole.with(PartSlot.REAR_BODY, Fitted.tight(CustomParts.get(rear))).with(slot, Fitted.tight(part))).pieces(slot, part);
+                            if (frame.takes(PartSlot.REAR_BODY, CustomParts.get(rear)) && (pieces.isEmpty() || pieces.stream().anyMatch(piece -> piece.mesh.faces == 0))) {
+                                missing.add(part.id() + " on " + type.id() + " with " + rear);
+                            }
+                        }
+                        continue;
+                    }
                     // (What makes a home of it goes in the back: a box, on what isn't a bus.)
                     if (part.kind().group == PartKind.Group.WORKSHOP) {
                         // (And what makes a workshop of it goes on a service body, on the few that take one.)

@@ -154,6 +154,12 @@ ADVANCEMENTS = [
     ('from_a_flat_sheet', 'some_assembly', 'reikocars:sheet_metal_bench', 'From a Flat Sheet', 'Shape a panel at a Sheet Metal Bench and put your name on it', 'panel_shaped', 0,
      'task', 0),
     ('one_of_one', 'from_a_flat_sheet', 'reikocars:hood_handmade', 'One of One', 'Have a custom car with both a hood and fenders shaped by hand', 'one_of_one', 0, 'goal', 0),
+    ('knock_knock', 'from_a_flat_sheet', 'reikocars:door_handmade', 'Knock, Knock', 'Shape a door of your own at a Sheet Metal Bench', 'own_door', 0, 'task', 0),
+    ('four_of_a_kind', 'knock_knock', 'minecraft:iron_door', 'Four of a Kind', 'Shape four doors at once, all alike', 'four_doors', 0, 'goal', 0),
+    ('raise_the_roof', 'from_a_flat_sheet', 'reikocars:roof_handmade', 'Raise the Roof', 'Shape a roof that stands 20 centimeters higher than a flat one', 'raised_roof', 0, 'task', 0),
+    ('tail_feathers', 'from_a_flat_sheet', 'reikocars:trunk_handmade', 'Tail Feathers', 'Turn up the back edge of a trunk lid far enough to press the car down at speed', 'ducktail', 0, 'task', 0),
+    ('skin_deep', 'one_of_one', 'reikocars:sheet_metal_bench', 'Skin Deep', 'Have a custom car whose hood, fenders, doors, roof and trunk lid were all shaped by hand', 'whole_skin', 0, 'challenge',
+     100),
     ('within_a_hair', 'chips_fly', 'reikocars:pistons_race', 'Within a Hair', 'Make a Masterpiece of a part', 'masterpiece', 0, 'challenge', 100),
     ('master_machinist', 'chips_fly', 'reikocars:milling_machine', 'Old Hand', 'Become a Master Machinist', 'machinist', 3, 'goal', 50),
     # Frames of people's own.

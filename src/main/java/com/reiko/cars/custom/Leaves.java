@@ -98,7 +98,12 @@ final class Leaves {
             }
         }
         // (First: things are on it.)
-        layout.pieces.stream().filter(piece -> piece.slot == PartSlot.REAR_BODY && (piece.fitted == null || piece.fitted.part().stat("shop") <= 0.0F) && bounds(List.of(piece), 1, 2) != null).findFirst().ifPresent(this::trunk);
+        List<Piece> own = layout.pieces.stream().filter(piece -> piece.slot == PartSlot.TRUNK_LID && !piece.still).toList();
+        if (!own.isEmpty()) {
+            lid = lid(own);
+            own.forEach(piece -> whole.put(piece, lid));
+        }
+        layout.pieces.stream().filter(piece -> own.isEmpty() && piece.slot == PartSlot.REAR_BODY && (piece.fitted == null || piece.fitted.part().stat("shop") <= 0.0F) && bounds(List.of(piece), 1, 2) != null).findFirst().ifPresent(this::trunk);
         top(layout.pieces.stream().filter(piece -> piece.slot == PartSlot.ROOF).toList());
         for (Piece piece : layout.pieces) {
             if (piece.slot == null || piece.fitted == null) {
@@ -600,6 +605,23 @@ final class Leaves {
             }
         }
         return best;
+    }
+
+    /** A trunk lid somebody's made, which is hinged where the one before it was: along the front of it, as high as it is there. */
+    private Leaf lid(List<Piece> bits) {
+        float[] hinge = {0.0F, -Float.MAX_VALUE, Float.MAX_VALUE};
+        float[] at = new float[3];
+        for (Piece bit : bits) {
+            for (int corner = 0; corner < bit.mesh.faces * 4; corner++) {
+                layout.corner(bit, corner / 4, corner % 4, at);
+                if (at[2] < hinge[2] - 0.05F || at[2] < hinge[2] + 0.05F && at[1] > hinge[1]) {
+                    hinge = new float[] {0.0F, at[1], at[2]};
+                }
+            }
+        }
+        float[] about = hinge;
+        stands = hinge[2];
+        return new Leaf(Opens.TRUNK, null, false, (open, pose) -> Leaf.turn(pose, about, -80.0F * Leaf.ease(open, 0.0F, 0.6F), 1.0F, 0.0F, 0.0F));
     }
 
     private void trunk(Piece piece) {

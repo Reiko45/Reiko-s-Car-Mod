@@ -569,6 +569,7 @@ PARTS |= {
     "door_wood": ("Wood-Paneled Door", 18, "3 iron, 1 glass, 2 planks", dict(), "For the family wagon."),
     "door_two_tone": ("Two-Tone Door", 17, "3 iron, 1 glass, 1 white", dict(), "A cream flash behind a chrome strip."),
     "door_tube": ("Tube Door", 5, "3 bars", dict(), "Three bars. Mind your elbow."),
+    "door_handmade": ("Hand-Shaped Door", 16, "3 iron, 1 glass", dict(), "Its skin was worked out of a flat sheet at the Sheet Metal Bench. It fits any doorway there is."),
     "door_armored": ("Armored Door", 46, "1 iron_block, 1 glass", dict(armor=.05), "Riveted plate and a slit to see through."),
     "door_retro": ("Retro Door", 18, "4 iron, 1 glass", dict(swing=4), "Rounded, with an old chrome handle. The front ones hang on their back edge."),
     "hinges_scissor": ("Scissor Door Hinges", 9, "4 iron, 1 iron_gear, 1 piston", dict(swing=1), "The doors go straight up on end. For low cars and tight garages."),
@@ -588,6 +589,7 @@ PARTS |= {
     "roof_open": ("Folded Top", 9, "2 iron, 2 wool", dict(drag=.05), "The roof, put away."),
     "roof_targa": ("Targa Bar", 13, "4 iron, 1 glass", dict(drag=.04, armor=.04), "One bright hoop behind the seats."),
     "roof_high": ("High Roof", 34, "8 iron, 2 glass", dict(drag=.08, rows=1), "Stand up inside. A row more storage."),
+    "roof_handmade": ("Hand-Shaped Roof", 20, "5 iron", dict(armor=.03), "Worked out of flat sheets at the Sheet Metal Bench, and lined by hand."),
     "roof_scoop": ("Scooped Roof", 21, "6 iron", dict(armor=.03, cool=.04), "With a rally car's scoop on top."),
     "skirts_plain": ("Plain Sills", 8, "2 iron", dict(), "Covers the frame."),
     "skirts_sport": ("Sport Skirts", 9, "3 iron", dict(drag=-.02), "Low, with a duct in front of the back wheel."),
@@ -607,6 +609,7 @@ PARTS |= {
     "rear_bed": ("Pickup Bed", 58, "14 iron", dict(rows=3, drag=.05), "Ribbed floor, open top. Three rows of storage."),
     "rear_flatbed": ("Flatbed", 52, "8 iron, 6 planks", dict(rows=4, drag=.05), "Oak planks on a steel deck. Four rows of storage."),
     "rear_tube": ("Tube Rear", 18, "8 bars", dict(drag=.04), "Bent tube around whatever's back there."),
+    "trunk_handmade": ("Hand-Shaped Trunk Lid", 12, "4 iron", dict(), "Worked out of a flat sheet at the Sheet Metal Bench. It goes on any rear with a lid, in place of that one."),
     "taillights_block": ("Block Taillights", 3, "1 iron, 1 glass, 1 red, 1 redstone", dict(), "Wide red blocks with an amber square."),
     "taillights_round": ("Round Taillights", 3, "1 iron, 1 glass, 1 red, 1 redstone", dict(), "Afterburners."),
     "taillights_bar": ("Taillight Bar", 4, "1 iron, 2 glass, 1 red, 2 redstone", dict(), "One line of light from side to side."),
@@ -1288,7 +1291,7 @@ def cover(id):
 
 
 # What isn't made at the Parts Bench: there's another place for it.
-ELSEWHERE = ("hood_handmade", "fenders_handmade")
+ELSEWHERE = ("hood_handmade", "fenders_handmade", "door_handmade", "roof_handmade", "trunk_handmade")
 
 KINDS = {
     # what an id starts with: (the kind's name in the game, what a page of them is called)
@@ -1306,7 +1309,7 @@ KINDS = {
     "brake": ("brake", "Brakes"), "rim": ("rim", "Wheels"), "tire": ("tire", "Tires"), "front": ("front", "Front Ends"), "grille": ("grille", "Grilles"),
     "lights": ("headlights", "Headlights"), "bumper_front": ("front_bumper", "Front Bumpers"), "hood": ("hood", "Hoods"),
     "fenders": ("fenders", "Fenders"), "windshield": ("windshield", "Windshields and Windows"), "door": ("door", "Doors"), "hinges": ("door_hinges", "Door Hinges"), "roof": ("roof", "Roofs"),
-    "skirts": ("skirts", "Side Skirts"), "cage": ("cage", "Roll Cages"), "rear": ("rear", "Rear Bodies"), "taillights": ("taillights", "Taillights"),
+    "skirts": ("skirts", "Side Skirts"), "cage": ("cage", "Roll Cages"), "rear": ("rear", "Rear Bodies"), "trunk": ("trunk_lid", "Trunk Lids"), "taillights": ("taillights", "Taillights"),
     "bumper_rear": ("rear_bumper", "Rear Bumpers"), "spoiler": ("spoiler", "Spoilers"), "mirror": ("mirrors", "Mirrors"),
     "roofext": ("roof_extra", "Roof Extras"), "seat": ("seats", "Seats"), "wheel": ("steering_wheel", "Steering Wheels"), "dash": ("dashboard", "Dashboards"),
     "shifter": ("shifter", "Shifters"), "gauges": ("gauges", "Gauges"), "charm": ("charm", "Mirror Hangers"),

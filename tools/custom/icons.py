@@ -52,7 +52,7 @@ TOY_PIPES = {"pipes_quiet": ("utility_quad_frame", "engine_thumper"), "pipes_sli
              "pipes_tuned": ("sled_frame", "engine_sled_twin"), "pipes_stinger": ("beach_buggy_frame", "engine_flat_four"), "pipes_zoomies": ("sandrail_frame", "engine_sand_v8")}
 FRONT, BACK, SIDE = (-52, 20), (-140, 24), (-90, 8)
 VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_front": (-30, 16), "hood": (-45, 38), "fenders": (-66, 14), "windshield": (-48, 22),
-         "door": (-104, 6), "hinges": (-60, 14), "roof": (-48, 30), "skirts": (-70, 22), "cage": (-52, 22), "rear": (-142, 26), "taillights": (-146, 12), "bumper_rear": (-150, 16),
+         "door": (-104, 6), "hinges": (-60, 14), "roof": (-48, 30), "skirts": (-70, 22), "cage": (-52, 22), "rear": (-142, 26), "trunk": (-138, 44), "taillights": (-146, 12), "bumper_rear": (-150, 16),
          "spoiler": (-140, 24), "mirror": (-30, 12), "roofext": (-52, 24), "rim": (-70, 6), "tire": (-62, 10), "brake": (-68, 8), "seat": (-36, 20), "wheel": (-160, 24),
          "dash": (-150, 26), "exhaust": (-136, 30), "drive": (-52, 34), "suspension": (-40, 20), "sway_bar": (-40, 30), "steering": (-40, 30), "radiator": (-30, 14),
          "block": (-46, 30), "crank": (-52, 24), "rods": (-24, 14), "pistons": (-38, 26), "gasket": (-52, 44), "heads": (-46, 34), "cam": (-52, 26), "valves": (-24, 12),
@@ -395,9 +395,16 @@ def pictures(id, whole=False):
         return lettering(id)
     if id.startswith("underglow"):
         return underglow(id)
-    if id in ("hood_handmade", "fenders_handmade"):
+    if id in ("hood_handmade", "fenders_handmade", "door_handmade", "roof_handmade", "trunk_handmade"):
+        import custom
         import custom_sheet
-        return drawn(custom_sheet.sample(id), id, VIEWS["hood" if id[0] == "h" else "fenders"])
+        m = custom_sheet.sample(id)
+        if id in ("door_handmade", "roof_handmade"):
+            rest = load(id, custom_sheet.SAMPLES[id][1])
+            low = rest.pos[..., 1].max(1) < 150  # (all but what the metal's painted with)
+            rest.pos, rest.nrm, rest.uv, rest.tint = rest.pos[low], rest.nrm[low], rest.uv[low], rest.tint[low]
+            m = custom.together([(m, (0, 0, 0)), (rest, (0, 0, 0))])
+        return drawn(m, id, VIEWS[id.split("_")[0]])
     m = built(id) if whole else pipes(id) if id in PIPES else toy_pipes(id) if id in TOY_PIPES else dressed(id) if id.startswith(("fuse_", "switches_", "camera_", "wiper_", "alarm_", "screen_", "belts_", "cruise_", "park_", "bias_")) else load(id)
     if P.PARTS[id][3].get("can"):  # with the muffler it comes with
         import custom

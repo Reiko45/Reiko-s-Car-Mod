@@ -411,7 +411,15 @@ public final class Assembly {
                     }
                 }
             }
+            case TRUNK_LID -> {
+                if (Layout.lidOf(build.part(PartSlot.REAR_BODY)) == null) {
+                    return Component.translatable("custom.reikocars.no_lid", build.part(PartSlot.REAR_BODY).displayName());
+                }
+            }
             case REAR_BODY -> {
+                if (build.has(PartSlot.TRUNK_LID) && Layout.lidOf(part) == null) {
+                    return Component.translatable("custom.reikocars.lid_goes_first", part.displayName());
+                }
                 if (build.has(PartSlot.SLEEPER) && !leavesRoom(part, build.part(PartSlot.SLEEPER))) {
                     return Component.translatable("custom.reikocars.sleeper_needs_deck", build.part(PartSlot.SLEEPER).displayName(), part.displayName());
                 }
@@ -947,6 +955,10 @@ public final class Assembly {
             com.reiko.cars.advancement.CarAdvancements.award(builder, "first_part");
             if (isWorked(car.build(), PartSlot.HOOD) && isWorked(car.build(), PartSlot.FENDERS)) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "one_of_one");
+                boolean doors = PartSlot.DOORS.stream().filter(car.layout().frame::has).allMatch(door -> isWorked(car.build(), door));
+                if (doors && isWorked(car.build(), PartSlot.ROOF) && isWorked(car.build(), PartSlot.TRUNK_LID)) {
+                    com.reiko.cars.advancement.CarAdvancements.award(builder, "whole_skin");
+                }
             }
             if (fitted.part().design() instanceof com.reiko.cars.bodykit.KitDesign && com.reiko.cars.bodykit.KitDesign.isWholeKit(car.build())) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "whole_kit");

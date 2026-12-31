@@ -819,6 +819,13 @@ public final class Layout {
                 all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
                 all(out, slot, fitted, part.id() + "_rear", "fenders_rear", Rides.BODY);
             }
+            // Each sort of rear that has a lid has another shape of one; and it's drawn where the rear is.
+            case TRUNK_LID -> {
+                String lid = lidOf(build.part(PartSlot.REAR_BODY));
+                if (lid != null) {
+                    all(out, slot, fitted, part.id() + lid, PartSlot.REAR_BODY.id(), Rides.BODY);
+                }
+            }
             case SPOILER -> {
                 Place at = frame.places(slot.id()).getFirst();
                 if (onRoof()) {
@@ -837,7 +844,7 @@ public final class Layout {
                 }
             }
             case ROOF_EXTRA -> {
-                float up = build.has(PartSlot.ROOF, "roof_high") && !Room.isBox(build) ? 5.6F : 0.0F;
+                float up = Room.isBox(build) ? 0.0F : overRoof(build);
                 List<Place> over = Room.overhead(frame, build, part);
                 for (Place place : over == null ? frame.places(slot.id()) : over) {
                     out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, up, 0));
@@ -845,9 +852,9 @@ public final class Layout {
             }
             // Behind the seats, or under the floor, or along the edge of the roof.
             case WATER_TANK -> {
-                boolean high = part.stat("shower") > 0.0F && build.has(PartSlot.ROOF, "roof_high");
+                float up = part.stat("shower") > 0.0F ? overRoof(build) : 0.0F;
                 for (Place place : frame.places(waterTank(build, part))) {
-                    out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, high ? 5.6F : 0.0F, 0));
+                    out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, up, 0));
                 }
             }
             // What comes out of the end of a crane's boom, and the legs it stands on, are pieces of their own; so is what's on top of a mast.
@@ -902,8 +909,9 @@ public final class Layout {
                     all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
                 } else {
                     boolean high = part.stat("inside") <= 0.0F && build.has(PartSlot.ROOF, "roof_high");
+                    float up = part.stat("inside") <= 0.0F ? overRoof(build) : 0.0F;
                     for (Place place : frame.places(part.stat("inside") > 0.0F ? "visor_bar" : "beacon_bar")) {
-                        out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, high ? 5.6F : 0.0F, high ? 2.6F : 0.0F));
+                        out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, up, high ? 2.6F : 0.0F));
                     }
                 }
             }
@@ -1121,7 +1129,7 @@ public final class Layout {
             return null;
         }
         Place at = frame.places("shower").getFirst();
-        return new float[] {at.x(), at.y() + rise(at.z()) + (build.has(PartSlot.ROOF, "roof_high") ? 5.6F : 0.0F), at.z()};
+        return new float[] {at.x(), at.y() + rise(at.z()) + overRoof(build), at.z()};
     }
 
     /** Whether what usually goes on the trunk goes up on the roof instead, there being no trunk. */
@@ -1630,9 +1638,26 @@ public final class Layout {
         return roof != null && roof.isConvertible();
     }
 
-    /** Whether {@code piece}'s face {@code face} isn't there at all on this car: a window frame, or a rear pillar, with no roof over it; or a bit of its side where there's a counter. */
+    /** How much higher than an ordinary one its roof is: it can be a tall one, or have been raised by hand. What stands on it stands on that. */
+    static float overRoof(Build build) {
+        Fitted roof = build.get(PartSlot.ROOF);
+        return roof == null ? 0.0F : roof.part().is("roof_high") ? 5.6F : roof.shape() != null ? roof.shape().highest() : 0.0F;
+    }
+
+    /** What's added to a trunk lid's name for the one that fits {@code rear}, or null if that hasn't got a lid: a hatch, a van's doors and a pickup's bed are something else. */
+    @Nullable
+    public static String lidOf(@Nullable CustomPart rear) {
+        return rear == null ? null : switch (rear.id()) {
+            case "rear_notchback" -> "";
+            case "rear_coupe" -> "_coupe";
+            case "rear_turtle" -> "_turtle";
+            default -> null;
+        };
+    }
+
+    /** Whether {@code piece}'s face {@code face} isn't there at all on this car: a window frame, or a rear pillar, with no roof over it; a bit of its side where there's a counter; or the lid it came with, where there's another. */
     public boolean hides(Piece piece, int face) {
-        return piece.mesh.isPlug(face) && build.has(PartSlot.COUNTER) && piece.slot != PartSlot.DOOR_RL || piece.mesh.isGone(face, livedIn) || livedIn && isUnderfoot(piece, face) || !covered && piece.mesh.isUpper(face) && !(piece.slot != null && piece.slot.kind == PartKind.DOOR && folds());
+        return piece.slot == PartSlot.REAR_BODY && piece.mesh.leaf(face) == 1 && build.has(PartSlot.TRUNK_LID) || piece.mesh.isPlug(face) && build.has(PartSlot.COUNTER) && piece.slot != PartSlot.DOOR_RL || piece.mesh.isGone(face, livedIn) || livedIn && isUnderfoot(piece, face) || !covered && piece.mesh.isUpper(face) && !(piece.slot != null && piece.slot.kind == PartKind.DOOR && folds());
     }
 
     private float top = -1.0F;
