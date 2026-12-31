@@ -24,7 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 
-/** Panels shaped by hand: ./gradlew runClient -Pshowcase=sheets (or sheets:shapes, close, bench, doors, lids, panels, hero). */
+/** Panels shaped by hand: ./gradlew runClient -Pshowcase=sheets (or sheets:shapes, close, bench, doors, lids, panels, hero, open, guide). */
 final class SheetShowcase {
     private static final List<CustomCar> CARS = new ArrayList<>();
 
@@ -207,15 +207,56 @@ final class SheetShowcase {
         for (int i = 0; i < cars.size(); i++) {
             double x = (i - (cars.size() - 1) / 2.0) * 5.5;
             String name = Examples.shaped().get(i).id();
-            at(t + 14, mc -> aim(mc, x, -59.35, 0.5, -3.0, 1.5, -3.4));
+            at(t + 14, mc -> aim(mc, x, -59.35, 0.4, -2.2, 1.2, -2.5));
             at(t + 22, mc -> shot(mc, "sheets_09_" + name + "_front"));
-            at(t + 23, mc -> aim(mc, x, -59.35, 0.5, -3.0, 1.7, 3.4));
+            at(t + 23, mc -> aim(mc, x, -59.35, 0.7, -2.2, 1.4, 2.6));
             at(t + 31, mc -> shot(mc, "sheets_09_" + name + "_back"));
             t += 18;
         }
         at(t + 14, mc -> aim(mc, 0.0, -59.4, 0.5, -4.0, 3.2, -7.0));
         at(t + 24, mc -> shot(mc, "sheets_09_all"));
         return t + 25;
+    }
+
+    /** Everything open that opens, on cars that are shaped by hand all over; the first with a sunroof cut in its roof. */
+    private static int open(int t) {
+        List<Car> cars = new ArrayList<>(Examples.shaped().stream().map(each -> new Car(each.type(), each.build(), each.color())).toList());
+        Car first = cars.getFirst();
+        Fitted roof = first.build.get(PartSlot.ROOF);
+        com.reiko.cars.glass.Glazing.Pane pane = new com.reiko.cars.glass.Glazing.Pane(com.reiko.cars.glass.PanePreset.SUNROOF.design, com.reiko.cars.custom.Craft.NONE, false);
+        com.reiko.cars.glass.Glazing cut = com.reiko.cars.glass.Glazing.of(null, List.of(new com.reiko.cars.glass.Glazing.Cut(pane, com.reiko.cars.glass.Glazing.Side.TOP, 500, 500, 0)));
+        cars.set(0, new Car(first.type, first.build.with(PartSlot.ROOF, roof.withGlazing(cut)), first.color));
+        t = cars(t, cars, 6.5);
+        at(t + 2, mc -> server(mc, player -> CARS.forEach(car -> {
+            for (com.reiko.cars.custom.Leaf.Opens what : com.reiko.cars.custom.Leaf.Opens.values()) {
+                if (car.openings().has(what)) {
+                    car.openings().show(what, true);
+                }
+            }
+        })));
+        t += 26;
+        for (int i = 0; i < cars.size(); i++) {
+            double x = (i - (cars.size() - 1) / 2.0) * 6.5;
+            int n = i;
+            at(t + 14, mc -> aim(mc, x, -59.2, 0.4, -2.4, 1.7, -2.6));
+            at(t + 22, mc -> shot(mc, "sheets_11_open_" + n + "_front"));
+            at(t + 23, mc -> aim(mc, x, -59.2, 0.7, -2.3, 1.8, 2.8));
+            at(t + 31, mc -> shot(mc, "sheets_11_open_" + n + "_back"));
+            t += 18;
+        }
+        return t + 14;
+    }
+
+    /** What the Car Manual says about it. */
+    private static int guide(int t) {
+        for (int page = 0; page < 12; page += 2) {
+            int from = page;
+            at(t, mc -> vazkii.patchouli.api.PatchouliAPI.get().openBookEntry(com.reiko.cars.ReikoCars.id("car_manual"), com.reiko.cars.ReikoCars.id("custom/sheet_metal"), from));
+            at(t + 8, mc -> shot(mc, "sheets_12_guide_" + from));
+            t += 10;
+        }
+        at(t, mc -> mc.setScreen(null));
+        return t + 2;
     }
 
     /** The bench with each of the new ones on it, and in a hand. */
@@ -309,6 +350,8 @@ final class SheetShowcase {
                 case "lids" -> lids(t);
                 case "hero" -> hero(t);
                 case "panels" -> panels(t);
+                case "open" -> open(t);
+                case "guide" -> guide(t);
                 default -> shapes(t);
             };
         }

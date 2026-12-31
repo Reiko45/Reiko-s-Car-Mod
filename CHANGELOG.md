@@ -3,6 +3,19 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.101.0
+
+- **Shape doors, roofs and trunk lids by hand.** The Sheet Metal Bench made hoods and fenders. Now it makes the rest of a car's skin, with the same nine tools.
+  - **Doors:** three sheets each. Clamp down up to four on top of each other and they come out alike, or make every one different. One fits any doorway, left or right, front or back, and on a bus it's the whole side.
+    Fold a crease along it, rivet it like an old van, or weld on a scoop.
+  - **Roofs:** five sheets. Bulge it up for headroom, press ribs in it, or cut a hole and see the sky. What's on the roof goes up with it, and so does a tent.
+  - **Trunk lids:** four sheets, for any car with a Notchback, Coupe or Turtle-Deck Rear. They open like the old one did. Trunk lids are a new place for a part, and a car without one of these keeps its plain one.
+  - **They do something, too.** Folds and ridges stiffen a door or a roof for a crash, and holes weaken it. Scoops and louvers cool the engine. A trunk lid with its back edge turned up, or with fins, grips up to 6% better at speed.
+  - In steel, copper or alloy, bare, painted, plated or engraved, and they make molds for carbon fiber like a hood does. They fit all 45 frames that have a place for them, stretched, chopped and drawn ones too.
+- **Three finished cars** in the creative menu and the planner's Ideas, shaped by hand all over: Second Skin, a dark red Cruiser with a ducktail; Pretty Penny, a Lowrider in bare copper; and Rough Draft, somebody's shaky first try.
+- Five advancements (from Knock, Knock to Skin Deep), and more in the Car Manual's Shaping Panels.
+- Fixed: hand-shaped fenders had no metal over the back wheels of cars with a long multi-axle back end.
+
 ## 1.100.0
 
 - **Draw your own motorcycle.** The Frame Table does motorcycles now: set **Kind** to Bike on its Body page, and pick one of eight styles to start from.

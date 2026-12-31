@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "At a $(item)Sheet Metal Bench$() you make a $(l)hood$() or a set of $(l)fenders$() that nobody else has: rolled, folded, cut and welded out of flat sheets, by hand. Whatever you do to the metal shows on your car in the picture beside it, and it fits every frame that takes one."
+      "text": "At a $(item)Sheet Metal Bench$() you make a $(l)hood$(), $(l)fenders$(), a $(l)door$(), a $(l)roof$() or a $(l)trunk lid$() that nobody else has: rolled, folded, cut and welded out of flat sheets, by hand. Whatever you do to the metal shows on your car in the picture beside it, and it fits every frame that takes one."
     },
     {
       "type": "patchouli:crafting",
@@ -19,7 +19,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Choose a metal:$(li)$(l)Steel$() does as it's told$(li)$(l)Copper$() stretches furthest, and shows every slip$(li)$(l)Alloy$() weighs under half as much, but won't go as far$(br2)A hood takes four sheets and fenders six. Every scoop or fin is one more. The arrows under the picture change which car it's shown on, and $(l)Bare$() whether it's painted."
+      "text": "Choose a metal:$(li)$(l)Steel$() does as it's told$(li)$(l)Copper$() stretches furthest, and shows every slip$(li)$(l)Alloy$() weighs under half as much, but won't go as far$(br2)A door takes three sheets, a hood or a trunk lid four, a roof five and fenders six. Every scoop or fin is one more. The arrows under the picture change which car it's shown on, and $(l)Bare$() whether it's painted."
     },
     {
       "type": "patchouli:image",
@@ -47,7 +47,19 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)The shape matters:$()$(li)Scoops, louvers and holes cool the engine; scoops and tall shapes catch the wind$(li)A bulge or a hole makes room for a tall engine$(li)Wide fenders let the wheels stand further out, and it turns better$(li)Alloy saves weight"
+      "text": "$(l)Doors:$() clamp down up to four on top of each other, and they come out alike. One fits any doorway, left or right, front or back.$(br2)$(l)Roofs:$() what stands on one goes up with it. A hole lets the daylight in.$(br2)$(l)Trunk lids$() go on a Notchback, Coupe or Turtle-Deck Rear and open like the old one did. Other rears have none."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/sheet_doors.png"
+      ],
+      "border": true,
+      "text": "Doors, a roof and a trunk lid, by hand."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The shape matters:$()$(li)Scoops, louvers and holes cool the engine; scoops and tall shapes catch the wind$(li)A bulge or a hole makes room for a tall engine$(li)Wide fenders turn better$(li)Folds and ridges stiffen doors and roofs for a crash; holes weaken them$(li)A trunk lid with its back edge turned up grips at speed"
     },
     {
       "type": "patchouli:text",

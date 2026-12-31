@@ -52,9 +52,9 @@ public final class SheetBenchBlockEntity extends BlockEntity {
         super(ModBlockEntities.SHEET_BENCH.get(), pos, state);
     }
 
-    /** Whether {@code stack} is something that's made here. */
+    /** Whether {@code stack} is something that's made here. (One that was molded from one isn't metal: nobody rolls carbon fiber.) */
     public static boolean isPanel(ItemStack stack) {
-        return Panel.of(CustomPartItem.of(stack)) != null;
+        return Panel.of(CustomPartItem.of(stack)) != null && !stack.has(ModDataComponents.COMPOSITE.get());
     }
 
     /** Takes as many panels off {@code held} as go on the bench together: a set of doors that are alike does. */
@@ -175,13 +175,13 @@ public final class SheetBenchBlockEntity extends BlockEntity {
 
     // ---- working it ----
 
-    /** Changes the shape of what's on it: whatever paint and rust it had goes, and so does the name of whoever made it before. */
+    /** Changes the shape of what's on it: whatever paint and rust it had goes, and so does the name of whoever made it before. Windows cut in it stay. */
     private void become(PanelShape shape, ServerPlayer player) {
         Fitted panel = panel();
         if (panel == null) {
             return;
         }
-        work = CustomPartItem.stack(new Fitted(panel.part(), panel.grade(), panel.bolts(), shape.metal.bare, Rust.CLEAN, panel.inside(), panel.setting(), Craft.NONE, null, com.reiko.cars.tune.EngineTune.NEW, shape))
+        work = CustomPartItem.stack(new Fitted(panel.part(), panel.grade(), panel.bolts(), shape.metal.bare, Rust.CLEAN, panel.inside(), panel.setting(), Craft.NONE, null, com.reiko.cars.tune.EngineTune.NEW, shape).withGlazing(panel.glazing()))
                 .copyWithCount(work.getCount());
         best = Machinists.get(player.server).rank(player.getUUID()).best;
         since = now();

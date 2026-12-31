@@ -835,11 +835,11 @@ entry('custom', 'machine_shop', 'The Machine Shop', 'reikocars:lathe', [
 ], sort=2)
 
 entry('custom', 'sheet_metal', 'Shaping Panels', 'reikocars:sheet_metal_bench', [
-    text(f'At a {I("sheet_metal_bench")} you make a $(l)hood$() or a set of $(l)fenders$() that nobody else has: rolled, folded, cut and welded out of flat sheets, by hand. Whatever you do to the '
-         'metal shows on your car in the picture beside it, and it fits every frame that takes one.'),
+    text(f'At a {I("sheet_metal_bench")} you make a $(l)hood$(), $(l)fenders$(), a $(l)door$(), a $(l)roof$() or a $(l)trunk lid$() that nobody else has: rolled, folded, cut and welded out of flat sheets, by '
+         'hand. Whatever you do to the metal shows on your car in the picture beside it, and it fits every frame that takes one.'),
     craft('sheet_metal_bench'),
     craft('steel_sheet', 'copper_sheet'),
-    text('Choose a metal:$(li)$(l)Steel$() does as it\'s told$(li)$(l)Copper$() stretches furthest, and shows every slip$(li)$(l)Alloy$() weighs under half as much, but won\'t go as far$(br2)A hood takes four sheets and fenders '
+    text('Choose a metal:$(li)$(l)Steel$() does as it\'s told$(li)$(l)Copper$() stretches furthest, and shows every slip$(li)$(l)Alloy$() weighs under half as much, but won\'t go as far$(br2)A door takes three sheets, a hood or a trunk lid four, a roof five and fenders '
          'six. Every scoop or fin is one more. The arrows under the picture change which car it\'s shown on, and $(l)Bare$() whether it\'s painted.'),
     image('sheet_bench', 'A bulge, folds, nostrils and louvers.'),
     text('Pick a tool, set how high and how wide, and draw along the metal. The needle shows your pace: $(l)keep it in the gold$() and the work comes out even.$(li)$(l)Rollers:$() smooth curves$(li)$(l)Folding brake:$() sharp creases'
@@ -847,8 +847,11 @@ entry('custom', 'sheet_metal', 'Shaping Panels', 'reikocars:sheet_metal_bench', 
     text('$(l)Planishing hammer:$() tap along what\'s uneven to smooth it out. It can make bad work decent, but not perfect.$(br2)Right-click any of it to take it out again; what was welded on comes back as a sheet. A finished panel can go '
          'back on the bench too.'),
     image('sheet_cars', 'One frame, and some of what can be done to it.'),
-    text('$(l)The shape matters:$()$(li)Scoops, louvers and holes cool the engine; scoops and tall shapes catch the wind$(li)A bulge or a hole makes room for a tall engine$(li)Wide fenders let the wheels stand further out, and it '
-         'turns better$(li)Alloy saves weight'),
+    text('$(l)Doors:$() clamp down up to four on top of each other, and they come out alike. One fits any doorway, left or right, front or back.$(br2)$(l)Roofs:$() what stands on one goes up with it. A hole lets the daylight '
+         'in.$(br2)$(l)Trunk lids$() go on a Notchback, Coupe or Turtle-Deck Rear and open like the old one did. Other rears have none.'),
+    image('sheet_doors', 'Doors, a roof and a trunk lid, by hand.'),
+    text('$(l)The shape matters:$()$(li)Scoops, louvers and holes cool the engine; scoops and tall shapes catch the wind$(li)A bulge or a hole makes room for a tall engine$(li)Wide fenders turn '
+         'better$(li)Folds and ridges stiffen doors and roofs for a crash; holes weaken them$(li)A trunk lid with its back edge turned up grips at speed'),
     text('$(l)Sign and finish$() puts your name on it, and your shop\'s. How good it is goes by how even all of it came out, up to what your rank in ' + L('custom/machine_shop', 'the Machine Shop')
          + ' allows: it\'s the same practice.$(br2)Panels come off bare. Paint them on the car, like any other, or don\'t.'),
 ], sort=2)

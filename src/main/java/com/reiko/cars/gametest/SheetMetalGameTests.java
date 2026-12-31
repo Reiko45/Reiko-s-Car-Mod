@@ -8,6 +8,9 @@ import static com.reiko.cars.gametest.CarGameTests.run;
 
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.car.CarType;
+import com.reiko.cars.composite.Composite;
+import com.reiko.cars.composite.Fiber;
+import com.reiko.cars.composite.Weave;
 import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.BuildStats;
@@ -23,6 +26,8 @@ import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Leaf;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Workmanship;
+import com.reiko.cars.glass.Glazing;
+import com.reiko.cars.glass.PanePreset;
 import com.reiko.cars.machining.Machinists;
 import com.reiko.cars.network.SheetWorkPayload;
 import com.reiko.cars.registry.ModBlocks;
@@ -198,12 +203,42 @@ public final class SheetMetalGameTests {
         check(helper, Samples.creased(steel).tailored(door).stat("armor") > sheet.stat("armor"), "a crease makes a door stiffer");
         check(helper, Samples.breather(steel).tailored(door).stat("cool") > 0.0F && sheet.stat("cool") == 0.0F, "a scoop in it lets air in");
         CustomPart flat = PanelShape.of(Panel.ROOF, steel, List.of()).tailored(roof);
-        check(helper, Samples.ribs(steel).tailored(roof).stat("armor") > flat.stat("armor") && Samples.skylight(steel).tailored(roof).stat("armor") < flat.stat("armor"), "ribs make a roof stronger, and a hole doesn't: "
+        // (That one's got a ridge either side of its hole, which is why anybody puts them there.)
+        CustomPart holed = PanelShape.of(Panel.ROOF, steel, List.of(Samples.skylight(steel).strokes.getFirst())).tailored(roof);
+        check(helper, holed.stat("armor") < Samples.skylight(steel).tailored(roof).stat("armor"), "ridges beside a hole make up for some of it");
+        check(helper, Samples.ribs(steel).tailored(roof).stat("armor") > flat.stat("armor") && holed.stat("armor") < flat.stat("armor"), "ribs make a roof stronger, and a hole doesn't: "
                 + Samples.ribs(steel).tailored(roof).stats() + " " + flat.stats() + " " + Samples.skylight(steel).tailored(roof).stats());
         CustomPart plain = PanelShape.of(Panel.TRUNK, steel, List.of()).tailored(lid);
         check(helper, plain.stat("press") == 0.0F && Samples.ducktail(steel).tailored(lid).stat("press") > 0.02F && Samples.fins(steel).tailored(lid).stat("press") > 0.0F, "a tail presses down: "
                 + Samples.ducktail(steel).tailored(lid).stats());
         helper.succeed();
+    }
+
+    /** A roof with a sunroof in it goes back on the bench glass and all, and one of carbon fiber doesn't go on it. */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void reshapingKeepsTheWindows(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        Runnable away = () -> leave(helper, player);
+        SheetBenchBlockEntity bench = bench(helper, player);
+        Glazing.Pane pane = new Glazing.Pane(PanePreset.SUNROOF.design, Craft.NONE, false);
+        Glazing sunroof = Glazing.of(null, List.of(new Glazing.Cut(pane, Glazing.Side.TOP, 500, 500, 0)));
+        helper.startSequence()
+                .thenExecute(() -> run(helper, away, () -> {
+                    Fitted roof = Fitted.tight(CustomParts.get(Panel.ROOF.part)).withShape(PanelShape.of(Panel.ROOF, SheetMetal.STEEL, List.of()));
+                    Composite carbon = new Composite(Fiber.CARBON, Weave.values()[0], true, Fiber.CARBON, 5, false, null, false, 88, 77, 66, 99);
+                    player.getInventory().setItem(3, CustomPartItem.stack(roof.withComposite(carbon)));
+                    act(player, SheetWorkPayload.PUT_ON, 3);
+                    check(helper, bench.work().isEmpty() && !player.getInventory().getItem(3).isEmpty(), "nobody rolls carbon fiber");
+                    player.getInventory().setItem(3, CustomPartItem.stack(roof.withGlazing(sunroof)));
+                    act(player, SheetWorkPayload.PUT_ON, 3);
+                    check(helper, bench.shape() != null, "but steel they do");
+                }))
+                .thenExecuteAfter(60, () -> run(helper, away, () -> {
+                    work(player, Samples.ribs(SheetMetal.STEEL).strokes.getFirst());
+                    check(helper, bench.shape().strokes.size() == 1 && sunroof.equals(bench.panel().glazing()), "the glass is still in it: " + bench.panel());
+                }))
+                .thenExecute(away)
+                .thenSucceed();
     }
 
     /** Four doors out of twelve sheets, all alike: a scoop is four more, and they come off together. */
