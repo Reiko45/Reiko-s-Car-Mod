@@ -1941,5 +1941,50 @@
       }
     ],
     "subtitle": "subtitles.reikocars.blower_bench.turn"
+  },
+  "grips.carve": {
+    "sounds": [
+      {
+        "name": "reikocars:grip_carve",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.grips.carve"
+  },
+  "grips.chip": {
+    "sounds": [
+      {
+        "name": "reikocars:grip_chip",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.grips.chip"
+  },
+  "grips.rub": {
+    "sounds": [
+      {
+        "name": "reikocars:grip_rub",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.grips.rub"
+  },
+  "grips.wrap": {
+    "sounds": [
+      {
+        "name": "reikocars:grip_wrap",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.grips.wrap"
+  },
+  "grips.stitch": {
+    "sounds": [
+      {
+        "name": "reikocars:grip_stitch",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.grips.stitch"
   }
 }

@@ -381,7 +381,7 @@ public final class GripDesign implements PartDesign {
 
     /** How much of a worn gearbox's trouble a heavy knob carries it through, 0 to {@code 0.6}. */
     public float carries() {
-        return wheel ? 0.0F : Math.round(Mth.clamp((knobGrams() - 150) / 1100.0F, 0.0F, 0.6F) * 100.0F) / 100.0F;
+        return wheel ? 0.0F : Math.round(Mth.clamp((knobGrams() - 80) / 900.0F, 0.0F, 0.6F) * 100.0F) / 100.0F;
     }
 
     /** What it all weighs, in kilograms. */
@@ -418,7 +418,7 @@ public final class GripDesign implements PartDesign {
         if (wheel) {
             stats.put("turn", turn());
         } else {
-            stats.put("carries", carries());
+            stats.put("heft", carries());
         }
         if (isQuick()) {
             stats.put("quick", 1.0F);

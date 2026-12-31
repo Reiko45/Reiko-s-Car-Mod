@@ -560,6 +560,7 @@ public final class GripScreen extends ShopScreenBase<GripMenu> {
 
     public void show(GripDesign design, int page) {
         this.page = page;
+        picking = null;
         set(design);
         before.clear();
         refresh();

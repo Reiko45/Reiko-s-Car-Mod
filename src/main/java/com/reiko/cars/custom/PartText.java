@@ -350,7 +350,7 @@ public final class PartText {
             if (grip.sewn() > 0.0F) {
                 line(out, "grip_sewn", com.reiko.cars.grips.Choice.STITCH.says(grip.stitch()), grip.thread().displayName());
             }
-            share(out, "carries", -part.stat("carries"));
+            share(out, "grip_carries", -part.stat("heft"));
         }
         if (part.kind() == PartKind.BRAKE_BALANCE) {
             line(out, "balance", (int) part.stat("up"));
@@ -377,7 +377,7 @@ public final class PartText {
             line(out, part.stat("sequential") > 0 ? "sequential" : "speeds", (int) part.stat("speeds"));
         }
         if ((part.kind() == PartKind.SHIFTER || part.kind() == PartKind.STEERING_WHEEL) && part.stat("quick") > 0) {
-            line(out, part.kind() == PartKind.SHIFTER ? "quick" : "paddles");
+            line(out, part.kind() == PartKind.SHIFTER ? "quick" : "grip_paddles");
         }
         if (part.stat("lamp") > 0) {
             line(out, "lamp");

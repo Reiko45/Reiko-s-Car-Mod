@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:get_a_grip",
+  "display": {
+    "icon": {
+      "id": "minecraft:pink_wool"
+    },
+    "title": {
+      "translate": "advancements.reikocars.warm_and_fuzzy.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.warm_and_fuzzy.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "furry_wheel": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "furry_wheel"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "furry_wheel"
+    ]
+  ]
+}

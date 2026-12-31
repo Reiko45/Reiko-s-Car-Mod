@@ -208,6 +208,6 @@ public final class GripForm {
             float r = round(design, (i + 0.5F) / n);
             sum += Mth.PI * r * r * tall(design) / n;
         }
-        return sum * 244.0F * 0.2F * (design.is(Choice.ACROSS) ? 2.0F : 1.0F);
+        return sum * 244.0F * 0.07F * (design.is(Choice.ACROSS) ? 2.0F : 1.0F);
     }
 }

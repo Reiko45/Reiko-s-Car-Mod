@@ -341,7 +341,7 @@ public final class BuildStats {
         this.ratios = shifts == null ? 1 : this.gears > 0 ? this.gears : (int) shifts.part().stat("ratios", 1.0F);
         this.sequential = shifts != null && shifts.part().stat("sequential") > 0.0F;
         this.balky = shifts == null || sequential ? 0.0 : ((shifts.grade() == Grade.JUNK ? 0.08 : 0.0) + 0.04 * shifts.rust() + train.balky)
-                * (build.has(PartSlot.SHIFTER) ? 1.0 - build.part(PartSlot.SHIFTER).stat("carries") : 1.0); // (a heavy knob goes in where a light one catches)
+                * (build.has(PartSlot.SHIFTER) ? 1.0 - build.part(PartSlot.SHIFTER).stat("heft") : 1.0); // (a heavy knob goes in where a light one catches)
         // (A steering wheel can have paddles on it.)
         this.quick = train.quick || Stream.of(PartSlot.SHIFTER, PartSlot.STEERING_WHEEL).anyMatch(slot -> build.has(slot) && build.part(slot).stat("quick") > 0.0F);
         this.box = new Gearbox.Box(this.gears, sequential, balky, quick, train.steps(), train.dogs, train.grabs, train.hasBox() ? Math.max(0.0, 1.0 - train.clutch / Math.max(1.0, horsepower)) : 0.0,
@@ -473,7 +473,7 @@ public final class BuildStats {
                     grip += part.stat("grip") * (part.kind() == PartKind.SHOCKS ? 0.5 : 1.0);
                 }
                 if (part.kind() != PartKind.STEERING) {
-                    turn += part.design() instanceof GripDesign grip && GripShapes.model(frame).equals(GripShapes.TRUCK) ? grip.heavyTurn() : part.stat("turn") * (isOneEnd(part) ? 0.5 : 1.0);
+                    turn += part.design() instanceof GripDesign grip && grip.isWheel() && GripShapes.model(frame).equals(GripShapes.TRUCK) ? grip.heavyTurn() : part.stat("turn") * (isOneEnd(part) ? 0.5 : 1.0);
                 }
                 if (part.kind() != PartKind.RADIATOR) {
                     cool += part.stat("cool");

@@ -114,17 +114,26 @@ public final class GripShapes {
         private final ShapeMaker m = new ShapeMaker();
         /** What it's all on: what moves, unless the whole of it turns with something else. */
         private int bone;
+        /** How much nearer to the driver than usual it is. */
+        private final float out;
 
         private Maker(GripDesign design, String model) {
             this.design = design;
             this.model = model;
             this.wheel = design.isWheel();
             this.bone = model.equals(TOY) ? TRIM : MOVE;
+            // (A kart's stem ends where a flat wheel's middle would be: a deep one's further out on it.)
+            this.out = wheel && model.equals(TOY) ? back() - 0.25F : 0.0F;
         }
 
         /** Where a point is in the model: a wheel's are in its own plane till then. */
         private float[] put(float[] at) {
-            return wheel ? GripShapes.put(model, at[0], at[1], at[2]) : at;
+            return wheel ? GripShapes.put(model, at[0], at[1], at[2] + out) : at;
+        }
+
+        /** How far behind the rim the back of what's in the middle is. */
+        private float back() {
+            return GripForm.dish(design) + (design.get(Choice.HUB) == Choice.RELEASE ? 0.7F : 0.12F);
         }
 
         private void face(int flags, Patch patch, float[] way, float[]... corners) {
@@ -692,11 +701,11 @@ public final class GripShapes {
             }
             int was = bone;
             bone = TRIM;
-            float z = -GripForm.dish(design) - (design.get(Choice.HUB) == Choice.RELEASE ? 0.7F : 0.12F);
+            float z = -back();
             Patch plastic = m.patch("column", 30, 40, (x, y) -> shade(PLASTIC, 0.94F + 0.1F * ShapeMaker.hash(x, y, 6)));
             float[] zero = {0, 0, 0};
             if (model.equals(TOY)) {
-                turned(0, plastic, zero, AHEAD, 10, new float[][] {{-3.4F, 0.3F}, {z, 0.3F}});
+                turned(0, plastic, zero, AHEAD, 10, new float[][] {{z - 0.4F, 0.5F}, {z, 0.5F}});
             } else {
                 turned(0, plastic, zero, AHEAD, 10, new float[][] {{model.equals(TRUCK) ? -6.0F : -4.4F, 0.58F}, {z - 0.12F, 0.62F}, {z, 0.5F}, {z, 0.0F}});
                 Patch stalk = flat("stalk", 0x17181B);

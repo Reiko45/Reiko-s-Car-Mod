@@ -164,6 +164,12 @@ ADVANCEMENTS = [
     ('potato_potato', 'round_the_bend', 'minecraft:potato', 'Potato, Potato', 'Make headers with one pipe 9 inches longer than another, just for the sound', 'lopsided_pipes', 0, 'task', 0),
     ('under_wraps', 'round_the_bend', 'minecraft:string', 'Under Wraps', 'Put wrapped headers of your own between an engine and its turbo', 'wrapped_turbo', 0, 'task', 0),
     ('full_song', 'round_the_bend', 'reikocars:dyno', 'In Full Song', 'Put a car on the Dyno whose own headers add 8% power or more', 'full_song', 0, 'goal', 50),
+    # Steering wheels and gear levers of people's own.
+    ('get_a_grip', 'some_assembly', 'reikocars:carving_bench', 'Get a Grip', 'Make a steering wheel of your own at a Carving Bench', 'own_steering_wheel', 0, 'task', 0),
+    ('stick_with_it', 'get_a_grip', 'reikocars:shifter_handmade', 'Stick With It', 'Make a shifter of your own at a Carving Bench', 'own_knob', 0, 'task', 0),
+    ('steady_as_she_goes', 'get_a_grip', 'reikocars:wheel_handmade', 'Steady as She Goes', 'Make a steering wheel or a shifter that comes out 95 out of 100 or better', 'steady_hands', 0, 'challenge', 50),
+    ('warm_and_fuzzy', 'get_a_grip', 'minecraft:pink_wool', 'Warm and Fuzzy', 'Make a steering wheel covered in fur', 'furry_wheel', 0, 'task', 0),
+    ('heavy_handed', 'stick_with_it', 'minecraft:gold_ingot', 'Heavy-Handed', 'Turn a knob so heavy it halves the grinding of a worn gearbox', 'heavy_knob', 0, 'goal', 25),
     ('lined_up', 'some_assembly', 'reikocars:alignment_rack', 'Straight and Narrow', 'Set a car up on an Alignment Rack', 'lined_up', 0, 'task', 0),
     ('on_rails', 'lined_up', 'reikocars:shocks_race', 'On Rails', 'Pick a car\'s springs and shocks yourself, and line it up to corner 5% harder than it did', 'on_rails', 0, 'goal', 50),
     ('even_tires', 'lined_up', 'reikocars:tire_pyrometer', 'Read the Rubber', 'Read a warm tire that\'s just as hot at both edges, on a car that\'s set up to corner', 'even_tires', 0,

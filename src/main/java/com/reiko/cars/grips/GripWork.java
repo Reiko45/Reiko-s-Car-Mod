@@ -31,6 +31,8 @@ public final class GripWork {
     /** The deepest and the shallowest the tool goes: 0's the line, and 1 what the blank starts out at. */
     public static final float DEEPEST = -0.35F;
     public static final float SHALLOWEST = 1.15F;
+    /** How much of the way along it the tool can go in a step before it tears. */
+    private static final float RUSHED = 0.12F;
     /** What's oiled is looked at in as many places as this: each wants this much on it, and not much more than that. */
     public static final int RUBS = 26;
     public static final float ENOUGH = 0.8F;
@@ -201,6 +203,7 @@ public final class GripWork {
     // ---- carving ----
 
     private boolean carve(boolean down, float x, float y) {
+        float rushed = downBefore && down ? Math.max(0.0F, Math.abs(x - toolAt) - RUSHED) : 0.0F;
         toolAt = x;
         toolDeep = Mth.lerp(y, DEEPEST, SHALLOWEST);
         cutting = chipping = false;
@@ -223,6 +226,10 @@ public final class GripWork {
                 rough += (deep - sort.bites) * share * 0.022F;
                 left[i] -= 0.012F * share * ShapeMaker.hash(steps, i, 7);
             }
+        }
+        if (cutting && rushed > 0.0F) { // (nor does it like being torn along)
+            chipping = true;
+            rough += rushed * 0.12F;
         }
         chips += chipping ? 1 : 0;
         return false;
@@ -552,7 +559,7 @@ public final class GripWork {
                 for (float each : left) {
                     most = Math.max(most, each);
                 }
-                float to = Math.max(0.0F, 1.0F - (here / pass + 1) * sort.bites * 0.8F);
+                float to = Math.max(0.0F, 1.0F - (here / pass + 1) * sort.bites * 0.55F);
                 float deep = most <= DONE ? 0.3F : to + shake;
                 return new int[] {across(most > DONE && pause == 0, along), up(false, (deep - DEEPEST) / (SHALLOWEST - DEEPEST))};
             }

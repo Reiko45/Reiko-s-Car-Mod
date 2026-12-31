@@ -209,7 +209,7 @@ public final class GripMenu extends AbstractContainerMenu {
         CustomPart part = CustomParts.get(design.part()).with(design);
         Workmanship level = WheelMenu.best(score, machinists.rank(viewer.getUUID()));
         ItemStack out = CustomPartItem.withCraft(CustomPartItem.fresh(part), signed ? new Craft(level, viewer.getGameProfile().getName(), machinists.shop(viewer.getUUID())) : new Craft(level, "", ""));
-        CarAdvancements.award(viewer, design.isWheel() ? "own_wheel" : "own_knob");
+        CarAdvancements.award(viewer, design.isWheel() ? "own_steering_wheel" : "own_knob");
         if (score >= PERFECT) {
             CarAdvancements.award(viewer, "steady_hands");
         }
