@@ -3,6 +3,23 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.101.0
+
+- **Springs and shocks by hand.** The new **Spring Bench** makes them to your own design, and your own hand.
+  - **Springs:** pick the wire, how wide and how long they are, how many turns, five steels, even, progressive or dual rate, four shapes and any color. **Shocks:** how they're built, the oil, a stack of shims for going in and one for
+    coming out, the gas, and which knobs they have.
+  - Park a car beside the bench, and it says how that'll sit and ride on them before you've made anything.
+  - **Wind** hot wire along with the mark, drop it in the oil at the right glow, and warm it again till it's the right blue. Or **fill** a pair of shocks to the line, **bleed** the air out slowly, and let the **gas** in.
+  - Ask too much of thin wire, and it **sags** or snaps on a big landing. The bench can harden sagged ones again. A setting turns that off, and ready-made springs never do.
+  - Twenty to start from, codes to share them (`RKJ1-...` and `RKN1-...`), and all the ready ones in the Build Planner.
+- **Forks and shocks for motorcycles that can be set.** Eight new parts: a Cartridge and an Adventure Fork, a Dual-Shock and a Linkage Swingarm that take shocks of their own, and four sorts of shocks to put on them. Or make a fork or
+  shocks yourself, at the Spring Bench.
+  - Click them round with a **Shock Spanner**: preload, going in and coming out, at either end. The screen shows how far it sinks with you on it. Get both ends in the green, and it holds on better in corners.
+  - It works on cars with adjustable shocks too, without an Alignment Rack.
+- **Motorcycles move on their suspension.** The fork dives when you brake, the back squats when you pull away, and both come out in the air. Every custom motorcycle does.
+- Three finished cars (Spring Break, Shock Value and Bounce House) and three motorcycles (Fork Lift, Fork in the Road and Spring Chicken) in the creative menu and the planner's Ideas.
+- Seven advancements (from Boing to Goldilocks) and two entries in the Car Manual.
+
 ## 1.100.0
 
 - **Draw your own motorcycle.** The Frame Table does motorcycles now: set **Kind** to Bike on its Body page, and pick one of eight styles to start from.

@@ -1453,7 +1453,7 @@ entry('custom', 'dyno', 'The Dyno', 'reikocars:dyno', [
 entry('custom', 'springs', 'Springs and Shocks', 'reikocars:springs_sport', [
     text('Suspension from the bench comes in one piece, and it\'s fine. If you want a car to go round corners $(l)your$() way, put it together yourself: $(l)arms$() to hold the '
          'wheels, and a pair of $(l)springs$() and a pair of $(l)shocks$() at each end.$(br2)There are five kinds of arms. They\'re with the suspension at the '
-         + L('custom/parts_bench', 'Parts Bench') + ', and the springs and shocks are beside them.'),
+         + L('custom/parts_bench', 'Parts Bench') + ', and the springs and shocks are beside them. Or ' + L('custom/own_springs', 'make your own') + '.'),
     image('setup_springs', 'Control arms, red springs, and the shocks inside them.'),
     text('$(l)Springs$() are soft or stiff. Stiff ones lean less in a corner and turn in sooner. Soft ones ride over rough ground.$(br2)$(l)Shocks$() have to suit them. Too weak for '
          'the springs and the car\'s weight, and it goes on bouncing. Too strong, and it skips. Some can be clicked softer or harder, on an '
@@ -1464,6 +1464,25 @@ entry('custom', 'springs', 'Springs and Shocks', 'reikocars:springs_sport', [
     text(f'$(l)Steering:$()$(li)An {I("steering_ratio")} goes from calm to darting.$(li)A {I("steering_angle")} turns the front wheels much further, for long slides.$(li)'
          f'{I("steering_four_wheel")} turns the back ones too: the other way when you\'re parking, the same way when you\'re flying.$(br2)Springs, shocks and all go in '
          + L('custom/restomods', 'restomods') + ' as well.'),
+], sort=5)
+
+entry('custom', 'own_springs', 'Springs of Your Own', 'reikocars:spring_bench', [
+    text(f'Red springs too stiff, and gray ones too soft? At a {I("spring_bench")} you $(l)wind$() your own, and $(l)fill$() shocks to go with them.$(br2)Pick a tab, and something to start from. Park the car close by, and the bench says '
+         'how it\'ll sit on them. They fit wherever ' + L('custom/springs', 'bought ones') + ' do.'),
+    craft('spring_bench', 'shock_spanner'),
+    image('own_springs', 'The mark is where the car sits.'),
+    text('$(l)Springs:$()$(li)Thicker $(l)wire$() is a lot stiffer$(li)$(l)Wider$() ones, and $(l)more turns$(), are softer$(li)$(l)Longer$() ones lift the car$(li)$(l)Progressive$() ones start soft and end stiff$(br2)Ask too much of the wire and it '
+         'sags. Too many turns, and they touch before the wheel\'s all the way up. The graph shows that in $(l)red$().'),
+    text('$(l)Shocks:$()$(li)More $(l)shims$(), or thicker $(l)oil$(), hold back harder. There\'s one stack for going in and one for coming out$(li)$(l)Gas$() keeps the oil from frothing up on rough ground$(li)$(l)Knobs$() let you change your mind '
+         'later$(br2)The bench knows which car is parked there, and says what\'s too weak or too strong for it.'),
+    text(f'$(l)Winding springs:$()$(li)$(l)Wind$() the wire while it glows. Hold {ATTACK}, and guide it along with the mark$(li)$(l)Harden$() it: click when the glow is in the green, and leave it in the oil till it stops bubbling$(li)$(l)Temper$() it: take '
+         'it out when it\'s turned as blue as the box says'),
+    image('own_springs_winding', 'Not too fast.'),
+    text(f'$(l)Filling shocks:$()$(li)$(l)Fill$() both to the line$(li)$(l)Bleed$() them: move the rod all the way up and down, slowly, till there\'s no air left$(li)$(l)Gas$() them up, and let go in the green$(br2)A steady hand makes better ones, as far as your '
+         'rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' lets you.'),
+    text('$(l)Sagging:$() big jumps with a heavy load ask more of thin wire than it can stand. It stays a bit shorter, or $(l)snaps$(). Take the springs back to the bench, and $(l)Harden Again$() puts them right.$(br2)$(l)Copy$() and $(l)Paste$() share '
+         'designs with friends, as codes.'),
+    image('own_springs_cars', 'Orange wire, and green shocks inside.'),
 ], sort=5)
 
 entry('custom', 'more_axles', 'Six Wheels, or Eight', 'reikocars:xaxle_drive', [
@@ -2410,6 +2429,20 @@ entry('custom', 'own_bikes', 'Bikes of Your Own', 'reikocars:motorcycle_bench', 
     text('Tanks and handlebars fit any custom motorcycle, yours or not. Painted ones take dyes, stripes, ' + L('custom/wraps', 'wraps') + ' and badges, and either can be ' + L('custom/plating', 'plated') + '.$(br2)$(l)Copy$() and $(l)Paste$() share designs, as they do at '
          'the Frame Table.'),
     image('own_bikes', 'Somebody\'s, all of them.'),
+], sort=13)
+
+entry('custom', 'bike_suspension', 'Forks and Bike Shocks', 'reikocars:bikeshocks_reservoir', [
+    text(f'A motorcycle rides on its $(l)fork$() in front and its $(l)shocks$() behind. Some forks have knobs. For shocks you can pick, start with a {I("swingarm_dual")} or a {I("swingarm_linkage")}, and bolt '
+         f'on a pair, or one.$(br2)Or make either yourself, at a {I("spring_bench")}, as in ' + L('custom/own_springs', 'Springs of Your Own') + '.'),
+    image('bike_shocks', 'Yellow, and proud of it.'),
+    text(f'$(l)Clicking them round:$() hold a {I("shock_spanner")} and click {USE} on the motorcycle.$(li)$(l)Preload$() sets how high it sits$(li)$(l)Going in$() is how hard it is to push down$(li)$(l)Coming out$() is how slowly it comes back$(br2)The '
+         'mouse wheel turns them too. It works on cars with adjustable shocks as well.'),
+    image('bike_clicks', 'Too low. Wind it up a bit.'),
+    text('$(l)Sag$() is how far it sinks with you on it. About a third is right. Sits too low? Wind up the preload. Too high? Let it out. If the knob runs out first, it wants another spring.$(br2)Set up right at both ends, a motorcycle holds on '
+         'better in corners, and nothing is left to luck.'),
+    text('$(l)Watch it move:$() the fork $(l)dives$() when you brake, and the back $(l)squats$() when you pull away. Soft ones do it more. In the air, both come out all the way.$(br2)A $(l)long fork$() lifts the front: fine on a chopper, but slower to turn. '
+         '$(l)Long shocks$() give the back wheel more room over rough ground. $(l)Low ones$() bring the seat down.'),
+    image('bike_forks', 'A long way up, and a long way out.'),
 ], sort=13)
 
 entry('custom', 'toys', 'Off-Road Toys', 'reikocars:quad_frame', [

@@ -34,8 +34,8 @@ Metal Bench** you roll, fold, cut and weld **hoods and fenders** of your own out
 **carbon fiber** or **fiberglass** at a fraction of the weight, with the weave showing. **Shift** a manual gearbox yourself, clutch and all, and
 raise, drop, lean and **bounce** a car on hydraulics while you drive. Build the **gearbox, clutch, driveshaft and axle** by hand too, with gears
 you've cut to your own ratios, or give the engine a **computer** and set its fuel and spark from a **laptop**, one step short of blowing it up. Then
-choose the **springs, shocks and sway bars**, and set the **camber and toe** on an **Alignment Rack**, until it goes round corners the way you want it
-to. Turn your own **brake discs** and bore the calipers at a **Brake Bench**, set how much the front and the back do, and see them glow. Lay out your
+choose the **springs, shocks and sway bars**, or **wind the springs** and **fill the shocks** yourself at a **Spring Bench**, and set the **camber and toe** on an
+**Alignment Rack**, until it goes round corners the way you want it to. Turn your own **brake discs** and bore the calipers at a **Brake Bench**, set how much the front and the back do, and see them glow. Lay out your
 own **dashboard** at a **Dashboard Bench**, every gauge, switch, vent and screen of it, then saw it out and wire it up by hand. Add **axles** until it
 has **six or eight wheels**, and steer with all of them: round in a tight circle, off at an angle like a crab, or straight sideways into a parking
 space. Keep it all cool with a **radiator, fan, water pump, hoses and oil cooler** you've sized and soldered at a **Cooling Bench** to match your engine's heat.
@@ -1128,7 +1128,8 @@ Or [draw a frame of your own](#motorcycles-of-your-own).
 | Sprockets | Standard Sprocket, Big Sprocket, Small Sprocket |
 | Bike Exhausts | Bike Exhaust, Dual Mufflers, Drag Pipes, Fishtail Pipe, Wrapped Shorty, Titanium Bike Exhaust, Underseat Exhaust, High Scrambler Pipes, Expansion Chamber |
 | Triple Clamps | Steel Triple Clamps, Chrome Triple Clamps, Billet Triple Clamps |
-| Suspension | Telescopic Fork, Extended Fork, Upside-Down Fork, Long-Travel Fork, Springer Fork, Girder Fork, Twin-Shock Swingarm, Monoshock Swingarm, Race Swingarm, Long-Travel Swingarm |
+| Suspension | Telescopic Fork, Extended Fork, Upside-Down Fork, Long-Travel Fork, Springer Fork, Girder Fork, Cartridge Fork, Adventure Fork, Twin-Shock Swingarm, Monoshock Swingarm, Race Swingarm, Long-Travel Swingarm, Dual-Shock Swingarm, Linkage Swingarm |
+| Bike Shocks | Chrome Bike Shocks, Reservoir Bike Shocks, Long Bike Shocks, Lowering Bike Shocks |
 | Bike Brakes | Bike Drum Brake, Bike Disc Brake, Twin-Disc Bike Brake, Radial Bike Brake |
 | Bike Wheels | Chrome Spoked Wheel, Painted Spoked Wheel, Fat-Spoke Wheel, Seven-Spoke Mag, Five-Spoke Cast Wheel, Three-Spoke Race Wheel, Star Wheel, Solid Disc Wheel, Billet Wheel, Carbon Bike Wheel, Split-Rim Wheel |
 | Bike Tires | Bike Tire, Whitewall Bike Tire, Sport Bike Tire, Bike Racing Slick, Sawtooth Tire, Dual-Sport Tire, Knobby Tire, Worn-Out Bike Tire |
@@ -1155,7 +1156,8 @@ Or [draw a frame of your own](#motorcycles-of-your-own).
 - **Air-cooled engines** (the lawnmower engine, the big single, the twins) run cool enough without a radiator. The two-stroke, the triple and the inline
   four want one.
 - **The fork** shapes the whole bike. An Extended Fork puts the front wheel out ahead and the nose in the air, and turns wider
-  for it; a Long-Travel Fork and Swingarm stand it up off the ground, to go off the road.
+  for it; a Long-Travel Fork and Swingarm stand it up off the ground, to go off the road. A Cartridge or an Adventure Fork can be [clicked round](#forks-and-bike-shocks), and a Dual-Shock or a Linkage
+  Swingarm takes shocks you pick or make.
 - **Sprockets** gear it: the Big Sprocket leaps away and runs out sooner, the Small Sprocket is for long roads.
 - **Wind:** the rider's most of what the wind catches on a bike, so a fairing does a lot for its top speed.
 - **Shift it yourself** if you like: see [Shifting for yourself](#shifting-for-yourself). A bike only needs its clutch to set off.
@@ -2876,7 +2878,8 @@ outside. Hot inside, and it leans in too much; hot outside, and not enough; the 
 
 - **You see it:** the wheels lean and point as they're set, springs squash and stretch with the height, and the body leans in corners, dips when you brake and squats when you pull
   away (`bodiesSway` in your own settings turns that off).
-- **Where it goes:** custom cars, trucks and buses, and [restomods](#restomods) with custom suspension. Not motorcycles, tractors or trailers. It's kept with the suspension, in blueprints too.
+- **Where it goes:** custom cars, trucks and buses, and [restomods](#restomods) with custom suspension. Not tractors or trailers, and motorcycles have
+  [something of their own](#forks-and-bike-shocks). It's kept with the suspension, in blueprints too.
 - **Four finished cars** in the creative menu are set up already: a Low Sport for canyon roads, a Compact for drifting, a Midsize with all its wheels leaning in, and a
   Pickup for the desert.
 
@@ -2918,6 +2921,77 @@ takes rims, tires and brakes of its own. A car can have two of them.
 
 **Eight finished cars** are in the creative menu: a six-wheeled pickup, an eight-wheeled camper that crab walks, an off-roader that does too, a tiny electric car that parks sideways, a six-wheeled limo, a six-wheeled
 sports car, a rig with a lift axle and a monster truck on six.
+
+### Springs and shocks of your own
+
+At a **Spring Bench** you draw up springs and shocks, and then make them by hand. They go wherever [ready-made ones](#suspension-and-steering-setup) go: on a custom car, truck or bus, or a [restomod](#restomods), whose arms
+take springs and shocks of their own. The same bench makes [forks and shocks for motorcycles](#forks-and-bike-shocks).
+
+Pick a tab and something to start from, then change what you like. If a car's parked close by, the bench tries your drawing on it, and says how high it'll sit, how much room is left for bumps, and whether the shocks are too
+weak or too strong.
+
+| Springs | |
+| --- | --- |
+| **Wire**, 9 to 21 mm | Does the most: a tenth thicker is half as stiff again, and takes more weight |
+| **Coil Width** | Wider is a lot softer |
+| **Turns** | More is softer, but there's less room before they all touch |
+| **Length** | How high the car sits. Too long and thin, and it bows |
+| **Steel** | Carbon, vanadium, silicon, stainless or titanium: how much it takes before it sags, and what it weighs |
+| **Winding** | Even, progressive (soft, and stiffer the harder you push) or dual rate (soft, and then stiff) |
+| **Shape**, **Color** | Straight, barrel, hourglass or cone, in any color |
+
+| Shocks | |
+| --- | --- |
+| **Build** | Twin-tube, monotube, one with a reservoir, or a bypass. What it can take before it's hot and fades |
+| **Bore**, **Oil** | Wider tubes and thicker oil push back harder |
+| **Going In**, **Coming Out** | A stack of shims for each. In holds the car up; out stops the bouncing |
+| **Gas** | Keeps the oil from foaming. Too much is hard on the seals |
+| **Knobs** | None, one for both, or one for each, to click round later |
+| **Travel**, **Cover**, **Metal**, colors | How far it goes, and how it looks |
+
+The graph shows how hard a spring pushes back the further down it goes, with a mark where the car sits and red where its turns touch. For shocks it's how hard they push back the faster they're moved.
+
+**Winding springs:**
+
+1. **Wind** the wire round the bar while it glows. Hold the left button, and guide it along with the mark.
+2. **Harden** them: wait till the glow is in the green, click to drop them in the oil, and leave them in till it stops bubbling.
+3. **Temper** them: they warm up again, from straw to brown to blue. Click when the color's in the box.
+
+**Filling shocks:**
+
+1. **Fill** both with oil, up to the line.
+2. **Bleed** them: take the rod slowly all the way up and down, till there's no air left. Too fast, and the oil froths.
+3. **Gas** them up, and let go in the green.
+
+How well you do it is how good they turn out, as far as your rank in the [machine shop](#the-machine-shop) lets you, and they can be signed.
+
+- **Sagging:** a big drop asks more of thin wire, or of a heavy car's springs, than the steel can stand. Then they stay a bit shorter, or snap. Hold the sagged ones at the bench and **Harden Again** puts them right. Ready-made springs never
+  sag, and `customCars.springFailures` turns it off for the others.
+- **Eleven to start from:** Everyday, Corner Carver, Magic Carpet, Elephant, Tiptoe and Hummingbird Springs; Plain Oil, Hot Lap, Nosebleed, Dune Tune and Sunday Best Shocks.
+- **Copy** gives a code to share: `RKJ1-...` for springs, `RKN1-...` for shocks and forks. The [Build Planner](#the-build-planner) has all the ready ones to try on.
+- **Three finished cars** in the creative menu ride on them: Spring Break, a roadster as soft as they come; Shock Value, a V8 sports car on red springs and blue reservoir shocks; and Bounce House, a pickup on long orange springs and
+  bypass shocks.
+
+### Forks and bike shocks
+
+A motorcycle's fork and shocks can be set up as well. For the front, that's a **Cartridge Fork**, an **Adventure Fork** or one of your own. For the back, fit a **Dual-Shock Swingarm** or a **Linkage Swingarm**, and then a pair of shocks, or one:
+bought ones, or your own. Every fork and swingarm from before works as it always did.
+
+Hold a **Shock Spanner** and right-click the motorcycle:
+
+| Knob | What it does |
+| --- | --- |
+| **Preload** | Winds the spring up. How high it sits, not how stiff it is |
+| **Going in** | Harder dives less on the brakes. Too hard, and every bump comes through |
+| **Coming out** | Slower stops the bouncing. Too slow, and it stays down |
+
+- **Sag** is how far it's sunk with you on it, and about a third of the way is right. The screen has a bar with that in green for each end. If the knob runs out before you're there, it wants another spring.
+- **With both ends right** it holds on up to a few percent better in corners. Down at the front, it turns in quicker, and too much of that has it weave. Shocks too weak for the spring go on bouncing.
+- **You see it:** the fork dives on the brakes, the back squats when it pulls away, and both come out all the way in the air. Soft ones do it more. That goes for every custom motorcycle.
+- The Spanner works on cars with Adjustable, Race and Bypass Shocks too, or shocks of your own with knobs. That saves a trip to the Alignment Rack.
+- **At the Spring Bench,** forks have tubes from thin to fat, the usual way up or upside down, and come short, long, or very long. Bike shocks have their springs on them. **Nine to start from:** Plain Legs, Gold Rush, Long Shot,
+  Accordion and Hang Time Forks; Plain Pair, Banana, Limbo and Big Air Bike Shocks.
+- **Three finished motorcycles** in the creative menu have them: Fork Lift, for off the road; Fork in the Road, a chopper with its wheel a long way ahead; and Spring Chicken, a yellow café racer.
 
 ### Air suspension and hydraulics
 
@@ -4152,7 +4226,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 339 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 346 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -4338,6 +4412,13 @@ before it (or the one before that) is done.
 | Warm and Fuzzy | Make a steering wheel covered in fur | Get a Grip |
 | Heavy-Handed (goal) | Turn a knob so heavy it halves the grinding of a worn gearbox; 25 experience | Stick With It |
 | Straight and Narrow | Set a car up on an Alignment Rack | Some Assembly Required |
+| Boing | Wind a pair of springs of your own at a Spring Bench | Some Assembly Required |
+| Shock Therapy | Fill and bleed a pair of shocks of your own at a Spring Bench | Boing |
+| Stick a Fork in It | Make a fork or a pair of shocks of your own for a motorcycle | Boing |
+| Stiff Upper Lip (goal) | Wind springs two and a half times as stiff as an ordinary car's; 25 experience | Boing |
+| Spring Cleaning | Harden a pair of sagged springs until they're as good as new | Boing |
+| A Spring in Your Step (challenge) | Make springs, shocks or a fork that come out 95 out of 100 or better; 50 experience | Boing |
+| Goldilocks (goal) | Click a motorcycle round with a Shock Spanner until both ends are just right; 25 experience | Some Assembly Required |
 | On Rails (goal) | Pick a car's springs and shocks yourself, and line it up to corner 5% harder than it did; 50 experience | Straight and Narrow |
 | Read the Rubber (goal) | Read a warm tire that's just as hot at both edges, on a car that's set up to corner; 50 experience | Straight and Narrow |
 | Weak at the Knees | Lean all four wheels in by 10 degrees or more | Straight and Narrow |
@@ -4570,6 +4651,8 @@ optional `min`, so a datapack can add its own.
 | Dyno | iron ingot, glass pane, iron ingot on top, comparator, redstone block, comparator across the middle, iron gear, blue dye, iron gear below |
 | Dyno Rollers ×2 | iron ingots along the top and bottom, an iron block between iron gears across the middle |
 | Alignment Rack | spyglass, glass pane, spyglass on top, iron ingot, redstone, iron ingot across the middle, red dye, iron block, red dye below |
+| Spring Bench | copper ingot, bucket, iron gear on top, iron ingot, blast furnace, iron ingot across the middle, planks, crafting table, planks along the bottom |
+| Shock Spanner | two iron ingots on top, an iron ingot below the first, red dye and a stick at the bottom, in the middle and on the right |
 | Turn Plate ×2 | heavy weighted pressure plate over an iron ingot, an iron gear and an iron ingot |
 | Tire Pyrometer | glass pane and copper ingot on top, iron ingot, redstone, iron ingot across the middle, iron ingot below |
 | Gear Cutter | green dye, diamond, iron gear on top, iron ingot, redstone, iron ingot across the middle, iron block, iron ingot, iron block below |
@@ -4994,6 +5077,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.fusesBlow` | `true` | Whether a circuit in a custom car that draws too much blows its fuse, or burns its wires if there's too big a fuse in |
 | `customCars.wheelBalance` | `true` | Whether wheels put together on a Tire Machine shake a car at speed until they're balanced, and go out of balance again in crashes |
 | `customCars.alignmentKnocks` | `true` | Whether crashes and long drops knock a custom car's wheels out of line, if they've been set on an Alignment Rack or it has springs and shocks of its own |
+| `customCars.springFailures` | `true` | Whether springs that were wound by hand sag when a car comes down harder than their steel can stand, and snap when it's much harder. Ready-made ones never do |
 | `customCars.brakeHeat` | `true` | Whether brakes people made themselves fade when they're too hot, and warp. (Discs glow either way) |
 | `customCars.brakeLocking` | `true` | Whether wheels lock when you stay on the brakes, on a car whose own brakes are badly balanced |
 | `customCars.servicing` | `true` | Whether custom cars want servicing: plugs, belts, filters and each brake pad wear out, and now and then something small goes wrong. If false, they only wear as ready-made cars do |
@@ -5108,6 +5192,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=frames     # the Frame Table and its screen, welding a joint, six frames bare and as finished cars (or one of frames:table, screens, weld, bare, cars, hero)
 ./gradlew runClient -Pshowcase=wheels:shop,foundry,press,mount,balance,cars # the four wheel machines, drawing and casting a rim, drawing and curing a tire, putting them together, balancing the wheel, and three cars on wheels like that
 ./gradlew runClient -Pshowcase=setup      # suspension put together by hand, wheels leaning and pointing every way, the Alignment Rack and its screen, cars set up for corners, drifting, show and desert, and a tire read (or setup:cars,close,parts,drive,signs,rack)
+./gradlew runClient -Pshowcase=springs    # springs and shocks of your own: the Spring Bench and its screens, winding, filling, all twenty to start from, the cars and motorcycles that have them, one ridden, and the Shock Spanner (or springs:bench,screens,make,fill,wall,cars,bikes,ride,spanner)
 ./gradlew runClient -Pshowcase=plating    # plated, engraved and gold-trimmed cars, the three machines, and a part being buffed, plated and engraved (or plating:cars,shop,buff,tank,engrave)
 ./gradlew runClient -Pshowcase=composites # carbon fiber and fiberglass: the two machines, a part molded, laid up, baked and trimmed, every weave, cracks and patches, and cars made of it (or composites:shop,mold,layup,bake,trim,weaves,cracks,cars)
 ./gradlew runClient -Pshowcase=care       # polished cars beside plain ones, wax and coating drying, rain beading up, each tool at work by hand (or care:shine,film,beads,hands,kinds,guide)
@@ -5353,6 +5438,7 @@ src/main/java/com/reiko/cars/
 ├── glass/                lights and glass of players' own: the shape of either (Outline, Shears), what's drawn (LampDesign with its LampCells, PaneDesign with its PaneArt) and what there is to start from (LampPreset, PanePreset), lights' shapes (LampShapes, made as they're needed) and when each lamp's lit (LampDesign.lit, by its tag and a LampState), what's been done to a part's windows (Glazing) and doing it (Glazier), the two benches (GlassMenu) and the hand work at them (Tracing: run on the client, and again on the server from what was done). custom/GlassMesh cuts the windows into a part's mesh, and custom/WindowFitting says where one can go; client/glass has the screens, holding a pane up to a car, and the glow
 ├── offroad/              off the road: sinking into the ground and getting out of it (Bog, which has nothing of the game in it), what each kind of ground and tire is to it (Terrain, Tread), what's locked and geared (Drivetrain), TirePressure, a car's own share of it all, with climbing (Footing), how it leans on its wheels (Lean, on clients), what somebody beside it can do (Recovery), and the mud, boards and compressor
 ├── dyno/                 the Dyno and its rollers, a run (DynoRun: the curves and what goes with them), its menu, and carrying out what its screen asks for (the dials themselves are custom/Dial)
+├── springs/              springs, shocks and forks of players' own: what's drawn (SpringDesign, by Pick, with SpringPreset to start from), what it comes to (SpringSums, DamperSums), their shapes (SpringShapes, made as they're needed), making them (SpringWork), the Spring Bench, springs that sag (Tired), clicks (Clicks, Spannering, the Shock Spanner) and how a motorcycle rides on them (BikeRide)
 ├── setup/                suspension and steering set up by hand: which way each wheel points (Alignment), what that and the springs, shocks and bars do to how a car drives (Handling, which has nothing of the game in it), what knocks it out (Knocks), the Alignment Rack (Rack, Knob, its blocks and menu), how warm tires get (TireHeat) and the pyrometer that reads them, and how a body moves on its springs (BodyMotion). client/setup has the rack's screen
 ├── gears/                gearboxes, drivelines and axles built by hand: how they go together (Cases), teeth and ratios (Teeth), what a car's do with its engine's power (GearTrain), how they wear and break (DrivelineWear), and the Gear Cutter
 ├── turbo/                turbos built by hand: how they go together (Turbos), what's made to size and how it's balanced (Sizes, Balancer), what one is (TurboSpec), what's between it and the engine (Plumbing), what an engine makes of it all the way up (TurboCurve), how fast it comes up (Spool), what blows (Blown), and the Turbo Bench; all but the last two have next to nothing of the game in them
@@ -5433,6 +5519,7 @@ tools/sounds/             makes the gearbox's, the suspension's and the tires' s
 tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)
 tools/wheels/             writes the wheel machines' names, texts, recipes and block states, and draws the wheel weights (assets.py); their sounds are tools/sounds/wheels.py
+tools/springs/            writes the Spring Bench's and the Shock Spanner's names, texts, recipes and block states, and draws the spanner (assets.py); the parts are in tools/custom/springlist.py, the bench is tools/models/springbench.py, the sounds tools/sounds/springs.py
 tools/setup/              writes the Alignment Rack's, the Turn Plate's and the Tire Pyrometer's names, texts, recipes and block states, and draws the pyrometer (assets.py); the parts themselves are in tools/custom/setuplist.py
 tools/plating/            draws the patterns there are to engrave (patterns.py)
 tools/shining/            writes the names, texts and recipes of the plating machines and of what looks after paint, and draws its tools, the wax haze, the coating's shimmer and the beads of rain (assets.py); their sounds are tools/sounds/shining.py, and where each ready-made car's paint is is tools/models/skins.py (run it again after changing a car's shape)

@@ -48,6 +48,7 @@ WORDS = [
     ("item.reikocars.shock_spanner.use2", "Click them round, and watch how it sits"),
     ("item.reikocars.part.snapped", "Snapped. Make new ones"),
     ("item.reikocars.part.sagged", "Sagged by %s mm. A Spring Bench can harden them again"),
+    ("part_slot.reikocars.bike_rear_shocks", "Rear Shocks"),
     ("part_stat.reikocars.spring_wire", "%s wire, %s"),
     ("part_stat.reikocars.spring_shape", "%s long, %s across"),
     ("part_stat.reikocars.shock_ways", "Damping: %s%% going in, %s%% coming out"),

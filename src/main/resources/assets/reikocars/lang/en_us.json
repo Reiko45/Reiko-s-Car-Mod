@@ -15455,5 +15455,6 @@
   "advancements.reikocars.spring_cleaning.description": "Harden a pair of sagged springs until they're as good as new",
   "advancements.reikocars.goldilocks.title": "Goldilocks",
   "advancements.reikocars.goldilocks.description": "Click a motorcycle round with a Shock Spanner until both ends are just right",
-  "springs.reikocars.unit.shim": "%s shim"
+  "springs.reikocars.unit.shim": "%s shim",
+  "part_slot.reikocars.bike_rear_shocks": "Rear Shocks"
 }

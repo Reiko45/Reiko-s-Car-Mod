@@ -66,7 +66,7 @@ public final class FirstBuildGameTests {
         List<Blueprint> plans = new ArrayList<>();
         Starters.all().forEach(each -> plans.add(each.plan("")));
         java.util.Arrays.stream(CarType.values()).filter(CarType::isCustom).forEach(type -> plans.add(new Blueprint("", "", type, Examples.of(type), 0, Livery.PLAIN)));
-        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.drawn(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.sprayed(), Examples.cooled(), Examples.piped(), Examples.cast(), Examples.dashed(), Examples.held(), Examples.kitted(), Examples.axled(), Examples.together())
+        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.drawn(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.sprayed(), Examples.cooled(), Examples.piped(), Examples.cast(), Examples.dashed(), Examples.held(), Examples.kitted(), Examples.axled(), Examples.sprung(), Examples.together())
                 .forEach(list -> list.forEach(each -> plans.add(new Blueprint(each.id(), "", each.type(), each.build(), 0, Livery.PLAIN))));
         int most = 0;
         for (Blueprint plan : plans) {
@@ -322,7 +322,7 @@ public final class FirstBuildGameTests {
         ServerPlayer player = join(helper);
         try {
             player.setGameMode(GameType.SURVIVAL);
-            for (Examples.Wild each : List.of(Examples.piped().getFirst(), Examples.dashed().getFirst(), Examples.kitted().getFirst(), Examples.handmade().getFirst(), Examples.together().getFirst(), Examples.together().get(1), Examples.together().getLast())) {
+            for (Examples.Wild each : List.of(Examples.piped().getFirst(), Examples.dashed().getFirst(), Examples.kitted().getFirst(), Examples.handmade().getFirst(), Examples.sprung("shock_value"), Examples.sprung("spring_chicken"), Examples.together().getFirst(), Examples.together().get(1), Examples.together().getLast())) {
                 build(helper, player, new Blueprint(each.id(), "", each.type(), each.build().without(PartSlot.ENGINE_COMPUTER), each.color(), Livery.PLAIN), each.id());
                 helper.destroyBlock(new BlockPos(1, 1, 3));
             }
