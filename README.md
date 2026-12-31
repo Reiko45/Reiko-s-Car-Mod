@@ -23,20 +23,22 @@ tank, a ladder that raises up the back, and **fire hydrants** to fill it from Bu
 hills and fills dips as it drives, a **wheel loader** scoops up loose earth and tips it into a truck, and a **crane**
 lifts vehicles and blocks, with what's inside them, and sets them down where you like.
 
-And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels
-and seats from over 1,400 parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color.
-New to it? **Your First Build** walks you through an easy car a step at a time, and the **Build Planner** tries any part on any car before you make it. Build the
-engine too, on an **Engine Stand**, from a bare block, a crank, pistons, heads and a cam, so no two are the same; then see
-what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel mixture and ride height. In a **machine shop**, a
-practiced hand makes better parts than the bench can, and signs them, and at a **Sheet Metal Bench** you roll, fold, cut and weld
-**hoods and fenders** of your own out of flat sheets. Or make a mold of any body part, and lay it up in **carbon fiber** or
-**fiberglass** at a fraction of the weight, with the weave showing. **Shift** a manual gearbox yourself, clutch and all, and
-raise, drop, lean and **bounce** a car on hydraulics while you drive. Build the **gearbox, clutch, driveshaft and axle** by hand too, with gears you've cut to
-your own ratios, or give the engine a **computer** and set its fuel and spark from a **laptop**, one step short of blowing it up. Then choose the **springs, shocks and sway bars**, and set the
-**camber and toe** on an **Alignment Rack**, until it goes round corners the way you want it to. Turn your own **brake discs** and bore the calipers at a **Brake Bench**, set how much the front and the back do, and see them glow. Lay out your own **dashboard** at a **Dashboard Bench**, every gauge, switch, vent and screen of it, then saw it
-out and wire it up by hand. Add **axles** until it has **six or eight wheels**,
-and steer with all of them: round in a tight circle, off at an angle like a crab, or straight sideways into a parking space.
-Bend and weld your own **exhaust headers** at a **Header Bench**, where how long the pipes are and which way they go change the power and the sound.
+And **custom cars** are built by hand, part by part: put down a bare frame, bolt on an engine, a gearbox, wheels, panels and seats from over 1,500
+parts made at a **Parts Bench**, do up every bolt, and paint each panel its own color. New to it? **Your First Build** walks you through an easy car a
+step at a time, and the **Build Planner** tries any part on any car before you make it. Build the engine too, on an **Engine Stand**, from a bare
+block, a crank, pistons, heads and a cam, so no two are the same; then see what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel
+mixture and ride height. Feed it through **carburetors or injection** you've bored, jetted and matched yourself, and blow more air in with a **turbo**
+or a **supercharger** of your own. In a **machine shop**, a practiced hand makes better parts than the bench can, and signs them, and at a **Sheet
+Metal Bench** you roll, fold, cut and weld **hoods and fenders** of your own out of flat sheets. Or make a mold of any body part, and lay it up in
+**carbon fiber** or **fiberglass** at a fraction of the weight, with the weave showing. **Shift** a manual gearbox yourself, clutch and all, and
+raise, drop, lean and **bounce** a car on hydraulics while you drive. Build the **gearbox, clutch, driveshaft and axle** by hand too, with gears
+you've cut to your own ratios, or give the engine a **computer** and set its fuel and spark from a **laptop**, one step short of blowing it up. Then
+choose the **springs, shocks and sway bars**, and set the **camber and toe** on an **Alignment Rack**, until it goes round corners the way you want it
+to. Turn your own **brake discs** and bore the calipers at a **Brake Bench**, set how much the front and the back do, and see them glow. Lay out your
+own **dashboard** at a **Dashboard Bench**, every gauge, switch, vent and screen of it, then saw it out and wire it up by hand. Add **axles** until it
+has **six or eight wheels**, and steer with all of them: round in a tight circle, off at an angle like a crab, or straight sideways into a parking
+space. Bend and weld your own **exhaust headers** at a **Header Bench**, where how long the pipes are and which way they go change the power and the
+sound.
 
 Or start from nothing: at a **Frame Table** you draw **a frame of your own**, tube by tube, for a body as long, low, wide or tall as you like, test how much it twists, then cut the
 tubes and weld every joint.
@@ -2255,6 +2257,9 @@ dial for it anywhere else. The [Dyno](#the-dyno) draws it in green.
 **Four finished cars** in the creative menu have one: a Pickup with a compact one on a little four (321 hp), a Long Cruiser with a big one through the hood (1,287 hp), a Sport with screws and an ice tank (1,120 hp), and a
 Midsize with a centrifugal one on a straight six (812 hp).
 
+**All Hands** has one too, and one of everything else that's made by hand from an engine's fuel tank to its pipes: a six-wheeled fastback with a big V8, a four-barrel [carburetor](#building-a-fuel-system) on top of the supercharger,
+[headers](#headers-of-your-own), a tank and a [dashboard](#a-dashboard-of-your-own). 884 hp.
+
 `customCars.superchargerFailures` turns the breaking off. Like turbos, they can't be built for ready-made cars, motorcycles, off-road toys or tractors, and cars from before 1.88.0 drive exactly as they did.
 
 ### Building a fuel system
@@ -3004,8 +3009,11 @@ Try any part on any car before you make it. Press **Planner** at a Parts Bench, 
   right: power, weight, top speed, pickup, braking, cornering, range, price and class. Click to keep it.
 - **It knows what goes with what.** A part that needs another brings it along, and one that's in the way comes off; it says so
   both before and after. A part that can't go on says why.
+- **What you make by hand** can be tried first as well: [headers](#headers-of-your-own) that are drawn up for the engine you've planned (another engine, or a turbo, and they change along with it), ten
+  [dashboards](#a-dashboard-of-your-own), and whatever you've made yourself and have on you.
 - **Finish it** fills in whatever the car still needs to drive, and **Add the rest** the brakes, body, lights and interior.
-- **The frame** changes too: what fits the new one moves over. **Paint** the whole car, or just one part of it.
+- **The frame** changes too: what fits the new one moves over. **+** and **-** make it a Body Section longer or shorter. An [extra axle](#more-axles-and-steering-with-all-of-them) finds a place clear of everything
+  else by itself, and makes the frame as long as that takes. **Paint** the whole car, or just one part of it.
 - **The car:** drag to turn it, scroll to zoom, drag with the other button to move it, and take its **Body** off to see what's under it. Ctrl+Z
   and Ctrl+Y undo and redo. Ctrl+C copies its code, and Ctrl+V starts from one you've copied.
 - **Shopping List:** what's still to make, counting what's on the car you're building and what you're carrying, or the materials for all
@@ -3031,6 +3039,9 @@ these** makes everything the step takes. The screen you picked the car on puts t
 
 It goes by the car as it stands and by what you're carrying, so you can do things in any order, and put on other parts than it says. It works for any
 plan: **Build it** on the planner's shopping list has it walk you through one of your own.
+
+For a plan of your own it knows the harder things too. What's built up from bare parts (an engine, a turbo, a supercharger, a carburetor, a gearbox) it shows going together **on the Engine Stand**. It says when to **cut** a frame, let
+Body Sections in, lower a roof and **weld** it all up. And what nobody can make for you, such as headers, a dashboard, brakes, rims or tires, it sends you to the right bench for; any other that fits will do as well.
 
 ### Blueprints
 
@@ -4741,6 +4752,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)
 ./gradlew runClient -Pshowcase=plan       # the Build Planner's pages, and a first build at a few places along the way (or plan:start,parts,list,pick,steps)
 ./gradlew runClient -Pshowcase=four       # the car that's handmade all through, turbo cars and brake cars in carbon fiber, turbos on frames of your own, a service truck in carbon fiber with that car on its crane, and all of it from the driver's seat (or four:hero,mixes,shop,seat,bench)
+./gradlew runClient -Pshowcase=seven      # All Hands, a car with one of everything of 1.88 to 1.93 on it, from outside and at the wheel; what the planner makes of that; the first build at the stand, the welder and other benches (or seven:hero,seat,plan,guide)
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
 ./gradlew runClient -Pshowcase=junkyard   # an ordinary world's nearest junkyard, barn and lone wreck, a Junkyard Map and the GPS (or junkyard:<seed>)

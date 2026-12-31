@@ -1505,6 +1505,8 @@ entry('custom', 'first_build', 'Your First Build', 'reikocars:car_wrench', [
     image('first_build', 'The engine goes there.'),
     text('The next part shows as a $(l)blue ghost$() where it goes, with an arrow over it. At the bench, $(l)Make these$() makes everything the step takes.$(br2)'
          'It goes by the car as it stands. Do things in another order, or put on other parts, and it keeps up. The screen you picked the car on puts the panel away.'),
+    text('$(l)Any plan will do:$() press $(l)Build it$() on the ' + L('custom/planner', 'planner') + '\'s shopping list. It shows you engines, superchargers and carburetors going together on the '
+         + L('custom/engines', 'Engine Stand') + ', says when to cut and weld the frame, and sends you to the right bench for what you make by hand.'),
 ], sort=-1, priority=True)
 
 entry('custom', 'planner', 'The Build Planner', 'minecraft:spyglass', [
@@ -1513,6 +1515,8 @@ entry('custom', 'planner', 'The Build Planner', 'minecraft:spyglass', [
     image('planner', 'A turbo: more power, a little more weight, and a shorter range.'),
     text('Pick a place on the car, then point at a part: it\'s on the car, with what it changes in green or red. Click to keep it. A part brings along what it needs, takes off what\'s in its way, or says why it won\'t '
          'go.$(br2)$(l)Finish it$() fills in what the car still needs to drive.'),
+    text('Headers that suit your engine and ten dashboards are there to try as well, before you make your own.$(br2)$(l)The frame:$() $(l)+$() and $(l)-$() make it longer or shorter. An ' + L('custom/more_axles', 'extra axle') + ' finds a place clear '
+         'of the rest by itself, and makes the frame as long as that takes.'),
     text('$(l)Shopping List$() counts what\'s still to make, and what that takes.$(li)$(l)Draw it$(): on a blank ' + L('custom/blueprints', 'blueprint') + '$(li)$(l)Copy code$(): for a friend$(li)$(l)Build it$(): be '
          'walked through building it, as with ' + L('custom/first_build', 'your first') + '$(br2)Drag to turn the car, scroll to zoom. Your last 60 plans are kept.'),
 ], sort=8)

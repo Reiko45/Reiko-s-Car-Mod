@@ -19,6 +19,10 @@
     {
       "type": "patchouli:text",
       "text": "The next part shows as a $(l)blue ghost$() where it goes, with an arrow over it. At the bench, $(l)Make these$() makes everything the step takes.$(br2)It goes by the car as it stands. Do things in another order, or put on other parts, and it keeps up. The screen you picked the car on puts the panel away."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Any plan will do:$() press $(l)Build it$() on the $(l:custom/planner)planner$(/l)'s shopping list. It shows you engines, superchargers and carburetors going together on the $(l:custom/engines)Engine Stand$(/l), says when to cut and weld the frame, and sends you to the right bench for what you make by hand."
     }
   ],
   "priority": true

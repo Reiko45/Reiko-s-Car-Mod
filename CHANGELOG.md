@@ -3,7 +3,7 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
-## 1.88.0
+## 1.93.0
 
 - **The Build Planner.** Try any part on any car before you make it. Press **Planner** at the Parts Bench, or type `/planner`: there's no block to craft.
   - Start from a **finished car**, a **bare frame**, one of the dozens of **ideas**, the car standing next to you, or a friend's code.
@@ -13,17 +13,49 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
   - **Finish it** fills in whatever the car still needs to drive. **Add the rest** gives it brakes, a body, lights and an interior.
   - Turn the car, zoom in, take its body off, paint it or put the lot on another frame. Undo and redo go back a hundred steps.
   - The **Shopping List** says what's still to make and what that takes, counting what you're carrying. Draw the plan on a blank blueprint, copy its code, or press **Build it** to be walked through building it.
+  - It knows everything that's new. Pick **headers** that are drawn up for the engine you've planned, and they change along with it. Pick a **dashboard** out of ten. A hand-built supercharger brings its pulleys and
+    belt, and an **extra axle** finds a place clear of the rest, on a longer frame if that's what it takes. The frame itself has buttons to make it longer or shorter.
   - Plans are kept by themselves, the last 60 of them, in every world.
 - **Your First Build**, for new players. Press **First Build** at the Parts Bench, or type `/firstbuild`, and pick one of four easy cars: a Yard Kart, a Little Runabout, an Everyday Compact or a First Pickup.
   - A panel says **what to do next**, what it takes, what you're short of, and why a car needs it. It starts at crafting the bench and ends 100 blocks down the road.
   - The next part shows as a **blue ghost where it goes**, with an arrow over it, and the bolts you missed get an arrow too.
   - At the bench, **Make these** makes everything the step takes in one go.
   - It goes by the car as it stands. Do things in another order, or put on another part, and it keeps up.
+  - It walks you through **any plan**, however wild. It shows an engine, a supercharger or a carburetor going together on the Engine Stand part by part, tells you when to cut a frame, lengthen it and weld it up, and
+    sends you to the right bench for what you make by hand: headers, dashboards, lights, brakes, rims and tires.
+- **All Hands**, in the creative menu: a six-wheeled fastback with a big V8 somebody built up, a supercharger with a four-barrel carburetor on top of it, headers, a fuel tank and a dashboard, all by hand. 884 hp.
 - Two advancements (One Step at a Time and Drawing Board), and two entries in the Car Manual.
 - **Fixed:** the Workhorse in the creative menu had an engine too big for its own frame, so nobody could have built it. It has a smaller diesel now. The Parts Bench's **Blueprint** button no longer overlaps the
   Tractors tab.
 
-## superchargers
+## 1.92.0
+
+- **Six wheels, or eight.** Hold an **extra axle** up to a custom car's frame and it goes on wherever there's room, with arches cut round its wheels, and takes rims, tires and brakes of its own. Up to two on a car.
+  - Eight to choose from: axles that only carry, that drive, that steer, that follow round corners by themselves, that rock over rocks, and one that **lifts off the road** when you don't need it (**Right Shift**).
+  - They carry and tow, grip and brake better, sink less into mud, and get more power to the road. The panel says what the car is now: 6x4, 8x8 and so on.
+  - The new **Multi-Axle Truck Frame** has room for both. A few others have some, and the rest once you've welded in a few Body Sections; the panel says how many.
+- **Steering with all the wheels:** Crab Steering, All-Wheel Rig Steering and Corner Modules. **Backspace** goes from **Road** to **Circle** (round in much less room) to **Crab** (off at an angle, still facing ahead).
+  Corner Modules also go straight **Sideways**, into a space no longer than the car, and **Spin** on the spot. A small plan of the car shows where every wheel points.
+- Eight finished cars in the creative menu, from a six-wheeled pickup to a tiny electric car that parks sideways, five advancements (from More Is More to Parking Wizard) and two entries in the Car Manual.
+
+## 1.91.0
+
+- **Draw your own dashboard.** At a **Dashboard Bench** you lay out the gauges, switches, vents and screens of a custom car yourself. Pull the outline into any shape, put things on it, drag them where you want them, and
+  pick what it's all covered in: 9 materials, 32 colors. There are ten finished ones to start from, and a blank one.
+  - **Gauges** come round, as fans, as bars or as digits, and show 14 different things: speed, engine speed, fuel, heat, oil, battery, boost, nitrous, brakes, the weather outside, the time, the way you're facing, the gear and
+    the miles. They show what the car's really doing. **14 warning lights** come on for real, too.
+  - **Switches** work the horn, hazards, signals, wipers, washers, heater, radio, pop-up headlights, doors, roof, wing, siren, exhaust valve, winch, cruise control, hitch, locks, drive mode or a jet. Ten more are **wired**: they work
+    whatever you set them up for at the fuse box, so a car like that needs no switch panel. Look at one from a front seat and click.
+  - **Vents** share out what the heater and the AC blow. With enough of them, on both sides, the windows clear sooner. Without any, hardly at all. You can shut them.
+  - **A dash screen** can be built right in, flush, framed, floating or tall. **A glovebox** opens and holds nine stacks. And there are panels, lettering, light strips, speaker grilles and grab handles.
+  - **Try It** shows it moving before you've paid for it: turn it around, step on the gas, flip its switches.
+  - **Making it** is done by hand: saw it out along the line, then plug every wire in where it goes. How well that's done, and your rank in the machine shop, decide how good it is, and it's signed with your name.
+  - **Copy a code** (`RKI1-...`) to send a dashboard to a friend.
+- Three finished cars in the creative menu, each with a dashboard of its own: Grand Occasion, After Dark and Long Way Home. Four advancements (Dash It All, Prepare for Takeoff, Need to Know and Gloves Optional) and an entry
+  in the Car Manual.
+- Cars with the dashboards there were before are as they were.
+
+## 1.90.0
 
 - **Superchargers made by hand**, for custom cars, trucks and buses. A turbo waits for exhaust; a supercharger is turned by the engine, with a belt, so its boost is there **as soon as you put your foot down**. Start with a bare
   **case** on an Engine Stand and put in the bearings, the rotors, the timing gears, the drive snout, the manifold and a bypass. 33 new parts, on their own **Superchargers** page of the Parts Bench.
@@ -37,7 +69,7 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
 - Superchargers that come in one piece do what they always did.
 - The Parts Bench has its tabs in four rows, so that all their names fit.
 
-## fuel systems
+## 1.89.0
 
 - **Fuel systems made by hand**, for custom cars, trucks and buses: carburetors or fuel injection, the pump, the lines and the tank, all to suit your engine. 59 new parts, on their own **Fuel Systems** page of the
   Parts Bench. Carburetors, injection and pumps go together on an Engine Stand.
@@ -55,34 +87,7 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
 - Horns, scoops, fuel rails, float bowls, throttles, pumps and tanks can be polished, plated and engraved, like other metal parts (not the plastic tank).
 - Intakes, pumps and tanks that come in one piece do what they always did.
 
-## dashboards
-
-- **Draw your own dashboard.** At a **Dashboard Bench** you lay out the gauges, switches, vents and screens of a custom car yourself. Pull the outline into any shape, put things on it, drag them where you want them, and
-  pick what it's all covered in: 9 materials, 32 colors. There are ten finished ones to start from, and a blank one.
-  - **Gauges** come round, as fans, as bars or as digits, and show 14 different things: speed, engine speed, fuel, heat, oil, battery, boost, nitrous, brakes, the weather outside, the time, the way you're facing, the gear and
-    the miles. They show what the car's really doing. **14 warning lights** come on for real, too.
-  - **Switches** work the horn, hazards, signals, wipers, washers, heater, radio, pop-up headlights, doors, roof, wing, siren, exhaust valve, winch, cruise control, hitch, locks, drive mode or a jet. Ten more are **wired**: they work
-    whatever you set them up for at the fuse box, so a car like that needs no switch panel. Look at one from a front seat and click.
-  - **Vents** share out what the heater and the AC blow. With enough of them, on both sides, the windows clear sooner. Without any, hardly at all. You can shut them.
-  - **A dash screen** can be built right in, flush, framed, floating or tall. **A glovebox** opens and holds nine stacks. And there are panels, lettering, light strips, speaker grilles and grab handles.
-  - **Try It** shows it moving before you've paid for it: turn it around, step on the gas, flip its switches.
-  - **Making it** is done by hand: saw it out along the line, then plug every wire in where it goes. How well that's done, and your rank in the machine shop, decide how good it is, and it's signed with your name.
-  - **Copy a code** (`RKI1-...`) to send a dashboard to a friend.
-- Three finished cars in the creative menu, each with a dashboard of its own: Grand Occasion, After Dark and Long Way Home. Four advancements (Dash It All, Prepare for Takeoff, Need to Know and Gloves Optional) and an entry
-  in the Car Manual.
-- Cars with the dashboards there were before are as they were.
-
-## axles
-
-- **Six wheels, or eight.** Hold an **extra axle** up to a custom car's frame and it goes on wherever there's room, with arches cut round its wheels, and takes rims, tires and brakes of its own. Up to two on a car.
-  - Eight to choose from: axles that only carry, that drive, that steer, that follow round corners by themselves, that rock over rocks, and one that **lifts off the road** when you don't need it (**Right Shift**).
-  - They carry and tow, grip and brake better, sink less into mud, and get more power to the road. The panel says what the car is now: 6x4, 8x8 and so on.
-  - The new **Multi-Axle Truck Frame** has room for both. A few others have some, and the rest once you've welded in a few Body Sections; the panel says how many.
-- **Steering with all the wheels:** Crab Steering, All-Wheel Rig Steering and Corner Modules. **Backspace** goes from **Road** to **Circle** (round in much less room) to **Crab** (off at an angle, still facing ahead).
-  Corner Modules also go straight **Sideways**, into a space no longer than the car, and **Spin** on the spot. A small plan of the car shows where every wheel points.
-- Eight finished cars in the creative menu, from a six-wheeled pickup to a tiny electric car that parks sideways, five advancements (from More Is More to Parking Wizard) and two entries in the Car Manual.
-
-## headers
+## 1.88.0
 
 - **Exhaust headers of your own**, for every custom car, truck and bus with an engine: the pipes from each cylinder to the exhaust, or up to a turbo. At a **Header Bench** you see the engine with the pipes on it. Turn it
   round, grab a pipe by one of its dots and bend it to where you want it. The bench says how long each pipe is, and what's wrong if one kinks, or runs into the engine, another pipe or the car.

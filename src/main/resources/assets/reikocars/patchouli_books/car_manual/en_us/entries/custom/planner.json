@@ -22,6 +22,10 @@
     },
     {
       "type": "patchouli:text",
+      "text": "Headers that suit your engine and ten dashboards are there to try as well, before you make your own.$(br2)$(l)The frame:$() $(l)+$() and $(l)-$() make it longer or shorter. An $(l:custom/more_axles)extra axle$(/l) finds a place clear of the rest by itself, and makes the frame as long as that takes."
+    },
+    {
+      "type": "patchouli:text",
       "text": "$(l)Shopping List$() counts what's still to make, and what that takes.$(li)$(l)Draw it$(): on a blank $(l:custom/blueprints)blueprint$(/l)$(li)$(l)Copy code$(): for a friend$(li)$(l)Build it$(): be walked through building it, as with $(l:custom/first_build)your first$(/l)$(br2)Drag to turn the car, scroll to zoom. Your last 60 plans are kept."
     }
   ]

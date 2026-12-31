@@ -166,7 +166,7 @@ final class DevShowcaseSeven {
         });
         t = screen(t, "axle", screen -> {
             screen.show(PartSlot.EXTRA_AXLE_2, null);
-            PlannerScreen.held = CustomParts.get("xaxle_carry");
+            PlannerScreen.held = CustomParts.get("xaxle_tag");
         });
         t = screen(t, "carburetor", screen -> {
             PlannerScreen.held = null;
