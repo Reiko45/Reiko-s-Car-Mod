@@ -4,6 +4,7 @@ import com.reiko.cars.custom.PartPicker.Spot;
 import com.reiko.cars.gears.Cases;
 import com.reiko.cars.registry.ModBlockEntities;
 import com.reiko.cars.registry.ModDataComponents;
+import com.reiko.cars.fuel.FuelSystems;
 import com.reiko.cars.turbo.Turbos;
 import java.util.List;
 import java.util.Set;
@@ -201,9 +202,9 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
     public Spot spot(float partialTick) {
         Direction facing = getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         boolean small = engine != null && engine.part().isCase();
-        double pixel = SCALE * (small ? engine.part().isTurboCore() ? 2.6 : engine.part().isBlowerCase() ? 1.6 : 1.3 : 1.0) / 16.0; // (a turbo's no bigger than a football)
+        double pixel = SCALE * (small ? engine.part().isTurboCore() ? 2.6 : engine.part().isBlowerCase() ? 1.6 : engine.part().isFuelCase() ? 2.2 : 1.3 : 1.0) / 16.0; // (a turbo's no bigger than a football, and a carburetor than a loaf)
         boolean about = small && engine.part().kind() == PartKind.DIFFERENTIAL; // (an axle's open at the back)
-        boolean middle = about || small && engine.part().isTurboCore();
+        boolean middle = about || small && (engine.part().isTurboCore() || engine.part().isFuelCase());
         FrameKind.EngineSize size = engine == null ? null : FrameKind.engine(engine.part());
         // Its back at the plate, whatever its length; and its crank in line with the pivot.
         boolean blower = engine != null && engine.part().isBlowerCase();
@@ -249,7 +250,7 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
             return Component.translatable("custom.reikocars.stand_wants_block");
         }
         Component no = Engines.refusal(engine, slot, fitted.part());
-        return no != null ? no : engine.part().isTurboCore() ? Turbos.unfit(engine.part(), fitted) : engine.part().isBlowerCase() ? com.reiko.cars.blower.Blowers.unfit(engine.part(), fitted) : null;
+        return no != null ? no : engine.part().isTurboCore() ? Turbos.unfit(engine.part(), fitted) : engine.part().isBlowerCase() ? com.reiko.cars.blower.Blowers.unfit(engine.part(), fitted) : engine.part().isFuelCase() ? FuelSystems.wrongSize(engine.part(), fitted) : null;
     }
 
     @Override
@@ -351,6 +352,8 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
                     case TRANSMISSION -> "gearbox_builder";
                     case DRIVETRAIN -> "driveline_builder";
                     case BOOST -> engine.part().isBlowerCase() ? "blower_builder" : "turbo_builder";
+                    case INTAKE -> engine.part().isCarburetor() ? "carb_builder" : "injection_builder";
+                    case PUMP -> "pump_builder";
                     default -> "axle_builder";
                 });
             } else if (player instanceof ServerPlayer builder) {

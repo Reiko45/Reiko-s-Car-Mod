@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:mixing_drinks",
+  "display": {
+    "icon": {
+      "id": "reikocars:fuel_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.made_to_measure.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.made_to_measure.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "made_to_measure": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "made_to_measure"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "made_to_measure"
+    ]
+  ]
+}

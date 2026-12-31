@@ -35,7 +35,7 @@ public final class ServiceItem extends Item {
 
     /** Whether clicking on {@code car} with {@code held} is for that to deal with. (There's nothing to do to a ready-made one with oil or brake pads but take it to a Repair Bench.) */
     public static boolean isFor(ItemStack held, CarEntity car) {
-        return held.getItem() instanceof com.reiko.cars.tune.LaptopItem || held.getItem() instanceof ServiceItem item && (car instanceof com.reiko.cars.custom.CustomCar || item.kind != Kind.OIL && item.kind != Kind.PADS);
+        return held.getItem() instanceof com.reiko.cars.tune.LaptopItem || held.getItem() instanceof com.reiko.cars.fuel.JetKitItem || held.getItem() instanceof ServiceItem item && (car instanceof com.reiko.cars.custom.CustomCar || item.kind != Kind.OIL && item.kind != Kind.PADS);
     }
 
     /** Opens the scan tool's screen for a car: a client says how. */

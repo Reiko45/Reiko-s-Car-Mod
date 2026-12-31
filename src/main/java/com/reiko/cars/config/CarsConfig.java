@@ -190,6 +190,8 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue DRIVELINE_FAILURES;
     public static final ModConfigSpec.BooleanValue TURBO_FAILURES;
     public static final ModConfigSpec.BooleanValue SUPERCHARGER_FAILURES;
+    public static final ModConfigSpec.BooleanValue FUEL_LEAKS;
+    public static final ModConfigSpec.BooleanValue FUEL_STARVATION;
     public static final ModConfigSpec.BooleanValue RESTOMODS;
     public static final ModConfigSpec.BooleanValue SHOP_TOOLS;
     public static final ModConfigSpec.BooleanValue TRAILER_WEIGHT;
@@ -874,6 +876,12 @@ public final class CarsConfig {
         SUPERCHARGER_FAILURES = builder
                 .comment("Whether a supercharger built up by hand may break when it's asked for too much: belts snap, shafts shear, rotors that are fitted too close rub or seize, and an engine that knocks can backfire through it. (The ones that come in one piece never do.)")
                 .define("superchargerFailures", true);
+        FUEL_LEAKS = builder
+                .comment("Whether a tank welded up by hand loses fuel through whatever holes were missed, and fuel lines do with more pressure in them than they hold.")
+                .define("fuelLeaks", true);
+        FUEL_STARVATION = builder
+                .comment("Whether an engine stumbles when its fuel slops away from where it's wanted: in a hard corner, with carburetors or a tank built up by hand.")
+                .define("fuelStarvation", true);
         RESTOMODS = builder
                 .comment("Whether a ready-made car's engine, suspension and wheels can be swapped for custom ones. (Cars that have had it done keep them.)")
                 .define("restomods", true);

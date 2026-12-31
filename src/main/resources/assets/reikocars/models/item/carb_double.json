@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/carb_double"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:built": 1
+      },
+      "model": "reikocars:item/carb_double_built"
+    }
+  ]
+}

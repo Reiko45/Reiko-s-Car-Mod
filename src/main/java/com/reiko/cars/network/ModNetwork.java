@@ -84,6 +84,8 @@ public final class ModNetwork {
         registrar.playToServer(GearCutPayload.TYPE, GearCutPayload.STREAM_CODEC, ModNetwork::handleGearCut);
         registrar.playToServer(TurboBenchPayload.TYPE, TurboBenchPayload.STREAM_CODEC, ModNetwork::handleTurboBench);
         registrar.playToServer(BlowerBenchPayload.TYPE, BlowerBenchPayload.STREAM_CODEC, ModNetwork::handleBlowerBench);
+        registrar.playToServer(FuelBenchPayload.TYPE, FuelBenchPayload.STREAM_CODEC, ModNetwork::handleFuelBench);
+        registrar.playToServer(JetKitPayload.TYPE, JetKitPayload.STREAM_CODEC, ModNetwork::handleJetKit);
         registrar.playToServer(TunePayload.TYPE, TunePayload.STREAM_CODEC, ModNetwork::handleTune);
         registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
         registrar.playToServer(SheetWorkPayload.TYPE, SheetWorkPayload.STREAM_CODEC, ModNetwork::handleSheetWork);
@@ -1028,6 +1030,24 @@ public final class ModNetwork {
     private static void handleGearCut(GearCutPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.mayBuild()) {
             com.reiko.cars.gears.GearCutting.cut(player, payload.pos(), payload.teeth());
+        }
+    }
+
+    private static void handleFuelBench(FuelBenchPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.mayBuild()) {
+            if (payload.setting() > 0) {
+                com.reiko.cars.fuel.FuelBenching.make(player, payload.pos(), payload.setting());
+            } else if (com.reiko.cars.custom.CustomPartItem.of(player.getMainHandItem()) instanceof com.reiko.cars.custom.CustomPart part && part.isOwnTank()) {
+                com.reiko.cars.fuel.FuelBenching.weld(player, payload.pos(), payload.goes());
+            } else {
+                com.reiko.cars.fuel.FuelBenching.match(player, payload.pos(), payload.goes());
+            }
+        }
+    }
+
+    private static void handleJetKit(JetKitPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.car()) instanceof com.reiko.cars.custom.CustomCar car) {
+            com.reiko.cars.fuel.Jetting.fit(player, car, payload.jets());
         }
     }
 

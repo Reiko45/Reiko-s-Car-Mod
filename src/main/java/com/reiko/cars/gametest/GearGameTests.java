@@ -130,7 +130,7 @@ public final class GearGameTests {
             EngineStandBlockEntity stand = stand(helper);
             player.moveTo(stand.middle().add(0.0, 0.0, 1.5));
             ItemStack wrench = new ItemStack(ModItems.CAR_WRENCH.get());
-            check(helper, cases().size() == 19, "five gearboxes, four drivelines, three axles, three turbos and four superchargers: " + cases().size());
+            check(helper, cases().size() == 33, "five gearboxes, four drivelines, three axles, three turbos, four superchargers, five carburetors, five injections and four pumps: " + cases().size());
             for (CustomPart part : cases()) {
                 Fitted wanted = Engines.stock(part, Grade.STOCK);
                 check(helper, stand.refusal(item(part.id())) == null, "the stand takes a " + part.id());

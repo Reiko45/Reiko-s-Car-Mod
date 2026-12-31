@@ -874,7 +874,7 @@ The cars at the Car Workbench come ready made. A **custom car** is one you put t
 are 22 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 23 that make [a workshop on wheels](#mobile-workshops), 29 for
-[electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 35 for [turbos](#building-a-turbo), 33 for [superchargers](#building-a-supercharger), 3 [engine computers](#engine-computers), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
+[electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 35 for [turbos](#building-a-turbo), 33 for [superchargers](#building-a-supercharger), 59 for [fuel systems](#building-a-fuel-system), 3 [engine computers](#engine-computers), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -943,6 +943,7 @@ diamond gears).
 | [Crank Pulleys](#building-a-supercharger) | Steel Crank Pulley, Billet Crank Pulley, Gritted Crank Pulley |
 | Blower Pulleys | Steel Blower Pulley, Billet Blower Pulley, Gritted Blower Pulley |
 | Blower Belts | Ribbed Blower Belt, Wide Ribbed Belt, Toothed Blower Belt, Three-Inch Race Belt |
+| [Fuel Lines](#building-a-fuel-system) | Rubber Fuel Line, Steel Fuel Line, Nylon Fuel Line, Braided Fuel Line |
 | Ignitions | Distributor, Coil Packs, Race Ignition |
 | Alternators | Alternator, High-Output Alternator |
 | Radiators | Small Radiator, Radiator, Large Radiator, Race Radiator, Desert Radiator |
@@ -1020,7 +1021,7 @@ diamond gears).
 - **Engines** come in sizes 1 to 5 and have to fit the frame's bay. (Size 5 only goes in a [big rig or a bus](#big-rigs-and-buses).) Diesels burn diesel. A **turbo** or a
   **supercharger** adds a lot of power, and heat. A [turbo](#building-a-turbo) or a [supercharger](#building-a-supercharger) can also be built by hand, as big as you like.
 - The **fuel pump** and the **transmission** only pass on so many horsepower: the panel says if one is holding the
-  engine back.
+  engine back. The intake, the pump and the tank can all be [built by hand](#building-a-fuel-system).
 - **Transmissions, drivetrains and differentials** in one piece never break. Ones you [build yourself](#building-a-gearbox) can be geared as you like, and can.
 - **Heat:** an engine that makes more than its **radiator** gets rid of runs hot (the dashboard has a gauge) and, past
   boiling, wears out fast. Ease off, or fit a bigger radiator, a vented hood, or no hood.
@@ -2250,6 +2251,52 @@ dial for it anywhere else. The [Dyno](#the-dyno) draws it in green.
 Midsize with a centrifugal one on a straight six (812 hp).
 
 `customCars.superchargerFailures` turns the breaking off. Like turbos, they can't be built for ready-made cars, motorcycles, off-road toys or tractors, and cars from before 1.88.0 drive exactly as they did.
+
+### Building a fuel system
+
+Intakes, fuel pumps and tanks from the Parts Bench come in one piece, and work as they always have. Build your own to suit your engine: **carburetors, fuel injection and pumps** go together from parts on an
+[Engine Stand](#building-an-engine), and **fuel lines and tanks** are cut to size. There are 14 bodies, 36 parts to go in them, 4 kinds of fuel line and 5 of tank, on the bench's **Fuel Systems** page.
+
+| Parts, in the order they go in | |
+| --- | --- |
+| Carburetor Bodies | One-Barrel, Two-Barrel and Four-Barrel Carburetor Bodies, Three Two-Barrels, Side-by-Side Carburetors (a throat for every cylinder) |
+| Carburetor Throats | Cast Throats, Ring Booster Throats (pull fuel even when there's hardly any air), Knife-Edged Throats (let 12% more by) |
+| Jets | Brass Jets, Jets with Emulsion Tubes (forgive half of what you got wrong) |
+| Float Bowls | Brass Float Bowl (slops over in a long hard corner), Center-Hung Float Bowl, Twin-Needle Float Bowl |
+| Squirters | Diaphragm Squirter, Piston Squirter, Double Squirter: the more it squirts, the less it stumbles when you stamp on the pedal |
+| Air Cleaners and Horns | Round Air Cleaner, Short Air Horns (more at the top), Long Air Horns (more low down), Shotgun Scoop. On carburetors or injection |
+| Fuel Injection | Throttle-Body Injection, Port Injection Manifold, Individual Throttles, Direct Injection Manifold (knocks less, burns 10% less), Common-Rail Manifold (for diesels, and all they take) |
+| Throttles | Cable Throttle, Electronic Throttle, Slide Throttle |
+| Injectors | Pintle, Disc and Multi-Hole Injectors, and High-Pressure and Piezo Injectors for direct injection and common rails |
+| Fuel Rails, Pressure Regulators | Pressed Fuel Rail (450 hp), Billet Fuel Rail (1,500 hp); Fixed Regulator (3 bar), Adjustable Regulator, Boost-Following Regulator |
+| Pump Bodies | Mechanical Pump Body (carburetors only), In-Line Pump Body, Twin Pump Hanger, Heavy Pump Body |
+| Pump Drives, Rotors, Strainers | Rocker Arm Drive (mechanical), Brushed Pump Motor, Brushless Pump Motor; Vane Rotor, Gear-in-Gear Rotor, Turbine Rotor; Sock Strainer, Fine Fuel Filter |
+| Tanks Built to Size | Steel, Aluminum and Plastic Tanks, a Fuel Cell full of foam, and Saddle Tanks for big rigs |
+
+**Your own sizes.** Hold throats, a throttle, injectors, a pump rotor, a regulator, fuel lines or a tank, and right-click a **Fuel Bench** with it. It says what each size is good for before you pay for it, and what your car
+needs if it's parked nearby. Most cost an ingot, a tank as many as there is of it, and a regulator only takes a turn of the screw.
+
+- **Throats** go from 18 to 58 mm. Too small and they choke the engine at the top; too big and it's lazy low down.
+- **Injectors** go from 120 to 2,000 cc. Freshly drilled ones want **matching**: run them, see how full the glass tubes get, and turn each one up or down until they're level. A set that's **dead even** makes a
+  bit more power, and one nobody's matched makes less.
+- **Tanks** go under water once they're welded, and bubbles come out wherever you missed. Click each one. Leave a hole and it **leaks** on the road. Bigger tanks hold more, as long as they fit under the frame, and
+  **baffles** stop the fuel sloshing about.
+
+**Jets.** Every sort of engine wants different ones. Open the hood and right-click with a **Jet Kit**: it shows a spark plug for low revs, half way up and flat out. White is too little fuel, which runs hot and knocks.
+Black is too much, which is thirsty and weak. Change the idle, main and air jets until all three are **tan**. The [Dyno](#the-dyno) has the plugs' color along the top of its graph, all the way up the revs.
+
+**What runs out first.** Everything between the tank and the engine only lets so much by, and the panel says what's too small for it, and from what revs:
+
+- **Pumps** move less the harder they push. A mechanical one hasn't the push for injection.
+- **Lines** go from 1/4 inch (220 hp) to 3/4 inch (1,970 hp). Rubber holds 4 bar, nylon 8.5, steel 14 and braided 26. Too much pressure and they weep.
+- **With a turbo**, a regulator that follows the boost gets more out of the same injectors.
+- An engine that wants more than it gets runs lean. An [engine computer](#engine-computers) sees to the mixture of fuel injection, but has no say in what carburetors do.
+
+**Five finished cars** in the creative menu have one: a Cruiser with three two-barrels on a V8 (570 hp), a Highboy with a throat for each of its six cylinders (493 hp), a Roadster with four throttles (360 hp), a
+Midsize with injection for a turbo straight six (783 hp), and a Long-Nose Rig with a common rail and saddle tanks of its own (817 hp).
+
+`customCars.fuelLeaks` turns the leaking off, and `customCars.fuelStarvation` the stumbling and the running dry in corners. Fuel systems can't be built for ready-made cars, motorcycles, off-road toys or tractors, and
+cars from before 1.88.0 drive exactly as they did.
 
 ### Electric and hybrid builds
 
@@ -3672,7 +3719,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 271 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 279 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3931,6 +3978,14 @@ before it (or the one before that) is done.
 | Twenty Pounds of Air (challenge) | Put your foot down in a car whose hand-built supercharger makes 20 psi; 50 experience | Belted Up |
 | It's Only a Belt | Ask so much of a supercharger that its belt snaps | Belted Up |
 | Cheap Insurance | Have a burst panel give way so that your supercharger doesn't have to | Belted Up |
+| Mixing Drinks (goal) | Put a carburetor together on an Engine Stand | Block Party |
+| By the Drop (goal) | Put a fuel injection together on an Engine Stand | Block Party |
+| Pumped | Put a fuel pump together on an Engine Stand | Block Party |
+| Made to Measure | Make a throat, a line or a tank to a size of your own on a Fuel Bench | Mixing Drinks |
+| Just Right (challenge) | Screw in jets that turn a spark plug tan at low, middling and high revs; 50 experience | Mixing Drinks |
+| Fair Shares (challenge) | Match a set of injectors as well as anybody could; 50 experience | Made to Measure |
+| Not a Drop (challenge) | Weld up a tank without missing a hole, or wasting a dab; 50 experience | Made to Measure |
+| Well to Wheel (goal) | Put your foot down in a car that gets its fuel from a tank, a pump and an intake that were all built by hand; 50 experience | Pumped |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Drawing Board | Plan a car in the Build Planner, and draw it on a blueprint | On Paper |
 | One Step at a Time | Build a car with the First Build showing you how, and drive it 100 blocks; 50 experience | Some Assembly Required |
@@ -4026,6 +4081,8 @@ optional `min`, so a datapack can add its own.
 | Gear Cutter | green dye, diamond, iron gear on top, iron ingot, redstone, iron ingot across the middle, iron block, iron ingot, iron block below |
 | Turbo Bench | iron gear, blue dye, grindstone on top, copper ingot, redstone, copper ingot across the middle, iron ingot, iron block, iron ingot below |
 | Blower Bench | iron gear, red dye, iron gear on top, copper ingot, grindstone, copper ingot across the middle, redstone, iron block, iron ingot below |
+| Fuel Bench | glass pane, red dye, iron gear on top, copper ingot, redstone, copper ingot across the middle, iron ingot, iron block, iron ingot below |
+| Jet Kit | gold nugget, copper ingot, gold nugget on top, copper ingot, iron ingot, copper ingot across the middle, leather along the bottom |
 | Tuning Laptop | iron ingot, glass pane, iron ingot on top, redstone, quartz, redstone across the middle, iron ingot, Wire, iron ingot below |
 | Plug-In Harness | Wire along the top and bottom, copper ingot, redstone, copper ingot across the middle |
 | Paint Booth | red, yellow and blue dye on top, iron ingot, glass pane, iron ingot across the middle, iron ingot, cauldron, iron ingot below |
@@ -4422,6 +4479,8 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.drivelineFailures` | `true` | Whether gears, shafts and axles in a gearbox, a driveline or an axle built by hand may break if they're asked for more than they take |
 | `customCars.turboFailures` | `true` | Whether hoses may come off charge pipes with too much boost in them, and a turbo built by hand may burst if its wheels are spun too fast |
 | `customCars.superchargerFailures` | `true` | Whether a supercharger built by hand may break when it's asked for too much: belts, shafts, bearings and rotors, and backfires through it |
+| `customCars.fuelLeaks` | `true` | Whether a tank with holes left in it, or a fuel line with too much pressure in it, leaks on the road |
+| `customCars.fuelStarvation` | `true` | Whether carburetors built by hand stumble and run dry in hard corners, and a tank built by hand lets its pump suck air when it's nearly empty |
 | `customCars.weldFailures` | `true` | Whether a custom car that's been badly welded together may break in two in a hard crash |
 | `customCars.restomods` | `true` | Whether a ready-made car's engine, suspension and wheels can be swapped for custom ones (cars that have had it done keep them) |
 | `customCars.workshopReach` | `10.0` | How far from a truck with a workshop on it a car can be to be welded, started, filled up or worked on with its air tools (its crane goes as far as its boom does) |
@@ -4490,7 +4549,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, superchargers built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, superchargers built by hand, fuel systems built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -4518,6 +4577,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=gears      # gearboxes, drivelines and axles at every stage, the finished cars with them, the Gear Cutter, the Tuning Laptop's pages, the bench's Gearbox page, a knock on the dyno (or gears:cutter,laptop,cars,stands,bench,drive,dyno)
 ./gradlew runClient -Pshowcase=turbo      # a turbo at every stage, the Turbo Bench and its screens, the finished cars with one, the bench's Turbos page, a drive, one under every frame's hood, the dyno (or turbo:stands,bench,cars,parts,drive,frames,dyno,plated)
 ./gradlew runClient -Pshowcase=blower     # a supercharger at every stage, the Blower Bench and its screens, the finished cars with one, the bench's Superchargers page, a drive, one on every frame, the dyno (or blower:stands,bench,cars,parts,drive,frames,dyno)
+./gradlew runClient -Pshowcase=fuel       # carburetors, injection and pumps on stands, the Fuel Bench and its screens, the Jet Kit, the finished cars that have them, the same without their bodies, the bench's Fuel Systems page, a drive, some on every frame, the dyno (or fuel:stands,bench,jets,cars,under,parts,drive,frames,dyno)
 ./gradlew runClient -Pshowcase=electric   # battery packs, motors, hybrids, home chargers and their screen, the gauges on the road, the bench's Electric page (or electric:bare,packs,cars,motors,charger,port,ports,screen,gauges,bench,dyno)
 ./gradlew runClient -Pshowcase=wild       # a monster truck driving over cars, tracks, cars that swim, jets and the bench's Wild tab (or wild:looks,near,mixes,crush,tracks,swim,jet,bench)
 ./gradlew runClient -Pshowcase=workshop   # cars going up on the Car Lift, the Engine Hoist at work, the ready-made cars with their hoods up and with other parts in them, and working on them by hand (or workshop:lift,hoist,hoods,restomod,hands for some of it)
@@ -4712,6 +4772,7 @@ extenders; a charge port goes on the skin of whatever fenders the car has, which
 (`custom/TurboShapes`).
 `custom_blower.py` draws the supercharger cases, all that goes in them, the pulleys and the belts. Cases, rotors and manifolds are drawn at one length, and the game makes them as long as they were cut; rotors with the lobes and
 the twist they were given, and belts round the pulleys that are there, are worked out by the game (`custom/BlowerShapes`).
+`custom_fuel.py` draws the carburetors, the injection, the pumps, the lines and the tanks. Where they sit on each sort of engine, which way the lines go, and a tank of any size, is worked out by the game (`custom/FuelShapes`).
 `custom_setup.py` draws the arms, springs, shocks and sway bars. Springs, shocks and top mounts are parts of their own, as long as they are at the height a car comes at: the game stretches them for the
 rest (`custom/Layout`).
 `custom_crash.py` draws the seat belts' reels and buckles and the airbags' covers. `custom_sheet.py` measures where a hood or a fender shaped by hand lies on each
@@ -4780,6 +4841,7 @@ src/main/java/com/reiko/cars/
 ├── gears/                gearboxes, drivelines and axles built by hand: how they go together (Cases), teeth and ratios (Teeth), what a car's do with its engine's power (GearTrain), how they wear and break (DrivelineWear), and the Gear Cutter
 ├── turbo/                turbos built by hand: how they go together (Turbos), what's made to size and how it's balanced (Sizes, Balancer), what one is (TurboSpec), what's between it and the engine (Plumbing), what an engine makes of it all the way up (TurboCurve), how fast it comes up (Spool), what blows (Blown), and the Turbo Bench; all but the last two have next to nothing of the game in them
 ├── blower/               superchargers built by hand: how they go together and what turns them (Blowers, Pulleys), how rotors are cut and fitted (RotorCut, RotorFit), what one is (BlowerSpec), what an engine makes of it all the way up (BlowerCurve), what it does and what breaks as you drive (Driven), and the Blower Bench. client/blower has the bench's screen
+├── fuel/                 fuel systems built by hand: how they go together and what they let by (FuelSystems), what's made to size (FuelSizes, TankShape), jets (Jets, Plug, Jetting, the Jet Kit), matching injectors and finding holes (Matcher, Welder), what an engine makes of it all the way up (FuelCurve), how it gets on in a car that's being driven (Supply), and the Fuel Bench
 ├── tune/                 engine computers: what's in one (EngineTune) and its maps (Table), which wire goes where (Lead, Harness), what an engine makes of it (Managed), and the Tuning Laptop with its files (LaptopItem, TuneFile, Tuning)
 ├── plating/              buffing, plating and engraving custom cars' parts: what's on a part (Plating, Engraving, EngravingPattern) and which take it (Platable), the three machines (PlatingShop, PlatingShopBlock, PlatingMenu) and what's done at them, stepped the same on both sides (Buffing, Dipping, Graving); how it's drawn is in client/plating
 ├── care/                 looking after paint by hand: what's been done to a car's (Care), where its paint is (Skin: 48 patches, from data/reikocars/care/skins.json or a custom car's own parts), what the tools do (Detailing), and the hand they're in (CareToolItem, CareHands); how it's drawn is in client/care
@@ -4842,6 +4904,7 @@ tools/wiring/             draws the wire, the fuse, the strippers and the soap b
 tools/gears/              draws the Tuning Laptop and the Plug-In Harness, and writes their files, the Gear Cutter's and their recipes (assets.py)
 tools/turbo/              writes the turbos' names and texts, and the Turbo Bench's files and recipe (assets.py); their sounds are tools/sounds/turbo.py
 tools/blower/             writes the superchargers' names and texts, and the Blower Bench's files and recipe (assets.py); their sounds are tools/sounds/blower.py
+tools/fuel/               writes the fuel systems' names and texts, and the Fuel Bench's and the Jet Kit's files and recipes (assets.py); their sounds are tools/sounds/fuel.py
 tools/dash/               draws the dash screen's icons and the Lock Pick Set (assets.py)
 tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py), the sirens' (emergency.py), those of gears breaking and being cut, and of knock (gears.py), the alarms', the locks' and the phone's (security.py), and the driver assists' (assist.py); they need numpy and ffmpeg
 tools/drift/              draws tire smoke and skid marks (assets.py)

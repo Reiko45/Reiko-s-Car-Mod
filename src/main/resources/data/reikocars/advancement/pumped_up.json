@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:block_party",
+  "display": {
+    "icon": {
+      "id": "reikocars:pumpbody_twin"
+    },
+    "title": {
+      "translate": "advancements.reikocars.pumped_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.pumped_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "pump_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "pump_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "pump_builder"
+    ]
+  ]
+}

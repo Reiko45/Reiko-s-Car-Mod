@@ -128,7 +128,7 @@ public record Worth(Map<PartKind.Group, Long> parts, long wear, long build, long
         CarDamage damage = condition.damage();
         return switch (slot.kind) {
             case ENGINE -> Math.min(condition.engine(), 0.5F + 0.5F * condition.oil());
-            case INTAKE, BOOST, IGNITION, ALTERNATOR, EXHAUST, RADIATOR, PUMP, TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, CHARGE_PIPES, INTERCOOLER, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT -> condition.engine();
+            case INTAKE, BOOST, IGNITION, ALTERNATOR, EXHAUST, RADIATOR, PUMP, TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, CHARGE_PIPES, INTERCOOLER, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT, FUEL_LINES -> condition.engine();
             case TIRE -> condition.tires();
             case BRAKE -> condition.brakes();
             case WINDSHIELD -> 1.0F - damage.window(CarDamage.WINDSHIELD) / 2.0F;

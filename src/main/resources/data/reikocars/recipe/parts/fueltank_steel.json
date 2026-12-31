@@ -1,0 +1,12 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "reikocars:fueltank_steel"
+  }
+}

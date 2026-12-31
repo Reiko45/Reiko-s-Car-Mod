@@ -37,6 +37,24 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
 - Superchargers that come in one piece do what they always did.
 - The Parts Bench has its tabs in four rows, so that all their names fit.
 
+## fuel systems
+
+- **Fuel systems made by hand**, for custom cars, trucks and buses: carburetors or fuel injection, the pump, the lines and the tank, all to suit your engine. 59 new parts, on their own **Fuel Systems** page of the
+  Parts Bench. Carburetors, injection and pumps go together on an Engine Stand.
+  - **Carburetors** with one barrel, two, four, three times two, or a throat for every cylinder. Pick the throats, the jets, the float bowl, the squirter and what goes on top: an air cleaner, short or long horns, or a
+    scoop. **Injection** in the throttle body, at the ports, with a throttle for every cylinder, straight into the cylinders, or on a common rail for diesels.
+  - At a **Fuel Bench**, bore throats from 18 to 58 mm, drill injectors from 120 to 2,000 cc, cut pump rotors, bend fuel lines, set a regulator, and build a **tank** as long, wide and deep as fits under the car. It says what
+    each size is good for before you pay for it, and what the car parked nearby needs.
+  - **Match your injectors:** run a set, look how full the glass tubes get, and turn each one until they're level. **Weld your tank:** put it under water, and click wherever bubbles come out. Miss one and it leaks.
+- **Jets:** open the hood, right-click with a **Jet Kit**, and read the spark plugs. White is too little fuel, black too much. Change the jets until the plug's tan at low, middling and high revs. The Dyno draws the plugs'
+  color along its graph.
+- **Something always runs out first.** The panel says what's too small, and from what revs: throats, injectors, the pump, the lines, or how hard the pump pushes. Carburetors stumble when you stamp on the pedal
+  without a good squirter, and run dry in hard corners. A tank without baffles does too, when it's nearly empty. `customCars.fuelStarvation` and `customCars.fuelLeaks` turn that off.
+- It all shows: every sort of intake on every sort of engine, and lines from the tank to the pump and on to the engine, whatever frame it's on. Electric pumps hum, some of them louder than others.
+- Five finished cars in the creative menu, eight advancements (from Mixing Drinks to Well to Wheel) and two entries in the Car Manual.
+- Horns, scoops, fuel rails, float bowls, throttles, pumps and tanks can be polished, plated and engraved, like other metal parts (not the plastic tank).
+- Intakes, pumps and tanks that come in one piece do what they always did.
+
 ## 1.87.0
 
 - **Mobile workshops.** A service truck that brings the garage to whatever broke down: 23 parts on their own **Workshop** tab of the Parts Bench. Two **service bodies** go on a pickup, a

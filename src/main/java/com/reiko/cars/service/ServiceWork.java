@@ -331,7 +331,7 @@ public final class ServiceWork {
         switch (job.does()) {
             case TAKE_PLUG -> {
                 Plug plug = is.plug(i);
-                PlugLook look = PlugLook.of(is, i, car.symptoms(), car.condition().engine());
+                PlugLook look = PlugLook.of(is, i, car.symptoms(), car.condition().engine(), car.stats().engine.cruises());
                 ItemStack out = new ItemStack(plug.item(Symptoms.isDiesel(car)));
                 if (plug.life() < 0.995F) {
                     out.set(ModDataComponents.PART_CONDITION.get(), Math.round(plug.life() * 100.0F) / 100.0F);

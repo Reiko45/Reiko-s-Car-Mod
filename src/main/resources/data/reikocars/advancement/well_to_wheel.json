@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:pumped_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:fuelline_braided"
+    },
+    "title": {
+      "translate": "advancements.reikocars.well_to_wheel.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.well_to_wheel.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_fuel": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_fuel"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_fuel"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

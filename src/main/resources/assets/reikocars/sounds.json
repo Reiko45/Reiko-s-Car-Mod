@@ -1735,6 +1735,78 @@
     ],
     "subtitle": "subtitles.reikocars.shop.crane"
   },
+  "fuel_bench.bore": {
+    "sounds": [
+      {
+        "name": "reikocars:fuel_bench_bore",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.fuel_bench.bore"
+  },
+  "fuel_bench.weld": {
+    "sounds": [
+      {
+        "name": "reikocars:fuel_bench_weld",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.fuel_bench.weld"
+  },
+  "fuel_bench.screw": {
+    "sounds": [
+      {
+        "name": "reikocars:fuel_bench_screw",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.fuel_bench.screw"
+  },
+  "fuel_bench.spray": {
+    "sounds": [
+      {
+        "name": "reikocars:fuel_bench_spray",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.fuel_bench.spray"
+  },
+  "fuel_bench.dab": {
+    "sounds": [
+      {
+        "name": "reikocars:fuel_bench_dab",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.fuel_bench.dab"
+  },
+  "fuel.cough": {
+    "sounds": [
+      {
+        "name": "reikocars:fuel_cough",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.reikocars.fuel.cough"
+  },
+  "fuel.starves": {
+    "sounds": [
+      {
+        "name": "reikocars:fuel_starves",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.fuel.starves"
+  },
+  "fuel.pump": {
+    "sounds": [
+      {
+        "name": "reikocars:fuel_pump",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.reikocars.fuel.pump"
+  },
   "blower.squeal": {
     "sounds": [
       {

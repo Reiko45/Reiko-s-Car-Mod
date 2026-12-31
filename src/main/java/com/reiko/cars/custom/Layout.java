@@ -290,9 +290,15 @@ public final class Layout {
         this.frontAxle = this.rearAxle = this.frontBody = this.rearBody = this.wide = this.reach = 0.0F;
         this.inBits = false;
         List<Piece> pieces = new ArrayList<>();
-        for (TurboShapes.Unit unit : engine.part().isTurboCore() ? onStand(engine) : List.of(new TurboShapes.Unit(0.0F, 0.0F, 0.0F, false))) {
-            pieces.add(engine.part().isBlowerCase() ? new Piece(null, null, engine, BlowerShapes.shell(engine), 0.0F, 0.0F, 0.0F, NOWHERE, Rides.BODY, -1, false)
+        if (engine.part().isFuelCase()) {
+            for (FuelShapes.Bit bit : FuelShapes.of(engine.withInside(Build.EMPTY), null, true)) {
+                pieces.add(bit(null, engine, bit, NOWHERE));
+            }
+        } else {
+            for (TurboShapes.Unit unit : engine.part().isTurboCore() ? onStand(engine) : List.of(new TurboShapes.Unit(0.0F, 0.0F, 0.0F, false))) {
+                pieces.add(engine.part().isBlowerCase() ? new Piece(null, null, engine, BlowerShapes.shell(engine), 0.0F, 0.0F, 0.0F, NOWHERE, Rides.BODY, -1, false)
                     : piece(null, engine, engine.part().id(), NOWHERE, Rides.BODY, 0, 0, unit.z()));
+            }
         }
         for (PartSlot slot : build.slots()) {
             pieces.addAll(pieces(slot, build.get(slot)));
@@ -393,6 +399,12 @@ public final class Layout {
                 out.add(new Piece(slot, slot, fitted, BlowerShapes.inside(engine, slot, fitted, 0.0F), 0.0F, 0.0F, 0.0F, NOWHERE, Rides.BODY, -1, false));
                 return out;
             }
+            if (engine != null && engine.part().isFuelCase()) {
+                for (FuelShapes.Bit bit : FuelShapes.inside(engine, null, slot, fitted)) {
+                    out.add(bit(slot, fitted, bit, NOWHERE));
+                }
+                return out;
+            }
             out.add(inside(slot, slot, engine, fitted, NOWHERE));
             return out;
         }
@@ -407,7 +419,7 @@ public final class Layout {
             Tents.pieces(out, frame, build, fitted);
             return out;
         }
-        if (halves != null && part.kind() != PartKind.ROLLERS && part.kind() != PartKind.TRACK) {
+        if (halves != null && part.kind() != PartKind.ROLLERS && part.kind() != PartKind.TRACK && part.kind() != PartKind.FUEL_LINES) {
             return joined(slot, fitted);
         }
         if (frame.toy != null) {
@@ -444,6 +456,10 @@ public final class Layout {
                     }
                     if (part.isTurboCore()) {
                         turbo(out, slot, fitted, engine, new Place(at.model(), at.x() + offset[0] * turn, at.y() + offset[1], at.z() + offset[2] * turn, false, at.turned()));
+                        break;
+                    }
+                    if (part.isFuelCase()) {
+                        fuel(out, slot, fitted, engine, new Place(at.model(), at.x() + offset[0] * turn, at.y() + offset[1], at.z() + offset[2] * turn, false, at.turned()));
                         break;
                     }
                     out.add(piece(slot, fitted, part.id(), at, Rides.BODY, offset[0] * turn, offset[1], offset[2] * turn));
@@ -508,7 +524,31 @@ public final class Layout {
                     }
                 }
             }
-            case TANK -> all(out, slot, fitted, part.id(), part.isPack() ? "battery_pack" : part.isSaddle() ? "saddle_tank" : slot.id(), Rides.BODY);
+            // One that's been built up by hand, with what's in it.
+            case PUMP -> {
+                if (part.isFuelCase()) {
+                    for (Place place : frame.places(slot.id())) {
+                        fuel(out, slot, fitted, null, place);
+                    }
+                } else {
+                    all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                }
+            }
+            // From the tank to the pump, and on to the engine.
+            case FUEL_LINES -> {
+                if (build.has(PartSlot.ENGINE) && !frame.places("engine").isEmpty()) {
+                    out.add(new Piece(slot, slot, fitted, FuelShapes.lines(frame, build, fitted), 0.0F, 0.0F, 0.0F, NOWHERE, Rides.BODY, -1, false));
+                }
+            }
+            case TANK -> {
+                if (part.isOwnTank()) {
+                    for (FuelShapes.Hung hung : FuelShapes.tanks(frame, fitted)) {
+                        tank(out, slot, fitted, hung);
+                    }
+                    break;
+                }
+                all(out, slot, fitted, part.id(), part.isPack() ? "battery_pack" : part.isSaddle() ? "saddle_tank" : slot.id(), Rides.BODY);
+            }
             // In the case, and on it, wherever there's room in that sort.
             case PACK_MODULE -> {
                 List<Place> room = frame.places("modules_" + packCase());
@@ -1145,6 +1185,29 @@ public final class Layout {
                 float snout = in == PartSlot.BLOWER_NOSE ? BlowerShapes.snout(build, built, size) : 0.0F;
                 out.add(new Piece(slot, in, part, BlowerShapes.inside(built, in, part, snout), here.x(), here.y(), here.z(), here, Rides.BODY, -1, false));
             }
+        }
+    }
+
+    /** One bit of something that's built up by hand to feed an engine, whose zero's at {@code at}. */
+    private static Piece bit(@Nullable PartSlot slot, Fitted fitted, FuelShapes.Bit bit, Place at) {
+        float turn = at.turned() ? -1.0F : 1.0F;
+        Place here = new Place(at.model(), at.x() + bit.x() * turn, at.y() + bit.y(), at.z() + bit.z() * turn, bit.mirrored(), at.turned() != bit.turned());
+        return new Piece(slot, bit.in() == null ? slot : bit.in(), fitted, bit.mesh(), here.x(), here.y(), here.z(), here, Rides.BODY, -1, false);
+    }
+
+    /** A carburetor, an injection or a pump that's been built by hand, with all of what's in it that shows. */
+    private static void fuel(List<Piece> out, PartSlot slot, Fitted built, @Nullable CustomPart engine, Place at) {
+        for (FuelShapes.Bit bit : FuelShapes.of(built, engine, false)) {
+            out.add(bit(slot, bit.in() == null ? built : built.inside().get(bit.in()), bit, at));
+        }
+    }
+
+    /** A tank that's been welded to size, with a row of welds wherever there's a baffle in it. */
+    private static void tank(List<Piece> out, PartSlot slot, Fitted tank, FuelShapes.Hung hung) {
+        Place here = new Place("one", hung.x(), hung.y(), hung.z(), hung.mirrored(), false);
+        out.add(new Piece(slot, slot, tank, hung.mesh(), hung.x(), hung.y(), hung.z(), here, Rides.BODY, -1, false));
+        for (float[] at : hung.baffles()) {
+            out.add(new Piece(slot, slot, tank, hung.baffle(), hung.x() + at[0], hung.y() + at[1], hung.z() + at[2], here, Rides.BODY, -1, false));
         }
     }
 

@@ -278,7 +278,21 @@ public enum PartSlot {
     BLOWER_BYPASS(PartKind.BLOWER_BYPASS, false),
     CRANK_PULLEY(PartKind.CRANK_PULLEY, false),
     BLOWER_PULLEY(PartKind.BLOWER_PULLEY, false),
-    BLOWER_BELT(PartKind.BLOWER_BELT, false);
+    BLOWER_BELT(PartKind.BLOWER_BELT, false),
+    // Places in a carburetor, a fuel injection and a fuel pump that are built up by hand; and what runs from the tank to the engine: see the fuel package.
+    THROATS(PartKind.THROATS, false),
+    FLOAT_BOWL(PartKind.FLOAT_BOWL, false),
+    JETS(PartKind.JETS, false),
+    SQUIRTER(PartKind.SQUIRTER, false),
+    AIR_HORNS(PartKind.AIR_HORNS, false),
+    THROTTLE(PartKind.THROTTLE, false),
+    INJECTORS(PartKind.INJECTORS, false),
+    FUEL_RAIL(PartKind.FUEL_RAIL, false),
+    REGULATOR(PartKind.REGULATOR, false),
+    PUMP_ROTOR(PartKind.PUMP_ROTOR, false),
+    PUMP_MOTOR(PartKind.PUMP_MOTOR, false),
+    STRAINER(PartKind.STRAINER, false),
+    FUEL_LINES(PartKind.FUEL_LINES, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -412,6 +426,7 @@ public enum PartSlot {
             case BLOWER_BELT -> List.of(CRANK_PULLEY, BLOWER_PULLEY);
             case INTERCOOLER, BLOW_OFF -> List.of(CHARGE_PIPES);
             case FUEL_PUMP -> List.of(FUEL_TANK);
+            case FUEL_LINES -> List.of(FUEL_TANK, ENGINE);
             case DRIVETRAIN -> List.of(TRANSMISSION);
             case DIFFERENTIAL -> List.of(DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
             case STEERING_WHEEL -> List.of(STEERING, DASHBOARD);
@@ -475,7 +490,7 @@ public enum PartSlot {
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
                  BED, KITCHEN, CUPBOARDS, NOOK, THRESHER, GRAIN_TANK, TOOL, WATER_TANK, DRAWERS, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS,
                  SPRINGS, SHOCKS, CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE,
-                 CHARGE_PIPES, BLOWER_BELT -> false; // (it's their hoses that come off; and a slack belt only slips)
+                 CHARGE_PIPES, BLOWER_BELT, FUEL_LINES -> false; // (it's their hoses that come off; and a slack belt only slips)
             default -> true;
         };
     }

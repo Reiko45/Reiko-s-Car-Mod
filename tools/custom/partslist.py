@@ -221,6 +221,23 @@ And how it's blown (com.reiko.cars.turbo; the parts are in turbolist.py, and 4 i
   lets_go  what a blow-off valve does with the air: 1 sends it round again, 2 lets it out, 3 keeps the turbo going without it
 
 A supercharger that's built by hand has numbers of its own (com.reiko.cars.blower): those are in blowerlist.py, with its parts; 5 is the "case" of one.
+
+And how it's fed (com.reiko.cars.fuel; the parts are in fuellist.py, and 5, 6 and 7 are the "cases" of a carburetor, a fuel injection and a pump):
+
+  barrels  how many throats a carburetor has, and "plates" how many throttles a fuel injection does: 0 for one to each cylinder
+  small, large, blank   the sizes there's room for in it, and the size a thing in it is that's as it came, in millimeters
+  signal   how much of a hurry the air has to be in before a throat pulls evenly, against all it lets by
+  flows    how much gets through it, for its size (1)         feeds  the share of its air a float bowl keeps up with; or the horsepower, for a rail
+  spills   how much goes to one side in a corner (1)          squirts  how much a squirter gives it when somebody stamps on the pedal
+  fussy    how much it matters that jets aren't right (1)     tall   how far horns stick up, in pixels
+  top, bottom   the power they add at the top of the revs, and at the bottom          hush  how much of the roar a filter keeps in
+  turndown how many times too big injectors can be and still idle                     squeezes  1 for what works at a thousand bar, and for what needs that
+  calms    how much later it knocks                           follows  1 for a regulator that adds the boost on
+  bar      the most a pump can push                           bars   the most a line holds
+  count, swept   how many rotors a pump has, and how much each square millimeter of one moves               loses  the share of that it loses to every bar
+  electric 1 for a pump that wants a motor                    drive  1 for an arm on the camshaft, 2 for a motor        turns  how fast it goes (1)
+  clogs    how soon it's full of dirt (1)                     hum    how loud a pump is
+  shell    what a tank's sheets weigh, against steel's        foam   1 for one full of that
 """
 
 import assistlist
@@ -232,6 +249,7 @@ import gearlist
 import securitylist
 import expeditionlist
 import farmlist
+import fuellist
 import setuplist
 import turbolist
 import workshoplist
@@ -1306,10 +1324,12 @@ PARTS |= turbolist.PARTS
 KINDS |= turbolist.KINDS
 PARTS |= blowerlist.PARTS
 KINDS |= blowerlist.KINDS
+PARTS |= fuellist.PARTS
+KINDS |= fuellist.KINDS
 
-KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES | turbolist.CASES | blowerlist.CASES  # the Parts Bench lists blocks and cases on their own
+KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES | turbolist.CASES | blowerlist.CASES | fuellist.CASES  # the Parts Bench lists blocks and cases on their own
 
-BUILT = gearlist.BUILT | turbolist.BUILT | blowerlist.BUILT  # what's in a case, once it's all there
+BUILT = gearlist.BUILT | turbolist.BUILT | blowerlist.BUILT | fuellist.BUILT  # what's in a case, once it's all there
 
 # And motorcycles.
 FRAMES |= bikeslist.FRAMES

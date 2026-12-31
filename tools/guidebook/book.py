@@ -961,7 +961,7 @@ entry('custom', 'hot_brakes', 'Hot Brakes', 'reikocars:bias_knob', [
 
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
     text('$(l)Engine:$() 17 to choose from, in five sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '
-         'engine bay. A diesel burns diesel and needs no ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '
+         'engine bay. A diesel burns diesel and needs no ignition.$(li)Good ' + L('custom/fuel_systems', 'intakes') + ', $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '
          'exhaust, loudly.$(li)A $(l)turbo$() or a $(l)supercharger$() adds a lot, and a lot of heat. You can build ' + L('custom/turbos', 'a turbo') + ' or ' + L('custom/superchargers', 'a supercharger') + ' too.'),
     text('$(l)Getting it to the road:$() the $(l)fuel pump$() and the $(l)transmission$() only pass on so many horsepower, so a big '
          'engine needs good ones. The panel says if one\'s holding it back.$(li)$(l)Front$(), $(l)rear$() or $(l)all-wheel drive$(): '
@@ -1093,6 +1093,47 @@ entry('custom', 'choosing_a_supercharger', 'Pulleys and Boost', 'reikocars:crank
          'up through it. A $(l)burst panel$() gives way instead of the rotors$(br2)The panel warns you about all of them.'),
     text('$(l)Heat:$() it squeezes air right on top of a hot engine. A $(l)cooled manifold$() has water in it, and the $(l)ice tank$() is better still. Cooler air makes more power, knocks less, and lets rotors run closer.$(br2)More boost '
          'wants a stronger engine: see ' + L('custom/engines', 'Building an Engine') + '.'),
+], sort=4)
+
+entry('custom', 'fuel_systems', 'Fuel Systems by Hand', 'reikocars:carb_four', [
+    text(f'Intakes, fuel pumps and tanks from the bench come in one piece, and work as they always have. You can build all of it yourself, to $(l)suit your engine$().$(br2)The parts are on the Fuel Systems page of the '
+         + L('custom/parts_bench', 'Parts Bench') + f'. Carburetors, injection and pumps go together on an {I("engine_stand")}.'),
+    image('fuel_stages', 'Throats, jets, bowl, squirter, horns.'),
+    text('$(l)A carburetor:$() a body, then the $(l)throats$(), the $(l)jets$(), the $(l)float bowl$(), the $(l)squirter$(), and an $(l)air cleaner$() or horns on top.$(br2)$(l)An injection:$() a body, the '
+         '$(l)throttle$(), the $(l)injectors$(), a $(l)fuel rail$() and a $(l)regulator$(), and horns if you like.$(br2)$(l)A pump:$() a body, a $(l)drive$(), a $(l)rotor$() and a $(l)strainer$().'),
+    image('fuel_hood', 'One throat for every cylinder.'),
+    text('$(l)Which?$() Carburetors are cheap and loud, and they want jetting. Injection sips fuel and suits a turbo. $(l)Direct injection$() knocks least. Diesels only take a $(l)common rail$().$(br2)Tall ones need room: '
+         'a hood with a hole in it, or none.$(br2)Fuel $(l)lines$() and $(l)tanks$() go straight on the car.'),
+    craft('fuel_bench'),
+    text(f'$(l)Your own sizes:$() hold throats, a throttle, a rotor, injectors, fuel lines or a tank, and click {USE} on a {I("fuel_bench")}. It says what each size is good for.$(br2)Most take an ingot. A tank takes more the '
+         'bigger it is. A regulator only takes a turn of the screw.'),
+    image('fuel_boring', 'Four of these feed 340 hp.'),
+    text('$(l)Match$() injectors once they\'re drilled. Run them, and see how full the tubes get. Click a tube for a little more, right-click for less, and run them again.$(br2)Within 4% is well matched. Within 1.5%, '
+         'they\'re $(l)dead even$(), and make a bit more power.'),
+    image('fuel_matching', 'Not very even yet.'),
+    text('$(l)Weld$() a tank up once it\'s cut. It goes under water, and bubbles come out wherever there\'s a hole. Click each one.$(br2)Leave one, and it $(l)leaks$() on the road.$(br2)Bigger holds more, as long as it fits. '
+         '$(l)Baffles$() stop fuel sloshing about when the tank\'s low. A $(l)fuel cell$() is full of foam, and hardly needs any.'),
+    image('fuel_welding', 'Two done, two to go.'),
+], sort=4)
+
+entry('custom', 'matching_fuel', 'Jets and Injectors', 'reikocars:jet_kit', [
+    text('$(l)Throats:$() too small, and they choke the engine at the top. Too big, and the air dawdles through them: it\'s lazy low down, and stumbles when you stamp on the pedal.$(br2)The bench says how much power each size '
+         'has air for. The car\'s panel says what\'s wrong, and from what revs.'),
+    text('$(l)Long horns$() help low down and $(l)short ones$() at the top. $(l)Ring boosters$() pull fuel better when there isn\'t much air. $(l)Knife edges$() let more by.$(br2)A better $(l)squirter$() cures stumbling. A better '
+         '$(l)float bowl$() doesn\'t run dry in a long hard corner.'),
+    text('$(l)Jets$() decide how much fuel goes with the air, and every sort of engine wants its own. Read the $(l)spark plugs$():$(li)White or pale: too little. It runs hot, knocks and is weak.$(li)Tan: just right.'
+         '$(li)Dark or sooty: too much. It\'s thirsty and weak.'),
+    craft('jet_kit'),
+    text(f'Open the hood and click {USE} on the car with a {I("jet_kit")}.$(li)The $(l)idle jet$() sees to low revs.$(li)The $(l)main jet$() sees to the middle, and to the top as well.$(li)The $(l)air jet$() trims the top. That '
+         'one\'s the other way round: bigger is leaner.'),
+    image('fuel_jets', 'More at the bottom, less air at the top.'),
+    text('$(l)Injectors$() want to be big enough at full power and no bigger, or it idles badly. $(l)Multi-hole$() and $(l)piezo$() ones can be bigger and still idle well.$(br2)More $(l)pressure$() gets more out of them, if the '
+         'pump and the lines can take it. With a turbo, get a regulator that $(l)follows the boost$().'),
+    text('$(l)Pumps:$() a wide rotor moves more, and any pump moves less the harder it has to push. Mechanical ones only have enough push for carburetors.$(br2)$(l)Lines:$() 3/8 inch feeds 490 hp and 1/2 inch 880. Rubber holds '
+         '4 bar, braided 26.$(br2)Whatever runs out first makes it run lean, and the panel says which.'),
+    image('fuel_dyno', 'The bar on top is the plugs.'),
+    text('On ' + L('custom/dyno', 'the Dyno') + ', the bar along the top is the color of the plugs, all the way up.$(br2)' + L('custom/computers', 'An engine computer') + ' does the mixture for injection. It has no say in what '
+         'carburetors do.$(br2)Built intakes don\'t go on motorcycles, off-road toys or tractors.'),
 ], sort=4)
 
 entry('custom', 'computers', 'Engine Computers', 'reikocars:tuning_laptop', [

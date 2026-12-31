@@ -65,6 +65,16 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> TURBO_BANG = register("turbo.bang");
     public static final Supplier<SoundEvent> TURBO_PIPE_OFF = register("turbo.pipe_off");
     public static final Supplier<SoundEvent> TURBO_BURST = register("turbo.burst");
+    /** A Fuel Bench boring something to size, welding up a tank and turning a small screw; injectors ticking away into their tubes; and a bubble. */
+    public static final Supplier<SoundEvent> FUEL_BENCH_BORE = register("fuel_bench.bore");
+    public static final Supplier<SoundEvent> FUEL_BENCH_WELD = register("fuel_bench.weld");
+    public static final Supplier<SoundEvent> FUEL_BENCH_SCREW = register("fuel_bench.screw");
+    public static final Supplier<SoundEvent> FUEL_BENCH_SPRAY = register("fuel_bench.spray");
+    public static final Supplier<SoundEvent> FUEL_BENCH_DAB = register("fuel_bench.dab");
+    /** An engine that stumbles over what its carburetor gives it, and one that isn't getting any; and an electric fuel pump, looped. */
+    public static final Supplier<SoundEvent> FUEL_COUGH = register("fuel.cough");
+    public static final Supplier<SoundEvent> FUEL_STARVES = register("fuel.starves");
+    public static final Supplier<SoundEvent> FUEL_PUMP = register("fuel.pump");
     /** A Turbo Bench cutting something to size, and a touch of its grinder. */
     public static final Supplier<SoundEvent> TURBO_BENCH_CUT = register("turbo_bench.cut");
     public static final Supplier<SoundEvent> TURBO_BENCH_GRIND = register("turbo_bench.grind");

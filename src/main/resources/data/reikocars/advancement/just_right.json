@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:mixing_drinks",
+  "display": {
+    "icon": {
+      "id": "reikocars:jet_kit"
+    },
+    "title": {
+      "translate": "advancements.reikocars.just_right.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.just_right.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "three_tans": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "three_tans"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "three_tans"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

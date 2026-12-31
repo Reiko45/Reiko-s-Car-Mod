@@ -69,6 +69,7 @@
     "reikocars:autoclave",
     "reikocars:brake_bench",
     "reikocars:turbo_bench",
-    "reikocars:blower_bench"
+    "reikocars:blower_bench",
+    "reikocars:fuel_bench"
   ]
 }

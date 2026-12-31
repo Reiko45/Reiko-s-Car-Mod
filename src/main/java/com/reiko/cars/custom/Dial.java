@@ -60,7 +60,7 @@ public enum Dial {
     /** Whether it's an engine computer that sees to it, which has a laptop to set it from: see {@link com.reiko.cars.tune.Managed}. */
     public boolean isManaged(Build build) {
         CustomPart computer = build.part(PartSlot.ENGINE_COMPUTER);
-        return computer != null && (this == TIMING || this == MIXTURE || this == BOOST && computer.stat("boosts") > 0.0F);
+        return computer != null && (this == TIMING || this == MIXTURE && !com.reiko.cars.fuel.FuelSystems.isCarbureted(build) || this == BOOST && computer.stat("boosts") > 0.0F);
     }
 
     /** Whether {@code build} has something on it to adjust. */

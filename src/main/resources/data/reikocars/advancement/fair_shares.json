@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:made_to_measure",
+  "display": {
+    "icon": {
+      "id": "reikocars:injector_multihole"
+    },
+    "title": {
+      "translate": "advancements.reikocars.fair_shares.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.fair_shares.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "dead_even": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "dead_even"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dead_even"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

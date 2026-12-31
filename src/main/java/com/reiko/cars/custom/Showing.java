@@ -62,6 +62,10 @@ public record Showing(PartSlot slot, Layout layout) {
             under = com.reiko.cars.blower.Blowers.driven(Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_v8")))
                     .with(PartSlot.BOOST, Engines.stock(CustomParts.get("blowercase_big"), Grade.STOCK)), "crankpulley_steel", 6.0, "blowerpulley_steel", 5.0, "blowerbelt_wide").without(slot);
         }
+        if (slot == PartSlot.FUEL_LINES) { // (they go from a tank to a pump, and on to a carburetor)
+            under = Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_i4"))).with(PartSlot.INTAKE, Engines.stock(CustomParts.get("carb_four"), Grade.STOCK))
+                    .with(PartSlot.FUEL_PUMP, Fitted.tight(CustomParts.get("pump_electric"))).with(PartSlot.FUEL_TANK, Fitted.tight(CustomParts.get("fueltank_aluminum")));
+        }
         if (slot == PartSlot.DOOR_HINGES) {
             for (PartSlot door : PartSlot.of(PartKind.DOOR)) { // (they're on the doors)
                 under = frame.has(door) ? under.with(door, Fitted.tight(CustomParts.get("door_plain"))) : under;

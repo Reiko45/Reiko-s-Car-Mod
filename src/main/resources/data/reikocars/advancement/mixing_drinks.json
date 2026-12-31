@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:block_party",
+  "display": {
+    "icon": {
+      "id": "reikocars:carb_four"
+    },
+    "title": {
+      "translate": "advancements.reikocars.mixing_drinks.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.mixing_drinks.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "carb_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "carb_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "carb_builder"
+    ]
+  ]
+}

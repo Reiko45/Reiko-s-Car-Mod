@@ -1,0 +1,76 @@
+{
+  "name": "Fuel Systems by Hand",
+  "icon": "reikocars:carb_four",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Intakes, fuel pumps and tanks from the bench come in one piece, and work as they always have. You can build all of it yourself, to $(l)suit your engine$().$(br2)The parts are on the Fuel Systems page of the $(l:custom/parts_bench)Parts Bench$(/l). Carburetors, injection and pumps go together on an $(item)Engine Stand$()."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/fuel_stages.png"
+      ],
+      "border": true,
+      "text": "Throats, jets, bowl, squirter, horns."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)A carburetor:$() a body, then the $(l)throats$(), the $(l)jets$(), the $(l)float bowl$(), the $(l)squirter$(), and an $(l)air cleaner$() or horns on top.$(br2)$(l)An injection:$() a body, the $(l)throttle$(), the $(l)injectors$(), a $(l)fuel rail$() and a $(l)regulator$(), and horns if you like.$(br2)$(l)A pump:$() a body, a $(l)drive$(), a $(l)rotor$() and a $(l)strainer$()."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/fuel_hood.png"
+      ],
+      "border": true,
+      "text": "One throat for every cylinder."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Which?$() Carburetors are cheap and loud, and they want jetting. Injection sips fuel and suits a turbo. $(l)Direct injection$() knocks least. Diesels only take a $(l)common rail$().$(br2)Tall ones need room: a hood with a hole in it, or none.$(br2)Fuel $(l)lines$() and $(l)tanks$() go straight on the car."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:fuel_bench"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Your own sizes:$() hold throats, a throttle, a rotor, injectors, fuel lines or a tank, and click $(k:key.use) on a $(item)Fuel Bench$(). It says what each size is good for.$(br2)Most take an ingot. A tank takes more the bigger it is. A regulator only takes a turn of the screw."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/fuel_boring.png"
+      ],
+      "border": true,
+      "text": "Four of these feed 340 hp."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Match$() injectors once they're drilled. Run them, and see how full the tubes get. Click a tube for a little more, right-click for less, and run them again.$(br2)Within 4% is well matched. Within 1.5%, they're $(l)dead even$(), and make a bit more power."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/fuel_matching.png"
+      ],
+      "border": true,
+      "text": "Not very even yet."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Weld$() a tank up once it's cut. It goes under water, and bubbles come out wherever there's a hole. Click each one.$(br2)Leave one, and it $(l)leaks$() on the road.$(br2)Bigger holds more, as long as it fits. $(l)Baffles$() stop fuel sloshing about when the tank's low. A $(l)fuel cell$() is full of foam, and hardly needs any."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/fuel_welding.png"
+      ],
+      "border": true,
+      "text": "Two done, two to go."
+    }
+  ]
+}

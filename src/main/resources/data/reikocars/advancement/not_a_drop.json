@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:made_to_measure",
+  "display": {
+    "icon": {
+      "id": "reikocars:fueltank_aluminum"
+    },
+    "title": {
+      "translate": "advancements.reikocars.not_a_drop.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.not_a_drop.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "not_a_drop": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "not_a_drop"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "not_a_drop"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -28,6 +28,9 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import com.reiko.cars.stripe.Stripes;
+import com.reiko.cars.fuel.FuelSizes;
+import com.reiko.cars.fuel.FuelSystems;
+import com.reiko.cars.fuel.TankShape;
 import com.reiko.cars.turbo.Sizes;
 import com.reiko.cars.turbo.Turbos;
 import com.reiko.cars.wild.Tracks;
@@ -73,6 +76,7 @@ public final class Examples {
     private static final List<Wild> GEARED = new ArrayList<>();
     private static final List<Wild> BLOWN = new ArrayList<>();
     private static final List<Wild> DRIVEN = new ArrayList<>();
+    private static final List<Wild> FED = new ArrayList<>();
     private static final List<Wild> TRIPS = new ArrayList<>();
     private static final List<Wild> SERVICE = new ArrayList<>();
     private static final List<Wild> SET_UP = new ArrayList<>();
@@ -527,6 +531,54 @@ public final class Examples {
                 Blowers.sized(geared("blowercase_head", Grade.SPORT, "blowerbearings_angular blowergears_hardened compwheel_billet compcover_ported blowernose_heavy"), 72, Sizes.Balanced.DEAD),
                 "crankpulley_billet", 6.5, "blowerpulley_gritted", 4.0, "blowerbelt_wide", Turbos.sized(Fitted.tight(CustomParts.get("chargepipe_aluminum")), 2.75),
                 Turbos.sized(Fitted.tight(CustomParts.get("intercooler_front")), 3.5), Fitted.tight(CustomParts.get("blowoff_vented")));
+        fed("six_appeal", CarType.CRUISER_FRAME, 0x5B2A86, "radiator_large ignition_race exhaust_x_pipe tips_chrome transmission_heavy diff_limited suspension_lowered brake_sport front_shark grille_bars "
+                        + "lights_quad bumper_front_chrome hood_cutout fenders_flared door_plain windshield_tinted roof_hard rear_fastback taillights_bar bumper_rear_chrome skirts_plain spoiler_lip mirror_chrome "
+                        + "rim_muscle tire_sport seat_leather wheel_wood dash_wood shifter_pistol gauges_triple trim=leather/ribs/1D1F24/1D1F24/E8E2D2",
+                engine("block_v8", Grade.SPORT, 0xE0641C, "crank_forged rods_forged pistons_forged gasket_copper heads_ported cam_sport covers_finned"),
+                FuelSystems.jetted(geared("carb_sixpack", Grade.SPORT, "throats_knife floatbowl_center jets_emulsion squirter_piston airhorn_cleaner"), 41.0, CustomParts.get("block_v8"), 0.0),
+                FuelSystems.sized(geared("pumpbody_mechanical", Grade.SPORT, "pumpmotor_lever pumprotor_turbine strainer_sock"), PartSlot.PUMP_ROTOR, 38.0),
+                FuelSizes.sized(Fitted.tight(CustomParts.get("fuelline_steel")), 0.5),
+                Fitted.tight(CustomParts.get("fueltank_steel")).withSetting(new TankShape(11, 4, 7, 2, TankShape.Weld.GOOD).setting()));
+        fed("choir_practice", CarType.HIGHBOY_FRAME, 0xD9D2BE, "radiator_large ignition_race transmission_manual6 exhaust_headers diff_quick_change suspension_dropped brake_sport front_track grille_mesh lights_bullet "
+                        + "bumper_front_nerf hood_center fenders_bobbed door_cut windshield_low roof_open rear_boat taillights_round bumper_rear_nerf rim_salt#B3261E tire_cheater seat_bomber wheel_banjo "
+                        + "dash_engine_turned shifter_lever gauges_tach trim=leather/ribs/7A1420/7A1420/D9D2BE",
+                engine("block_i6", Grade.RACE, 0xB3261E, "crank_forged rods_forged pistons_forged gasket_copper heads_ported cam_race covers_finned"),
+                FuelSystems.jetted(geared("carb_each", Grade.RACE, "throats_annular floatbowl_race jets_emulsion squirter_piston airhorn_long"), 58.0, CustomParts.get("block_i6"), 0.0),
+                FuelSystems.sized(geared("pumpbody_inline", Grade.SPORT, "pumpmotor_brushed pumprotor_vane strainer_fine"), PartSlot.PUMP_ROTOR, 32.0),
+                FuelSizes.sized(Fitted.tight(CustomParts.get("fuelline_braided")), 0.5),
+                Fitted.tight(CustomParts.get("fueltank_aluminum")).withSetting(new TankShape(6, 1, 5, 1, TankShape.Weld.FINE).setting()));
+        fed("deep_breath", CarType.ROADSTER_FRAME, 0x1E6E8C, "radiator_race ignition_race exhaust_titanium tips_titanium transmission_manual6 diff_limited suspension_coilover steering_quick brake_ceramic front_oval "
+                        + "grille_mesh lights_led bumper_front_sport hood_cutout fenders_flared door_sculpted windshield_aero roof_open cage_bar rear_boat taillights_round bumper_rear_sport skirts_sport "
+                        + "mirror_race rim_forged#C9A24B tire_slick seat_race wheel_sport dash_race shifter_short gauges_tach trim=suede/plain/1D1F24/1D1F24/1E6E8C",
+                engine("block_i4", Grade.RACE, 0x2A2C31, "crank_forged rods_titanium pistons_forged gasket_copper heads_four_valve cam_race valves_titanium timing_gears flywheel_light"),
+                FuelSystems.matched(FuelSystems.sized(FuelSystems.sized(geared("injection_throttles", Grade.RACE, "throttle_slide injector_multihole fuelrail_billet regulator_adjustable airhorn_short"),
+                        PartSlot.THROTTLE, 54.0), PartSlot.INJECTORS, 550.0), FuelSizes.Matched.DEAD),
+                FuelSystems.sized(geared("pumpbody_inline", Grade.RACE, "pumpmotor_brushless pumprotor_gerotor strainer_fine"), PartSlot.PUMP_ROTOR, 30.0),
+                FuelSizes.sized(Fitted.tight(CustomParts.get("fuelline_braided")), 0.375),
+                Fitted.tight(CustomParts.get("fueltank_cell")).withSetting(new TankShape(8, 1, 5, 2, TankShape.Weld.FINE).setting()));
+        fed("thirsty_work", CarType.MIDSIZE_FRAME, 0xF07A1E, "radiator_race battery_heavy ignition_race exhaust_titanium tips_cannon transmission_sequential diff_locking drive_all suspension_coilover steering_quick "
+                        + "brake_ceramic front_wedge grille_mesh lights_slant bumper_front_sport hood_vented fenders_wide door_sculpted windshield_tinted roof_carbon rear_fastback taillights_bar "
+                        + "bumper_rear_sport skirts_sport spoiler_gt mirror_race rim_mesh#2A2C31 tire_slick seat_race cage_bar wheel_sport dash_race shifter_short gauges_pillar "
+                        + "trim=suede/plain/1D1F24/1D1F24/F07A1E",
+                engine("block_i6", Grade.RACE, 0x2A2C31, "crank_forged rods_titanium pistons_forged gasket_copper heads_four_valve cam_race valves_titanium timing_gears oil_pan_deep covers_finned "
+                        + "flywheel_light"),
+                Turbos.sized(geared("turbocore_single", Grade.RACE, "turbobearings_ball turbinewheel_aluminide compwheel_billet turbinehousing_twin_scroll compcover_ported wastegate_external"), 66, 72,
+                        Sizes.Balanced.DEAD, 10), Turbos.sized(Fitted.tight(CustomParts.get("chargepipe_aluminum")), 3.0), Turbos.sized(Fitted.tight(CustomParts.get("intercooler_front")), 4.0),
+                Fitted.tight(CustomParts.get("blowoff_vented")),
+                FuelSystems.matched(FuelSystems.sized(FuelSystems.sized(geared("injection_port", Grade.RACE, "throttle_electronic injector_multihole fuelrail_billet regulator_boost"),
+                        PartSlot.THROTTLE, 92.0), PartSlot.INJECTORS, 1000.0), FuelSizes.Matched.DEAD),
+                FuelSystems.sized(geared("pumpbody_twin", Grade.RACE, "pumpmotor_brushless pumprotor_turbine strainer_fine"), PartSlot.PUMP_ROTOR, 36.0),
+                FuelSizes.sized(Fitted.tight(CustomParts.get("fuelline_braided")), 0.625),
+                Fitted.tight(CustomParts.get("fueltank_cell")).withSetting(new TankShape(10, 3, 6, 3, TankShape.Weld.FINE).setting()));
+        fed("no_stops", CarType.LONG_NOSE_FRAME, 0x7A1420, RIG + "exhaust_mitre_stacks front_rig grille_rig lights_stacked bumper_front_texas hood_louvered fenders_sweep door_rig windshield_split roof_hard cab_markers "
+                        + "roofext_horns rear_deck sleeper_rack taillights_rig bumper_rear_steel skirts_rig mirror_west_coast rim_ten_hole#D4D8DE seat_air_ride wheel_rig dash_rig shifter_truck gauges_triple "
+                        + "trim=leather/buttons/3A2A1A/3A2A1A/D8C9A0",
+                engine("block_long_v8", Grade.SPORT, 0xB29848, "crank_forged rods_forged pistons_diesel_forged gasket_copper"),
+                FuelSystems.matched(FuelSystems.sized(FuelSystems.sized(geared("injection_diesel", Grade.SPORT, "throttle_electronic injector_piezo fuelrail_billet regulator_adjustable"),
+                        PartSlot.THROTTLE, 110.0), PartSlot.INJECTORS, 750.0), FuelSizes.Matched.GOOD),
+                FuelSystems.sized(geared("pumpbody_heavy", Grade.SPORT, "pumpmotor_brushed pumprotor_gerotor strainer_fine"), PartSlot.PUMP_ROTOR, 44.0),
+                FuelSizes.sized(Fitted.tight(CustomParts.get("fuelline_steel")), 0.625),
+                Fitted.tight(CustomParts.get("fueltank_saddle")).withSetting(new TankShape(11, 13, 11, 3, TankShape.Weld.GOOD).setting()));
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -826,6 +878,24 @@ public final class Examples {
 
     public static Wild driven(String id) {
         return DRIVEN.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** One whose engine, and all that feeds it, is {@code made} by hand: its carburetors or its injection, its pump, its lines and its tank. */
+    private static void fed(String id, CarType type, int color, String parts, Fitted... made) {
+        Build build = build(type, color, parts);
+        for (Fitted each : made) {
+            build = build.with(PartSlot.of(each.part().kind()).getFirst(), each);
+        }
+        FED.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** What feeds them built up by hand, five ways: three carburetors in a row, one for every cylinder, a throttle for every cylinder, enough for a turbo, and enough not to stop. */
+    public static List<Wild> fed() {
+        return List.copyOf(FED);
+    }
+
+    public static Wild fed(String id) {
+        return FED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** An axle's wheels, both sides alike: camber in tenths of a degree, toe in twentieths, and caster in halves over the usual. */

@@ -135,7 +135,7 @@ public final class Restomod implements Workpiece {
         }
         FrameKind.Place at = frame.places("engine").getFirst();
         CustomPart intake = build.part(PartSlot.INTAKE);
-        return at.y() + FrameKind.engine(engine).top() + com.reiko.cars.blower.Blowers.raises(build.part(PartSlot.BOOST)) + (intake == null ? 0.0F : intake.stat("high"))
+        return at.y() + FrameKind.engine(engine).top() + com.reiko.cars.blower.Blowers.raises(build.part(PartSlot.BOOST)) + (intake == null ? 0.0F : com.reiko.cars.fuel.FuelSystems.height(build.get(PartSlot.INTAKE)))
                 - frame.hoodAt(at.z());
     }
 

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:block_party",
+  "display": {
+    "icon": {
+      "id": "reikocars:injection_port"
+    },
+    "title": {
+      "translate": "advancements.reikocars.by_the_drop.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.by_the_drop.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "injection_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "injection_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "injection_builder"
+    ]
+  ]
+}
