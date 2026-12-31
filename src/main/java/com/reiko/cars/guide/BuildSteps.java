@@ -491,7 +491,8 @@ public final class BuildSteps {
     private static List<Need> needs(Player player, FrameKind frame, Build plan, List<PartSlot> open) {
         List<ItemStack> carried = new ArrayList<>();
         for (ItemStack stack : com.google.common.collect.Iterables.concat(player.getInventory().items, player.getInventory().offhand)) {
-            carried.addAll(Mounting.isWheel(stack) ? List.of(Mounting.rim(stack), Mounting.tireOf(stack)) : List.of(stack));
+            // (wheels that are just alike go on top of each other)
+            carried.addAll(Mounting.isWheel(stack) ? List.of(Mounting.rim(stack).copyWithCount(stack.getCount()), Mounting.tireOf(stack).copyWithCount(stack.getCount())) : List.of(stack));
         }
         int[] left = carried.stream().mapToInt(ItemStack::getCount).toArray();
         Map<CustomPart, int[]> counts = new LinkedHashMap<>();

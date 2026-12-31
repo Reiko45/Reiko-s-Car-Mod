@@ -138,6 +138,12 @@ public final class FirstBuildGameTests {
         return car;
     }
 
+    /** What {@code now} says to put on, out of what they've got on them. */
+    private static ItemStack carried(ServerPlayer player, String id, BuildSteps.Now now) {
+        return player.getInventory().items.stream().filter(each -> CustomPartItem.of(each) != null && now.part().part().listed().equals(CustomPartItem.of(each).listed())).findFirst()
+                .orElseThrow(() -> new net.minecraft.gametest.framework.GameTestAssertException(id + " has no " + now.part().part() + " on them for " + now.slot() + ", with " + player.getInventory().items.stream().filter(stack -> !stack.isEmpty()).toList()));
+    }
+
     private static void build(GameTestHelper helper, ServerPlayer player, Blueprint plan, String id) {
         BlockPos bench = new BlockPos(1, 1, 1);
         helper.destroyBlock(bench);
@@ -149,6 +155,7 @@ public final class FirstBuildGameTests {
         boolean over = false;
         List<String> told = new ArrayList<>();
         int makes = 0;
+        int owns = 0;
         for (int turns = 0; turns < 2000; turns++) {
             FirstBuild guide = FirstBuild.of(player);
             check(helper, guide.isOn(), id + " isn't over: " + told);
@@ -188,6 +195,7 @@ public final class FirstBuildGameTests {
                     check(helper, after.task() != now.task(), id + ": all of it made: " + now + ", then " + after);
                 }
                 case MAKE_OWN -> {
+                    owns++;
                     for (BuildSteps.Need need : now.needs()) {
                         CustomPart part = CustomPartItem.of(need.stack());
                         check(helper, !need.met() && BuildSteps.madeAt(need.stack()) != null && FirstBuilds.recipe(PartRecipe.sorted(player.level().getRecipeManager()), need, plan) < 0, id + " needs it, and only their own bench makes it: " + need);
@@ -210,7 +218,7 @@ public final class FirstBuildGameTests {
                 }
                 case FIT -> {
                     check(helper, now.why() == null, id + ": " + now.slot() + " " + (now.why() == null ? "" : now.why().getString()));
-                    ItemStack stack = player.getInventory().items.stream().filter(each -> now.part().part().equals(CustomPartItem.of(each))).findFirst().orElseThrow();
+                    ItemStack stack = carried(player, id, now);
                     hold(player, stack.split(1));
                     Assembly.act(player, car, CustomCarActionPayload.FIT, now.slot());
                     check(helper, car.build().has(now.slot()), id + ": " + now.slot() + " went on");
@@ -239,13 +247,13 @@ public final class FirstBuildGameTests {
                 }
                 case STAND -> helper.setBlock(new BlockPos(1, 1, 3), ModBlocks.ENGINE_STAND.get());
                 case MOUNT -> {
-                    ItemStack stack = player.getInventory().items.stream().filter(each -> now.part().part().equals(CustomPartItem.of(each))).findFirst().orElseThrow();
+                    ItemStack stack = carried(player, id, now);
                     check(helper, stand(player, now).refusal(stack) == null, id + ": " + stack + " goes on the stand");
                     stand(player, now).put(stack.split(1));
                 }
                 case FIT_IN -> {
                     check(helper, now.why() == null, id + ": " + now.slot() + " " + (now.why() == null ? "" : now.why().getString()));
-                    hold(player, player.getInventory().items.stream().filter(each -> now.part().part().equals(CustomPartItem.of(each))).findFirst().orElseThrow().split(1));
+                    hold(player, carried(player, id, now).split(1));
                     Assembly.act(player, stand(player, now), CustomCarActionPayload.FIT, now.slot());
                     check(helper, stand(player, now).build().has(now.slot()), id + ": " + now.slot() + " went in");
                 }
@@ -269,6 +277,8 @@ public final class FirstBuildGameTests {
         ReikoCars.LOGGER.info("{}: {} trips to the bench: {}", id, makes, told);
         long built = plan.build().fitted().stream().filter(part -> !part.inside().isEmpty()).count();
         check(helper, makes <= 1 + BuildSteps.parts(plan).size() + built, id + " goes to the bench once a chapter: " + told);
+        long own = plan.build().fitted().stream().flatMap(part -> java.util.stream.Stream.concat(java.util.stream.Stream.of(part), part.inside().fitted().stream())).map(part -> part.part().listed()).filter(CustomPart::isHandmade).distinct().count();
+        check(helper, owns <= own + 1, id + " makes " + own + " kinds of things by hand, once each: " + owns + " times"); // (and a frame, if that's their own)
     }
 
     private static com.reiko.cars.custom.EngineStandBlockEntity stand(ServerPlayer player, BuildSteps.Now now) {

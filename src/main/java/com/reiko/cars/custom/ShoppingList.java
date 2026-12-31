@@ -180,7 +180,7 @@ public record ShoppingList(List<Line> lines) {
     private static Stream<ItemStack> opened(ItemStack stack) {
         CustomPart part = CustomPartItem.of(stack);
         if (com.reiko.cars.wheels.Mounting.isWheel(stack)) {
-            return Stream.of(com.reiko.cars.wheels.Mounting.rim(stack), com.reiko.cars.wheels.Mounting.tireOf(stack));
+            return Stream.of(com.reiko.cars.wheels.Mounting.rim(stack).copyWithCount(stack.getCount()), com.reiko.cars.wheels.Mounting.tireOf(stack).copyWithCount(stack.getCount()));
         }
         return part == null || !part.takesParts() ? Stream.of(stack)
                 : Stream.concat(Stream.of(stack), CustomPartItem.fitted(stack, 0).inside().fitted().stream().map(CustomPartItem::stack));

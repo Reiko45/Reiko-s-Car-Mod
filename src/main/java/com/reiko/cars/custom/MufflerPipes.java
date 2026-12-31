@@ -66,7 +66,7 @@ public final class MufflerPipes {
         if (engine == null || Engines.isMotor(engine)) {
             return preset.design;
         }
-        return READY.computeIfAbsent(preset + " " + engine.id() + " " + engine.stat("litres") + " " + count(exhaust) + blown, key -> {
+        return READY.computeIfAbsent(preset + " " + engine.shape() + " " + engine.stat("litres") + " " + count(exhaust) + blown, key -> {
             MufflerDesign best = preset.design;
             double rpm = engine.stat("rpm", 6000.0F);
             for (int bore = best.bore() + 1; bore <= MufflerDesign.WIDEST_BORE; bore++) {

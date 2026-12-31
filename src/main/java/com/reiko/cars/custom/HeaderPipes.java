@@ -61,7 +61,7 @@ public final class HeaderPipes {
 
     /** {@code preset} for {@code engine}: the bigger its cylinders are than those of the engine it was drawn up on, the wider the pipes, as far as there's room for them. */
     public static HeaderDesign ready(HeaderDesign.Preset preset, CustomPart engine) {
-        return READY.computeIfAbsent(preset + " " + engine.id(), key -> {
+        return READY.computeIfAbsent(preset + " " + engine.shape(), key -> {
             HeaderDesign usual = preset.of(layout(engine));
             double more = Math.sqrt(engine.stat("litres", 2.0F) / CustomParts.get("engine_" + usual.layout().family).stat("litres", 2.0F));
             int wide = Math.min(HeaderPlan.WIDEST, usual.plan().tube() + (int) Math.round((more - 1.0) * usual.plan().inches() / HeaderPlan.WIDER));
