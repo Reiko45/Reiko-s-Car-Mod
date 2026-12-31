@@ -81,6 +81,11 @@ public final class ModNetwork {
                 com.reiko.cars.key.ValetDesk.receive(player, payload);
             }
         });
+        registrar.playToServer(KitMakingPayload.TYPE, KitMakingPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.bodykit.KitMenu menu) {
+                menu.act(player, payload);
+            }
+        });
         registrar.playToServer(DashTouchPayload.TYPE, DashTouchPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof com.reiko.cars.custom.CustomCar car) {
                 car.ownDash().touch(player, payload.index());

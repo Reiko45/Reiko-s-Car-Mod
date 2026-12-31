@@ -88,6 +88,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.DASH_DESIGN.get()));
             } else if (part.design() instanceof com.reiko.cars.grips.GripDesign) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.GRIP_DESIGN.get()));
+            } else if (part.design() instanceof com.reiko.cars.bodykit.KitDesign) {
+                registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.KIT_DESIGN.get()));
             } else if (part.kind().graded) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.GRADE.get()));
             } else if (part.isHandmade()) {
@@ -149,6 +151,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModItems.customPart(CustomParts.get(WheelDesign.RIM)), ModItems.customPart(CustomParts.get(WheelDesign.TIRE)),
                 ModBlocks.BRAKE_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.brakes.BrakeDesign.PART)),
                 ModBlocks.DASH_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART)),
+                ModBlocks.BODY_KIT_BENCH, ModItems.customPart(CustomParts.get("grille_handmade")), ModItems.customPart(CustomParts.get("bumper_front_handmade")),
+                ModItems.customPart(CustomParts.get("bumper_rear_handmade")), ModItems.customPart(CustomParts.get("spoiler_handmade")),
                 ModBlocks.HEADER_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.headers.HeaderDesign.PART)),
                 ModBlocks.KEY_BENCH, ModItems.CAR_KEY,
                 ModBlocks.CARVING_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.grips.GripDesign.WHEEL)), ModItems.customPart(CustomParts.get(com.reiko.cars.grips.GripDesign.KNOB)),

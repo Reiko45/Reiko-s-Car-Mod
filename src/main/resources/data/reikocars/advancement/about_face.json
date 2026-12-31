@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:face_lift",
+  "display": {
+    "icon": {
+      "id": "reikocars:grille_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.about_face.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.about_face.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "whole_kit": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "whole_kit"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "whole_kit"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

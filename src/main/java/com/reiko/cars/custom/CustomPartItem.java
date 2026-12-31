@@ -38,7 +38,7 @@ public final class CustomPartItem extends Item {
     /** What {@code stack} was made to, if somebody designed it themselves. */
     @org.jetbrains.annotations.Nullable
     private static PartDesign design(ItemStack stack) {
-        for (var made : List.of(ModDataComponents.LAMP_DESIGN, ModDataComponents.BRAKE_DESIGN, ModDataComponents.DASH_DESIGN, ModDataComponents.HEADER_DESIGN, ModDataComponents.GRIP_DESIGN,
+        for (var made : List.of(ModDataComponents.KIT_DESIGN, ModDataComponents.LAMP_DESIGN, ModDataComponents.BRAKE_DESIGN, ModDataComponents.DASH_DESIGN, ModDataComponents.HEADER_DESIGN, ModDataComponents.GRIP_DESIGN,
                 ModDataComponents.BLOCK_DESIGN, ModDataComponents.WHEEL_DESIGN)) {
             PartDesign design = (PartDesign) stack.get(made.get());
             if (design != null) {
@@ -66,6 +66,8 @@ public final class CustomPartItem extends Item {
                 stack.set(ModDataComponents.GRIP_DESIGN.get(), grip);
             } else if (part.design() instanceof com.reiko.cars.casting.BlockDesign block) {
                 stack.set(ModDataComponents.BLOCK_DESIGN.get(), block);
+            } else if (part.design() instanceof com.reiko.cars.bodykit.KitDesign kit) {
+                stack.set(ModDataComponents.KIT_DESIGN.get(), kit);
             }
         }
         return stack;

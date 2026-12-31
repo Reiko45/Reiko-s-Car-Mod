@@ -332,6 +332,17 @@ public final class PartText {
         if (part.design() instanceof com.reiko.cars.dashboard.DashDesign dash) {
             dash.says().forEach(says -> line(out, says.key(), says.with()));
         }
+        if (part.design() instanceof com.reiko.cars.bodykit.KitDesign kit) {
+            if (kit.what == com.reiko.cars.bodykit.KitDesign.What.GRILLE) {
+                line(out, "kit_open", Math.round(kit.sums().open * 100));
+            }
+            if (kit.count(com.reiko.cars.bodykit.KitThing.Kind.BALL) > 0) {
+                line(out, "kit_ball");
+            }
+            if (kit.sums().stalled) {
+                line(out, "kit_stalled");
+            }
+        }
         if (part.design() instanceof com.reiko.cars.headers.HeaderDesign headers) {
             com.reiko.cars.headers.HeaderRoute route = headers.route();
             line(out, "header_pipes", com.reiko.cars.headers.HeaderText.tube(headers.plan()), com.reiko.cars.headers.HeaderText.inches(route.length()));

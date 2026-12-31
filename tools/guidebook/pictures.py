@@ -298,6 +298,10 @@ CROPS = {
     'own_grips': ('grips_screen_wheel_shape', 40, 38, 440, 322),  # -Pshowcase=grips:screens,make,seats -PwindowSize=854x480
     'grip_wrap': ('grips_make_wheel_3wrap', 290, 60, 806, 424),
     'grip_seat': ('grips_seat_white_knuckles', 200, 60, 760, 480),
+    'kit_draw': ('bodykit_screen_2front_shape', 14, 36, 434, 396),  # -Pshowcase=bodykit:screen,make,hero -PwindowSize=854x480
+    'kit_rivet': ('bodykit_make_2rivet', 170, 60, 690, 420),
+    'kit_smile': ('bodykit_hero_all_smiles_1front', 248, 125, 568, 405),
+    'kit_ball': ('bodykit_hero_rough_customer_2rear', 190, 120, 450, 360),
     'hot_brakes': ('brakes_glow_bare_780', 310, 100, 540, 330),
     'brake_panel': ('brakes_drive_smoke', 4, 90, 304, 350),
     'axle_fit': ('axles_under_drive_steer_portal', 260, 90, 640, 330),  # -Pshowcase=axles:frames,cars,crab,park -PwindowSize=854x480

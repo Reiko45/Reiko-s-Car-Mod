@@ -75,6 +75,7 @@
     "reikocars:header_bench",
     "reikocars:key_bench",
     "reikocars:carving_bench",
-    "reikocars:engine_foundry"
+    "reikocars:engine_foundry",
+    "reikocars:body_kit_bench"
   ]
 }

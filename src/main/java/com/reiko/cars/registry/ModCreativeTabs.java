@@ -212,6 +212,10 @@ public final class ModCreativeTabs {
                         output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART).with(preset.design)));
                     }
                 }
+                output.accept(ModItems.BODY_KIT_BENCH.get());
+                for (com.reiko.cars.bodykit.KitPreset preset : com.reiko.cars.bodykit.KitPreset.values()) {
+                    output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(preset.what.part).with(preset.design)));
+                }
                 output.accept(ModItems.HEADER_BENCH.get());
                 com.reiko.cars.headers.HeaderDesign.samples().forEach(design -> output.accept(
                         com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.headers.HeaderDesign.PART).with(design))));
@@ -309,6 +313,7 @@ public final class ModCreativeTabs {
                 Examples.braked().forEach(each -> output.accept(each.stack()));
                 Examples.dashed().forEach(each -> output.accept(each.stack()));
                 Examples.held().forEach(each -> output.accept(each.stack()));
+                Examples.kitted().forEach(each -> output.accept(each.stack()));
                 Examples.axled().forEach(each -> output.accept(each.stack()));
                 Examples.together().forEach(each -> output.accept(each.stack()));
                 Examples.handmade().forEach(each -> output.accept(each.stack()));

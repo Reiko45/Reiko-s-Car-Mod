@@ -925,6 +925,9 @@ public final class Assembly {
             if (isWorked(car.build(), PartSlot.HOOD) && isWorked(car.build(), PartSlot.FENDERS)) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "one_of_one");
             }
+            if (fitted.part().design() instanceof com.reiko.cars.bodykit.KitDesign && com.reiko.cars.bodykit.KitDesign.isWholeKit(car.build())) {
+                com.reiko.cars.advancement.CarAdvancements.award(builder, "whole_kit");
+            }
             if (fitted.craft().maker().equals(player.getGameProfile().getName())) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "own_work");
             }

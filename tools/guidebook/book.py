@@ -1067,6 +1067,24 @@ entry('custom', 'own_grips', 'Wheels and Shift Knobs', 'reikocars:carving_bench'
          'signals, wipers, radio, cruise control and more.$(br2)$(l)Copy$() and $(l)Paste$() share designs.'),
 ], sort=2)
 
+entry('custom', 'own_body_kit', 'Your Own Body Kit', 'reikocars:body_kit_bench', [
+    text(f'At a {I("body_kit_bench")} you draw $(l)grilles, front bumpers, rear bumpers$() and $(l)spoilers$() of your own. Start from one of the 30 there are, or from what you\'re holding.$(br)$(li)$(l)Shape:$() drag its corners or '
+         'edges$(li)$(l)Above:$() how far it comes out$(li)$(l)Parts:$() put things on it$(li)$(l)Look:$() metals, colors, a name$(li)$(l)On a Car:$() see it on before you make it'),
+    craft('body_kit_bench'),
+    image('kit_draw', 'Both sides stay the same.'),
+    text('$(l)Grilles:$() pick a pattern, or drag across the opening to lay every bar yourself. The more open it is, the better the engine cools, and the more air it drags.$(br2)$(l)Bumpers:$() bent from sheet metal or welded from '
+         'tubes. Cut openings in them, and add lamps, guards, hooks, a hoop, a step, or a $(l)tow ball$() that trailers go on. The lamps are for looks.'),
+    image('kit_smile', 'All Smiles, from the creative menu.'),
+    text('$(l)What it does:$()$(li)Thick, heavy metal and hoops take harder hits, and weigh more$(li)Openings in front cool the engine$(li)A $(l)splitter$(), a $(l)diffuser$() and a $(l)wing$() press the car down: more grip in fast corners, '
+         'for a little drag$(li)Low ones catch on rough ground$(li)A wing past 16 degrees $(l)stalls$(): all drag, no grip'),
+    image('kit_rivet', 'Let go when the rings meet.'),
+    text('$(l)Making it:$()$(li)$(l)Cut$() it out: hold the button down and follow the ring along the line$(li)$(l)Rivet$() it: hold the button on each rivet, and let go when the rings meet$(br2)A steady hand makes a better one, as far as your rank in '
+         + L('custom/machine_shop', 'the Machine Shop') + ' lets you. $(l)Copy Code$() and $(l)Paste Code$() share designs.'),
+    image('kit_ball', 'With a tow ball, and room for a license plate.'),
+    text('They go on any custom car, truck or bus, where another grille, bumper or spoiler would, and come out the right size for it. $(l)Body Paint$() takes the color you paint the part. Dents, rust and '
+         + L('care/bodywork', 'the body shop') + ' work on them as on any other.$(br2)A bumper without a $(l)License Plate$() on it shows no plate at that end.'),
+], sort=2)
+
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
     text('$(l)Engine:$() 17 to choose from, in five sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '
          'engine bay. A diesel burns diesel and needs no ignition.$(li)Good ' + L('custom/fuel_systems', 'intakes') + ', $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '
@@ -1492,7 +1510,7 @@ entry('custom', 'exhaust_notes', 'Exhaust Notes', 'reikocars:muffler_chambered',
 entry('custom', 'looks', 'Bodywork and Paint', 'reikocars:hood_scoop', [
     text('$(l)Outside:$() front ends, grilles, headlights, bumpers, hoods, fenders, windshields, doors, roofs, skirts, roll cages, '
          'backs, taillights, spoilers, mirrors and things for the roof. None of it is needed to drive.$(br2)Most add a little '
-         'weight. Leaving them off costs a little speed to the wind.'),
+         'weight. Leaving them off costs a little speed to the wind. You can also ' + L('custom/own_body_kit', 'draw your own') + '.'),
     image('custom_lineup', 'Same bench, different ideas.'),
     text(f'$(l)Paint:$() every panel has a color of its own. Hold a dye and click {USE} on a part to paint that part; sneak and click '
          'to paint the whole car. For chrome, candy and the rest there\'s the ' + L('custom/paint_booth', 'Paint Booth') + '.$(br2)$(l)Inside:$() '

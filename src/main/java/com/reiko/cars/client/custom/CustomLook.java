@@ -694,6 +694,9 @@ public final class CustomLook {
         for (Piece piece : layout.pieces) {
             float[] plate = piece.slot == slot ? piece.mesh.plate : null;
             if (plate != null) {
+                if (plate[2] <= 0.0F) {
+                    return null; // (somebody's own, that they've left no room for one on)
+                }
                 float[] at = layout.point(piece, 0.0F, plate[0], plate[1]);
                 return new PlateMounts.Mount(at[1], at[2] + 0.1F * out, plate[2], plate[3] - 0.2F);
             }

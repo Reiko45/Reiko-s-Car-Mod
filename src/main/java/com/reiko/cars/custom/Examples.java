@@ -8,6 +8,9 @@ import static com.reiko.cars.chassis.FrameTemplate.LADDER;
 import static com.reiko.cars.chassis.FrameTemplate.PERIMETER;
 import static com.reiko.cars.chassis.FrameTemplate.SPACE;
 
+import com.reiko.cars.bodykit.Dial;
+import com.reiko.cars.bodykit.KitDesign;
+import com.reiko.cars.bodykit.KitPreset;
 import com.reiko.cars.blower.Blowers;
 import com.reiko.cars.blower.RotorCut;
 import com.reiko.cars.brakes.BrakeDesign;
@@ -92,6 +95,7 @@ public final class Examples {
     private static final List<Wild> BRAKED = new ArrayList<>();
     private static final List<Wild> DASHED = new ArrayList<>();
     private static final List<Wild> HELD = new ArrayList<>();
+    private static final List<Wild> KITTED = new ArrayList<>();
     private static final List<Wild> AXLED = new ArrayList<>();
     private static final List<Wild> TOGETHER = new ArrayList<>();
     private static final List<Wild> PIPED = new ArrayList<>();
@@ -529,6 +533,19 @@ public final class Examples {
                 GripPreset.LONG_HAUL.design.with(Choice.STUFF, Stuff.CHERRY).with(Choice.BUTTONS, 2).with(Choice.JOB_0, com.reiko.cars.dashboard.Job.HORN).with(Choice.JOB_1, com.reiko.cars.dashboard.Job.HAZARDS)
                         .with(Choice.JOB_2, com.reiko.cars.dashboard.Job.CRUISE).with(Choice.JOB_3, com.reiko.cars.dashboard.Job.WIPERS).named("Hands Full"),
                 GripPreset.HEAVYWEIGHT.design.with(Choice.LEVER, 7).with(Choice.LEAN, 2).with(Choice.BOOT, Choice.BELLOWS).with(Choice.BASE, Choice.PLATE).named("Hands Full"));
+        // Three with faces of their own: one that grins, one that's stuck to the road, and one that's been in a few fights.
+        kitted("all_smiles", CarType.CRUISER_FRAME, 0xE58FA6, "engine_big_v8 intake_carburetors pump_high_flow radiator_large battery_heavy exhaust_dual tips_chrome transmission_auto3 suspension_lowered brake_sport front_retro "
+                        + "lights_quad hood_scoop fenders_smooth door_two_tone windshield_clear roof_hard rear_notchback taillights_fin skirts_plain mirror_chrome rim_muscle#E9E4D4 tire_whitewall seat_tuck "
+                        + "wheel_banjo dash_wood shifter_column charm_dice trim=leather/pleats/F2E6E0/F2E6E0/E58FA6",
+                KitPreset.SHARK_BITE.design, KitPreset.BIG_CHROME.design, KitPreset.BRIGHT_TAIL.design, KitPreset.ROCKET.design.draft().set(Dial.ACCENT, com.reiko.cars.dashboard.DashColor.RED).done());
+        kitted("stuck_to_it", CarType.SPORT_FRAME, 0x1E5AA8, "engine_v8 intake_cold_air pump_high_flow radiator_race battery_heavy exhaust_titanium transmission_sequential diff_limited suspension_coilover brake_ceramic "
+                        + "front_shark lights_swept hood_vented fenders_wide door_sculpted windshield_tinted roof_hard rear_fastback taillights_bar skirts_sport mirror_race rim_forged#2A2C31 tire_slick "
+                        + "seat_race cage_full wheel_sport dash_race shifter_gated",
+                KitPreset.WIDE_MOUTH.design, KitPreset.TRACK_NOSE.design, KitPreset.DIFFUSER.design, KitPreset.TIME_ATTACK.design);
+        kitted("rough_customer", CarType.PICKUP_FRAME, 0x5E6B52, "engine_diesel_i6 turbo_single transmission_heavy radiator_large pump_mechanical battery_heavy drive_four diff_locking exhaust_stacks suspension_lift front_boxy "
+                        + "lights_round hood_louvered fenders_flared door_armored windshield_visor roof_hard rear_bed taillights_block skirts_rock mirror_truck roofext_lightbar rim_beadlock tire_mud seat_bomber "
+                        + "wheel_rig shifter_truck charm_horseshoe",
+                KitPreset.SCRAPYARD.design, KitPreset.TRAIL_BOSS.design, KitPreset.WORK_STEP.design);
         axled("six_shooter", CarType.PICKUP_FRAME, 0x8C3A1F, "stretch=16 xaxle_drive engine_big_v8 intake_cold_air pump_high_flow radiator_large battery_heavy exhaust_dual tips_chrome transmission_heavy drive_four diff_locking "
                 + "suspension_heavy brake_sport front_boxy grille_punched lights_quad bumper_front_steel hood_louvered fenders_flared door_two_tone windshield_visor roof_hard rear_bed taillights_block "
                 + "bumper_rear_steel skirts_steps mirror_truck roofext_lightbar rim_beadlock#C9CED6 tire_all_terrain seat_lowback shifter_truck charm_horseshoe tank_long_range trim=leather/pleats/3A2418/8C3A1F/E9D9B8");
@@ -1145,6 +1162,23 @@ public final class Examples {
     }
 
     /** One with a dashboard somebody drew, and what its switches work. */
+    private static void kitted(String id, CarType type, int color, String parts, KitDesign... kit) {
+        Build build = build(type, color, parts);
+        for (KitDesign each : kit) {
+            build = build.with(each.what.slot, Fitted.tight(CustomParts.get(each.part()).with(each)).withColor(color));
+        }
+        KITTED.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** Three whose grilles, bumpers and spoilers somebody drew. */
+    public static List<Wild> kitted() {
+        return List.copyOf(KITTED);
+    }
+
+    public static Wild kitted(String id) {
+        return KITTED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
     private static void dashed(String id, CarType type, int color, String parts, com.reiko.cars.dashboard.DashDesign dash, List<Circuit> circuits, String... names) {
         Build build = build(type, color, parts).with(PartSlot.DASHBOARD, Fitted.tight(CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART).with(dash)).withColor(color));
         DASHED.add(new Wild(id, type, color, build, circuits.isEmpty() ? Wiring.NONE : new Wiring(circuits, 0, List.of(names))));

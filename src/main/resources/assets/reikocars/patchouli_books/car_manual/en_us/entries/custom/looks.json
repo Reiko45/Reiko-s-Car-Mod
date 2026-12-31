@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(l)Outside:$() front ends, grilles, headlights, bumpers, hoods, fenders, windshields, doors, roofs, skirts, roll cages, backs, taillights, spoilers, mirrors and things for the roof. None of it is needed to drive.$(br2)Most add a little weight. Leaving them off costs a little speed to the wind."
+      "text": "$(l)Outside:$() front ends, grilles, headlights, bumpers, hoods, fenders, windshields, doors, roofs, skirts, roll cages, backs, taillights, spoilers, mirrors and things for the roof. None of it is needed to drive.$(br2)Most add a little weight. Leaving them off costs a little speed to the wind. You can also $(l:custom/own_body_kit)draw your own$(/l)."
     },
     {
       "type": "patchouli:image",

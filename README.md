@@ -29,7 +29,8 @@ step at a time, and the **Build Planner** tries any part on any car before you m
 block, a crank, pistons, heads and a cam, so no two are the same; then see what it makes on a **Dyno**, and tune the gearing, boost, timing, fuel
 mixture and ride height. Feed it through **carburetors or injection** you've bored, jetted and matched yourself, and blow more air in with a **turbo**
 or a **supercharger** of your own. In a **machine shop**, a practiced hand makes better parts than the bench can, and signs them, and at a **Sheet
-Metal Bench** you roll, fold, cut and weld **hoods and fenders** of your own out of flat sheets. Or make a mold of any body part, and lay it up in
+Metal Bench** you roll, fold, cut and weld **hoods and fenders** of your own out of flat sheets. Draw your own **grille, bumpers and spoiler** at a
+**Body Kit Bench**, cut them out with a torch and rivet them up, and the car's whole face is yours. Or make a mold of any body part, and lay it up in
 **carbon fiber** or **fiberglass** at a fraction of the weight, with the weave showing. **Shift** a manual gearbox yourself, clutch and all, and
 raise, drop, lean and **bounce** a car on hydraulics while you drive. Build the **gearbox, clutch, driveshaft and axle** by hand too, with gears
 you've cut to your own ratios, or give the engine a **computer** and set its fuel and spark from a **laptop**, one step short of blowing it up. Then
@@ -1865,6 +1866,45 @@ picture beside it as you work: one of your own standing near, or any frame you l
 - **How good it is** goes by how even all of it came out, and by your rank: it's the same practice as [the machine shop](#the-machine-shop)'s, with the same grades.
 - **Bare metal** is how it comes off the bench. Paint it on the car like any other panel, or don't. A blueprint shows
   the shape, but whoever builds from it works their own metal.
+
+### Grilles, bumpers and spoilers of your own
+
+At a **Body Kit Bench** you draw a **grille**, a **front bumper**, a **rear bumper** or a **spoiler** yourself, and make it by hand. There are 30 finished ones to start from, or start from the one you're holding. They go on any
+custom car, truck or bus, where another grille, bumper or spoiler would, and come out the right size for it (not on motorcycles, off-road toys or tractors).
+
+| Tab | What you do there |
+| --- | --- |
+| Shape | Drag the corners of a grille's opening, or draw along the top and the bottom of a bumper or a wing. Both sides stay the same |
+| Bars | For grilles: pick one of 15 patterns, or drag across the opening to lay every bar yourself, up to 32 of them |
+| Above | Seen from above: how far out a bumper comes, or how deep a wing is, and where |
+| Ends | For wings: the plates at the ends, seen from the side |
+| Parts | Put things on it and drag them where you want them |
+| Look | Pick what each piece is made of (13 materials), an accent color and a name |
+| On a Car | See it before you've paid for it: on any frame, or on the car standing next to you, alone or with the last grille, bumpers and spoiler you drew |
+
+- **Grilles** have one opening or two, a frame as wide as you like, and a nose that's flat, round, pointed or hollow. The more open one is, the better the engine cools, and the more air it drags.
+- **Bumpers** are bent from sheet metal, with eight kinds of faces, or welded from tubes. Cut **openings** in them in any shape, with mesh, bars or nothing across, and add panels, lamps, light strips, emblems, rivets, tow hooks,
+  guards, chrome bullets, little blades at the corners, a **hoop** over the grille, a **splitter**, a **diffuser**, a **step** or a **tow ball** that trailers go on, just like on a hitch. The lamps are for looks: they don't light the road.
+- **Spoilers** are a lip on the trunk, or a wing on posts, on swan necks, on its own end plates or on a single fin, with up to three wings one over the other.
+- **The license plate** goes where you put it. Leave it off a bumper, and the car shows no plate at that end.
+- **The shape counts**, and the numbers change as you draw:
+
+| What | What it does |
+| --- | --- |
+| Thick, heavy metal, guards and hoops | Take harder hits in a crash, and weigh more |
+| Openings in a grille or a front bumper | Cool the engine. A closed grille makes it run hotter, and slips through the air better |
+| Splitters, diffusers and wings | Press the car down for more grip in fast corners, and drag: up to 12% from a big wing, and up to 5% each from a splitter and a diffuser |
+| A wing's angle | Steeper presses harder and drags more. Past 16 degrees the air lets go of it, and it only drags |
+| How low a bumper hangs | Low ones catch on rough ground, and ones cut high clear it |
+
+**Making one** takes two steps: **cut** it out, holding the button and following the ring along the line with the torch, then **rivet** it together, holding the button on each rivet and letting go when the rings meet. Let go too soon
+and it's loose, too late and it's crushed. A steady hand makes a better one, as far as your rank in [the machine shop](#the-machine-shop) allows, and it says who made it if you want it to. **Copy Code** gives a code for a design
+(`RKY1-...`) to share.
+
+Whatever's in Body Paint takes the color you paint the part, and the rest stays as you made it. They [dent, crack and rust](#custom-cars) like any other, and can be [plated and engraved](#chrome-gold-and-engraving).
+
+**Three finished cars** in the creative menu have them: **All Smiles**, a pink Cruiser with teeth, fins and a lot of chrome; **Stuck to It**, a blue Sport with a splitter, a diffuser and a big wing; and **Rough Customer**, a Pickup with a
+grille out of a scrapyard, a hoop and a tow ball.
 
 ### Carbon fiber and fiberglass
 
@@ -3950,7 +3990,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 310 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 315 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -4115,6 +4155,11 @@ before it (or the one before that) is done.
 | Prepare for Takeoff (goal) | Make a dashboard with 12 switches or more; 25 experience | Dash It All |
 | Need to Know (goal) | Make a dashboard with 8 gauges or more; 25 experience | Dash It All |
 | Gloves Optional | Put something in the glovebox of a dashboard of your own | Dash It All |
+| Face Lift | Make a grille, a bumper or a spoiler of your own at a Body Kit Bench | Some Assembly Required |
+| Riveting Stuff (goal) | Get every rivet just right; 25 experience | Face Lift |
+| Moth Magnet | Make a bumper with 6 lamps in it or more | Face Lift |
+| Glued to the Road (goal) | Make a spoiler that adds 9% grip at speed or more; 25 experience | Face Lift |
+| About Face (goal) | Have a custom car with a grille, two bumpers and a spoiler that were all drawn by hand; 50 experience | Face Lift |
 | Round the Bend | Bend and weld exhaust headers of your own at a Header Bench | Some Assembly Required |
 | Bundle of Snakes (goal) | Make twisty headers with every pipe within half an inch of the same length; 25 experience | Round the Bend |
 | Potato, Potato | Make headers with one pipe 9 inches longer than another, just for the sound | Round the Bend |
@@ -4329,6 +4374,7 @@ optional `min`, so a datapack can add its own.
 | Header Bench | lever, blaze rod, iron ingot on top, blast furnace, iron block, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Engine Foundry | iron ingot, cauldron, iron ingot on top, blast furnace, iron block, diamond across the middle, bricks, sand, bricks along the bottom |
 | Brake Bench | iron ingot, grindstone, iron ingot on top, redstone, iron block, redstone across the middle, planks, crafting table, planks along the bottom |
+| Body Kit Bench | shears, blaze powder, iron ingot on top, iron ingot, anvil, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Dashboard Bench | glass, leather, redstone on top, iron ingot, redstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Carving Bench | leather, string, iron gear on top, iron ingot, log, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Lamp Bench | glass pane, redstone lamp, glass pane on top, iron ingots across the middle, planks, crafting table, planks along the bottom |
@@ -4878,6 +4924,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=brakes     # the Brake Bench and its screens, making a brake and truing one up, eight brakes, three cars that have them, discs glowing at dusk, the balance and wheels locking (or brakes:bench,make,true,wall,cars,glow,hero,balance,drive)
 ./gradlew runClient -Pshowcase=ownboard   # the Dashboard Bench and its screens, sawing one out and wiring it up, all eleven to start from, from the driver's seat of nine cars, switches, vents and gloveboxes by hand, at night, driving, and three cars that have them (or ownboard:bench,screen,make,wall,slots,seats,hands,night,cars,drive)
 ./gradlew runClient -Pshowcase=grips      # the Carving Bench and its screens, a wheel and a shifter made by hand, all twenty to start from, from the driver's seat of eight cars, the horn and buttons by hand, and three cars that have them (or grips:bench,screens,make,knob,wall,close,cars,seats,hands,toys)
+./gradlew runClient -Pshowcase=bodykit    # the Body Kit Bench and its screens, cutting one out and riveting it, all thirty to start from, on a wagon, a sports car and a hauler, and three cars that have them (or bodykit:bench,screen,make,wall,slots,cars,hero)
 ./gradlew runClient -Pshowcase=glass      # lights of your own on eight cars, by day and at night (or glass:wall, windows, hero, benches, lampbench, glassbench, hands, open)
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)
 ./gradlew runClient -Pshowcase=plan       # the Build Planner's pages, and a first build at a few places along the way (or plan:start,parts,list,pick,steps)
@@ -5179,6 +5226,7 @@ tools/blower/             writes the superchargers' names and texts, and the Blo
 tools/fuel/               writes the fuel systems' names and texts, and the Fuel Bench's and the Jet Kit's files and recipes (assets.py); their sounds are tools/sounds/fuel.py
 tools/dash/               draws the dash screen's icons and the Lock Pick Set (assets.py)
 tools/dashboard/          writes the Dashboard Bench's names, texts, recipe and block states (assets.py) and draws the little pictures on switches and warning lights (icons.py); the bench is tools/models/dashbench.py, its sounds tools/sounds/dash.py
+tools/bodykit/            writes the Body Kit Bench's names, texts, recipe, loot table and block states (assets.py); the parts are in tools/custom/bodykitlist.py, the bench is tools/models/kitbench.py, its sounds tools/sounds/kit.py
 tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py), the sirens' (emergency.py), those of gears breaking and being cut, and of knock (gears.py), the alarms', the locks' and the phone's (security.py), and the driver assists' (assist.py); they need numpy and ffmpeg
 tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)

@@ -3,6 +3,17 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.97.0
+
+- **Grilles, bumpers and spoilers of your own.** At a **Body Kit Bench** you draw them yourself, and make them by hand, so a custom car's whole face is yours. There are 30 to start from, and any car, truck or bus takes them.
+  - **Draw** a grille's opening corner by corner and lay every bar in it, or pick from 15 patterns. Pull a bumper's edges up, down and out. Give a spoiler its own curve, angle, legs and end plates.
+  - **Put things on it:** openings with mesh, lamps, light strips, emblems, rivets, guards, chrome bullets, tow hooks, a hoop, a splitter, a diffuser, a step, or a **tow ball** that trailers go on.
+  - **13 materials**, from chrome and carbon fiber to wood, and Body Paint, which takes the color you paint the part.
+  - **See it on a car** before you make it: any frame, or the one standing next to you.
+  - **The shape counts:** open ones cool the engine, thick metal and hoops take harder hits, and splitters, diffusers and wings press the car down for more grip in fast corners, for some drag. Too steep a wing stalls.
+  - **Cut** it out with a torch and **rivet** it together. A steady hand makes a better one. Designs have codes to share (`RKY1-...`).
+- Three finished cars in the creative menu (All Smiles, Stuck to It and Rough Customer), five advancements, from Face Lift to About Face, and an entry in the Car Manual.
+
 ## 1.96.0
 
 - **Cast your own engine block.** At an **Engine Foundry** you choose how many cylinders there are, how they're set out, how wide and how long they are, what it's made of and how thick its walls are.

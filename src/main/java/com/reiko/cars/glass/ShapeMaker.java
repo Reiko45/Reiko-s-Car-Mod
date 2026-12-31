@@ -92,6 +92,11 @@ public final class ShapeMaker {
 
     /** The whole thing. */
     public PartMesh make(String part, String model) {
+        return make(part, model, null);
+    }
+
+    /** The same, for a bumper: {@code plate} is where its license plate goes, as {@link PartMesh#plate} has it, or null. */
+    public PartMesh make(String part, String model, @org.jetbrains.annotations.Nullable float[] plate) {
         // Every picture in rows, tallest first, with room for each one's edge to be run out by a texel.
         List<Patch> order = new ArrayList<>(patches.values());
         order.sort(Comparator.comparingInt((Patch patch) -> -patch.height).thenComparingInt(patch -> -patch.width));
@@ -131,7 +136,7 @@ public final class ShapeMaker {
             tags[i] = face.tag;
         }
         int sheet = width;
-        return PartMesh.made(part, model, sheet, height, corners, normals, uvs, bones, flags, tags, () -> paint(order, sheet, height));
+        return PartMesh.made(part, model, sheet, height, corners, normals, uvs, bones, flags, tags, plate, () -> paint(order, sheet, height));
     }
 
     /** As the game's own pictures have it: ABGR. */

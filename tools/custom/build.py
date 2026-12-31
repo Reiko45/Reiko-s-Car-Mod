@@ -9,6 +9,7 @@ import json
 import os
 import re
 
+import bodykitlist
 import partslist as P
 
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/main/resources")
@@ -111,7 +112,7 @@ def main():
     for k, name in P.KIND_NAMES.items():
         names["part_kind.reikocars." + k] = name
     names |= {"part_kind.reikocars.battery_pack": "Battery Packs", "part_kind.reikocars.electric_motor": "Electric Motors"}  # (kinds of tank and engine: see CustomPart)
-    write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id) or id in ("rim_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade", "block_handmade")]})
+    write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id) or id in ("rim_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade", "block_handmade", *bodykitlist.PARTS)]})
     write("data/reikocars/tags/item/scrappable.json", {"values": ["reikocars:" + id for id, part in P.PARTS.items() if scrappable(id, part[2])]})
     # All of a kind together, whatever order the table has them in: that's how the bench lists them.
     kinds = list(dict.fromkeys(part["kind"] for part in table))

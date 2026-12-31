@@ -189,6 +189,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BRAKE_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.BRAKE_BENCH);
     public static final DeferredItem<BlockItem> DASH_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.DASH_BENCH);
     public static final DeferredItem<BlockItem> KEY_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.KEY_BENCH);
+    public static final DeferredItem<BlockItem> BODY_KIT_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.BODY_KIT_BENCH);
     public static final DeferredItem<BlockItem> HEADER_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.HEADER_BENCH);
     public static final DeferredItem<BlockItem> CARVING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.CARVING_BENCH);
     public static final DeferredItem<BlockItem> ENGINE_FOUNDRY = ITEMS.registerSimpleBlockItem(ModBlocks.ENGINE_FOUNDRY);

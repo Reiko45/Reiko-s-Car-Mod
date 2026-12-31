@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:face_lift",
+  "display": {
+    "icon": {
+      "id": "minecraft:slime_ball"
+    },
+    "title": {
+      "translate": "advancements.reikocars.glued_down.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.glued_down.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "glued_down": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "glued_down"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "glued_down"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}
