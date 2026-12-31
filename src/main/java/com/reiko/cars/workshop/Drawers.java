@@ -60,7 +60,7 @@ public final class Drawers {
 
         private static Shelf of(PartKind kind) {
             return switch (kind) {
-                case BRAKE, BRAKE_BALANCE, RIM, TIRE, AXLE, TRAILER_BRAKES -> WHEELS;
+                case BRAKE, BRAKE_BALANCE, RIM, TIRE, AXLE, EXTRA_AXLE, TRAILER_BRAKES -> WHEELS;
                 case BATTERY -> WIRING;
                 default -> switch (kind.group) {
                     case MECHANICAL, ENGINE, TURBO, GEARS, WILD, BIKE, FARM -> ENGINE;

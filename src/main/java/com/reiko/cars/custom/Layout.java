@@ -1370,7 +1370,7 @@ public final class Layout {
 
     /** Whether a bit of what's under a car (its springs, its axle) would come up through the floor of the room that's in the back. */
     private boolean isUnderfoot(Piece piece, int face) {
-        if (piece.slot != PartSlot.REAR_SUSPENSION && piece.slot != PartSlot.REAR_SPRINGS && piece.slot != PartSlot.REAR_SHOCKS && piece.slot != PartSlot.SWAY_BARS && piece.slot.kind != PartKind.EXTRA_AXLE && piece.slot != PartSlot.DIFFERENTIAL && piece.slot != PartSlot.DRIVETRAIN) {
+        if (piece.slot != PartSlot.REAR_SUSPENSION && piece.slot != PartSlot.REAR_SPRINGS && piece.slot != PartSlot.REAR_SHOCKS && piece.slot != PartSlot.SWAY_BARS && (piece.slot == null || piece.slot.kind != PartKind.EXTRA_AXLE) && piece.slot != PartSlot.DIFFERENTIAL && piece.slot != PartSlot.DRIVETRAIN) {
             return false;
         }
         List<Place> floor = Room.places(frame, build, "home_front");

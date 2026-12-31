@@ -144,7 +144,7 @@ public final class Torch {
             }
             if (aim.cell().seam() == Seam.MIDDLE) {
                 boolean out = sneaking && aim.car().frame().stretch() > 0;
-                return new Job(aim.car(), out ? Does.TAKE_OUT : Does.APART, aim, null, out ? null : Welding.cantPart(aim.car()));
+                return new Job(aim.car(), out ? Does.TAKE_OUT : Does.APART, aim, null, out ? Welding.cantShorten(aim.car()) : Welding.cantPart(aim.car()));
             }
             boolean can = !aim.car().frame().lowered(sneaking ? -1 : 1).equals(aim.car().frame().form);
             return new Job(aim.car(), sneaking ? Does.RAISE : Does.LOWER, aim, null, can ? null : Component.translatable("custom.reikocars.weld." + (sneaking ? "no_higher" : "no_lower")));

@@ -76,7 +76,7 @@ public final class CamperGameTests {
     private static final String EMPTY = "empty";
     private static final EconomyService ECO = EconomyService.INSTANCE;
     /** What takes a box; the van also makes a room of its own back end, and buses are nothing but room. */
-    private static final Set<CarType> BOXED = Set.of(CarType.PICKUP_FRAME, CarType.HAULER_FRAME, CarType.VAN_FRAME, CarType.MONSTER_FRAME, CarType.DAY_CAB_FRAME);
+    private static final Set<CarType> BOXED = Set.of(CarType.PICKUP_FRAME, CarType.HAULER_FRAME, CarType.MULTI_AXLE_FRAME, CarType.VAN_FRAME, CarType.MONSTER_FRAME, CarType.DAY_CAB_FRAME);
 
     private CamperGameTests() {
     }
@@ -176,7 +176,7 @@ public final class CamperGameTests {
     @GameTest(template = EMPTY)
     public static void everythingKeepsToItsPlace(GameTestHelper helper) {
         List<String> wrong = new ArrayList<>();
-        for (CarType type : List.of(CarType.VAN_FRAME, CarType.PICKUP_FRAME, CarType.HAULER_FRAME, CarType.MONSTER_FRAME, CarType.DAY_CAB_FRAME, CarType.SCHOOL_BUS_FRAME, CarType.COACH_FRAME)) {
+        for (CarType type : List.of(CarType.VAN_FRAME, CarType.PICKUP_FRAME, CarType.HAULER_FRAME, CarType.MULTI_AXLE_FRAME, CarType.MONSTER_FRAME, CarType.DAY_CAB_FRAME, CarType.SCHOOL_BUS_FRAME, CarType.COACH_FRAME)) {
             for (String rear : type.isBusFrame() ? new String[] {""} : type == CarType.VAN_FRAME ? new String[] {"rear_panel", "rear_camper"} : new String[] {"rear_foodbox"}) {
                 Build shell = rear.isEmpty() ? bare(type) : with(bare(type), rear);
                 for (CustomPart part : parts()) {

@@ -24,7 +24,7 @@ WORDS = [
     ("part_stat.reikocars.crab", "%s: tight circles and crab walking, up to %s°"),
     ("part_stat.reikocars.pivots", "Also drives sideways, and turns on the spot"),
     # Building.
-    ("axles.reikocars.too_short", "Make the frame %s pixels longer first: the %s has no room. Cut it with an Angle Grinder and weld a piece in."),
+    ("axles.reikocars.too_short", "No room for the %s. Cut the car behind its front doors and weld in more Body Sections: %s"),
     ("axles.reikocars.draw_longer", "This frame has no room for the %s. Draw it longer on a Frame Table."),
     ("axles.reikocars.no_room", "This frame can't be made long enough for the %s."),
     ("axles.reikocars.between", "There's no room left beside the axle that's on. Take it off and put it further along."),

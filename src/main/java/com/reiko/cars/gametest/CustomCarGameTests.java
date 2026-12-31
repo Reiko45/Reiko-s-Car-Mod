@@ -512,6 +512,7 @@ public final class CustomCarGameTests {
                         continue;
                     }
                     List<Layout.Piece> pieces = slot.isHome() && !type.isBusFrame() ? Layout.of(frame, whole.with(PartSlot.REAR_BODY, Fitted.tight(CustomParts.get("rear_camper")))).pieces(slot, part)
+                            : slot.isExtra() && slot.kind != PartKind.EXTRA_AXLE ? Layout.of(frame, whole.with(PartSlot.EXTRA_AXLE_1, Fitted.tight(CustomParts.get("xaxle_tag"))).with(slot.extraAxle(), Fitted.tight(CustomParts.get("xaxle_drive")))).pieces(slot, part)
                             : layout.pieces(slot, part);
                     if (part.stat("fifth") > 0.0F && Assembly.refusal(frame, Build.EMPTY, slot, part) != null) {
                         check(helper, pieces.isEmpty(), "no fifth wheel on " + type.id());

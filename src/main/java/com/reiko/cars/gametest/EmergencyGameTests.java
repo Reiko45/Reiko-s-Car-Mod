@@ -139,11 +139,11 @@ public final class EmergencyGameTests {
                 player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND);
                 check(helper, player.getInventory().countItem(ModItems.DUTY_KITS.get(kit).get()) == 0, kit + " is used up");
                 CarType[] types = kit == KitItem.Kit.POLICE || kit == KitItem.Kit.AMBULANCE ? new CarType[] {CarType.MIDSIZE_FRAME, CarType.VAN_FRAME, CarType.COMPACT_FRAME, CarType.PICKUP_FRAME}
-                        : kit == KitItem.Kit.EXPEDITION ? new CarType[] {CarType.PICKUP_FRAME, CarType.OFF_ROAD_FRAME} : new CarType[] {CarType.PICKUP_FRAME, CarType.HAULER_FRAME};
+                        : kit == KitItem.Kit.EXPEDITION ? new CarType[] {CarType.PICKUP_FRAME, CarType.OFF_ROAD_FRAME} : new CarType[] {CarType.PICKUP_FRAME, CarType.HAULER_FRAME, CarType.MULTI_AXLE_FRAME};
                 for (CarType type : types) {
                     FrameKind frame = FrameKind.of(type);
                     // (With nothing on its roof, and an ordinary bed behind.)
-                    Build build = Examples.of(type).without(PartSlot.ROOF_EXTRA).without(PartSlot.LIGHT_BAR).with(PartSlot.ROOF, Fitted.tight(CustomParts.get("roof_hard")));
+                    Build build = Examples.of(type).without(PartSlot.ROOF_EXTRA).without(PartSlot.LIGHT_BAR).without(PartSlot.CAB_LIGHTS).with(PartSlot.ROOF, Fitted.tight(CustomParts.get("roof_hard")));
                     for (ItemStack each : kit.contents()) {
                         CustomPart part = CustomPartItem.of(each);
                         check(helper, player.getInventory().countItem(each.getItem()) == 1, kit + " has a " + part.id());

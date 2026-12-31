@@ -116,7 +116,11 @@ public final class WeldingGameTests {
                         }
                     }
                 }
-                BuildStats stats = new BuildStats(frame, Examples.of(type).withWork(work));
+                Build car = Examples.of(type).withWork(work);
+                for (PartSlot axle : PartSlot.EXTRA_AXLES) { // (there's no room for more than two under some of them any more)
+                    car = frame.has(axle) ? car : car.without(axle);
+                }
+                BuildStats stats = new BuildStats(frame, car);
                 check(helper, Double.isFinite(stats.score) && (stats.canRun() || FrameKind.of(type).single), type.id() + work.form() + " runs: " + stats.problems);
             }
         }

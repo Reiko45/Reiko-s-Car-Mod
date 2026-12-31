@@ -285,7 +285,7 @@ public final class AxleRoom {
         int n = PartSlot.EXTRA_AXLES.indexOf(slot);
         if (of(frame).most <= n) {
             int more = wants(frame, n);
-            return more > 0 ? Component.translatable("axles.reikocars.too_short", more, axle.part().displayName())
+            return more > 0 ? Component.translatable("axles.reikocars.too_short", axle.part().displayName(), (more + Metalwork.SECTION - 1) / Metalwork.SECTION)
                     : Component.translatable(frame.form.design() != null ? "axles.reikocars.draw_longer" : "axles.reikocars.no_room", axle.part().displayName());
         }
         if (Tracks.any(build)) {

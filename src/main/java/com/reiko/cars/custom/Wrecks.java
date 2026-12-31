@@ -88,7 +88,7 @@ public final class Wrecks {
             odds("suspension_arms", 0.6F), odds("suspension_struts", 0.6F), odds("suspension_multilink", 0.15F), odds("suspension_four_link", 0.2F), odds("suspension_stance", 0.1F),
             odds("springs_touring", 4.0F), odds("springs_soft", 3.0F), odds("springs_race", 0.1F), odds("springs_progressive", 0.4F), odds("springs_long", 0.4F),
             odds("shocks_oil", 6.0F), odds("shocks_adjustable", 0.3F), odds("shocks_race", 0.05F), odds("shocks_bypass", 0.2F),
-            odds("steering_ratio", 0.1F), odds("steering_angle", 0.15F), odds("steering_four_wheel", 0.1F), odds("sway_bar_blade", 0.1F),
+            odds("steering_ratio", 0.1F), odds("steering_angle", 0.15F), odds("steering_four_wheel", 0.1F), odds("steering_crab", 0.03F), odds("steering_heavy_all", 0.05F), odds("steering_corner", 0.01F), odds("sway_bar_blade", 0.1F),
             odds("sway_bar_steel", 8.0F), odds("brake_drum", 4.0F), odds("brake_disc", 2.0F), odds("brake_sport", 0.2F), odds("brake_ceramic", 0.04F),
             odds("rim_steel", 4.0F), odds("rim_hubcap", 4.0F), odds("rim_wire", 1.5F), odds("rim_forged", 0.05F), odds("rim_turbofan", 0.3F),
             odds("rim_deep_dish", 0.5F), odds("tire_worn", 12.0F), odds("tire_slick", 0.1F), odds("front_race", 0.1F), odds("front_wedge", 0.5F),
