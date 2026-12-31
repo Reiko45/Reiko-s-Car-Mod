@@ -118,6 +118,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** What its electric motors are doing and how they're set (see {@link ElectricDrive}), and how full its other pack, or tank, is. */
     /** What a tractor's or a combine's own gear is doing: see FarmGear. */
     private static final EntityDataAccessor<Integer> DATA_FARM = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
+    /** What nitrous that somebody's built is doing, all in one: see {@link com.reiko.cars.nitrous.Spraying}. */
+    private static final EntityDataAccessor<Integer> DATA_SPRAY = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_DRIVE = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_RESERVE = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.FLOAT);
     /** MJ a tick that goes in through nothing better than the lead that came with it. */
@@ -226,6 +228,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** And its supercharger, if somebody built that. */
     private final com.reiko.cars.blower.Driven blower = new com.reiko.cars.blower.Driven(this);
     private final com.reiko.cars.fuel.Supply supply = new com.reiko.cars.fuel.Supply(this);
+    /** And its nitrous. */
+    private final com.reiko.cars.nitrous.Spraying spraying = new com.reiko.cars.nitrous.Spraying(this);
     /** On the server: the tick its gearbox last did something, and how many gears its driver's gone up through without missing one. */
     private int gearNews;
     private int cleanGears;
@@ -286,6 +290,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_GUNNER, 0);
         builder.define(DATA_PATIENT, java.util.Optional.empty());
         builder.define(DATA_DRIVE, ElectricDrive.NEW);
+        builder.define(DATA_SPRAY, 0);
         builder.define(DATA_RESERVE, 0.0F);
         builder.define(DATA_HOME, (byte) 0);
         builder.define(DATA_FARM, 0);
@@ -765,6 +770,32 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** The driver's nitrous key went down, or up. */
     public void holdNitrous(boolean held) {
         nitrousHeld = held;
+        spraying.hold(held, true);
+    }
+
+    /** It went down with no foot on the gas: that's to clear the lines, on a car that can. */
+    public void purgeNitrous() {
+        nitrousHeld = true;
+        spraying.hold(true, false);
+    }
+
+    /** What its nitrous is doing, if somebody built that. */
+    public com.reiko.cars.nitrous.Spraying spraying() {
+        return spraying;
+    }
+
+    @Override
+    protected boolean spinsUp() {
+        return spraying.isOwn() && spraying.isSpinning();
+    }
+
+    /** For {@link com.reiko.cars.nitrous.Spraying}: all that clients need to know of it, in one, wherever it's asked. */
+    public int spray() {
+        return entityData.get(DATA_SPRAY);
+    }
+
+    public void setSpray(int state) {
+        entityData.set(DATA_SPRAY, state);
     }
 
     /** How much of its power an engine this hot still gives: all of it, until it overheats. */
@@ -885,12 +916,12 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public double topSpeed() {
-        return stats().topSpeed * (liftedAxles() == 0 ? 1.0 : 1.02) * cooked() * (electricDrive.isSilent() ? 1.0 : symptoms().speed(heat())) * (isBoosting() ? NITROUS_SPEED : 1.0) * electricDrive.pace();
+        return stats().topSpeed * (liftedAxles() == 0 ? 1.0 : 1.02) * cooked() * (electricDrive.isSilent() ? 1.0 : symptoms().speed(heat())) * (!isBoosting() ? 1.0 : spraying.isOwn() ? spraying.faster() : NITROUS_SPEED) * electricDrive.pace();
     }
 
     @Override
     public double acceleration() {
-        return stats().acceleration * cooked() * (electricDrive.isSilent() ? 1.0 : symptoms().power(heat())) * (isBoosting() ? NITROUS_PULL : 1.0) * electricDrive.pull()
+        return stats().acceleration * cooked() * (electricDrive.isSilent() ? 1.0 : symptoms().power(heat())) * (!isBoosting() ? 1.0 : spraying.isOwn() ? spraying.harder() : NITROUS_PULL) * electricDrive.pull()
                 * (level().isClientSide && !gearbox.byHand() && !electricDrive.isSilent() ? stats().engine.surges(revs.rpm(), turbo.spool()) * supply.gives() : 1.0);
     }
 
@@ -907,7 +938,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public double fuelPerBlock() {
-        return stats().fuelPerBlock * (liftedAxles() == 0 ? 1.0 : 0.95) * (1.0 + gear.works()) * symptoms().fuel * electricDrive.thirst() * (isBoosting() ? 1.6 : 1.0) * (gearbox.byHand() ? 0.75 + 0.45 * Math.min(1.0, gearbox.revs()) : 1.0); // high gears save fuel
+        return stats().fuelPerBlock * (liftedAxles() == 0 ? 1.0 : 0.95) * (1.0 + gear.works()) * symptoms().fuel * electricDrive.thirst() * (!isBoosting() ? 1.0 : spraying.isOwn() ? Math.max(1.0, 1.2 * spraying.gives()) : 1.6) * (gearbox.byHand() ? 0.75 + 0.45 * Math.min(1.0, gearbox.revs()) : 1.0); // high gears save fuel
     }
 
     @Override
@@ -1013,7 +1044,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     protected double engineWear() {
-        return build().has(PartSlot.ENGINE) ? stats().engine.wear * (isBoosting() ? 3.0 : 1.0) * (electricDrive.isSilent() ? 0.1 : 1.0) : 1.0;
+        return build().has(PartSlot.ENGINE) ? stats().engine.wear * (!isBoosting() ? 1.0 : spraying.isOwn() ? 1.0 + 3.0 * Math.max(0.0, spraying.gives() - 1.0) : 3.0) * (electricDrive.isSilent() ? 0.1 : 1.0) : 1.0;
     }
 
     /** With no valve covers on it, an engine throws its oil out of the top. */
@@ -1487,11 +1518,18 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         rock.tick(isEngineRunning() && !isElectric(), revs.rpm(), engine.idle, engine.redline, (float) engine.lope, smooth);
     }
 
+    /** On its own driver's client: whether there's a foot on the gas, or something else that sees to that. */
+    public boolean isOnThrottle() {
+        return stats().spray == null || (gearbox.byHand() ? gearbox.isGasDown() : assists.hasWheel() ? revs.pedal() > 0.3 : inputForward);
+    }
+
     /** Its turbo spins up with the pedal, or down without it. (Its own driver's client knows how far down that is; the rest go by how it sounds.) */
     private void spinTurbo(boolean own) {
         double down = isOnDyno() ? 1.0 : gearbox.byHand() ? gearbox.isGasDown() ? 1.0 : 0.0 : own && !assists.hasWheel() && Math.abs(displaySpeed()) > 0.02 ? inputForward ? 1.0 : 0.0 : revs.pedal();
-        if (turbo.turn(revs.rpm(), down, isEngineRunning() && !electricDrive.isSilent())) {
-            spit(ParticleTypes.FLAME, 0.16);
+        for (int i = 0; i < (isBoosting() && spraying.isOwn() ? 2 : 1); i++) { // (there's twice as much coming down the exhaust with nitrous in it, and a turbo's awake in half the time)
+            if (turbo.turn(revs.rpm(), down, isEngineRunning() && !electricDrive.isSilent())) {
+                spit(ParticleTypes.FLAME, 0.16);
+            }
         }
         blower.turn(revs.rpm(), down, isEngineRunning() && !electricDrive.isSilent());
         if (own) {
@@ -3370,10 +3408,12 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         BuildStats stats = stats();
         boolean running = isEngineRunning();
-        boolean boosting = running && nitrousHeld && nitrous > 0.0F && stats.nitrous > 0 && blocks > 0.02;
+        boolean own = spraying.isOwn();
         if (getControllingPassenger() == null) {
-            nitrousHeld = false;
+            holdNitrous(false);
         }
+        boolean sprays = spraying.tick(blocks, running && !electricDrive.isSilent());
+        boolean boosting = own ? sprays : running && nitrousHeld && nitrous > 0.0F && stats.nitrous > 0 && blocks > 0.02;
         if (sounds(REVVING)) {
             if (getControllingPassenger() == null || !running || isMoving()) {
                 setSounds(REVVING, false);
@@ -3384,11 +3424,13 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (boosting != isBoosting()) {
             entityData.set(DATA_BOOSTING, boosting);
             if (boosting) {
-                level().playSound(null, getX(), getY() + 0.4, getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 0.5F, 1.7F);
+                if (!own) {
+                    level().playSound(null, getX(), getY() + 0.4, getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 0.5F, 1.7F);
+                }
                 com.reiko.cars.advancement.CarAdvancements.award(driver(), "nitrous");
             }
         }
-        if (boosting) {
+        if (boosting && !own) {
             setNitrous(nitrous - 1.0F / stats.nitrous);
         }
         if (tickCount % 20 == 0) {
@@ -3793,7 +3835,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         }
         if (held.is(Items.BLAZE_POWDER) && build().has(PartSlot.NITROUS) && nitrous() < 0.99F) {
             if (!client) {
-                setNitrous(nitrous + 0.25F);
+                Fitted bottles = build().get(PartSlot.NITROUS);
+                setNitrous(nitrous + (float) (bottles.part().isOwnBottle() ? com.reiko.cars.nitrous.Spraying.POWDER / com.reiko.cars.nitrous.BottleShape.of(bottles).pounds() : 0.25));
                 held.consume(1, player);
                 top(player, "custom.reikocars.nitrous_filled", nitrous, PartSlot.NITROUS);
             }
@@ -3913,6 +3956,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         tag.putFloat("Antifreeze", antifreeze());
         tag.putFloat("Charge", charge);
         tag.putFloat("Nitrous", nitrous);
+        if (spraying.isOwn()) {
+            tag.putDouble("BottleDegrees", spraying.degrees());
+        }
         if (entityData.get(DATA_AXLES) != 0) {
             tag.putByte("Axles", entityData.get(DATA_AXLES));
         }
@@ -3989,6 +4035,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         entityData.set(DATA_HEAT, heat);
         setCharge(tag.getFloat("Charge"));
         setNitrous(tag.getFloat("Nitrous"));
+        if (tag.contains("BottleDegrees")) {
+            spraying.setDegrees(tag.getDouble("BottleDegrees"));
+        }
         entityData.set(DATA_AXLES, tag.getByte("Axles"));
         setFrameRust(tag.getInt("FrameRust"));
         setPast(Past.CODEC.byName(tag.getString("Past"), Past.NEW));

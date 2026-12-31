@@ -2,6 +2,7 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.blower.BlowerText;
 import com.reiko.cars.fuel.FuelText;
+import com.reiko.cars.nitrous.NitrousText;
 import com.reiko.cars.paint.Paint;
 import com.reiko.cars.plating.Plating;
 import com.reiko.cars.registry.ModDataComponents;
@@ -162,6 +163,12 @@ public final class CustomPartItem extends Item {
         return of(stack).kind() == PartKind.RIM && !Mounting.isWheel(stack) ? 0 : stack.getOrDefault(ModDataComponents.SETTING.get(), 0);
     }
 
+    /** How full of nitrous a bottle is: a kit's, right to the top; one you've rolled yourself, not at all, till somebody fills it. */
+    public static float nitrousIn(ItemStack stack) {
+        CustomPart part = of(stack);
+        return stack.getOrDefault(ModDataComponents.NITROUS.get(), part != null && part.isOwnBottle() ? 0.0F : 1.0F);
+    }
+
     /** Whether {@code stack} is an engine built up from its block (or a gearbox, a driveline or an axle from its case), with nothing missing or loose. */
     public static boolean isBuilt(ItemStack stack) {
         return stack.has(ModDataComponents.BUILD.get()) && of(stack) != null && Engines.isFinished(fitted(stack, 0));
@@ -287,6 +294,8 @@ public final class CustomPartItem extends Item {
             BlowerText.size(part, setting == null ? 0 : setting).forEach(tooltip::add);
         } else if (FuelText.isMeasured(part)) {
             FuelText.size(part, setting == null ? 0 : setting).forEach(tooltip::add);
+        } else if (NitrousText.isMeasured(part)) {
+            NitrousText.size(part, setting == null ? 0 : setting).forEach(tooltip::add);
         } else if (setting != null) {
             tooltip.add(Component.translatable("item.reikocars.part.setting", (setting > 0 ? "+" : "") + setting).withStyle(ChatFormatting.GRAY));
         }
@@ -301,7 +310,7 @@ public final class CustomPartItem extends Item {
             tooltip.add(Component.translatable("item.reikocars.car.condition", Math.round(condition * 100) + "%").withStyle(ChatFormatting.GRAY));
         }
         Float charge = part.kind() == PartKind.BATTERY ? stack.get(ModDataComponents.CHARGE.get()) : part.kind() == PartKind.NITROUS
-                ? stack.get(ModDataComponents.NITROUS.get()) : null;
+                && (!part.isOwnBottle() || isBuilt(stack)) ? part.isOwnBottle() ? (Float) nitrousIn(stack) : stack.get(ModDataComponents.NITROUS.get()) : null;
         double holds = part.stat("store") * com.reiko.cars.car.FuelType.ELECTRIC.bucketEnergy;
         if (holds > 0.0) {
             charge = (float) Math.min(1.0, stack.getOrDefault(ModDataComponents.FUEL.get(), 0.0) / holds);
@@ -311,7 +320,7 @@ public final class CustomPartItem extends Item {
         }
         tooltip.add(Component.translatable(part.isToyOnly() ? "item.reikocars.part.fits_toy" : part.isBike() ? "item.reikocars.part.fits_bike" : "item.reikocars.part.fits", part.kindName()).withStyle(ChatFormatting.DARK_GRAY));
         if (part.takesParts() ? !isBuilt(stack) : part.group() == PartKind.Group.ENGINE || part.kind().goesInCase()) {
-            tooltip.add(Component.translatable(part.isCase() ? "item.reikocars.part.case_on_stand" : part.group() == PartKind.Group.GEARS ? "item.reikocars.part.in_case" : part.group() == PartKind.Group.BLOWER ? "item.reikocars.part.in_blower" : part.group() == PartKind.Group.FUEL ? "item.reikocars.part.in_fuel" : part.kind().goesInCase() ? "item.reikocars.part.in_turbo" : "item.reikocars.part.on_stand")
+            tooltip.add(Component.translatable(part.isCase() ? "item.reikocars.part.case_on_stand" : part.group() == PartKind.Group.GEARS ? "item.reikocars.part.in_case" : part.group() == PartKind.Group.BLOWER ? "item.reikocars.part.in_blower" : part.group() == PartKind.Group.FUEL ? "item.reikocars.part.in_fuel" : part.group() == PartKind.Group.NITROUS ? "item.reikocars.part.in_nitrous" : part.kind().goesInCase() ? "item.reikocars.part.in_turbo" : "item.reikocars.part.on_stand")
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
     }

@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:all_bottled_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:nitrous_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.proof_in_the_pumping.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.proof_in_the_pumping.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "proof_tested": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "proof_tested"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "proof_tested"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -33,6 +33,9 @@ import com.reiko.cars.stripe.Stripes;
 import com.reiko.cars.fuel.FuelSizes;
 import com.reiko.cars.fuel.FuelSystems;
 import com.reiko.cars.fuel.TankShape;
+import com.reiko.cars.nitrous.LineSize;
+import com.reiko.cars.nitrous.NitrousSystems;
+import com.reiko.cars.nitrous.ShotPlan;
 import com.reiko.cars.turbo.Sizes;
 import com.reiko.cars.turbo.Turbos;
 import com.reiko.cars.wild.Tracks;
@@ -79,6 +82,7 @@ public final class Examples {
     private static final List<Wild> BLOWN = new ArrayList<>();
     private static final List<Wild> DRIVEN = new ArrayList<>();
     private static final List<Wild> FED = new ArrayList<>();
+    private static final List<Wild> SPRAYED = new ArrayList<>();
     private static final List<Wild> TRIPS = new ArrayList<>();
     private static final List<Wild> SERVICE = new ArrayList<>();
     private static final List<Wild> SET_UP = new ArrayList<>();
@@ -646,6 +650,36 @@ public final class Examples {
                 FuelSystems.sized(geared("pumpbody_heavy", Grade.SPORT, "pumpmotor_brushed pumprotor_gerotor strainer_fine"), PartSlot.PUMP_ROTOR, 44.0),
                 FuelSizes.sized(Fitted.tight(CustomParts.get("fuelline_steel")), 0.625),
                 Fitted.tight(CustomParts.get("fueltank_saddle")).withSetting(new TankShape(11, 13, 11, 3, TankShape.Weld.GOOD).setting()));
+        sprayed("laughing_stock", CarType.MIDSIZE_FRAME, 0xA9A48F, "intake_cold_air pump_high_flow radiator_large ignition_race exhaust_dual transmission_auto8 suspension_stock brake_sport front_boxy grille_bars lights_square "
+                        + "bumper_front_steel hood_flat fenders_smooth door_plain windshield_clear roof_hard rear_notchback taillights_block bumper_rear_steel mirror_door rim_steel tire_highway "
+                        + "seat_cloth wheel_standard dash_basic trim=cloth/plain/6B6250/6B6250/8A8270",
+                engine("block_v8", Grade.SPORT, 0x4E5257, "crank_forged rods_forged pistons_forged gasket_copper"),
+                NitrousSystems.rolled(geared("nosbottle_steel", Grade.STOCK, "siphon_bent bottlevalve_brass bottlewarmer_blanket"), 1, 18, 50), "nosline_braided", "noscontrol_button", null, "", 0, null,
+                shot(geared("nosstage_plate", Grade.STOCK, "nossolenoid_small gassolenoid_brass nosjets_brass"), 125.0));
+        sprayed("brain_freeze", CarType.COMPACT_FRAME, 0xF2F5F7, "intake_cold_air turbo_single pump_high_flow radiator_race ignition_race exhaust_titanium tips_titanium transmission_manual6 diff_limited suspension_coilover "
+                        + "steering_quick brake_sport front_wedge grille_mesh lights_slant bumper_front_sport hood_vented fenders_flared door_sculpted windshield_tinted roof_hard rear_round taillights_smoked "
+                        + "bumper_rear_sport skirts_sport spoiler_lip mirror_race rim_mesh#3A8DDE tire_sport seat_sport wheel_sport dash_digital shifter_short gauges_pillar trim=suede/plain/1D1F24/1D1F24/3A8DDE",
+                engine("block_i4", Grade.SPORT, 0x3A8DDE, "crank_forged rods_forged pistons_forged gasket_copper heads_four_valve"),
+                NitrousSystems.rolled(geared("nosbottle_aluminum", Grade.SPORT, "siphon_bent bottlevalve_highflow bottlewarmer_heater"), 1, 16, 44), "nosline_braided", "noscontrol_progressive",
+                new ShotPlan(9, ShotPlan.REDLINE, 0, 0, 2, 2), "purge_lit", 0x46A0FF, null,
+                shot(geared("nosstage_fogger", Grade.SPORT, "nossolenoid_small gassolenoid_brass nosjets_flared"), 75.0));
+        sprayed("last_laugh", CarType.CRUISER_FRAME, 0x2A1B3D, "intake_scoop radiator_race battery_heavy ignition_race exhaust_side transmission_sequential diff_locking suspension_coilover "
+                        + "brake_ceramic front_retro grille_bars lights_quad bumper_front_chrome hood_cutout fenders_flared door_two_tone windshield_tinted roof_hard rear_fastback taillights_tall "
+                        + "bumper_rear_chrome skirts_sport spoiler_lip mirror_chrome rim_muscle tire_slick seat_leather cage_bar wheel_wood dash_race shifter_pistol gauges_triple "
+                        + "trim=leather/ribs/1D1F24/1D1F24/8E5BD0",
+                engine("block_v8", Grade.SPORT, 0x8E5BD0, "crank_forged rods_forged pistons_forged gasket_copper heads_aluminum cam_sport covers_chrome oil_pan_deep"),
+                NitrousSystems.rolled(geared("nosbottle_carbon", Grade.RACE, "siphon_swinging bottlevalve_highflow bottlewarmer_heater"), 2, 20, 56), "nosline_hard", "noscontrol_stages",
+                new ShotPlan(11, ShotPlan.REDLINE, 4, 8, 0, 7), "purge_tower", 0, FuelSystems.sized(geared("pumpbody_twin", Grade.RACE, "pumpmotor_brushless pumprotor_turbine strainer_fine"), PartSlot.PUMP_ROTOR, 40.0),
+                shot(geared("nosstage_plate", Grade.RACE, "nossolenoid_big gassolenoid_race nosjets_flared"), 175.0),
+                shot(geared("nosstage_fogger", Grade.RACE, "nossolenoid_big gassolenoid_race nosjets_flared"), 100.0),
+                shot(geared("nosstage_direct", Grade.RACE, "nossolenoid_race gassolenoid_race nosjets_flared"), 175.0));
+        sprayed("cold_front", CarType.HAULER_FRAME, 0xD8E3EA, "intake_cold_air turbo_single pump_high_flow radiator_large battery_heavy exhaust_dual transmission_heavy drive_all diff_locking suspension_heavy "
+                        + "brake_sport front_boxy grille_bars lights_square bumper_front_chrome hood_flat fenders_flared door_plain windshield_visor roof_hard rear_bed taillights_block bumper_rear_chrome "
+                        + "skirts_boards mirror_chrome rim_steel tire_all_terrain seat_cloth wheel_standard dash_basic trim=cloth/plain/4A5560/4A5560/D8E3EA",
+                engine("block_diesel_i6", Grade.SPORT, 0x3E5C76, "crank_forged rods_forged pistons_diesel_forged gasket_copper"),
+                NitrousSystems.rolled(geared("nosbottle_steel", Grade.STOCK, "siphon_bent bottlevalve_remote bottlewarmer_blanket"), 2, 18, 50), "nosline_braided", "noscontrol_stages",
+                new ShotPlan(8, ShotPlan.REDLINE, 0, 0, 0, 7), "purge_fender", 0, null,
+                shot(geared("nosstage_dry", Grade.SPORT, "nossolenoid_small nosjets_brass"), 100.0));
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -992,6 +1026,43 @@ public final class Examples {
 
     public static Wild fed(String id) {
         return FED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** A stage of nitrous, and how many horsepower it's to spray: which jets that takes depends on what car it's on. */
+    private record Shot(Fitted stage, double horsepower) {
+    }
+
+    private static Shot shot(Fitted stage, double horsepower) {
+        return new Shot(stage, horsepower);
+    }
+
+    /** One whose {@code engine} gets nitrous that's built by hand: {@code bottles}, {@code lines} as thick as that takes, a {@code controller} that does what's planned, a {@code purge} if there is one, a fuel {@code pump} built by hand if an ordinary one won't do, and up to three shots. */
+    private static void sprayed(String id, CarType type, int color, String parts, Fitted engine, Fitted bottles, String lines, String controller, @org.jetbrains.annotations.Nullable ShotPlan plan, String purge,
+            int light, @org.jetbrains.annotations.Nullable Fitted pump, Shot... shots) {
+        Build build = build(type, color, parts).with(PartSlot.ENGINE, engine).with(PartSlot.NITROUS, bottles);
+        build = pump == null ? build : build.with(PartSlot.FUEL_PUMP, pump).with(PartSlot.FUEL_LINES, FuelSizes.sized(Fitted.tight(CustomParts.get("fuelline_braided")), 0.75)); // (what's sprayed wants its fuel from somewhere)
+        double all = 0.0;
+        for (int i = 0; i < shots.length; i++) {
+            build = build.with(PartSlot.STAGES.get(i), NitrousSystems.jetted(shots[i].stage, build, shots[i].horsepower));
+            all += shots[i].horsepower;
+        }
+        build = build.with(PartSlot.NITROUS_LINES, Fitted.tight(CustomParts.get(lines)).withSetting(LineSize.forPower(all * 1.1)));
+        Fitted control = Fitted.tight(CustomParts.get(controller));
+        build = build.with(PartSlot.NITROUS_CONTROLLER, plan == null ? control : control.withSetting(plan.setting()));
+        if (!purge.isEmpty()) {
+            Fitted pipes = Fitted.tight(CustomParts.get(purge));
+            build = build.with(PartSlot.PURGE, light == 0 ? pipes : pipes.withColor(light));
+        }
+        SPRAYED.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** Nitrous built up by hand, four ways: under a hood nobody'd look twice at, a cold one with a light in it, three shots in a row, and one for a diesel. */
+    public static List<Wild> sprayed() {
+        return List.copyOf(SPRAYED);
+    }
+
+    public static Wild sprayed(String id) {
+        return SPRAYED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** One with headers made by hand from {@code bends} for whichever engine it has, and painted {@code coat} if that isn't 0. */

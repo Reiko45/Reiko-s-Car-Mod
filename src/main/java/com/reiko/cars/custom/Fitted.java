@@ -411,6 +411,9 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
         if (part.isOwnTank()) { // (as heavy as there is of it)
             mass = (float) TankShape.of(part, setting).mass(part) * grade.mass;
         }
+        if (part.isOwnBottle()) { // (empty: what's in them is the car's to weigh)
+            mass = (float) com.reiko.cars.nitrous.BottleShape.of(setting).mass(part) * grade.mass;
+        }
         for (Fitted in : inside.fitted()) {
             mass += in.part.mass() * in.grade.mass * part.stat("scale", 1.0F);
         }

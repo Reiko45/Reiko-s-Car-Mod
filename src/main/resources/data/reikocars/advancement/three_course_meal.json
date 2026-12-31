@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:homebrew",
+  "display": {
+    "icon": {
+      "id": "reikocars:noscontrol_stages"
+    },
+    "title": {
+      "translate": "advancements.reikocars.three_course_meal.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.three_course_meal.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "three_stages": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "three_stages"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "three_stages"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

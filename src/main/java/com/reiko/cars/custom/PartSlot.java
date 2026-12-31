@@ -306,7 +306,20 @@ public enum PartSlot {
     BRAKES_4L(PartKind.BRAKE, false),
     BRAKES_4R(PartKind.BRAKE, false),
     // On the side of the engine, or both sides: see the headers package.
-    HEADERS(PartKind.HEADERS, false);
+    HEADERS(PartKind.HEADERS, false),
+    // Places in a bottle of nitrous and in what sprays it, when those are built up by hand; and on the car, from the one to the other: see the nitrous package.
+    BOTTLE_VALVE(PartKind.BOTTLE_VALVE, false),
+    SIPHON(PartKind.SIPHON, false),
+    BOTTLE_WARMER(PartKind.BOTTLE_WARMER, false),
+    NITROUS_LINES(PartKind.NITROUS_LINES, false),
+    NITROUS_STAGE_1(PartKind.NITROUS_STAGE, false),
+    NITROUS_STAGE_2(PartKind.NITROUS_STAGE, false),
+    NITROUS_STAGE_3(PartKind.NITROUS_STAGE, false),
+    NITROUS_SOLENOID(PartKind.NITROUS_SOLENOID, false),
+    STAGE_FUEL_SOLENOID(PartKind.STAGE_FUEL_SOLENOID, false),
+    STAGE_JETS(PartKind.STAGE_JETS, false),
+    NITROUS_CONTROLLER(PartKind.NITROUS_CONTROLLER, false),
+    PURGE(PartKind.PURGE, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -320,6 +333,8 @@ public enum PartSlot {
     public static final List<PartSlot> DOORS = List.of(DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR);
     public static final List<PartSlot> MODULES = List.of(MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5, MODULE_6, MODULE_7, MODULE_8, MODULE_9, MODULE_10,
             MODULE_11, MODULE_12);
+    /** The stages nitrous is sprayed in, in the order they go off. */
+    public static final List<PartSlot> STAGES = List.of(NITROUS_STAGE_1, NITROUS_STAGE_2, NITROUS_STAGE_3);
     /** The gears in a gearbox, first to last. */
     public static final List<PartSlot> GEARS = List.of(GEAR_1, GEAR_2, GEAR_3, GEAR_4, GEAR_5, GEAR_6, GEAR_7, GEAR_8);
 
@@ -463,6 +478,10 @@ public enum PartSlot {
             case INTERCOOLER, BLOW_OFF -> List.of(CHARGE_PIPES);
             case FUEL_PUMP -> List.of(FUEL_TANK);
             case FUEL_LINES -> List.of(FUEL_TANK, ENGINE);
+            case NITROUS_LINES -> List.of(NITROUS, ENGINE);
+            case NITROUS_STAGE_1, NITROUS_STAGE_2, NITROUS_STAGE_3 -> List.of(INTAKE);
+            case NITROUS_CONTROLLER -> List.of(DASHBOARD);
+            case PURGE -> List.of(FRONT_END);
             case DRIVETRAIN -> List.of(TRANSMISSION);
             case DIFFERENTIAL -> List.of(DRIVETRAIN, FRONT_SUSPENSION, REAR_SUSPENSION);
             case STEERING_WHEEL -> List.of(STEERING, DASHBOARD);
@@ -512,7 +531,7 @@ public enum PartSlot {
     /** What must come off before this can go on or come off: the hood, to get at the engine; a wheel, to get at its brake. */
     public List<PartSlot> blockedBy() {
         return switch (this) {
-            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, CHARGE_PIPES, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT, HEADERS -> List.of(HOOD);
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, CHARGE_PIPES, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT, HEADERS, NITROUS_STAGE_1, NITROUS_STAGE_2, NITROUS_STAGE_3 -> List.of(HOOD);
             case BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR, BRAKES_3L, BRAKES_3R, BRAKES_4L, BRAKES_4R -> List.of(ALL_RIMS.get(corner()));
             default -> List.of();
         };
@@ -526,7 +545,7 @@ public enum PartSlot {
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
                  BED, KITCHEN, CUPBOARDS, NOOK, THRESHER, GRAIN_TANK, TOOL, WATER_TANK, DRAWERS, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS,
                  SPRINGS, SHOCKS, EXTRA_AXLE, CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE,
-                 CHARGE_PIPES, BLOWER_BELT, FUEL_LINES -> false; // (it's their hoses that come off; and a slack belt only slips)
+                 CHARGE_PIPES, BLOWER_BELT, FUEL_LINES, NITROUS_LINES, NITROUS_STAGE, NITROUS_CONTROLLER -> false; // (it's their hoses that come off; and a slack belt only slips)
             default -> true;
         };
     }

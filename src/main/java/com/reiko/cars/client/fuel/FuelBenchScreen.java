@@ -48,8 +48,8 @@ public final class FuelBenchScreen extends Screen {
     private static final int BOX = 146;
     private static final int BOX_TOP = 20;
     private static final int BOX_BOTTOM = 162;
-    static final int INK = 0xFFE6EBF1;
-    static final int SAYS = 0xFFB6C0CC;
+    public static final int INK = 0xFFE6EBF1;
+    public static final int SAYS = 0xFFB6C0CC;
     private static final int BLUE = 0xFF57A5F0;
     private static final int WAS = 0xFFE0A94E;
     private static final int FUEL = 0xFFE8A33C;
@@ -126,14 +126,14 @@ public final class FuelBenchScreen extends Screen {
     }
 
     /** From the first there is to the last, one step at a time. */
-    private static final class Slider extends AbstractSliderButton {
+    public static final class Slider extends AbstractSliderButton {
         private final int count;
         private final IntSupplier at;
         private final IntConsumer to;
         private final IntFunction<Component> says;
 
         /** Of {@code count}, from 0; which one it's {@code at}, and what to do when it goes {@code to} another. */
-        Slider(int x, int y, int width, int count, IntSupplier at, IntConsumer to, IntFunction<Component> says) {
+        public Slider(int x, int y, int width, int count, IntSupplier at, IntConsumer to, IntFunction<Component> says) {
             super(x, y, width, 20, Component.empty(), Mth.clamp(at.getAsInt() / (double) (count - 1), 0.0, 1.0));
             this.count = count;
             this.at = at;
@@ -870,7 +870,7 @@ public final class FuelBenchScreen extends Screen {
         return 0xFF000000 | light << 16 | light + 6 << 8 | light + 14;
     }
 
-    static void disc(GuiGraphics graphics, Matrix4f pose, float x, float y, float near, float far, int pieces, int color) {
+    public static void disc(GuiGraphics graphics, Matrix4f pose, float x, float y, float near, float far, int pieces, int color) {
         for (int i = 0; i < pieces; i++) {
             float from = Mth.TWO_PI * i / pieces;
             float to = Mth.TWO_PI * (i + 1) / pieces;
@@ -878,13 +878,13 @@ public final class FuelBenchScreen extends Screen {
         }
     }
 
-    static void quad(GuiGraphics graphics, Matrix4f pose, float x, float y, float near, float near0, float near1, float far, float far0, float far1, int color) {
+    public static void quad(GuiGraphics graphics, Matrix4f pose, float x, float y, float near, float near0, float near1, float far, float far0, float far1, int color) {
         four(graphics, pose, x + near * Mth.cos(near0), y + near * Mth.sin(near0), x + near * Mth.cos(near1), y + near * Mth.sin(near1), x + far * Mth.cos(far1), y + far * Mth.sin(far1),
                 x + far * Mth.cos(far0), y + far * Mth.sin(far0), color);
     }
 
     /** Whatever's between four corners, whichever way round they are. */
-    static void four(GuiGraphics graphics, Matrix4f pose, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, int color) {
+    public static void four(GuiGraphics graphics, Matrix4f pose, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, int color) {
         VertexConsumer out = graphics.bufferSource().getBuffer(RenderType.gui()); // (a new one each time: whatever else is drawn puts an end to the last)
         boolean round = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) + (x2 - x0) * (y3 - y0) - (y2 - y0) * (x3 - x0) > 0.0F; // (it's only drawn from the one side)
         out.addVertex(pose, x0, y0, 0.0F).setColor(color);

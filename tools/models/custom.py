@@ -37,7 +37,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "custom_assist", "custom_brakes", "custom_sheet", "custom_crash", "restomods", "custom_expedition", "custom_setup", "custom_axles", "custom_turbo", "custom_blower", "custom_fuel", "custom_workshop",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "custom_assist", "custom_brakes", "custom_sheet", "custom_crash", "restomods", "custom_expedition", "custom_setup", "custom_axles", "custom_turbo", "custom_blower", "custom_fuel", "custom_nitrous", "custom_workshop",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits",
          "toy_frames", "toy_wheels", "toy_engines", "toy_body", "toy_bits",
          "farm_parts")
@@ -317,6 +317,9 @@ def variants(kind):
     if kind.startswith("fuel_"):  # which way it faces, and what there's one of for each cylinder
         import custom_fuel
         return custom_fuel.VARIANTS[kind]
+    if kind.startswith("nos_"):  # what's bent in the game, what there's one of for each cylinder, and how each looks in its place
+        import custom_nitrous
+        return custom_nitrous.VARIANTS[kind]
     if kind == "ready":
         import restomods
         return {id: id for id in restomods.TYPES}
@@ -332,9 +335,10 @@ def variants(kind):
 def make(id, kind, fn, variant, **k):
     import custom_blower
     import custom_fuel
+    import custom_nitrous
     import custom_turbo
     m = Part(id)
-    m.small = 1.0 / custom_turbo.BIG if id.startswith(custom_turbo.SMALL + custom_blower.SMALL + custom_fuel.SMALL) else 1.0
+    m.small = 1.0 / custom_turbo.BIG if id.startswith(custom_turbo.SMALL + custom_blower.SMALL + custom_fuel.SMALL + custom_nitrous.SMALL) else 1.0
     arg = variants(kind)[variant]
     kind = kind.partition(":")[0]
     m.bend = D.BENDS.get((kind, variant)) or (getattr(arg, "bend", None) if kind not in ("frame", "drive") else None)
@@ -534,6 +538,7 @@ def sizes():
     import custom_fuel
     import custom_gears
     import custom_mech
+    import custom_nitrous
     import custom_turbo
     import custom_wild
     import custom_sound
@@ -580,7 +585,7 @@ def sizes():
             "lift": 0.0, "places": {k: [[v, round(x, 3), round(y, 3), round(z, 3), int(m), int(a)] for v, x, y, z, m, a in ps] for k, ps in FD.places(t).items()},
             "tips": {k: [[v, round(x, 3), round(y, 3), round(z, 3), 0, 0] for v, x, y, z in ps] for k, ps in FD.tips(t).items()}}
     data = {"frames": frames, "engines": {k: [e.top, e.wide, e.half, 0] for k, e in B.ENGINES.items()} | {k: list(v) for k, v in farm_wheels.ENGINES.items()} | {k: list(v) for k, v in custom_mech.ENGINES.items()} | {
-        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()} | {k: [round(q, 3) for q in v] for k, v in (custom_gears.SIZES | custom_turbo.SIZES | custom_blower.SIZES | custom_fuel.SIZES).items()}}
+        k.replace("engine_", "block_"): list(v) for k, v in custom_mech.ENGINES.items()} | {k: [round(q, 3) for q in v] for k, v in (custom_gears.SIZES | custom_turbo.SIZES | custom_blower.SIZES | custom_fuel.SIZES | custom_nitrous.SIZES).items()}}
     text = json.dumps(data)
     path = os.path.join(kit.ROOT, "src/main/resources/data/reikocars/custom/frames.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)

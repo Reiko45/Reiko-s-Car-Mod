@@ -249,7 +249,19 @@ public enum PartKind {
     /** An axle more than the two a car comes with: see the axles package. */
     EXTRA_AXLE(Group.MECHANICAL, 4, true),
     // Pipes that are bent and welded by hand, from the engine to the exhaust: see the headers package.
-    HEADERS(Group.MECHANICAL, 4, true);
+    HEADERS(Group.MECHANICAL, 4, true),
+    // What goes in a bottle of nitrous that's been made by hand, and in what sprays it, on the same stand an engine is built on; and on the car, the lines between
+    // them, up to three stages, what fires those, and what clears the lines. See the nitrous package. (The bottles are a NITROUS, like the kits.)
+    BOTTLE_VALVE(Group.NITROUS, 1, false),
+    SIPHON(Group.NITROUS, 1, false),
+    BOTTLE_WARMER(Group.NITROUS, 2, false),
+    NITROUS_LINES(Group.NITROUS, 4, false),
+    NITROUS_STAGE(Group.NITROUS, 2, false),
+    NITROUS_SOLENOID(Group.NITROUS, 2, false),
+    STAGE_FUEL_SOLENOID(Group.NITROUS, 2, false),
+    STAGE_JETS(Group.NITROUS, 1, false),
+    NITROUS_CONTROLLER(Group.NITROUS, 2, false),
+    PURGE(Group.NITROUS, 2, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -275,7 +287,9 @@ public enum PartKind {
         /** Superchargers that are built up by hand, and the pulleys and belts that turn them. */
         BLOWER,
         /** Carburetors, fuel injection, pumps and tanks that are built by hand, and the lines between them. */
-        FUEL;
+        FUEL,
+        /** Nitrous that's built by hand: bottles, lines, stages, and what fires them. */
+        NITROUS;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -318,10 +332,11 @@ public enum PartKind {
         return Component.translatable("part_kind.reikocars." + (group == Group.FARM_TOOLS || group == Group.IMPLEMENT ? "" : "farm_") + id());
     }
 
-    /** Whether it goes inside something that's built up by hand on an Engine Stand, but isn't an engine: a gearbox, a driveline, an axle, a turbo, a supercharger, a carburetor or a pump. */
+    /** Whether it goes inside something that's built up by hand on an Engine Stand, but isn't an engine: a gearbox, a driveline, an axle, a turbo, a supercharger, a carburetor, a pump, a bottle or a nozzle. */
     public boolean goesInCase() {
         return group == Group.GEARS || group == Group.FUEL && this != FUEL_LINES || group == Group.TURBO && this != CHARGE_PIPES && this != INTERCOOLER && this != BLOW_OFF
-                || group == Group.BLOWER && this != CRANK_PULLEY && this != BLOWER_PULLEY && this != BLOWER_BELT;
+                || group == Group.BLOWER && this != CRANK_PULLEY && this != BLOWER_PULLEY && this != BLOWER_BELT
+                || group == Group.NITROUS && this != NITROUS_LINES && this != NITROUS_STAGE && this != NITROUS_CONTROLLER && this != PURGE;
     }
 
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */
@@ -333,7 +348,7 @@ public enum PartKind {
                 && this != BED && this != CUPBOARDS && this != NOOK && this != MENU_BOARD && this != AWNING && this != ENGINE_COMPUTER && this != BELTS && this != AIRBAGS
                 && this != ALARM && this != IMMOBILIZER && this != REMOTE_START && this != DASHCAM && this != DASH_SCREEN
                 && this != SNORKEL && this != WATER_TANK && this != DRAWERS
-                && this != GUIDANCE && this != BAGGER && this != WORK_LIGHT && this != BLOWER_BELT && group != Group.ASSISTS;
+                && this != GUIDANCE && this != BAGGER && this != WORK_LIGHT && this != BLOWER_BELT && this != BOTTLE_WARMER && this != NITROUS_CONTROLLER && group != Group.ASSISTS;
     }
 
     static PartKind byId(String id) {

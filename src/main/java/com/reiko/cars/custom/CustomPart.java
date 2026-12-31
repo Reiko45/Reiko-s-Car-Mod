@@ -139,7 +139,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
     /** What its kind is called: "Steering Wheels", or on a motorcycle, "Handlebars". */
     public Component kindName() {
         return isCase() ? Component.translatable("part_kind.reikocars." + (kind == PartKind.TRANSMISSION ? "gearbox_case" : kind == PartKind.DRIVETRAIN ? "driveline" : isBlowerCase() ? "blower_case" : kind == PartKind.BOOST ? "turbo_core"
-                        : isCarburetor() ? "carburetor_body" : isInjection() ? "injection_body" : isPumpBody() ? "pump_body" : "axle_housing"))
+                        : isCarburetor() ? "carburetor_body" : isInjection() ? "injection_body" : isPumpBody() ? "pump_body" : isOwnBottle() ? "nitrous_bottle" : isStage() ? "stage_body" : "axle_housing"))
                 : isOwnTank() ? Component.translatable("part_kind.reikocars.own_tank")
                 : isBlock() ? Component.translatable("part_kind.reikocars.engine_block") : !isBike() && isPack() ? Component.translatable("part_kind.reikocars.battery_pack")
                 : !isBike() && kind == PartKind.ENGINE && stat("fuel") == 2.0F ? Component.translatable("part_kind.reikocars.electric_motor") : isToyOnly() ? kind.toyName() : isBike() ? kind.bikeName() : isFarm() ? kind.farmName() : kind.displayName();
@@ -175,7 +175,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         return kind == PartKind.ENGINE && stats.containsKey("scale");
     }
 
-    /** A gearbox's case, a driveline, an axle's housing, a turbo's core, a supercharger's case or a carburetor's body, to build one in: see {@link com.reiko.cars.gears.Cases}. */
+    /** A gearbox's case, a driveline, an axle's housing, a turbo's core, a supercharger's case, a carburetor's body or a bottle, to build one in: see {@link com.reiko.cars.gears.Cases}. */
     public boolean isCase() {
         return stats.containsKey("case");
     }
@@ -208,6 +208,21 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
     /** A tank that's cut and welded to size. */
     public boolean isOwnTank() {
         return kind == PartKind.TANK && stats.containsKey("shell");
+    }
+
+    /** A bottle for nitrous that's made to size, or a few alike, to put a valve and the rest in: see {@link com.reiko.cars.nitrous.NitrousSystems}. */
+    public boolean isOwnBottle() {
+        return kind == PartKind.NITROUS && isCase();
+    }
+
+    /** What sprays nitrous: a nozzle, a plate, or a nozzle for every cylinder, to put solenoids and jets on. */
+    public boolean isStage() {
+        return kind == PartKind.NITROUS_STAGE;
+    }
+
+    /** Whether it's either of those. */
+    public boolean isNitrousCase() {
+        return isOwnBottle() || isStage();
     }
 
     /** Whether it's any of those that other parts go in. */
@@ -265,7 +280,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
             };
         }
         // (What an electric motor's built up from is with what engines are: it goes on the same stand.)
-        return isTurboCore() ? PartKind.Group.TURBO : isBlowerCase() ? PartKind.Group.BLOWER : isFuelCase() || isOwnTank() ? PartKind.Group.FUEL : isCase() ? PartKind.Group.GEARS : isBlock() ? PartKind.Group.ENGINE : stat("trip") > 0.0F ? PartKind.Group.EXPEDITION : stat("service") > 0.0F ? PartKind.Group.WORKSHOP
+        return isTurboCore() ? PartKind.Group.TURBO : isBlowerCase() ? PartKind.Group.BLOWER : isFuelCase() || isOwnTank() ? PartKind.Group.FUEL : isNitrousCase() ? PartKind.Group.NITROUS : isCase() ? PartKind.Group.GEARS : isBlock() ? PartKind.Group.ENGINE : stat("trip") > 0.0F ? PartKind.Group.EXPEDITION : stat("service") > 0.0F ? PartKind.Group.WORKSHOP
                 : stat("duty") > 0.0F ? PartKind.Group.EMERGENCY : isElectric() && kind.group != PartKind.Group.ENGINE ? PartKind.Group.ELECTRIC : kind.group;
     }
 

@@ -21,6 +21,7 @@ import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.dashboard.DashDesign;
 import com.reiko.cars.dashboard.DashPreset;
 import com.reiko.cars.headers.HeaderDesign;
+import com.reiko.cars.nitrous.NitrousSystems;
 import com.reiko.cars.tune.EngineTune;
 import com.reiko.cars.tune.Harness;
 import com.reiko.cars.turbo.Turbos;
@@ -308,7 +309,7 @@ public final class Planner {
                 return with.fits() ? new Try(with.build, with(with.added, blower), boost == null ? with.dropped : with(with.dropped, boost), null) : new Try(build, List.of(), List.of(), with.no);
             }
         }
-        Try out = put(new Frame(frame), wanted, build, slot -> everyday(frame, build, slot));
+        Try out = put(new Frame(frame), wanted, build, slot -> everyday(frame, minding(build, wanted, slot), slot));
         if (!out.fits()) {
             return out;
         }
@@ -382,6 +383,14 @@ public final class Planner {
         }
         if (Turbos.isBuilt(boost) || Blowers.isBuilt(boost) && Blowers.isHead(boost.part())) {
             out.add(PartSlot.CHARGE_PIPES);
+        }
+        if (NitrousSystems.isAny(build) && (!build.has(PartSlot.NITROUS) || NitrousSystems.hasOwn(build))) { // (a bottle's no use with nothing to come out of, and the other way round)
+            out.add(PartSlot.NITROUS);
+            out.add(PartSlot.NITROUS_LINES);
+            if (NitrousSystems.stages(build).isEmpty()) {
+                out.add(PartSlot.NITROUS_STAGE_1);
+            }
+            out.add(PartSlot.NITROUS_CONTROLLER);
         }
         out.removeIf(build::has);
         return out;
@@ -490,6 +499,16 @@ public final class Planner {
         return all.isEmpty() ? null : usual(frame, build, slot, all.getFirst());
     }
 
+    /** {@code build}, with what's {@code wanted} on it too if {@code slot} is for nitrous: what goes there depends on whether it's a kit or somebody's own. */
+    private static Build minding(Build build, Map<PartSlot, Fitted> wanted, PartSlot slot) {
+        if (slot == PartSlot.NITROUS || slot.kind.group == PartKind.Group.NITROUS) {
+            for (Map.Entry<PartSlot, Fitted> each : wanted.entrySet()) {
+                build = build.with(each.getKey(), each.getValue());
+            }
+        }
+        return build;
+    }
+
     /** What's in the same place on the back axle as {@code slot} is on one of the extra ones; or null if it's on neither. */
     @Nullable
     private static PartSlot behind(PartSlot slot) {
@@ -526,11 +545,13 @@ public final class Planner {
         if (example != null) {
             out.add(example.part());
         }
-        CustomParts.of(slot.kind).stream().filter(part -> !part.takesParts() && !part.isHandmade()).sorted(java.util.Comparator.comparingDouble(part -> part.value(Grade.STOCK))).forEach(out::add);
+        CustomParts.of(slot.kind).stream().filter(part -> (!part.takesParts() || part.isNitrousCase()) && !part.isHandmade()).sorted(java.util.Comparator.comparingDouble(part -> part.value(Grade.STOCK))).forEach(out::add);
         return out.stream().filter(part -> frame.takes(slot, part)).filter(part -> switch (slot) {
             case ENGINE -> Engines.isMotor(part) == electric && part.stat("size") <= frame.bay;
             case FUEL_TANK -> part.isPack() == electric && part.stat("modules") <= 0.0F;
             case TRANSMISSION -> part.isSingleSpeed() == electric;
+            case NITROUS -> part.isOwnBottle() == NitrousSystems.isAny(build);
+            case NITROUS_STAGE_1, NITROUS_STAGE_2, NITROUS_STAGE_3 -> NitrousSystems.refusal(build, part) == null;
             default -> true;
         }).toList();
     }
@@ -618,7 +639,7 @@ public final class Planner {
                 }
                 wanted.putIfAbsent(slot, usual(frame, build, slot, part));
                 Build now = build;
-                Try fixed = put(new Frame(frame), wanted, build, need -> everyday(frame, now, need));
+                Try fixed = put(new Frame(frame), wanted, build, need -> everyday(frame, minding(now, wanted, need), need));
                 if (fixed.clean() && !wants(frame, fixed.build).contains(slot) && !(slot == PartSlot.DRIVETRAIN && !wants(frame, build).containsAll(wants(frame, fixed.build)))) {
                     build = fixed.build;
                     wanted.values().forEach(added::add);

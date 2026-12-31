@@ -245,6 +245,18 @@ And how it's fed (com.reiko.cars.fuel; the parts are in fuellist.py, and 5, 6 an
   electric 1 for a pump that wants a motor                    drive  1 for an arm on the camshaft, 2 for a motor        turns  how fast it goes (1)
   clogs    how soon it's full of dirt (1)                     hum    how loud a pump is
   shell    what a tank's sheets weigh, against steel's        foam   1 for one full of that
+
+And its nitrous, for one that's been built by hand (com.reiko.cars.nitrous; the parts are in nitrouslist.py, and 8 and 9 are the "cases" of a bottle and a stage):
+
+  shell    what a bottle's walls weigh, against steel's       bursts the psi its safety disc lets go at
+  lets     the horsepower's worth of nitrous, or of fuel for it, that a valve or a solenoid lets by
+  shuts    1 for a valve that shuts by itself when a line's let go                        leaves the share of a bottle a siphon doesn't reach, pulling away hard
+  keeps    1 for what keeps a bottle warm; or how long what's in a line stays liquid (1)  warms  1 for what holds one at its best with electricity
+  bars     the most psi a line holds                          slow   how long it takes to fill, for its size (1)
+  dry      1 for a nozzle with no fuel of its own             most   the most horsepower a stage sprays, and "each" 1 for a nozzle to every cylinder
+  spreads, mist   how much more of it burns, for being spread about or sprayed finer
+  window   1 for a controller that waits for the revs; "stages" for one that brings them in one after another; "ramps" for one that can do that gently
+  purge    where one comes out: 1 in front of the windshield, 2 behind the front wheels, 3 up at the back of the hood
 """
 
 import assistlist
@@ -259,6 +271,7 @@ import securitylist
 import expeditionlist
 import farmlist
 import fuellist
+import nitrouslist
 import setuplist
 import turbolist
 import workshoplist
@@ -1341,10 +1354,12 @@ PARTS |= blowerlist.PARTS
 KINDS |= blowerlist.KINDS
 PARTS |= fuellist.PARTS
 KINDS |= fuellist.KINDS
+PARTS |= nitrouslist.PARTS
+KINDS |= nitrouslist.KINDS
 
-KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES | turbolist.CASES | blowerlist.CASES | fuellist.CASES  # the Parts Bench lists blocks and cases on their own
+KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES | turbolist.CASES | blowerlist.CASES | fuellist.CASES | nitrouslist.CASES  # the Parts Bench lists blocks and cases on their own
 
-BUILT = gearlist.BUILT | turbolist.BUILT | blowerlist.BUILT | fuellist.BUILT  # what's in a case, once it's all there
+BUILT = gearlist.BUILT | turbolist.BUILT | blowerlist.BUILT | fuellist.BUILT | nitrouslist.BUILT  # what's in a case, once it's all there
 
 # And motorcycles.
 FRAMES |= bikeslist.FRAMES

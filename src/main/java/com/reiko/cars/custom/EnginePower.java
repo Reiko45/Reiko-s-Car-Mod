@@ -459,6 +459,11 @@ public final class EnginePower {
         return (1.0 + boost * blown(rpm / peak)) * (1.0 + 0.035 * squeezed) * (1.0 + 0.01 * Math.max(-10.0, earlyAt(rpm))) * (1.0 + Math.max(0.0, knockAt(rpm) - 1.0));
     }
 
+    /** The pressure in it at {@code rpm}, with the pedal down, against what its weakest part takes: at the worst of its revs that's its {@link #strain}. */
+    public double pressedAt(double rpm) {
+        return strain <= 0.0 ? 0.0 : strain * pressureAt(rpm) / Math.max(1.0E-6, managed == null && fuel == null ? pressureAt(peak) : pressureAt(worstRpm));
+    }
+
     /** What the maps make of it at {@code rpm}, against what the factory's do; and what gets by its carburetor. Past what its valves can follow, less and less. */
     private double tunedAt(double rpm) {
         double revs = mapAt(rpm);

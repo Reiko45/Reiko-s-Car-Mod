@@ -1941,5 +1941,68 @@
       }
     ],
     "subtitle": "subtitles.reikocars.blower_bench.turn"
+  },
+  "nitrous_bench.roll": {
+    "sounds": [
+      {
+        "name": "reikocars:nitrous_bench_roll",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.nitrous_bench.roll"
+  },
+  "nitrous_bench.pump": {
+    "sounds": [
+      {
+        "name": "reikocars:nitrous_bench_pump",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.nitrous_bench.pump"
+  },
+  "nitrous.solenoid": {
+    "sounds": [
+      {
+        "name": "reikocars:nitrous_solenoid",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.nitrous.solenoid"
+  },
+  "nitrous.spray": {
+    "sounds": [
+      {
+        "name": "reikocars:nitrous_spray",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.reikocars.nitrous.spray"
+  },
+  "nitrous.purge": {
+    "sounds": [
+      {
+        "name": "reikocars:nitrous_purge",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.reikocars.nitrous.purge"
+  },
+  "nitrous.backfire": {
+    "sounds": [
+      {
+        "name": "reikocars:nitrous_backfire",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.reikocars.nitrous.backfire"
+  },
+  "nitrous.burst": {
+    "sounds": [
+      {
+        "name": "reikocars:nitrous_burst",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.reikocars.nitrous.burst"
   }
 }

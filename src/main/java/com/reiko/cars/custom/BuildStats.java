@@ -138,6 +138,12 @@ public final class BuildStats {
     /** What more pumps in its trunk do for hydraulics: how much harder they throw it, and how much more battery that takes. */
     public final float punch;
     public final float pumpThirst;
+    /** What nitrous that somebody's built comes to, or null if there's none, or it isn't all there: see the nitrous package. */
+    @Nullable
+    public final com.reiko.cars.nitrous.NitrousSpec spray;
+    /** The most horsepower its gearbox takes, whether or not the engine makes that; and how much faster than it goes its gears would let it, with more. */
+    public final double carries;
+    public final double gearRoom;
     /** How much harder it'd pull if its tires held on, and how much harder they'd let it, as shares of what it does. */
     public final double spare;
     private final boolean drivesFront;
@@ -328,6 +334,9 @@ public final class BuildStats {
             }
         }
         this.spare = holds / Math.max(pull, 1.0E-4);
+        this.spray = electric ? null : com.reiko.cars.nitrous.NitrousSpec.of(build, this.engine);
+        this.carries = gearbox > 0.0 ? gearbox : Double.MAX_VALUE;
+        this.gearRoom = Math.max(1.0, Math.min(FASTEST * 1.05, gearSpeed) * handling.rolls / Math.max(1.0E-4, flat));
         Fitted shifts = build.get(PartSlot.TRANSMISSION);
         boolean standing = PartSlot.RIMS.stream().allMatch(slot -> !frame.standsOn(slot.corner()) || Tracks.isHeldUp(build, slot.corner()));
         this.front = standing ? moves(build, PartSlot.FRONT_SUSPENSION) : Stance.End.FIXED; // (not up on jack stands)
@@ -366,6 +375,7 @@ public final class BuildStats {
 
         this.blown = new ArrayList<>(com.reiko.cars.blower.Blowers.isBuilt(build.get(PartSlot.BOOST)) ? com.reiko.cars.blower.BlowerText.onCar(build, this.engine) : TurboText.onCar(build, this.engine));
         this.blown.addAll(FuelText.onCar(build, this.engine));
+        this.blown.addAll(com.reiko.cars.nitrous.NitrousText.onCar(build, this));
 
         // ---- fuel, heat and electrics ----
         boolean lit = this.engine.turbo != null && this.engine.plumbing.valve() == Plumbing.Valve.ANTI_LAG; // (fuel that burns in the exhaust isn't going anywhere)
@@ -387,11 +397,12 @@ public final class BuildStats {
         double draw = 1.0 + (build.has(PartSlot.FUEL_PUMP, "pump_electric") || build.has(PartSlot.FUEL_PUMP, "pump_high_flow") ? 0.2 : 0.0)
                 + (build.has(PartSlot.ROOF_EXTRA, "roofext_lightbar") ? 0.4 : 0.0) + (build.has(PartSlot.HEADLIGHTS, "lights_rally") ? 0.2 : 0.0)
                 + (build.has(PartSlot.UNDERGLOW) ? 0.2 : 0.0) + (build.has(PartSlot.CAB_LIGHTS) ? 0.1 : 0.0) + (build.has(PartSlot.ROOF_EXTRA, "roofext_ac") ? 0.4 : 0.0)
-                + stat(build, PartSlot.CLIMATE, "current") + stat(build, PartSlot.RADIATOR, "current") + stat(build, PartSlot.INTERCOOLER, "current") + FuelSystems.draws(build);
+                + stat(build, PartSlot.CLIMATE, "current") + stat(build, PartSlot.RADIATOR, "current") + stat(build, PartSlot.INTERCOOLER, "current") + FuelSystems.draws(build)
+                + com.reiko.cars.nitrous.NitrousSystems.draws(build);
         this.alternator = good(build, PartSlot.ALTERNATOR, "charge") * 2.2;
         this.charging = alternator - draw;
         this.airOnBoard = stat(build, PartSlot.DIFFERENTIAL, "compressor") + stat(build, PartSlot.FRONT_SUSPENSION, "compressor") + stat(build, PartSlot.REAR_SUSPENSION, "compressor") > 0.0;
-        this.nitrous = electric ? 0 : (int) stat(build, PartSlot.NITROUS, "shots");
+        this.nitrous = electric ? 0 : spray != null ? Math.max(1, (int) (20.0 * spray.lasts(spray.all(com.reiko.cars.nitrous.StageJets.PSI)))) : (int) stat(build, PartSlot.NITROUS, "shots");
 
         // ---- the rest ----
         CustomPart drive = build.part(PartSlot.DRIVETRAIN);

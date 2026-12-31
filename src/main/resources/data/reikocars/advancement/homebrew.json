@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:stage_presence",
+  "display": {
+    "icon": {
+      "id": "reikocars:nosjets_brass"
+    },
+    "title": {
+      "translate": "advancements.reikocars.homebrew.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.homebrew.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_nitrous": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_nitrous"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_nitrous"
+    ]
+  ]
+}

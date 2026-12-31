@@ -146,6 +146,9 @@ public record Operation(String id, Machine machine, Look look) {
             case PUMP_ROTOR -> List.of(lathe("rotor", Look.TURN), mill("gears", Look.TEETH), lathe("balance", Look.FACE));
             case PUMP_MOTOR -> part.stat("drive") > 1.0F ? List.of(mill("beams", Look.CURVE), lathe("pins", Look.TURN)) : List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH));
             case STRAINER -> List.of(lathe("can", Look.TURN), mill("ports", Look.PORT));
+            case BOTTLE_VALVE -> List.of(lathe("stem", Look.TURN), mill("ports", Look.PORT));
+            case NITROUS_SOLENOID, STAGE_FUEL_SOLENOID -> List.of(lathe("pins", Look.TURN), mill("housing", Look.CURVE));
+            case STAGE_JETS -> List.of(lathe("stem", Look.TURN), mill("bores", Look.BORE));
             // Whatever else comes in grades some day: once on each machine.
             default -> List.of(lathe("shaft", Look.TURN), mill("housing", Look.CURVE));
         };

@@ -198,7 +198,8 @@ public final class ReikoCarsClient {
         com.reiko.cars.turbo.TurboBenchBlock.openScreen = com.reiko.cars.client.turbo.TurboBenchScreen::open;
         com.reiko.cars.blower.BlowerBenchBlock.openScreen = com.reiko.cars.client.blower.BlowerBenchScreen::open;
         com.reiko.cars.fuel.FuelBenchBlock.openScreen = com.reiko.cars.client.fuel.FuelBenchScreen::open;
-        com.reiko.cars.fuel.JetKitItem.openScreen = com.reiko.cars.client.fuel.JetKitScreen::open;
+        com.reiko.cars.fuel.JetKitItem.openScreen = com.reiko.cars.client.nitrous.NitrousKitScreen::openKit;
+        com.reiko.cars.nitrous.NitrousBenchBlock.openScreen = com.reiko.cars.client.nitrous.NitrousBenchScreen::open;
         com.reiko.cars.network.CrashPayload.felt = com.reiko.cars.client.crash.Jolt::felt;
         TrailerEntity.openTankerScreen = tanker -> Minecraft.getInstance().setScreen(new TankerScreen(tanker));
     }
@@ -609,6 +610,7 @@ public final class ReikoCarsClient {
             }
         }
         com.reiko.cars.client.wiring.WiringClient.tick(minecraft);
+        com.reiko.cars.client.nitrous.NitrousClient.tick(minecraft);
         com.reiko.cars.client.dashboard.DashHands.tick(minecraft);
         com.reiko.cars.client.dash.DashClient.tick(minecraft);
         com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);
@@ -681,18 +683,19 @@ public final class ReikoCarsClient {
         tickTock(minecraft, car);
     }
 
-    /** Whether the car we're driving was last told the nitrous key's down. */
-    private static boolean nitrousHeld;
+    /** What the car we're driving was last told of the nitrous key: that it's up, or down, or down with no foot on the gas. */
+    private static int nitrousHeld = CarActionPayload.NITROUS_OFF;
 
     /** Tells the server as the nitrous key goes down and comes up, at the wheel of a custom car with a bottle in it. */
     private static void holdNitrous(Minecraft minecraft) {
         boolean held = minecraft.player != null && minecraft.screen == null && NITROUS.isDown()
                 && minecraft.player.getVehicle() instanceof com.reiko.cars.custom.CustomCar car && car.getControllingPassenger() == minecraft.player
                 && car.stats().nitrous > 0;
-        if (held != nitrousHeld) {
-            nitrousHeld = held;
+        int now = !held ? CarActionPayload.NITROUS_OFF : ((com.reiko.cars.custom.CustomCar) minecraft.player.getVehicle()).isOnThrottle() ? CarActionPayload.NITROUS_ON : CarActionPayload.NITROUS_PURGE;
+        if (now != nitrousHeld) {
+            nitrousHeld = now;
             if (minecraft.getConnection() != null) {
-                PacketDistributor.sendToServer(new CarActionPayload(held ? CarActionPayload.NITROUS_ON : CarActionPayload.NITROUS_OFF));
+                PacketDistributor.sendToServer(new CarActionPayload(now));
             }
         }
     }

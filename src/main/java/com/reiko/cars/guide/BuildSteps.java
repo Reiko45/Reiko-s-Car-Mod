@@ -70,7 +70,7 @@ public final class BuildSteps {
                 case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, RADIATOR, BATTERY, NITROUS, CHARGE_PIPES, INTERCOOLER, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT, HEADERS -> ENGINE;
                 case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, EXHAUST, MUFFLER, EXHAUST_TIPS -> DRIVE;
                 case TANK, PUMP, FUEL_LINES, PACK_MODULE, PACK_MANAGER, PACK_COOLER, CHARGE_PORT, HYBRID_PACK, ASSIST_MOTOR, GENERATOR -> FUEL;
-                default -> slot.kind.group == PartKind.Group.INTERIOR ? CABIN : slot.kind.group == PartKind.Group.EXTERIOR ? BODY : EXTRAS;
+                default -> slot.kind.group == PartKind.Group.NITROUS ? ENGINE : slot.kind.group == PartKind.Group.INTERIOR ? CABIN : slot.kind.group == PartKind.Group.EXTERIOR ? BODY : EXTRAS;
             };
         }
     }

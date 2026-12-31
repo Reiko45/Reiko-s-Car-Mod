@@ -66,6 +66,9 @@ public final class JetKitScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("-"), button -> turn(jet, hasShiftDown() ? -5 : -1)).bounds(x - 40, top + 58, 18, 18).build());
             addRenderableWidget(Button.builder(Component.literal("+"), button -> turn(jet, hasShiftDown() ? 5 : 1)).bounds(x + 22, top + 58, 18, 18).build());
         }
+        if (com.reiko.cars.nitrous.NitrousKit.isAny(car)) {
+            addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.jet_kit.nitrous"), button -> com.reiko.cars.client.nitrous.NitrousKitScreen.open(car)).bounds(left + WIDTH - 78, top + 3, 70, 15).build());
+        }
         fit = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.jet_kit.fit"), button -> fit()).bounds(left + WIDTH - 106, top + HEIGHT - 26, 98, 20).build());
     }
 
