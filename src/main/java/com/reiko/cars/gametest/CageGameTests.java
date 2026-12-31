@@ -229,6 +229,20 @@ public final class CageGameTests {
         CageDesign alone = hoop.with(List.of(hoop.joints.get(0), new Joint(32, 64, 48), hoop.joints.get(2)), hoop.bars);
         check(helper, !alone.joints.get(2).equals(leant.joints.get(2)), "it wouldn't be, by itself");
         check(helper, hoop.moved(1, hoop.joints.get(1)).equals(hoop), "nothing's moved if it's put back");
+        // A bend that's pulled into one side of the hoop is in the other as well, wherever that is: so it's still the one hoop.
+        for (int piece = 1; piece < 4; piece++) {
+            for (boolean left : new boolean[] {false, true}) {
+                CageDesign bent = hoop.bent(0, piece, new Joint(piece == 2 ? 12 : 30, piece == 2 ? 60 : 20, 28), left);
+                check(helper, bent.bars.size() == 2 && bent.isOwnOther(bent.bars.getFirst()) && bent.bars.getFirst().spots().size() == 6, "still one hoop, bent at " + piece + ", " + left + ": " + bent.bars);
+            }
+        }
+        CageDesign peak = hoop.bent(0, 2, new Joint(0, 60, 32), false);
+        check(helper, peak.isOwnOther(peak.bars.getFirst()) && peak.bars.getFirst().spots().size() == 5 && peak.isKeptInTheMiddle(peak.bars.getFirst().spots().get(2).joint()) && !hoop.isKeptInTheMiddle(1), "and one in the middle's just the one");
+        CageDesign full = peak;
+        for (int i = 0; full != null && i < 6; i++) {
+            full = full.bent(0, 1, new Joint(31, 5 + i, 32), false);
+        }
+        check(helper, full == null, "there's an end to it");
         helper.succeed();
     }
 

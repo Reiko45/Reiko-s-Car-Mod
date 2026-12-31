@@ -203,9 +203,9 @@ final class CageShowcase {
         });
         snap(t + 8, "drag_1joint");
         at(t + 9, mc -> letGo(mc, at, "moved a joint"));
-        at(t + 11, mc -> { // a bend into the first bar
-            float[] on = screen(mc).spot(-1, 0, false);
-            pull(mc, on, 14.0F, 0.0F, at);
+        at(t + 11, mc -> { // a bend into a brace
+            float[] on = screen(mc).spot(-1, 1, false);
+            pull(mc, on, 14.0F, -8.0F, at);
         });
         snap(t + 15, "drag_2bend");
         at(t + 16, mc -> letGo(mc, at, "pulled a bend"));
@@ -233,8 +233,22 @@ final class CageShowcase {
                 press(mc, "undo");
             });
         }
-        at(t + 41, mc -> mc.player.closeContainer());
-        return t + 46;
+        // And one into the hoop, seen from in front: both sides of it bend.
+        at(t + 41, mc -> {
+            screen(mc).show(CagePreset.ROLL_BAR.design(room), CageScreen.BARS);
+            screen(mc).take(CageScreen.Tool.MOVE);
+            screen(mc).look(From.FRONT, 0.0F, 0.0F);
+        });
+        at(t + 45, mc -> {
+            float[] a = screen(mc).spot(0, -1, false);
+            float[] b = screen(mc).spot(1, -1, false);
+            pull(mc, new float[] {a[0] * 0.35F + b[0] * 0.65F, a[1] * 0.35F + b[1] * 0.65F}, 0.0F, -6.0F, at);
+            pull(mc, new float[] {(float) at[0], (float) at[1]}, (float) Math.signum((mc.getWindow().getGuiScaledWidth() / 2.0 - 70.0) - at[0]) * 12.0F, 0.0F, at);
+        });
+        snap(t + 49, "drag_6hoop");
+        at(t + 50, mc -> letGo(mc, at, "bent the hoop"));
+        at(t + 52, mc -> mc.player.closeContainer());
+        return t + 56;
     }
 
     private static void pull(Minecraft mc, float[] on, float x, float y, double[] at) {

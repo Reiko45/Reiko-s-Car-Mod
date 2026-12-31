@@ -251,6 +251,44 @@ public final class CageDesign implements PartDesign {
         return new CageDesign(joints, bars, picks, name);
     }
 
+    /**
+     * The same, with a bend in the bar numbered {@code bar}, {@code there} on that side of the car, between the joints numbered {@code piece} - 1 and {@code piece} of it. One that's the same on both sides, like a
+     * hoop, is bent on both. @return null if there's no room for any more
+     */
+    @Nullable
+    public CageDesign bent(int bar, int piece, Joint there, boolean left) {
+        Bar was = bars.get(bar);
+        List<Spot> spots = new ArrayList<>(was.spots);
+        int joint = joints.size();
+        if (isOwnOther(was) && !there.isMiddle()) {
+            int most = spots.size();
+            int other = most - piece;
+            if (piece == other) { // (right in the middle of it: whichever side comes first has the first of them)
+                left = spots.get(piece - 1).left;
+                spots.add(piece, new Spot(joint, !left));
+                spots.add(piece, new Spot(joint, left));
+            } else {
+                spots.add(Math.max(piece, other), new Spot(joint, piece > other ? left : !left));
+                spots.add(Math.min(piece, other), new Spot(joint, piece > other ? !left : left));
+            }
+        } else {
+            spots.add(piece, new Spot(joint, left && !there.isMiddle()));
+        }
+        if (spots.size() > MOST_SPOTS || joint >= MOST_JOINTS) {
+            return null;
+        }
+        List<Joint> all = new ArrayList<>(joints);
+        all.add(there);
+        List<Bar> out = new ArrayList<>(bars);
+        out.set(bar, was.with(spots));
+        return with(all, out);
+    }
+
+    /** Whether joint {@code joint} is in the middle, and has to stay there for some bar to be the same on both sides. */
+    public boolean isKeptInTheMiddle(int joint) {
+        return joints.get(joint).isMiddle() && bars.stream().anyMatch(bar -> bar.has(joint) && isOwnOther(bar));
+    }
+
     /** The same, with joint {@code joint} at {@code to}: and whatever's welded to a bar that goes through it, part of the way along, still is. */
     public CageDesign moved(int joint, Joint to) {
         CageRoom room = room();

@@ -383,6 +383,9 @@ public final class CageScreen extends ShopScreenBase<CageMenu> {
         // (It stays on its own side: past the middle, it's in the middle.)
         float[] at = to.at.clone();
         at[0] = to.joint >= 0 ? Math.abs(at[0]) * (left ? -1.0F : 1.0F) : left ? Math.min(0.0F, at[0]) : Math.max(0.0F, at[0]);
+        if (untouched.isKeptInTheMiddle(held.joint())) {
+            at[0] = 0.0F;
+        }
         CageDesign now = untouched.moved(held.joint(), room().nearest(at));
         if (!now.equals(design)) {
             design = now;
@@ -392,29 +395,22 @@ public final class CageScreen extends ShopScreenBase<CageMenu> {
 
     /** Puts a bend in the bar that's picked, where it was taken hold of, and takes hold of that instead. */
     private void bend() {
-        Bar bar = design.bars.get(held.bar());
-        if (bar.spots().size() >= CageDesign.MOST_SPOTS || design.joints.size() >= CageDesign.MOST_JOINTS) {
-            showFeedback(say(bar.spots().size() >= CageDesign.MOST_SPOTS ? "full.bends" : "full"), false);
-            hold = Hold.NOTHING;
-            return;
-        }
         float[] at = held.at().clone();
         if (held.other()) {
             at[0] = -at[0];
         }
-        List<Joint> joints = new ArrayList<>(design.joints);
         Joint there = room().nearest(at);
-        while (joints.contains(there)) { // (or it'd be that one that's pulled about)
+        while (design.joints.contains(there)) { // (or it'd be that one that's pulled about)
             there = new Joint(there.across(), there.up() > 0 ? there.up() - 1 : 1, there.along());
         }
-        joints.add(there);
-        List<Spot> spots = new ArrayList<>(bar.spots());
         boolean left = at[0] < 0.0F && !there.isMiddle();
-        spots.add(held.piece(), new Spot(joints.size() - 1, left));
-        List<Bar> bars = new ArrayList<>(design.bars);
-        bars.set(held.bar(), bar.with(spots));
+        CageDesign bent = design.bent(held.bar(), held.piece(), there, left);
+        if (bent == null) {
+            showFeedback(say(design.joints.size() >= CageDesign.MOST_JOINTS ? "full" : "full.bends"), false);
+            hold = Hold.NOTHING;
+            return;
+        }
         untouched = design;
-        CageDesign bent = design.with(joints, bars);
         int joint = bent.joints.indexOf(there);
         if (joint < 0) {
             hold = Hold.NOTHING;
@@ -1159,12 +1155,17 @@ public final class CageScreen extends ShopScreenBase<CageMenu> {
             out.add(say(load >= 1.0F ? "load.bends" : "load", worst.displayName(), Math.round(Math.min(9.99F, load) * 100.0F)).copy().withStyle(load >= 1.0F ? ChatFormatting.RED : ChatFormatting.GRAY));
         }
         for (Fault fault : test.faults) {
-            if (hit.bar() >= 0 && fault.bar() == hit.bar() || hit.joint() >= 0 && fault.joint() == hit.joint()) {
+            if (hit.bar() >= 0 && fault.bar() == hit.bar() || hit.joint() >= 0 && (fault.joint() == hit.joint() || fault.what().isBad && isOf(fault, hit.joint()))) {
                 out.add(fault.displayName().copy().withStyle(fault.what().isBad ? ChatFormatting.RED : ChatFormatting.GOLD));
             }
         }
         out.add(say("tool." + tool.name().toLowerCase(Locale.ROOT) + (hit.joint() >= 0 ? ".joint" : ".bar")).copy().withStyle(ChatFormatting.DARK_AQUA));
         return out;
+    }
+
+    /** Whether what's wrong is with a bar that goes through that joint. */
+    private boolean isOf(Fault fault, int joint) {
+        return fault.bar() >= 0 && fault.bar() < design.bars.size() && design.bars.get(fault.bar()).has(joint);
     }
 
     private boolean isBend(int joint) {
@@ -1282,7 +1283,9 @@ public final class CageScreen extends ShopScreenBase<CageMenu> {
                         boolean is = hit.joint() == spot.joint() && hit.other() == spot.left();
                         boolean foot = test.isFoot(spot.joint(), spot.left());
                         Ink.disc(graphics, on.x, on.y, is ? 4.0F : 2.4F, 0xFF10202F);
-                        Ink.disc(graphics, on.x, on.y, is ? 3.0F : 1.5F, is ? AMBER : foot ? 0xFF8FE39A : 0xFFF4F6F8);
+                        // (A bar that's seen from its end is nothing but its joints: they say if it's in the way.)
+                        boolean wrong = test.faults.stream().anyMatch(fault -> fault.what().isBad && isOf(fault, spot.joint()));
+                        Ink.disc(graphics, on.x, on.y, is ? 3.0F : wrong ? 2.2F : 1.5F, is ? AMBER : wrong ? 0xFFF0352B : foot ? 0xFF8FE39A : 0xFFF4F6F8);
                     }
                 }
             }
