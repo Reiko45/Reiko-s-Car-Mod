@@ -14446,5 +14446,6 @@
   "advancements.reikocars.meltdown.title": "Meltdown",
   "advancements.reikocars.meltdown.description": "Break an engine with nitrous",
   "gui.reikocars.nitrous_kit.controller": "Controller",
-  "gui.reikocars.nitrous_kit.jets": "Jets"
+  "gui.reikocars.nitrous_kit.jets": "Jets",
+  "plan.reikocars.idea.sum_of_its_parts": "Sum of Its Parts"
 }

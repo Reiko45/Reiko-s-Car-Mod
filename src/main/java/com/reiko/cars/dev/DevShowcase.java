@@ -274,6 +274,8 @@ public final class DevShowcase {
             DevShowcaseTogether.script();
         } else if (MODE.startsWith("plan")) {
             DevShowcasePlan.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
+        } else if (MODE.startsWith("byhand")) {
+            DevShowcaseByHand.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("seven")) {
             DevShowcaseSeven.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of());
         } else if (MODE.startsWith("four")) {

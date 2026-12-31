@@ -788,6 +788,7 @@ public final class Examples {
         own("featherweight", "Featherweight", "hot_rod roadster sport", "dash=10 cabin=-3 tail=-8 front_track=4 rear_wheel=7 belt=-1", SPACE, ALLOY, 0, 0xD8DDE3, "engine_i4 rim_wire seat_race");
         byHand();
         allHands();
+        sumOfItsParts();
     }
 
     private Examples() {
@@ -952,6 +953,35 @@ public final class Examples {
             build = build.with(PartSlot.of(each.part().kind()).getFirst(), each);
         }
         TOGETHER.add(new Wild("all_hands", CarType.CRUISER_FRAME, color, build, Wiring.NONE));
+    }
+
+    /** One you couldn't buy a thing for: an engine cast from scratch, with nitrous on it, a face of its own, and what's held on to while it goes. */
+    private static void sumOfItsParts() {
+        int color = 0x6E1B3C;
+        Fitted engine = poured(new BlockDesign(BlockLayout.V12, false, 84, 76, BlockDesign.Metal.ALUMINUM, BlockDesign.Walls.THICK), Grade.SPORT, 0xC9A24B,
+                "crank_forged rods_forged pistons_forged gasket_copper heads_aluminum cam_sport timing_gears covers_finned oil_pan_deep flywheel_light");
+        Build build = build(CarType.ROADSTER_FRAME, color, "intake_triple radiator_race pump_high_flow battery_heavy ignition_race exhaust_x_pipe tips_titanium transmission_sequential diff_locking suspension_coilover "
+                + "brake_ceramic front_shark lights_swept hood_vented fenders_wide door_sculpted windshield_tinted roof_open rear_fastback taillights_bar skirts_sport mirror_race rim_forged#C9A24B tire_slick "
+                + "seat_leather trim=leather/diamonds/E9DCC3/6E1B3C/C9A24B").with(PartSlot.ENGINE, engine);
+        build = build.with(PartSlot.FUEL_PUMP, FuelSystems.sized(geared("pumpbody_twin", Grade.RACE, "pumpmotor_brushless pumprotor_turbine strainer_fine"), PartSlot.PUMP_ROTOR, 40.0))
+                .with(PartSlot.FUEL_LINES, FuelSizes.sized(Fitted.tight(CustomParts.get("fuelline_braided")), 0.75))
+                .with(PartSlot.HEADERS, Fitted.tight(CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(HeaderDesign.Preset.RACE, engine.part()))))
+                .with(PartSlot.DASHBOARD, Fitted.tight(CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART).with(com.reiko.cars.dashboard.DashPreset.HOT_ROD.design)).withColor(color))
+                .with(PartSlot.STEERING_WHEEL, Fitted.tight(CustomParts.get(GripDesign.WHEEL).with(GripPreset.TRACK_DAY.design.with(Choice.THREAD, com.reiko.cars.dashboard.DashColor.GOLD).named("Sum of Its Parts"))))
+                .with(PartSlot.SHIFTER, Fitted.tight(CustomParts.get(GripDesign.KNOB).with(GripPreset.SHORT_THROW.design.named("Sum of Its Parts"))));
+        for (KitDesign each : List.of(KitPreset.SHARK_BITE.design, KitPreset.TRACK_NOSE.design, KitPreset.DIFFUSER.design, KitPreset.DUCKTAIL.design)) {
+            build = build.with(each.what.slot, Fitted.tight(CustomParts.get(each.part()).with(each)).withColor(color));
+        }
+        build = build.with(PartSlot.NITROUS, NitrousSystems.rolled(geared("nosbottle_aluminum", Grade.RACE, "siphon_swinging bottlevalve_highflow bottlewarmer_heater"), 1, 18, 50));
+        double[] shots = {100.0, 100.0};
+        String[] stages = {"nosstage_plate", "nosstage_fogger"};
+        for (int i = 0; i < shots.length; i++) {
+            build = build.with(PartSlot.STAGES.get(i), NitrousSystems.jetted(geared(stages[i], Grade.RACE, "nossolenoid_big gassolenoid_race nosjets_flared"), build, shots[i]));
+        }
+        build = build.with(PartSlot.NITROUS_LINES, Fitted.tight(CustomParts.get("nosline_hard")).withSetting(LineSize.forPower(220.0)))
+                .with(PartSlot.NITROUS_CONTROLLER, Fitted.tight(CustomParts.get("noscontrol_stages")).withSetting(new ShotPlan(10, ShotPlan.REDLINE, 3, 6, 0, 7).setting()))
+                .with(PartSlot.PURGE, Fitted.tight(CustomParts.get("purge_lit")).withColor(0xFFB040));
+        TOGETHER.add(new Wild("sum_of_its_parts", CarType.ROADSTER_FRAME, color, build, Wiring.NONE));
     }
 
     /** What people build by hand, all on one car. */
@@ -1232,7 +1262,7 @@ public final class Examples {
         return BRAKED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
-    /** One with a dashboard somebody drew, and what its switches work. */
+    /** One with a grille, bumpers and a spoiler somebody drew: those of them in {@code kit}. */
     private static void kitted(String id, CarType type, int color, String parts, KitDesign... kit) {
         Build build = build(type, color, parts);
         for (KitDesign each : kit) {
@@ -1250,6 +1280,7 @@ public final class Examples {
         return KITTED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
+    /** One with a dashboard somebody drew, and what its switches work. */
     private static void dashed(String id, CarType type, int color, String parts, com.reiko.cars.dashboard.DashDesign dash, List<Circuit> circuits, String... names) {
         Build build = build(type, color, parts).with(PartSlot.DASHBOARD, Fitted.tight(CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART).with(dash)).withColor(color));
         DASHED.add(new Wild(id, type, color, build, circuits.isEmpty() ? Wiring.NONE : new Wiring(circuits, 0, List.of(names))));
