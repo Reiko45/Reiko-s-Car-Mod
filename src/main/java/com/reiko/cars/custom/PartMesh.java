@@ -81,7 +81,7 @@ public final class PartMesh {
     public final float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
     /** Whether any of it takes paint. */
     public final boolean painted;
-    /** Where a bumper's license plate goes: how high, how far back, how wide and how tall; or null. */
+    /** Where a bumper's license plate goes: how high, how far back, how wide and how tall (0 if there's to be none); or null if that isn't said. */
     @Nullable
     public final float[] plate;
     /** What paints its picture, for one that isn't among the mod's own: a rim or a tire somebody's made. */
@@ -182,7 +182,7 @@ public final class PartMesh {
 
     /** One that isn't in the mod's jar, with everything there is to know about it. */
     private PartMesh(String part, String model, int sheetWidth, int sheetHeight, float[] corners, float[] normals, float[] uvs, byte[] bones, byte[] flags,
-            @Nullable int[] tags, java.util.function.Supplier<int[]> painter) {
+            @Nullable int[] tags, @Nullable float[] plate, java.util.function.Supplier<int[]> painter) {
         this.name = part + "/" + model;
         this.key = name;
         this.part = part;
@@ -198,7 +198,7 @@ public final class PartMesh {
         this.tags = tags;
         this.painter = painter;
         this.before = null;
-        this.plate = null;
+        this.plate = plate;
         boolean painted = false;
         for (byte bone : bones) {
             painted |= BONES[bone] == BODY;
@@ -218,7 +218,13 @@ public final class PartMesh {
     /** The same, with something more to know about each face. */
     public static PartMesh made(String part, String model, int sheetWidth, int sheetHeight, float[] corners, float[] normals, float[] uvs, byte[] bones, byte[] flags,
             @Nullable int[] tags, java.util.function.Supplier<int[]> painter) {
-        return new PartMesh(part, model, sheetWidth, sheetHeight, corners, normals, uvs, bones, flags, tags, painter);
+        return made(part, model, sheetWidth, sheetHeight, corners, normals, uvs, bones, flags, tags, null, painter);
+    }
+
+    /** And with somewhere for a license plate, as {@link #plate} has it. */
+    public static PartMesh made(String part, String model, int sheetWidth, int sheetHeight, float[] corners, float[] normals, float[] uvs, byte[] bones, byte[] flags,
+            @Nullable int[] tags, @Nullable float[] plate, java.util.function.Supplier<int[]> painter) {
+        return new PartMesh(part, model, sheetWidth, sheetHeight, corners, normals, uvs, bones, flags, tags, plate, painter);
     }
 
     private static final java.util.concurrent.atomic.AtomicInteger MADE = new java.util.concurrent.atomic.AtomicInteger();
@@ -362,6 +368,9 @@ public final class PartMesh {
             }
             if (part.startsWith(com.reiko.cars.headers.HeaderDesign.LETTER, part.indexOf('#') + 1)) {
                 return com.reiko.cars.headers.HeaderShapes.of(part, model);
+            }
+            if (part.startsWith(com.reiko.cars.bodykit.KitDesign.LETTER, part.indexOf('#') + 1)) {
+                return com.reiko.cars.bodykit.KitShapes.of(part, model);
             }
             return com.reiko.cars.wheels.WheelShapes.of(part, model);
         }

@@ -406,7 +406,8 @@ public final class BuildStats {
         this.storageRows = Mth.clamp((int) sums.rows + (int) (stat(build, PartSlot.GRAIN_TANK, "holds") + stat(build, PartSlot.BAGGER, "holds")) / 9, 0, Room.isLivedIn(build) || build.has(PartSlot.PARTS_DRAWERS) ? MOST_ROWS : 6); // (a screen's worth, but for a home, which has a screen of its own)
         boolean rig = frame.rearType.isRigFrame();
         boolean hauler = rig || frame.rearType.isHaulerFrame();
-        this.towBall = hauler || build.has(PartSlot.REAR_BODY, "tail_quad_utility") || build.has(PartSlot.REAR_BUMPER, "bumper_rear_steel")
+        this.towBall = hauler || build.has(PartSlot.REAR_BODY, "tail_quad_utility")
+                || build.has(PartSlot.REAR_BUMPER) && build.part(PartSlot.REAR_BUMPER).design() instanceof com.reiko.cars.bodykit.KitDesign kit && kit.count(com.reiko.cars.bodykit.KitThing.Kind.BALL) > 0 || build.has(PartSlot.REAR_BUMPER, "bumper_rear_steel")
                 && (frame.rearType == com.reiko.cars.car.CarType.PICKUP_FRAME || frame.rearType == com.reiko.cars.car.CarType.OFF_ROAD_FRAME
                         || frame.rearType == com.reiko.cars.car.CarType.VAN_FRAME);
         this.carry = Mth.clamp(sums.carry + (rig ? 0.5 : frame.farm ? 0.4 : hauler ? 0.35 : 0.0) + Math.min(0.3, helped / 1500.0), 0.0, 1.0);

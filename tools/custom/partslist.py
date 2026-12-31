@@ -255,6 +255,7 @@ import bikeslist
 import emergencylist
 import gearlist
 import headerlist
+import bodykitlist
 import securitylist
 import expeditionlist
 import farmlist
@@ -1301,7 +1302,7 @@ KINDS = {
 
 
 # What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
-BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade")
+BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade", *bodykitlist.PARTS)
 
 
 def kind(id):
@@ -1331,6 +1332,7 @@ PARTS |= workshoplist.PARTS
 KINDS |= workshoplist.KINDS
 PARTS |= headerlist.PARTS
 KINDS |= headerlist.KINDS
+PARTS |= bodykitlist.PARTS
 PARTS = setuplist.tuned(PARTS) | setuplist.PARTS
 KINDS |= setuplist.KINDS
 PARTS |= axlelist.PARTS

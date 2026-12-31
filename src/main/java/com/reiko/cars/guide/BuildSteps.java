@@ -314,6 +314,7 @@ public final class BuildSteps {
             case BrakeDesign.PART -> ModBlocks.BRAKE_BENCH.get();
             case HeaderDesign.PART -> ModBlocks.HEADER_BENCH.get();
             case DashDesign.PART -> ModBlocks.DASH_BENCH.get();
+            case "grille_handmade", "bumper_front_handmade", "bumper_rear_handmade", "spoiler_handmade" -> ModBlocks.BODY_KIT_BENCH.get();
             case LampDesign.HEADLIGHTS, LampDesign.TAILLIGHTS -> ModBlocks.LAMP_BENCH.get();
             case "hood_handmade", "fenders_handmade" -> ModBlocks.SHEET_BENCH.get();
             default -> null;

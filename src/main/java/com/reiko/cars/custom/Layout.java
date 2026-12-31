@@ -724,9 +724,9 @@ public final class Layout {
                 Place at = frame.places(slot.id()).getFirst();
                 if (onRoof()) {
                     // Up at the back edge of the roof, there being no trunk.
-                    out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, Room.roof(frame, build) - at.y(), frame.tail - 1.8F - at.z()));
+                    out.add(piece(slot, fitted, part.shape(), at, Rides.BODY, 0, Room.roof(frame, build) - at.y(), frame.tail - 1.8F - at.z()));
                 } else {
-                    out.add(piece(slot, fitted, part.id(), at, Rides.BODY, 0, onDeck(), 0));
+                    out.add(piece(slot, fitted, part.shape(), at, Rides.BODY, 0, onDeck(), 0));
                 }
             }
             // On the ends of the frame, on a semi with nothing but a deck there, they're as low as that is.
@@ -826,8 +826,16 @@ public final class Layout {
             // Parking sensors are in the skin of the bumpers, and those are all sorts of shapes.
             case PARK_ASSIST -> {
                 for (Place place : frame.places(slot.id())) {
-                    CustomPart bumper = !place.model().equals("eye") ? null : build.part(place.z() < 0.0F ? PartSlot.FRONT_BUMPER : PartSlot.REAR_BUMPER);
-                    if (bumper == null || frame.places("sensors_" + bumper.id()).isEmpty()) {
+                    boolean ahead = place.z() < 0.0F;
+                    CustomPart bumper = !place.model().equals("eye") ? null : build.part(ahead ? PartSlot.FRONT_BUMPER : PartSlot.REAR_BUMPER);
+                    if (bumper != null && bumper.design() instanceof com.reiko.cars.bodykit.KitDesign) {
+                        // One of somebody's own: in whatever's there.
+                        Place on = frame.places(ahead ? "front_bumper" : "rear_bumper").getFirst();
+                        float[] in = com.reiko.cars.bodykit.KitShapes.socket(on.fitting(PartMesh.of(bumper.shape(), on.model())), place.x() - on.x(), place.y() - on.y(), ahead ? -1 : 1);
+                        if (in != null) {
+                            out.add(piece(slot, fitted, part.id(), place, Rides.BODY, in[0] + on.x() - place.x(), in[1] + on.y() - place.y(), in[2] + on.z() + (ahead ? -0.04F : 0.04F) - place.z()));
+                        }
+                    } else if (bumper == null || frame.places("sensors_" + bumper.id()).isEmpty()) {
                         out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
                     }
                 }

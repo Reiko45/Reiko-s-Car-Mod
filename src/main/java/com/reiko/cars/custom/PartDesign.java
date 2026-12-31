@@ -1,5 +1,6 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.bodykit.KitDesign;
 import com.reiko.cars.brakes.BrakeDesign;
 import com.reiko.cars.dashboard.DashDesign;
 import com.reiko.cars.glass.LampDesign;
@@ -20,7 +21,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * What somebody's drawn up for a part they make themselves: a rim, a tire ({@link WheelDesign}), a pair of lights ({@link LampDesign}), a brake ({@link BrakeDesign}),
  * or a dashboard ({@link DashDesign}),
- * or a set of exhaust headers ({@link HeaderDesign}).
+ * or a set of exhaust headers ({@link HeaderDesign}),
+ * or a grille, a bumper or a spoiler ({@link KitDesign}).
  * It's part of the {@link CustomPart} it's of, so whatever asks a part for its numbers gets what this one's come to, and wherever a part's
  * kept, its design is too.
  */
@@ -52,12 +54,17 @@ public interface PartDesign {
     static PartDesign of(String code) {
         return code.startsWith(LampDesign.LETTER) ? LampDesign.of(code) : code.startsWith(BrakeDesign.LETTER) ? BrakeDesign.of(code)
                 : code.startsWith(DashDesign.LETTER) ? DashDesign.of(code)
-                : code.startsWith(HeaderDesign.LETTER) ? HeaderDesign.of(code) : WheelDesign.of(code);
+                : code.startsWith(HeaderDesign.LETTER) ? HeaderDesign.of(code)
+                : code.startsWith(KitDesign.LETTER) ? KitDesign.of(code) : WheelDesign.of(code);
     }
 
     /** What a part of somebody's own is made to till they say otherwise, or null for one that nobody designs. */
     @Nullable
     static PartDesign plain(String part) {
+        KitDesign.What kit = KitDesign.What.of(part);
+        if (kit != null) {
+            return KitDesign.plain(kit);
+        }
         return switch (part) {
             case WheelDesign.RIM -> RimDesign.PLAIN;
             case WheelDesign.TIRE -> com.reiko.cars.wheels.TireDesign.PLAIN;

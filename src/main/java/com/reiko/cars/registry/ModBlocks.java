@@ -134,6 +134,10 @@ public final class ModBlocks {
     public static final DeferredBlock<com.reiko.cars.dashboard.DashBenchBlock> DASH_BENCH = BLOCKS.register("dash_bench",
             () -> new com.reiko.cars.dashboard.DashBenchBlock(wheelTool(MapColor.COLOR_BROWN).lightLevel(state -> state.getValue(com.reiko.cars.dashboard.DashBenchBlock.LIT) ? 10 : 0)));
 
+    /** Where grilles, bumpers and spoilers are drawn up, cut out and riveted. */
+    public static final DeferredBlock<com.reiko.cars.bodykit.KitBenchBlock> BODY_KIT_BENCH = BLOCKS.register("body_kit_bench",
+            () -> new com.reiko.cars.bodykit.KitBenchBlock(wheelTool(MapColor.COLOR_ORANGE).lightLevel(state -> state.getValue(com.reiko.cars.bodykit.KitBenchBlock.LIT) ? 11 : 0)));
+
     /** Where exhaust headers are drawn up, bent and welded. */
     public static final DeferredBlock<com.reiko.cars.headers.HeaderBenchBlock> HEADER_BENCH = BLOCKS.register("header_bench",
             () -> new com.reiko.cars.headers.HeaderBenchBlock(wheelTool(MapColor.COLOR_CYAN).lightLevel(state -> state.getValue(com.reiko.cars.headers.HeaderBenchBlock.LIT) ? 12 : 0)));

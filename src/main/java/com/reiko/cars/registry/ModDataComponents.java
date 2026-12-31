@@ -259,6 +259,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.dashboard.DashDesign>> DASH_DESIGN = COMPONENTS.registerComponentType("dash_design",
             builder -> builder.persistent(com.reiko.cars.dashboard.DashDesign.CODEC).networkSynchronized(com.reiko.cars.dashboard.DashDesign.STREAM_CODEC).cacheEncoding());
 
+    /** What somebody's drawn up for a grille, a bumper or a spoiler they've made; missing means a plain one. */
+    public static final Supplier<DataComponentType<com.reiko.cars.bodykit.KitDesign>> KIT_DESIGN = COMPONENTS.registerComponentType("kit_design",
+            builder -> builder.persistent(com.reiko.cars.bodykit.KitDesign.CODEC).networkSynchronized(com.reiko.cars.bodykit.KitDesign.STREAM_CODEC).cacheEncoding());
+
     /** What somebody's drawn up for exhaust headers they've made; missing means plain ones. */
     public static final Supplier<DataComponentType<com.reiko.cars.headers.HeaderDesign>> HEADER_DESIGN = COMPONENTS.registerComponentType("header_design",
             builder -> builder.persistent(com.reiko.cars.headers.HeaderDesign.CODEC).networkSynchronized(com.reiko.cars.headers.HeaderDesign.STREAM_CODEC));

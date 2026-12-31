@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:face_lift",
+  "display": {
+    "icon": {
+      "id": "minecraft:glowstone"
+    },
+    "title": {
+      "translate": "advancements.reikocars.high_beams.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.high_beams.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "many_lamps": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "many_lamps"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "many_lamps"
+    ]
+  ]
+}

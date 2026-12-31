@@ -285,6 +285,10 @@ CROPS = {
     'dash_bench': ('ownboard_screen_5try', 40, 0, 440, 400),  # -Pshowcase=ownboard:screen,make,seats -PwindowSize=854x480
     'dash_wires': ('ownboard_make_2wire', 300, 20, 700, 420),
     'dash_seat': ('ownboard_seat_after_dark', 310, 70, 720, 480),
+    'kit_draw': ('bodykit_screen_2front_shape', 14, 36, 434, 396),  # -Pshowcase=bodykit:screen,make,hero -PwindowSize=854x480
+    'kit_rivet': ('bodykit_make_2rivet', 170, 60, 690, 420),
+    'kit_smile': ('bodykit_hero_all_smiles_1front', 248, 125, 568, 405),
+    'kit_ball': ('bodykit_hero_rough_customer_2rear', 190, 120, 450, 360),
     'hot_brakes': ('brakes_glow_bare_780', 310, 100, 540, 330),
     'brake_panel': ('brakes_drive_smoke', 4, 90, 304, 350),
     'axle_fit': ('axles_under_drive_steer_portal', 260, 90, 640, 330),  # -Pshowcase=axles:frames,cars,crab,park -PwindowSize=854x480

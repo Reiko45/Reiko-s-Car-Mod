@@ -1,0 +1,64 @@
+{
+  "name": "Your Own Body Kit",
+  "icon": "reikocars:body_kit_bench",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Body Kit Bench$() you draw $(l)grilles, front bumpers, rear bumpers$() and $(l)spoilers$() of your own. Start from one of the 30 there are, or from what you're holding.$(br)$(li)$(l)Shape:$() drag its corners or edges$(li)$(l)Above:$() how far it comes out$(li)$(l)Parts:$() put things on it$(li)$(l)Look:$() metals, colors, a name$(li)$(l)On a Car:$() see it on before you make it"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:body_kit_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/kit_draw.png"
+      ],
+      "border": true,
+      "text": "Both sides stay the same."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Grilles:$() pick a pattern, or drag across the opening to lay every bar yourself. The more open it is, the better the engine cools, and the more air it drags.$(br2)$(l)Bumpers:$() bent from sheet metal or welded from tubes. Cut openings in them, and add lamps, guards, hooks, a hoop, a step, or a $(l)tow ball$() that trailers go on. The lamps are for looks."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/kit_smile.png"
+      ],
+      "border": true,
+      "text": "All Smiles, from the creative menu."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)What it does:$()$(li)Thick, heavy metal and hoops take harder hits, and weigh more$(li)Openings in front cool the engine$(li)A $(l)splitter$(), a $(l)diffuser$() and a $(l)wing$() press the car down: more grip in fast corners, for a little drag$(li)Low ones catch on rough ground$(li)A wing past 16 degrees $(l)stalls$(): all drag, no grip"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/kit_rivet.png"
+      ],
+      "border": true,
+      "text": "Let go when the rings meet."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Making it:$()$(li)$(l)Cut$() it out: hold the button down and follow the ring along the line$(li)$(l)Rivet$() it: hold the button on each rivet, and let go when the rings meet$(br2)A steady hand makes a better one, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you. $(l)Copy Code$() and $(l)Paste Code$() share designs."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/kit_ball.png"
+      ],
+      "border": true,
+      "text": "With a tow ball, and room for a license plate."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "They go on any custom car, truck or bus, where another grille, bumper or spoiler would, and come out the right size for it. $(l)Body Paint$() takes the color you paint the part. Dents, rust and $(l:care/bodywork)the body shop$(/l) work on them as on any other.$(br2)A bumper without a $(l)License Plate$() on it shows no plate at that end."
+    }
+  ]
+}

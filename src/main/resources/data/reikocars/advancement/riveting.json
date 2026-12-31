@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:face_lift",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_nugget"
+    },
+    "title": {
+      "translate": "advancements.reikocars.riveting.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.riveting.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "perfect_rivets": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "perfect_rivets"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "perfect_rivets"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

@@ -361,7 +361,7 @@ public final class Wrecks {
 
     /** Whether it's of a sort they had back then: not electric. (Nor a panel somebody shaped by hand, nor a turbo or a fuel system they built up: nobody throws those out.) */
     private static boolean isOld(CustomPart part) {
-        return !part.isElectric() && !com.reiko.cars.turbo.Turbos.isPart(part) && !com.reiko.cars.blower.Blowers.isPart(part) && part.group() != PartKind.Group.FUEL && com.reiko.cars.sheet.Panel.of(part) == null && switch (part.kind()) {
+        return !part.isElectric() && com.reiko.cars.bodykit.KitDesign.What.of(part.id()) == null && !com.reiko.cars.turbo.Turbos.isPart(part) && !com.reiko.cars.blower.Blowers.isPart(part) && part.group() != PartKind.Group.FUEL && com.reiko.cars.sheet.Panel.of(part) == null && switch (part.kind()) {
             case ENGINE -> part.id().startsWith("engine_");
             case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL -> !part.isCase();
             case UNDERGLOW, ENGINE_COMPUTER -> false;

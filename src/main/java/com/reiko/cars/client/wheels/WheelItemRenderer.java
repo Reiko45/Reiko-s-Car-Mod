@@ -87,7 +87,7 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
         draw(part, model, paint, tint, null, pose, buffers, light, overlay);
     }
 
-    private static void draw(CustomPart part, String model, int paint, int tint, @Nullable Fitted plated, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    public static void draw(CustomPart part, String model, int paint, int tint, @Nullable Fitted plated, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         PartMesh mesh = PartMesh.of(part.shape(), model);
         java.util.BitSet done = plated == null ? new java.util.BitSet() : com.reiko.cars.client.plating.PlateSkins.draw(mesh, plated, pose, buffers, light, overlay);
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(Dressed.texture(mesh, null)));

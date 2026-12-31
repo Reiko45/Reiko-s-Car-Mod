@@ -247,6 +247,11 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> DASH_SAW = register("dash.saw");
     public static final Supplier<SoundEvent> DASH_PLUG = register("dash.plug");
     public static final Supplier<SoundEvent> DASH_SPARK = register("dash.spark");
+    // Making a grille, a bumper or a spoiler: a cutting torch, a rivet gun drawing one up, and that letting go; and it all done.
+    public static final Supplier<SoundEvent> KIT_CUT = register("kit.cut");
+    public static final Supplier<SoundEvent> KIT_GUN = register("kit.gun");
+    public static final Supplier<SoundEvent> KIT_RIVET = register("kit.rivet");
+    public static final Supplier<SoundEvent> KIT_DONE = register("kit.done");
     // Making brakes: metal coming off on the lathe, a drill and a boring bar going through; the balance clicking round a step; a pedal that shakes; and pads that have had it.
     public static final Supplier<SoundEvent> BRAKE_TURN = register("brakes.turn");
     public static final Supplier<SoundEvent> BRAKE_DRILL = register("brakes.drill");

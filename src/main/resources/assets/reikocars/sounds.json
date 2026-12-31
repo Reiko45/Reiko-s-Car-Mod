@@ -1941,5 +1941,41 @@
       }
     ],
     "subtitle": "subtitles.reikocars.blower_bench.turn"
+  },
+  "kit.cut": {
+    "sounds": [
+      {
+        "name": "reikocars:kit_cut",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.kit.cut"
+  },
+  "kit.gun": {
+    "sounds": [
+      {
+        "name": "reikocars:kit_gun",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.kit.gun"
+  },
+  "kit.rivet": {
+    "sounds": [
+      {
+        "name": "reikocars:kit_rivet",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.kit.rivet"
+  },
+  "kit.done": {
+    "sounds": [
+      {
+        "name": "reikocars:kit_done",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.kit.done"
   }
 }

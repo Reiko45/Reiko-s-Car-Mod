@@ -19,7 +19,8 @@ public final class Moldable {
     private static final Set<PartKind> KINDS = EnumSet.of(PartKind.FRONT, PartKind.GRILLE, PartKind.FRONT_BUMPER, PartKind.HOOD, PartKind.FENDERS, PartKind.DOOR, PartKind.ROOF, PartKind.SKIRTS,
             PartKind.REAR, PartKind.REAR_BUMPER, PartKind.SPOILER, PartKind.MIRRORS, PartKind.TANK, PartKind.TRAILER_FENDERS, PartKind.SLEEPER);
     /** What's been made of it all along, and what isn't a panel at all: a soft top, or a drum. */
-    private static final Set<String> OTHERWISE = Set.of("hood_carbon", "roof_carbon", "roof_carson", "roof_soft", "roof_folding", "canopy_surrey", "farm_roof_umbrella", "farm_weights_suitcase");
+    private static final Set<String> OTHERWISE = Set.of("hood_carbon", "roof_carbon", "roof_carson", "roof_soft", "roof_folding", "canopy_surrey", "farm_roof_umbrella", "farm_weights_suitcase",
+            "grille_handmade", "bumper_front_handmade", "bumper_rear_handmade", "spoiler_handmade");
     /** How much of what can be seen of it has to be panel: less of a door, as there's so much to the inside of one, and a window in it. */
     private static final float ENOUGH = 0.24F;
     private static final float ENOUGH_DOOR = 0.08F;

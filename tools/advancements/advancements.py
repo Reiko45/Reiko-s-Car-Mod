@@ -151,6 +151,12 @@ ADVANCEMENTS = [
     ('all_the_switches', 'on_the_dash', 'reikocars:switches_cockpit', 'Prepare for Takeoff', 'Make a dashboard with 12 switches or more', 'many_switches', 0, 'goal', 25),
     ('need_to_know', 'on_the_dash', 'reikocars:gauges_nixie', 'Need to Know', 'Make a dashboard with 8 gauges or more', 'many_gauges', 0, 'goal', 25),
     ('gloves_optional', 'on_the_dash', 'minecraft:leather', 'Gloves Optional', 'Put something in the glovebox of a dashboard of your own', 'glovebox', 0, 'task', 0),
+    # Grilles, bumpers and spoilers of people's own.
+    ('face_lift', 'some_assembly', 'reikocars:body_kit_bench', 'Face Lift', 'Make a grille, a bumper or a spoiler of your own at a Body Kit Bench', 'own_body_kit', 0, 'task', 0),
+    ('riveting', 'face_lift', 'minecraft:iron_nugget', 'Riveting Stuff', 'Get every rivet just right', 'perfect_rivets', 0, 'goal', 25),
+    ('high_beams', 'face_lift', 'minecraft:glowstone', 'Moth Magnet', 'Make a bumper with 6 lamps in it or more', 'many_lamps', 0, 'task', 0),
+    ('glued_down', 'face_lift', 'minecraft:slime_ball', 'Glued to the Road', 'Make a spoiler that adds 9% grip at speed or more', 'glued_down', 0, 'goal', 25),
+    ('about_face', 'face_lift', 'reikocars:grille_handmade', 'About Face', 'Have a custom car with a grille, two bumpers and a spoiler that were all drawn by hand', 'whole_kit', 0, 'goal', 50),
     # More axles, and steering with all of them.
     ('more_is_more', 'some_assembly', 'reikocars:xaxle_drive', 'More Is More', 'Build a car with three axles', 'extra_axles', 1, 'task', 0),
     ('eight_is_enough', 'more_is_more', 'reikocars:xaxle_portal', 'Eight Is Enough', 'Build a car with four axles', 'extra_axles', 2, 'goal', 50),

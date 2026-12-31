@@ -348,13 +348,17 @@ public final class Planner {
 
     // ---- what's drawn up already ----
 
-    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, and dashboards. */
+    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, dashboards, grilles, bumpers and spoilers. */
     public static List<CustomPart> ready(Build build, PartKind kind) {
         CustomPart engine = build.part(PartSlot.ENGINE);
         if (kind == PartKind.HEADERS && engine != null && HeaderPipes.layout(engine) != null) {
             boolean turbo = HeaderPipes.isTurbo(build.part(PartSlot.BOOST));
             return java.util.Arrays.stream(HeaderDesign.Preset.values()).filter(preset -> (preset == HeaderDesign.Preset.TURBO) == turbo)
                     .map(preset -> CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(preset, engine))).toList();
+        }
+        List<CustomPart> kit = java.util.Arrays.stream(com.reiko.cars.bodykit.KitPreset.values()).map(preset -> CustomParts.get(preset.what.part).with(preset.design)).filter(part -> part.kind() == kind).toList();
+        if (!kit.isEmpty()) {
+            return kit;
         }
         return kind != PartKind.DASHBOARD ? List.of() : java.util.Arrays.stream(DashPreset.values()).filter(preset -> preset != DashPreset.BLANK)
                 .map(preset -> CustomParts.get(DashDesign.PART).with(preset.design)).toList();
