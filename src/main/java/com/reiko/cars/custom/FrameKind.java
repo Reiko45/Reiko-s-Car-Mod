@@ -706,7 +706,7 @@ public final class FrameKind {
         }
         return switch (slot.kind.group) {
             case ENGINE, TRAILER, GEARS, FARM, FARM_BODY, FARM_TOOLS, IMPLEMENT -> false;
-            case TURBO, BLOWER, FUEL -> !slot.isInside() && !places("engine").isEmpty();
+            case TURBO, BLOWER, FUEL, COOLING -> !slot.isInside() && !places("engine").isEmpty();
             case ADDONS -> !places(slot == PartSlot.LIGHT_BAR ? "beacon_bar" : slot.id()).isEmpty();
             case EMERGENCY -> !places(slot == PartSlot.WATER_GUN ? "fire_pump" : slot.id()).isEmpty();
             case WIRING -> !places(slot == PartSlot.GADGET_LIGHTS ? "rock_lights" : slot.id()).isEmpty();
@@ -765,7 +765,7 @@ public final class FrameKind {
         if (bare && (part.isTurboCore() || part.isBlowerCase())) {
             return Component.translatable("custom.reikocars.no_room_for_pipes", part.displayName());
         }
-        if (bare && part.group() == PartKind.Group.FUEL) {
+        if (bare && (part.group() == PartKind.Group.FUEL || part.group() == PartKind.Group.COOLING)) {
             return Component.translatable("custom.reikocars.no_room_for_fuel", part.displayName());
         }
         if (farm) {

@@ -95,6 +95,7 @@ public final class ModNetwork {
         registrar.playToServer(GearCutPayload.TYPE, GearCutPayload.STREAM_CODEC, ModNetwork::handleGearCut);
         registrar.playToServer(TurboBenchPayload.TYPE, TurboBenchPayload.STREAM_CODEC, ModNetwork::handleTurboBench);
         registrar.playToServer(BlowerBenchPayload.TYPE, BlowerBenchPayload.STREAM_CODEC, ModNetwork::handleBlowerBench);
+        registrar.playToServer(CoolingBenchPayload.TYPE, CoolingBenchPayload.STREAM_CODEC, ModNetwork::handleCoolingBench);
         registrar.playToServer(FuelBenchPayload.TYPE, FuelBenchPayload.STREAM_CODEC, ModNetwork::handleFuelBench);
         registrar.playToServer(JetKitPayload.TYPE, JetKitPayload.STREAM_CODEC, ModNetwork::handleJetKit);
         registrar.playToServer(TunePayload.TYPE, TunePayload.STREAM_CODEC, ModNetwork::handleTune);
@@ -1056,6 +1057,16 @@ public final class ModNetwork {
     private static void handleGearCut(GearCutPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.mayBuild()) {
             com.reiko.cars.gears.GearCutting.cut(player, payload.pos(), payload.teeth());
+        }
+    }
+
+    private static void handleCoolingBench(CoolingBenchPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.mayBuild()) {
+            if (payload.setting() > 0) {
+                com.reiko.cars.cooling.CoolingBenching.make(player, payload.pos(), payload.setting());
+            } else {
+                com.reiko.cars.cooling.CoolingBenching.solder(player, payload.pos(), payload.holds());
+            }
         }
     }
 

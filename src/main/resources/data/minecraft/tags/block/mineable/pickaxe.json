@@ -72,6 +72,7 @@
     "reikocars:blower_bench",
     "reikocars:fuel_bench",
     "reikocars:dash_bench",
-    "reikocars:header_bench"
+    "reikocars:header_bench",
+    "reikocars:cooling_bench"
   ]
 }

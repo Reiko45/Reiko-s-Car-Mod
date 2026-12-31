@@ -36,7 +36,9 @@ import java.util.UUID;
  * {@code blower_builder}, {@code own_rotors}, {@code own_pulley} and {@code snug_rotors} (fitted them that well), {@code belted_up} and {@code twenty_pounds} (drove on it),
  * {@code blower_belt} (snapped one), {@code seized_rotors} and {@code cheap_insurance} (a burst panel went); {@code carb_builder}, {@code injection_builder} and {@code pump_builder}
  * (on a stand), {@code made_to_measure} (anything on a Fuel Bench), {@code dead_even} (a set of injectors), {@code not_a_drop} (a tank), {@code three_tans} (jets that are right) and
- * {@code own_fuel} (drove on all of it); {@code wired_engine}, {@code wrote_map}, {@code dialed_in} (made a twentieth more than the factory's maps do) and {@code engine_knocked}. For
+ * {@code own_fuel} (drove on all of it); {@code radiator_builder} and {@code waterpump_builder} (on a stand), {@code fine_solder} (all eight tubes), {@code fanless_boil} (in traffic),
+ * {@code burst_hose}, {@code own_cooling} (drove on all of it), {@code oil_cooled} (with nothing but air and that), {@code cool_desert} and {@code cool_thousand} (flat out, for 40 seconds);
+ * {@code wired_engine}, {@code wrote_map}, {@code dialed_in} (made a twentieth more than the factory's maps do) and {@code engine_knocked}. For
  * custom motorcycles: {@code built_bike} and {@code wheelie}. For custom semis and buses: {@code own_rig} (hitched a semi-trailer to
  * one), {@code sleeper_cab} (slept in one), {@code own_bus} (stopped at a bus stop) and {@code train_horn}. For
  * painting: {@code paint} (anything, at a Paint Booth or with a Spray Gun), {@code paint_} plus the finish, and {@code all_chrome}. For

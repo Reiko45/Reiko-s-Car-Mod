@@ -1,0 +1,48 @@
+{
+  "name": "Fans, Pumps and Caps",
+  "icon": "reikocars:radfan_twin",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A core gets rid of so much heat, if there's enough $(l)air$() going through it and enough $(l)water$() going round.$(br2)Bigger is better. More $(l)rows$() and more $(l)fins$() help too, but they're harder to blow through, so they want a good fan or a lot of speed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)At speed$() the wind does the work. $(l)In traffic$() there's only the fan. With none, it's light and costs no power, and it boils at the lights.$(br2)$(l)Shrouds$() let a fan pull through the whole core. A plastic one gets in the wind's way a bit, one with flaps doesn't, and ducts help at speed."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cooling_panel.png"
+      ],
+      "border": true,
+      "text": "Point a wrench at any of it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Belt-driven:$() cheap, but takes more and more horsepower the faster the engine turns, and does little at idle.$(li)$(l)Clutch:$() the same, but lets go before that gets bad.$(li)$(l)Electric:$() takes none, only current. It fits any car, wherever its engine is.$(li)$(l)Twin:$() two, for a wide core."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Impellers:$() a bigger one moves more at low revs, and makes $(l)froth$() sooner at high ones. A closed one can turn a lot faster.$(br2)$(l)Hoses:$() wider ones carry more heat, and hold less pressure.$(br2)Whatever carries least is the limit, and the panel says what that is."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Caps:$() more pressure in, and it boils later: 112 degrees with the ordinary one, 122 with a two-bar cap. But the hoses and the seams have to hold it. Rubber hoses hold less than silicone, and braided ones or copper pipes the most.$(br2)A $(l)bottle$() catches what boils over and gives it back."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Thermostats$() keep an engine from running too cold. A $(l)cool$() one makes it knock later and burn a bit more. A $(l)warm$() one burns less. A $(l)plate$() never shuts, so it takes longest to get warm.$(br2)$(l)Oil coolers$() take a share of the heat, and the oil lasts longer. They're all that cools an $(l)air-cooled$() engine, besides the wind."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cooling_steam.png"
+      ],
+      "border": true,
+      "text": "No fan, and the lights are red."
+    }
+  ]
+}

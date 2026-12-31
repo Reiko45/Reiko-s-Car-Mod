@@ -226,6 +226,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** And its supercharger, if somebody built that. */
     private final com.reiko.cars.blower.Driven blower = new com.reiko.cars.blower.Driven(this);
     private final com.reiko.cars.fuel.Supply supply = new com.reiko.cars.fuel.Supply(this);
+    private final com.reiko.cars.cooling.Circuit circuit = new com.reiko.cars.cooling.Circuit(this);
     /** On the server: the tick its gearbox last did something, and how many gears its driver's gone up through without missing one. */
     private int gearNews;
     private int cleanGears;
@@ -769,7 +770,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** How much of its power an engine this hot still gives: all of it, until it overheats. */
     private double cooked() {
-        return CarsConfig.get(CarsConfig.OVERHEATING) ? 1.0 - 0.45 * Mth.clamp((heat() - OVERHEATED) / 14.0, 0.0, 1.0) : 1.0;
+        return CarsConfig.get(CarsConfig.OVERHEATING) ? 1.0 - 0.45 * Mth.clamp((heat() - boilsAt()) / 14.0, 0.0, 1.0) : 1.0;
     }
 
     /** An engine that burns fuel needs something in the battery to turn it over and keep its spark going. */
@@ -1020,7 +1021,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     protected double oilWear() {
         Fitted engine = build().get(PartSlot.ENGINE);
-        return (engine != null && Engines.leaksOil(engine) ? 6.0 : 1.0) * symptoms().oil;
+        return (engine != null && Engines.leaksOil(engine) ? 6.0 : 1.0) * symptoms().oil * com.reiko.cars.cooling.CoolingSystem.oilWear(build());
     }
 
     @Override
@@ -1494,6 +1495,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             spit(ParticleTypes.FLAME, 0.16);
         }
         blower.turn(revs.rpm(), down, isEngineRunning() && !electricDrive.isSilent());
+        circuit.turn(revs.rpm(), isEngineRunning() && !electricDrive.isSilent());
         if (own) {
             supply.turn(down, isEngineRunning() && !electricDrive.isSilent());
         }
@@ -1502,6 +1504,20 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** What its supercharger's doing, if it's one that's been built by hand. */
     public com.reiko.cars.blower.Driven blower() {
         return blower;
+    }
+
+    /** What goes round in its radiator, and what goes round behind it. */
+    public com.reiko.cars.cooling.Circuit circuit() {
+        return circuit;
+    }
+
+    /** The heat that what's in its radiator boils at, and the heat at which it's getting there: more with a cap on it that holds more. */
+    public float boilsAt() {
+        return com.reiko.cars.cooling.CoolingSystem.boilsAt(build());
+    }
+
+    public float hotAt() {
+        return boilsAt() - (OVERHEATED - HOT);
     }
 
     /** How it's getting on for fuel. */
@@ -3411,6 +3427,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         turbo.tick(blocks, running && !electricDrive.isSilent());
         blower.tick(blocks, running && !electricDrive.isSilent());
         supply.tick(blocks, running && !electricDrive.isSilent());
+        circuit.tick(blocks, running && !electricDrive.isSilent());
         warmUp(stats, running && !electricDrive.isSilent(), boosting, blocks);
         gear.serverTick(blocks);
         if (isPlowDown() && driver() != null && build().part(PartSlot.PLOW).stat("clear") > 0.0F) {
@@ -3501,24 +3518,35 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             return;
         }
         float before = heat;
-        double load = 0.25 + 0.75 * Math.min(1.0, blocks / Math.max(0.1, stats.topSpeed * CarsConfig.get(CarsConfig.SPEED)));
+        double share = Math.min(1.0, blocks / Math.max(0.1, stats.topSpeed * CarsConfig.get(CarsConfig.SPEED)));
+        // (With something on it that somebody's built, it's all in how much air there is, and how fast the water goes round.)
+        double works = stats.cooling != null ? circuit.runs(share) : stats.heat * (0.25 + 0.75 * share);
         if (trailer() != null) {
-            load *= 1.2;
+            works *= 1.2;
         }
-        double crawls = symptoms().crawlHeat * Mth.clamp((0.45 - blocks) / 0.2, 0.0, 1.0); // (fast enough, and the wind does what a fan would)
-        double target = running ? 40.0 + crawls + 60.0 * stats.heat * symptoms().heat * load * (boosting ? 1.3 : 1.0) * com.reiko.cars.climate.Coolant.heating(this)
+        boolean own = com.reiko.cars.cooling.CoolingSystem.core(build()) != null;
+        double crawls = own ? 0.0 : symptoms().crawlHeat * Mth.clamp((0.45 - blocks) / 0.2, 0.0, 1.0); // (fast enough, and the wind does what a fan would)
+        double target = running ? 40.0 + crawls + 60.0 * works * symptoms().heat * (boosting ? 1.3 : 1.0) * com.reiko.cars.climate.Coolant.heating(this)
                 + climate().heatsEngine(build().has(PartSlot.RADIATOR) ? build().part(PartSlot.RADIATOR).stat("hot") : 0.0F) + climate().loadsEngine() : rests;
-        setHeat((float) (heat + (target - heat) * (target > heat ? 0.0025 : 0.0015)));
-        if (before < HOT && heat >= HOT) {
+        if (running && stats.cooling != null) {
+            // A thermostat that's shut keeps it as warm as it's meant to be.
+            target = Math.max(target, com.reiko.cars.cooling.CoolingSystem.keepsAt(build()));
+        }
+        boolean fanned = !running && heat > 60.0F && com.reiko.cars.cooling.CoolingSystem.runsOn(build()) && !isBatteryFlat();
+        setHeat((float) (heat + (target - heat) * (target > heat ? 0.0025 : fanned ? 0.004 : 0.0015)));
+        float hot = hotAt();
+        float boils = boilsAt();
+        if (before < hot && heat >= hot) {
             tell(Component.translatable("custom.reikocars.hot"));
-        } else if (before < OVERHEATED && heat >= OVERHEATED) {
+        } else if (before < boils && heat >= boils) {
             tell(Component.translatable("custom.reikocars.overheated"));
             com.reiko.cars.climate.Coolant.boiledOver(this, driver());
+            circuit.boiled(share);
             level().playSound(null, getX(), getY() + 0.5, getZ(), SoundEvents.LAVA_EXTINGUISH, SoundSource.NEUTRAL, 0.8F, 0.8F);
         }
-        if (running && heat > OVERHEATED) {
+        if (running && heat > boils) {
             CarCondition worn = condition();
-            setCondition(worn.with(Part.ENGINE, worn.engine() - Math.min(40.0F, heat - OVERHEATED) * 1.0E-5F * (float) CarsConfig.get(CarsConfig.WEAR)));
+            setCondition(worn.with(Part.ENGINE, worn.engine() - Math.min(40.0F, heat - boils) * 1.0E-5F * (float) CarsConfig.get(CarsConfig.WEAR)));
         }
     }
 
@@ -3640,8 +3668,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         swing(own);
         scrape();
         runWild();
-        if (heat() > HOT + 4.0F && tickCount % (heat() > OVERHEATED ? 2 : 5) == 0) {
-            Vec3 at = partPosition(PartSlot.ENGINE);
+        if (heat() > hotAt() + 4.0F && tickCount % (heat() > boilsAt() ? 2 : 5) == 0) {
+            Vec3 at = partPosition(com.reiko.cars.cooling.CoolingSystem.core(build()) != null && tickCount % 4 != 0 ? PartSlot.RADIATOR : PartSlot.ENGINE); // (out from under its cap)
             level().addParticle(ParticleTypes.CLOUD, at.x + (random.nextDouble() - 0.5) * 0.6, at.y + 0.5, at.z + (random.nextDouble() - 0.5) * 0.6,
                     getDeltaMovement().x * 0.5, 0.08, getDeltaMovement().z * 0.5);
         }

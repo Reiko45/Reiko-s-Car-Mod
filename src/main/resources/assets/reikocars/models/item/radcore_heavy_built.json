@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/radcore_heavy_built_paint",
+    "layer1": "reikocars:item/part/radcore_heavy_built_rest"
+  }
+}

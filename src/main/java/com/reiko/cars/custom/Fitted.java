@@ -411,6 +411,9 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
         if (part.isOwnTank()) { // (as heavy as there is of it)
             mass = (float) TankShape.of(part, setting).mass(part) * grade.mass;
         }
+        if (part.isRadiatorCore()) {
+            mass = (float) com.reiko.cars.cooling.CoolingSystem.mass(part, setting) * grade.mass;
+        }
         for (Fitted in : inside.fitted()) {
             mass += in.part.mass() * in.grade.mass * part.stat("scale", 1.0F);
         }

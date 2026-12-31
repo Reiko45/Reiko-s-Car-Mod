@@ -3,6 +3,20 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.94.0
+
+- **Cooling by hand.** Build a radiator, a fan, a water pump, hoses and an oil cooler to match your engine's heat. 34 parts, on the Parts Bench's new **Cooling** page.
+  - A **radiator** goes together on the Engine Stand: a brass, aluminum or bolted-tank core, a fan, a shroud, a cap and an overflow bottle. So does a **water pump**: a body, an impeller and a thermostat.
+  - The new **Cooling Bench** makes them to your own size: how wide, tall and deep a core is and how many fins it has, how big a fan is, its blades and their twist, how wide the hoses are. Park a car beside it, and it
+    draws how warm that car will run, from standing still to flat out, before you pay for anything.
+  - A core that's been cut has to be **soldered**. Hold the torch on each tube till its gauge is in the green, and let go. Miss one and it drips.
+  - **At speed the wind does the work, and in traffic only the fan does.** Do without a fan and it's lighter, and boils at the lights. A belt-driven fan takes horsepower, an electric one takes current.
+  - A stronger **cap** boils later, but the hoses and the seams have to hold the pressure. If they don't, a **hose bursts** and the coolant's all over the road.
+  - An **oil cooler** takes some of the heat, and the oil lasts longer. It's what an air-cooled engine wants.
+  - Fans, pulleys and pumps turn, electric fans go on for a while after you've parked, and hoses come in any color. Point a wrench at any of it to see how warm the car runs, and why if it's too warm.
+- Six finished cars in the creative menu, nine advancements (from Core Values to Cold Blooded) and two entries in the Car Manual.
+- `customCars.coolingFailures` in the server's settings turns the dripping and the bursting off. Radiators that come in one piece, and every car you've already built, work exactly as they did.
+
 ## 1.93.0
 
 - **The Build Planner.** Try any part on any car before you make it. Press **Planner** at the Parts Bench, or type `/planner`: there's no block to craft.

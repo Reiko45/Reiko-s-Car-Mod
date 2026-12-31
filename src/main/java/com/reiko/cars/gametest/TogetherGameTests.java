@@ -580,6 +580,7 @@ public final class TogetherGameTests {
         List<Examples.Wild> all = new ArrayList<>(Examples.blown());
         all.addAll(Examples.braked());
         all.addAll(Examples.fed());
+        all.addAll(Examples.cooled());
         for (Examples.Wild each : all) {
             FrameKind frame = FrameKind.of(each.type());
             BuildStats steel = new BuildStats(frame, each.build());

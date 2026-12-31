@@ -4,6 +4,9 @@ import com.reiko.cars.axles.Axles;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.client.CarsClientConfig;
 import com.reiko.cars.config.CarsConfig;
+import com.reiko.cars.cooling.CoolingCurve;
+import com.reiko.cars.cooling.CoolingSystem;
+import com.reiko.cars.cooling.CoolingText;
 import com.reiko.cars.electric.HybridStats;
 import com.reiko.cars.electric.PowerPack;
 import com.reiko.cars.fuel.FuelSystems;
@@ -109,6 +112,9 @@ public final class BuildStats {
     public final double tank;
     /** Heat made flat out against what the radiator can shed: over 1.1, it overheats if you keep your foot down. */
     public final double heat;
+    /** How well something that's been built by hand cools it at every speed, or null for what comes in one piece, which always cools as much. */
+    @Nullable
+    public final CoolingCurve cooling;
     /** What the battery holds, and what the alternator puts back against what the car uses. */
     public final double battery;
     public final double charging;
@@ -214,7 +220,13 @@ public final class BuildStats {
         this.limitedBy = limit;
         this.passes = limit == null ? Double.MAX_VALUE : power;
         double loss = train.loss;
-        this.wheelPower = power * (1.0 - loss);
+        // ---- heat ----
+        boolean lit = this.engine.turbo != null && this.engine.plumbing.valve() == Plumbing.Valve.ANTI_LAG; // (fuel that burns in the exhaust isn't going anywhere)
+        double hot = engine == null ? 0.0 : power * engine.part().stat("heat", 1.0F) * this.engine.heat * (1.0 + 0.5 * (stat(build, PartSlot.BOOST, "heat") + stat(build, PartSlot.INTAKE, "heat"))) * (lit ? 1.15 : 1.0);
+        double rest = electric ? 200.0 : engine != null && engine.part().stat("air") > 0 ? 170.0 : 25.0;
+        double better = 1.0 + sums.cool + (build.has(PartSlot.HOOD) || bike ? 0.0 : 0.12);
+        CoolingCurve turning = electric || engine == null || !CoolingSystem.isAny(build) ? null : new CoolingCurve(build, hot, 1.0, this.engine.idle, this.engine.peakRpm, good(build, PartSlot.RADIATOR, "cool"), rest, better);
+        this.wheelPower = (power - (turning == null ? 0.0 : Math.min(turning.takes, power * 0.4))) * (1.0 - loss); // (what turns a fan doesn't turn the wheels)
         // What an electric motor adds goes through the gearbox too, unless it has wheels of its own to turn.
         double helped = hybrid == null || !hybrid.isHybrid() ? wheelPower : hybrid.across ? wheelPower + hybrid.assist * (1.0 - hybrid.belted)
                 + (Math.min(Math.max(gearbox, power), power + hybrid.assist * hybrid.belted) - power) * (1.0 - loss) : Math.min(Math.max(gearbox, power), power + hybrid.assist) * (1.0 - loss);
@@ -368,8 +380,7 @@ public final class BuildStats {
         this.blown.addAll(FuelText.onCar(build, this.engine));
 
         // ---- fuel, heat and electrics ----
-        boolean lit = this.engine.turbo != null && this.engine.plumbing.valve() == Plumbing.Valve.ANTI_LAG; // (fuel that burns in the exhaust isn't going anywhere)
-        double burn = (engine == null ? 1.0 : engine.part().stat("burn", 1.0F) * this.engine.burn * (1.0 + this.engine.boost * 0.6) / Math.sqrt(engine.made()))
+        double burn = (engine == null ? 1.0 : engine.part().stat("burn", 1.0F) * this.engine.burn * CoolingSystem.burns(build) * (1.0 + this.engine.boost * 0.6) / Math.sqrt(engine.made()))
                 * (build.has(PartSlot.TRANSMISSION) ? build.part(PartSlot.TRANSMISSION).stat("burn", 1.0F) : 1.0F)
                 * (train.hasBox() ? Mth.clamp(1.0 + 0.35 * (0.6 * flat / Math.max(0.1, gearSpeed) - 0.5), 0.85, 1.2) : 1.0) // (a long top gear turns it over slower, going along)
                 * (lit ? 1.35 : 1.0);
@@ -379,15 +390,14 @@ public final class BuildStats {
             case ELECTRIC -> 0.27;
         };
         this.fuelPerBlock = 135.0 * each * burn * Math.pow(Math.max(horsepower, 40.0) / 150.0, 0.35) * Math.pow(mass / 1300.0, 0.4) * Math.sqrt(drag);
-        double hot = engine == null ? 0.0 : power * engine.part().stat("heat", 1.0F) * this.engine.heat * (1.0 + 0.5 * (stat(build, PartSlot.BOOST, "heat") + stat(build, PartSlot.INTAKE, "heat"))) * (lit ? 1.15 : 1.0);
-        double cooling = (good(build, PartSlot.RADIATOR, "cool") + (electric ? 200.0 : engine != null && engine.part().stat("air") > 0 ? 170.0 : 25.0))
-                * (1.0 + sums.cool + (build.has(PartSlot.HOOD) || bike ? 0.0 : 0.12));
-        this.heat = hot / cooling;
+        this.cooling = turning == null ? null : new CoolingCurve(build, hot, topSpeed, this.engine.idle, this.engine.peakRpm, good(build, PartSlot.RADIATOR, "cool"), rest, better);
+        this.heat = cooling == null ? hot / ((good(build, PartSlot.RADIATOR, "cool") + rest) * better) : cooling.runs(1.0);
+        this.blown.addAll(CoolingText.onCar(build, this.cooling));
         this.battery = good(build, PartSlot.BATTERY, "charge");
         double draw = 1.0 + (build.has(PartSlot.FUEL_PUMP, "pump_electric") || build.has(PartSlot.FUEL_PUMP, "pump_high_flow") ? 0.2 : 0.0)
                 + (build.has(PartSlot.ROOF_EXTRA, "roofext_lightbar") ? 0.4 : 0.0) + (build.has(PartSlot.HEADLIGHTS, "lights_rally") ? 0.2 : 0.0)
                 + (build.has(PartSlot.UNDERGLOW) ? 0.2 : 0.0) + (build.has(PartSlot.CAB_LIGHTS) ? 0.1 : 0.0) + (build.has(PartSlot.ROOF_EXTRA, "roofext_ac") ? 0.4 : 0.0)
-                + stat(build, PartSlot.CLIMATE, "current") + stat(build, PartSlot.RADIATOR, "current") + stat(build, PartSlot.INTERCOOLER, "current") + FuelSystems.draws(build);
+                + stat(build, PartSlot.CLIMATE, "current") + stat(build, PartSlot.RADIATOR, "current") + stat(build, PartSlot.INTERCOOLER, "current") + FuelSystems.draws(build) + (electric ? 0.0 : CoolingSystem.draws(build));
         this.alternator = good(build, PartSlot.ALTERNATOR, "charge") * 2.2;
         this.charging = alternator - draw;
         this.airOnBoard = stat(build, PartSlot.DIFFERENTIAL, "compressor") + stat(build, PartSlot.FRONT_SUSPENSION, "compressor") + stat(build, PartSlot.REAR_SUSPENSION, "compressor") > 0.0;
@@ -638,7 +648,7 @@ public final class BuildStats {
             } else if (hybrid != null) {
                 out.add(Component.translatable("custom.reikocars.extended", blocks(hybrid.tank * HybridStats.EXTENDS / Math.max(1.0, fuelPerBlock))));
             }
-            if (heat > 1.1) {
+            if (heat > 1.1 && cooling == null) { // (there's more to say about that, below)
                 out.add(Component.translatable("custom.reikocars.runs_hot"));
             }
             out.addAll(blown);

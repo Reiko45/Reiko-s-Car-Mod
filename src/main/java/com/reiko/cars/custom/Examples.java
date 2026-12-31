@@ -30,6 +30,9 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import com.reiko.cars.stripe.Stripes;
+import com.reiko.cars.cooling.CoolSizes;
+import com.reiko.cars.cooling.CoolSizes.Solder;
+import com.reiko.cars.cooling.CoolingSystem;
 import com.reiko.cars.fuel.FuelSizes;
 import com.reiko.cars.fuel.FuelSystems;
 import com.reiko.cars.fuel.TankShape;
@@ -79,6 +82,7 @@ public final class Examples {
     private static final List<Wild> BLOWN = new ArrayList<>();
     private static final List<Wild> DRIVEN = new ArrayList<>();
     private static final List<Wild> FED = new ArrayList<>();
+    private static final List<Wild> COOLED = new ArrayList<>();
     private static final List<Wild> TRIPS = new ArrayList<>();
     private static final List<Wild> SERVICE = new ArrayList<>();
     private static final List<Wild> SET_UP = new ArrayList<>();
@@ -646,6 +650,50 @@ public final class Examples {
                 FuelSystems.sized(geared("pumpbody_heavy", Grade.SPORT, "pumpmotor_brushed pumprotor_gerotor strainer_fine"), PartSlot.PUMP_ROTOR, 44.0),
                 FuelSizes.sized(Fitted.tight(CustomParts.get("fuelline_steel")), 0.625),
                 Fitted.tight(CustomParts.get("fueltank_saddle")).withSetting(new TankShape(11, 13, 11, 3, TankShape.Weld.GOOD).setting()));
+        cooled("fan_club", CarType.CRUISER_FRAME, 0x2F8F6B, "pump_high_flow battery_heavy alternator_high ignition_race exhaust_titanium tips_cannon transmission_sequential drive_all diff_locking suspension_coilover "
+                        + "steering_quick brake_ceramic front_wedge grille_mesh lights_slant bumper_front_sport hood_vented fenders_wide door_sculpted windshield_tinted roof_carbon rear_fastback taillights_bar "
+                        + "bumper_rear_sport skirts_sport spoiler_gt mirror_race rim_mesh#E8E4DA tire_slick seat_race cage_bar wheel_sport dash_race shifter_short gauges_pillar trim=suede/plain/1D1F24/1D1F24/2F8F6B",
+                engine("block_big_v8", Grade.RACE, 0x2F8F6B, "crank_forged rods_titanium pistons_forged gasket_copper heads_four_valve cam_race valves_titanium timing_gears oil_pan_deep covers_finned flywheel_light"),
+                Turbos.sized(geared("turbocore_single", Grade.RACE, "turbobearings_ball turbinewheel_aluminide compwheel_billet turbinehousing_twin_scroll compcover_ported wastegate_external"), 72, 78,
+                        Sizes.Balanced.DEAD, 14), Turbos.sized(Fitted.tight(CustomParts.get("chargepipe_aluminum")), 3.5), Turbos.sized(Fitted.tight(CustomParts.get("intercooler_front")), 4.0),
+                Fitted.tight(CustomParts.get("blowoff_vented")),
+                CoolingSystem.sized(CoolingSystem.cored(geared("radcore_aluminum", Grade.RACE, "radfan_twin shroud_ducted radcap_high overflow_tank"), 82.5, 35.0, 3, 18, Solder.FINE), PartSlot.FAN, 35.0, 9, 30),
+                CoolingSystem.sized(geared("waterpump_electric", Grade.RACE, "impeller_closed thermostat_cool"), PartSlot.IMPELLER, 86.0),
+                CoolSizes.made(Fitted.tight(CustomParts.get("coolhose_silicone")).withColor(0x2F8F6B), 48.0), CoolSizes.made(Fitted.tight(CustomParts.get("oilcooler_plate")), 30, 30));
+        cooled("no_loitering", CarType.ROADSTER_FRAME, 0xF2C230, "intake_cold_air pump_high_flow ignition_race exhaust_titanium tips_titanium transmission_sequential diff_limited suspension_coilover steering_quick brake_ceramic front_oval "
+                        + "grille_mesh lights_led bumper_front_sport hood_vented fenders_flared door_sculpted windshield_aero roof_open cage_bar rear_boat taillights_round bumper_rear_sport skirts_sport "
+                        + "mirror_race rim_forged#2A2C31 tire_slick seat_race wheel_sport dash_race shifter_short gauges_tach trim=suede/plain/1D1F24/1D1F24/F2C230",
+                engine("block_i4", Grade.RACE, 0x2A2C31, "crank_forged rods_titanium pistons_forged gasket_copper heads_four_valve cam_race valves_titanium timing_gears flywheel_light"),
+                without(CoolingSystem.cored(geared("radcore_aluminum", Grade.RACE, "shroud_plastic radcap_race overflow_plastic"), 42.5, 26.0, 1, 14, Solder.FINE), PartSlot.FAN, PartSlot.SHROUD),
+                CoolingSystem.sized(geared("waterpump_billet", Grade.RACE, "impeller_closed thermostat_plate"), PartSlot.IMPELLER, 56.0),
+                CoolSizes.made(Fitted.tight(CustomParts.get("coolhose_braided")), 32.0));
+        cooled("dry_heat", CarType.OFF_ROAD_FRAME, 0xC98A4B, "intake_cold_air pump_high_flow battery_heavy exhaust_dual transmission_heavy drive_four diff_locking suspension_lift front_boxy grille_punched lights_rally "
+                        + "bumper_front_tube hood_louvered fenders_wide door_tube windshield_clear roof_ribbed rear_wagon taillights_block bumper_rear_tube skirts_rock mirror_truck roofext_rack rim_beadlock tire_all_terrain "
+                        + "seat_bomber cage_half wheel_sport dash_race shifter_truck gauges_triple tank_long_range trim=leather/plain/6E5A3C/6E5A3C/E8D8B0",
+                engine("block_v8", Grade.SPORT, 0xC98A4B, "crank_forged rods_forged pistons_forged gasket_copper heads_ported cam_sport covers_finned"),
+                CoolingSystem.sized(CoolingSystem.cored(geared("radcore_heavy", Grade.SPORT, "radfan_clutch shroud_aluminum radcap_high overflow_tank"), 75.0, 44.0, 4, 14, Solder.FINE), PartSlot.FAN, 44.0, 9, 30),
+                CoolingSystem.sized(geared("waterpump_billet", Grade.SPORT, "impeller_cast thermostat_cool"), PartSlot.IMPELLER, 77.0),
+                CoolSizes.made(Fitted.tight(CustomParts.get("coolhose_copper")), 40.0), CoolSizes.made(Fitted.tight(CustomParts.get("oilcooler_fan")), 20, 24));
+        cooled("copper_top", CarType.HIGHBOY_FRAME, 0x7A2A1C, "intake_carburetors pump_high_flow transmission_heavy exhaust_headers tips_chrome diff_quick_change suspension_dropped front_track grille_waterfall lights_bullet "
+                        + "bumper_front_nerf hood_center fenders_bobbed door_cut windshield_low roof_open rear_boat taillights_round bumper_rear_nerf rim_wire#C98A4B tire_whitewall seat_bomber wheel_banjo "
+                        + "dash_engine_turned shifter_lever gauges_tach trim=leather/ribs/8A4E26/8A4E26/E8D8B0",
+                engine("block_i6", Grade.SPORT, 0x7A2A1C, "crank_forged rods_forged gasket_copper heads_ported cam_sport covers_finned"),
+                without(CoolingSystem.sized(CoolingSystem.cored(geared("radcore_brass", Grade.SPORT, "radfan_belt radcap_plain"), 65.0, 35.0, 4, 12, Solder.FINE), PartSlot.FAN, 35.0, 8, 30), PartSlot.SHROUD, PartSlot.OVERFLOW),
+                CoolingSystem.sized(geared("waterpump_cast", Grade.SPORT, "impeller_cast thermostat_plain"), PartSlot.IMPELLER, 71.0),
+                CoolSizes.made(Fitted.tight(CustomParts.get("coolhose_copper")), 36.0));
+        cooled("big_chill", CarType.LONG_NOSE_FRAME, 0x4C8FC4, HEAVY.replace("radiator_large pump_mechanical ", "pump_high_flow ") + "transmission_13_speed tow_fifth exhaust_mitre_stacks front_rig grille_rig lights_stacked bumper_front_texas hood_louvered fenders_sweep door_rig "
+                        + "windshield_split roof_hard cab_markers roofext_horns rear_deck sleeper_rack taillights_rig bumper_rear_steel skirts_rig mirror_west_coast rim_ten_hole#D4D8DE seat_air_ride wheel_rig dash_rig "
+                        + "shifter_truck gauges_triple trim=leather/buttons/22384C/22384C/D4D8DE",
+                engine("block_long_v8", Grade.SPORT, 0x4C8FC4, "crank_forged rods_forged pistons_diesel_forged gasket_copper"),
+                CoolingSystem.sized(CoolingSystem.cored(geared("radcore_heavy", Grade.SPORT, "radfan_clutch shroud_aluminum radcap_plain overflow_tank"), 85.0, 60.5, 5, 14, Solder.GOOD), PartSlot.FAN, 59.0, 9, 30),
+                CoolingSystem.sized(geared("waterpump_cast", Grade.SPORT, "impeller_cast thermostat_warm"), PartSlot.IMPELLER, 95.0),
+                CoolSizes.made(Fitted.tight(CustomParts.get("coolhose_silicone")).withColor(0x2456B8), 52.0), Fitted.tight(CustomParts.get("oilcooler_water")));
+        cooled("hot_air", CarType.BUGGY_FRAME, 0x46B0A8, "intake_cold_air pump_high_flow transmission_manual6 front_bug grille_closed lights_rally bumper_front_tube fenders_cycle door_tube windshield_low roof_open rear_tube taillights_smoked bumper_rear_tube "
+                        + "skirts_rock cage_rally#46B0A8 rim_beadlock tire_all_terrain seat_crate shifter_sword gauges_led",
+                engine("block_flat4", Grade.RACE, 0xD8DDE3, "crank_forged rods_forged pistons_forged gasket_copper heads_four_valve cam_race covers_finned"),
+                Turbos.sized(geared("turbocore_single", Grade.SPORT, "turbobearings_ball compwheel_billet wastegate_external"), 52, 56, Sizes.Balanced.DEAD, 12),
+                Turbos.sized(Fitted.tight(CustomParts.get("chargepipe_aluminum")), 2.5), Turbos.sized(Fitted.tight(CustomParts.get("intercooler_front")), 3.0),
+                CoolSizes.made(Fitted.tight(CustomParts.get("oilcooler_plate")), 30, 24));
         add(CarType.CHOPPER_FRAME, 0x7A1420, "fork_extended clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop "
                 + "saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin intake_teardrop ignition_points pipes_drag pump_bike "
                 + "tire_bike_vintage pegs_forward sissy_tall mirror_bike_round panel_oil_tank");
@@ -992,6 +1040,33 @@ public final class Examples {
 
     public static Wild fed(String id) {
         return FED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** One that's kept cool, or not, by what somebody's {@code made} for it: its radiator, its water pump, its hoses, and what cools its oil. */
+    private static void cooled(String id, CarType type, int color, String parts, Fitted... made) {
+        Build build = build(type, color, parts).without(PartSlot.RADIATOR); // (one that the wind cools has none)
+        for (Fitted each : made) {
+            build = build.with(PartSlot.of(each.part().kind()).getFirst(), each);
+        }
+        COOLED.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** {@code body} with nothing in those places. */
+    private static Fitted without(Fitted body, PartSlot... slots) {
+        Build inside = body.inside();
+        for (PartSlot slot : slots) {
+            inside = inside.without(slot);
+        }
+        return body.withInside(inside);
+    }
+
+    /** What keeps them cool built up by hand, six ways: two fans and a thousand horsepower, no fan at all, for the desert, all copper, for eighty tons, and with no water in it. */
+    public static List<Wild> cooled() {
+        return List.copyOf(COOLED);
+    }
+
+    public static Wild cooled(String id) {
+        return COOLED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** One with headers made by hand from {@code bends} for whichever engine it has, and painted {@code coat} if that isn't 0. */

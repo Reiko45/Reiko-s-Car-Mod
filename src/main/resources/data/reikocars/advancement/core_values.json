@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:block_party",
+  "display": {
+    "icon": {
+      "id": "reikocars:radcore_brass"
+    },
+    "title": {
+      "translate": "advancements.reikocars.core_values.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.core_values.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "radiator_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "radiator_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "radiator_builder"
+    ]
+  ]
+}

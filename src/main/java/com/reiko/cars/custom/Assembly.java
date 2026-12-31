@@ -3,6 +3,7 @@ package com.reiko.cars.custom;
 import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarCondition.Part;
 import com.reiko.cars.car.CarDamage;
+import com.reiko.cars.cooling.CoolingSystem;
 import com.reiko.cars.fuel.FuelSystems;
 import com.reiko.cars.fuel.TankShape;
 import com.reiko.cars.network.CustomCarActionPayload;
@@ -46,7 +47,7 @@ public final class Assembly {
         CustomPart part = fitted.part();
         if (slot.isInside() || PartSlot.of(part.kind()).getFirst().isInside()) {
             return Component.translatable(part.kind().goesInCase() ? part.group() == PartKind.Group.TURBO ? "custom.reikocars.goes_in_turbo"
-                    : part.group() == PartKind.Group.FUEL ? "custom.reikocars.goes_in_fuel." + FuelSystems.goesIn(part) : part.group() == PartKind.Group.BLOWER ? "custom.reikocars.goes_in_blower" : "custom.reikocars.goes_in_case" : "custom.reikocars.goes_in_engine", part.displayName());
+                    : part.group() == PartKind.Group.FUEL ? "custom.reikocars.goes_in_fuel." + FuelSystems.goesIn(part) : part.group() == PartKind.Group.BLOWER ? "custom.reikocars.goes_in_blower" : part.group() == PartKind.Group.COOLING ? "custom.reikocars.goes_in_cooling." + (part.kind() == PartKind.IMPELLER || part.kind() == PartKind.THERMOSTAT ? "pump" : "radiator") : "custom.reikocars.goes_in_case" : "custom.reikocars.goes_in_engine", part.displayName());
         }
         if (frame.isHalf()) {
             return Component.translatable("custom.reikocars.weld.no_parts");
@@ -174,6 +175,15 @@ public final class Assembly {
                 List<BuildStats.Problem> left = Engines.problems(fitted);
                 if (!left.isEmpty()) {
                     return Component.translatable("custom.reikocars.case_unfinished", left.getFirst().text());
+                }
+            }
+            case RADIATOR, WATER_PUMP, COOLANT_HOSES, OIL_COOLER -> {
+                List<BuildStats.Problem> left = Engines.problems(fitted);
+                if (!left.isEmpty()) {
+                    return Component.translatable("custom.reikocars.case_unfinished", left.getFirst().text());
+                }
+                if (CoolingSystem.refusal(frame, build, slot, fitted) != null) {
+                    return CoolingSystem.refusal(frame, build, slot, fitted);
                 }
             }
             case HEADERS -> {

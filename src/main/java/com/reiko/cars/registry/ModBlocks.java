@@ -267,6 +267,13 @@ public final class ModBlocks {
                     .strength(2.5F, 6.0F)
                     .sound(SoundType.METAL)
                     .noOcclusion()));
+    /** Makes radiators, fans, hoses and oil coolers to the size somebody wants; and what a radiator's soldered up on. */
+    public static final DeferredBlock<com.reiko.cars.cooling.CoolingBenchBlock> COOLING_BENCH = BLOCKS.register("cooling_bench",
+            () -> new com.reiko.cars.cooling.CoolingBenchBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .strength(2.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
     /** Makes a turbo's wheels, the pipes from it and what cools the air on the way to the size somebody wants. */
     public static final DeferredBlock<com.reiko.cars.turbo.TurboBenchBlock> TURBO_BENCH = BLOCKS.register("turbo_bench",
             () -> new com.reiko.cars.turbo.TurboBenchBlock(BlockBehaviour.Properties.of()

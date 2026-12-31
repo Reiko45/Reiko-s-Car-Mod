@@ -1941,5 +1941,50 @@
       }
     ],
     "subtitle": "subtitles.reikocars.blower_bench.turn"
+  },
+  "cooling_bench.cut": {
+    "sounds": [
+      {
+        "name": "reikocars:cooling_bench_cut",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.cooling_bench.cut"
+  },
+  "cooling_bench.bend": {
+    "sounds": [
+      {
+        "name": "reikocars:cooling_bench_bend",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.cooling_bench.bend"
+  },
+  "cooling_bench.solder": {
+    "sounds": [
+      {
+        "name": "reikocars:cooling_bench_solder",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.cooling_bench.solder"
+  },
+  "cooling.fan": {
+    "sounds": [
+      {
+        "name": "reikocars:cooling_fan",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.reikocars.cooling.fan"
+  },
+  "cooling.burst": {
+    "sounds": [
+      {
+        "name": "reikocars:cooling_burst",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.reikocars.cooling.burst"
   }
 }

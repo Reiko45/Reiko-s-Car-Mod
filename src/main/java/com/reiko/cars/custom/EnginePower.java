@@ -290,7 +290,7 @@ public final class EnginePower {
         // ---- the pressure of it all ----
         this.compression = part == null || electric ? 0.0 : (diesel ? 17.0 : 9.5) + squeeze;
         this.squeezed = squeeze;
-        this.coolSpark = part == null || electric || diesel ? Double.NaN : 0.45 + 0.09 * squeeze - (build.has(PartSlot.IGNITION, "ignition_race") ? 0.08 : 0.0);
+        this.coolSpark = part == null || electric || diesel ? Double.NaN : 0.45 + 0.09 * squeeze - (build.has(PartSlot.IGNITION, "ignition_race") ? 0.08 : 0.0) - com.reiko.cars.cooling.CoolingSystem.calms(build); // (a cool one knocks later)
         double whole = part == null ? 0.0 : part.stat("hp") * quality * makes;
         boolean fed = FuelSystems.isWhole(build.get(PartSlot.INTAKE));
         double alone = whole * (managed == null && !fed ? tuned : 1.0);

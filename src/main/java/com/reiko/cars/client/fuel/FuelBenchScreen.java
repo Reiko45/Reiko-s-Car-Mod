@@ -870,7 +870,7 @@ public final class FuelBenchScreen extends Screen {
         return 0xFF000000 | light << 16 | light + 6 << 8 | light + 14;
     }
 
-    static void disc(GuiGraphics graphics, Matrix4f pose, float x, float y, float near, float far, int pieces, int color) {
+    public static void disc(GuiGraphics graphics, Matrix4f pose, float x, float y, float near, float far, int pieces, int color) {
         for (int i = 0; i < pieces; i++) {
             float from = Mth.TWO_PI * i / pieces;
             float to = Mth.TWO_PI * (i + 1) / pieces;
@@ -878,13 +878,13 @@ public final class FuelBenchScreen extends Screen {
         }
     }
 
-    static void quad(GuiGraphics graphics, Matrix4f pose, float x, float y, float near, float near0, float near1, float far, float far0, float far1, int color) {
+    public static void quad(GuiGraphics graphics, Matrix4f pose, float x, float y, float near, float near0, float near1, float far, float far0, float far1, int color) {
         four(graphics, pose, x + near * Mth.cos(near0), y + near * Mth.sin(near0), x + near * Mth.cos(near1), y + near * Mth.sin(near1), x + far * Mth.cos(far1), y + far * Mth.sin(far1),
                 x + far * Mth.cos(far0), y + far * Mth.sin(far0), color);
     }
 
     /** Whatever's between four corners, whichever way round they are. */
-    static void four(GuiGraphics graphics, Matrix4f pose, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, int color) {
+    public static void four(GuiGraphics graphics, Matrix4f pose, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, int color) {
         VertexConsumer out = graphics.bufferSource().getBuffer(RenderType.gui()); // (a new one each time: whatever else is drawn puts an end to the last)
         boolean round = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) + (x2 - x0) * (y3 - y0) - (y2 - y0) * (x3 - x0) > 0.0F; // (it's only drawn from the one side)
         out.addVertex(pose, x0, y0, 0.0F).setColor(color);

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:keep_your_cool",
+  "display": {
+    "icon": {
+      "id": "reikocars:oilcooler_plate"
+    },
+    "title": {
+      "translate": "advancements.reikocars.oils_well.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.oils_well.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "oil_cooled": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "oil_cooled"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "oil_cooled"
+    ]
+  ]
+}

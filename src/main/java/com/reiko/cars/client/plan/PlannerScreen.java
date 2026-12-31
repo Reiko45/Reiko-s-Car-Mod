@@ -450,7 +450,7 @@ public final class PlannerScreen extends Screen {
         switch (shelf) {
             case IDEAS -> {
                 for (List<Examples.Wild> each : List.of(Examples.rods(), Examples.wild(), Examples.own(), Examples.weathered(), Examples.wired(), Examples.duty(), Examples.electric(), Examples.homes(),
-                        Examples.trips(), Examples.service(), Examples.geared(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.piped(), Examples.dashed(), Examples.axled(), Examples.together(), Examples.setUp(), Examples.braked(), Examples.light(), Examples.assisted(), Examples.handmade(), Examples.farm())) {
+                        Examples.trips(), Examples.service(), Examples.geared(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.cooled(), Examples.piped(), Examples.dashed(), Examples.axled(), Examples.together(), Examples.setUp(), Examples.braked(), Examples.light(), Examples.assisted(), Examples.handmade(), Examples.farm())) {
                     each.forEach(idea -> {
                         String key = "plan.reikocars.idea." + idea.id();
                         String name = net.minecraft.client.resources.language.I18n.exists(key) ? net.minecraft.client.resources.language.I18n.get(key) : "";

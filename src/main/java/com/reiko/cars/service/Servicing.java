@@ -287,7 +287,7 @@ public final class Servicing {
             case MISFIRE -> (symptoms.dead | symptoms.weak) != 0;
             case LEAN -> symptoms.lean;
             case RICH -> symptoms.rich;
-            case HOT -> car.heat() > CustomCar.HOT;
+            case HOT -> car.heat() > car.hotAt();
             case CHARGING -> symptoms.charging < 0.5 && car.build().has(PartSlot.ALTERNATOR);
             case OIL_PRESSURE -> car.condition().oil() < 0.2F || is.oilFilter() < 0.1F || is.drain() < Service.TIGHT;
             case GLOW_PLUGS -> symptoms.unlit > 0.0;

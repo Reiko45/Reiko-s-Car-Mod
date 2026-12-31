@@ -371,9 +371,9 @@ public final class CarClimate {
         float heat = custom.heat();
         if (doing != Climate.WARM || custom.climateUnit().fan()) {
             hottest = 0.0F;
-        } else if (heat > CustomCar.OVERHEATED) {
+        } else if (heat > custom.boilsAt()) {
             hottest = heat;
-        } else if (hottest > 0.0F && heat < CustomCar.HOT) {
+        } else if (hottest > 0.0F && heat < custom.hotAt()) {
             hottest = 0.0F;
             if (Coolant.isHot(air()) && custom.getControllingPassenger() instanceof ServerPlayer driver) {
                 CarAdvancements.award(driver, "heater_trick");

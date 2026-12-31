@@ -197,6 +197,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.gears.GearCutterBlock.openScreen = com.reiko.cars.client.gears.GearCutterScreen::open;
         com.reiko.cars.turbo.TurboBenchBlock.openScreen = com.reiko.cars.client.turbo.TurboBenchScreen::open;
         com.reiko.cars.blower.BlowerBenchBlock.openScreen = com.reiko.cars.client.blower.BlowerBenchScreen::open;
+        com.reiko.cars.cooling.CoolingBenchBlock.openScreen = com.reiko.cars.client.cooling.CoolingBenchScreen::open;
         com.reiko.cars.fuel.FuelBenchBlock.openScreen = com.reiko.cars.client.fuel.FuelBenchScreen::open;
         com.reiko.cars.fuel.JetKitItem.openScreen = com.reiko.cars.client.fuel.JetKitScreen::open;
         com.reiko.cars.network.CrashPayload.felt = com.reiko.cars.client.crash.Jolt::felt;
@@ -850,6 +851,7 @@ public final class ReikoCarsClient {
         EngineSounds.tick(minecraft);
         com.reiko.cars.client.turbo.TurboWhine.tick(minecraft);
         com.reiko.cars.client.fuel.PumpHum.tick(minecraft);
+        com.reiko.cars.client.cooling.FanHum.tick(minecraft);
         com.reiko.cars.client.electric.ElectricSounds.tick(minecraft);
         Boom.tick(minecraft);
         com.reiko.cars.client.interior.Cabin.tick(minecraft);

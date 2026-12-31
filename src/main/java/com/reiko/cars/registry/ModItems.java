@@ -239,6 +239,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> GEAR_CUTTER = ITEMS.registerSimpleBlockItem(ModBlocks.GEAR_CUTTER);
     public static final DeferredItem<BlockItem> TURBO_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.TURBO_BENCH);
     public static final DeferredItem<BlockItem> BLOWER_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.BLOWER_BENCH);
+    public static final DeferredItem<BlockItem> COOLING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.COOLING_BENCH);
     public static final DeferredItem<BlockItem> FUEL_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.FUEL_BENCH);
     /** Every jet there is, for getting an engine to like its carburetors. */
     public static final DeferredItem<com.reiko.cars.fuel.JetKitItem> JET_KIT = ITEMS.register("jet_kit", () -> new com.reiko.cars.fuel.JetKitItem(new Item.Properties().stacksTo(1)));

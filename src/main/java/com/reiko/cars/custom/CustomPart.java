@@ -139,7 +139,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
     /** What its kind is called: "Steering Wheels", or on a motorcycle, "Handlebars". */
     public Component kindName() {
         return isCase() ? Component.translatable("part_kind.reikocars." + (kind == PartKind.TRANSMISSION ? "gearbox_case" : kind == PartKind.DRIVETRAIN ? "driveline" : isBlowerCase() ? "blower_case" : kind == PartKind.BOOST ? "turbo_core"
-                        : isCarburetor() ? "carburetor_body" : isInjection() ? "injection_body" : isPumpBody() ? "pump_body" : "axle_housing"))
+                        : isCarburetor() ? "carburetor_body" : isInjection() ? "injection_body" : isPumpBody() ? "pump_body" : isRadiatorCore() ? "radiator_core" : isWaterPump() ? "water_pump" : "axle_housing"))
                 : isOwnTank() ? Component.translatable("part_kind.reikocars.own_tank")
                 : isBlock() ? Component.translatable("part_kind.reikocars.engine_block") : !isBike() && isPack() ? Component.translatable("part_kind.reikocars.battery_pack")
                 : !isBike() && kind == PartKind.ENGINE && stat("fuel") == 2.0F ? Component.translatable("part_kind.reikocars.electric_motor") : isToyOnly() ? kind.toyName() : isBike() ? kind.bikeName() : isFarm() ? kind.farmName() : kind.displayName();
@@ -215,6 +215,21 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         return isCase() && (kind == PartKind.INTAKE || kind == PartKind.PUMP);
     }
 
+    /** A radiator's core, to build one up round: see {@link com.reiko.cars.cooling.CoolingSystem}. */
+    public boolean isRadiatorCore() {
+        return kind == PartKind.RADIATOR && isCase();
+    }
+
+    /** What a water pump's built up in. */
+    public boolean isWaterPump() {
+        return kind == PartKind.WATER_PUMP;
+    }
+
+    /** Whether it's either of those that other parts go in. */
+    public boolean isCoolingCase() {
+        return isRadiatorCore() || isWaterPump();
+    }
+
     /** A computer that runs an engine, and has a tune in it. */
     public boolean isComputer() {
         return kind == PartKind.ENGINE_COMPUTER;
@@ -265,7 +280,7 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
             };
         }
         // (What an electric motor's built up from is with what engines are: it goes on the same stand.)
-        return isTurboCore() ? PartKind.Group.TURBO : isBlowerCase() ? PartKind.Group.BLOWER : isFuelCase() || isOwnTank() ? PartKind.Group.FUEL : isCase() ? PartKind.Group.GEARS : isBlock() ? PartKind.Group.ENGINE : stat("trip") > 0.0F ? PartKind.Group.EXPEDITION : stat("service") > 0.0F ? PartKind.Group.WORKSHOP
+        return isTurboCore() ? PartKind.Group.TURBO : isBlowerCase() ? PartKind.Group.BLOWER : isFuelCase() || isOwnTank() ? PartKind.Group.FUEL : isCoolingCase() ? PartKind.Group.COOLING : isCase() ? PartKind.Group.GEARS : isBlock() ? PartKind.Group.ENGINE : stat("trip") > 0.0F ? PartKind.Group.EXPEDITION : stat("service") > 0.0F ? PartKind.Group.WORKSHOP
                 : stat("duty") > 0.0F ? PartKind.Group.EMERGENCY : isElectric() && kind.group != PartKind.Group.ENGINE ? PartKind.Group.ELECTRIC : kind.group;
     }
 

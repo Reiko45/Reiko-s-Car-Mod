@@ -294,7 +294,7 @@ public final class InCar implements DashState {
             case ENGINE -> check || worn(Part.ENGINE) || car.service().isLit();
             case OIL -> check || worn(Part.OIL);
             case BATTERY -> check || !car.isElectric() && car.stats().battery > 0.0 && car.charge() < 0.2F;
-            case HEAT -> check || car.heat() >= CustomCar.HOT;
+            case HEAT -> check || car.heat() >= car.hotAt();
             case FUEL -> check || car.fuelFraction() < 0.15F;
             case BRAKES -> check || worn(Part.BRAKES) || car.brakes().hottest() > 520.0F;
             case BELTS -> check || loose(0) || loose(1);

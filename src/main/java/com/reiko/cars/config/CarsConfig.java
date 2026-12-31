@@ -190,6 +190,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue DRIVELINE_FAILURES;
     public static final ModConfigSpec.BooleanValue TURBO_FAILURES;
     public static final ModConfigSpec.BooleanValue SUPERCHARGER_FAILURES;
+    public static final ModConfigSpec.BooleanValue COOLING_FAILURES;
     public static final ModConfigSpec.BooleanValue FUEL_LEAKS;
     public static final ModConfigSpec.BooleanValue FUEL_STARVATION;
     public static final ModConfigSpec.BooleanValue RESTOMODS;
@@ -876,6 +877,9 @@ public final class CarsConfig {
         SUPERCHARGER_FAILURES = builder
                 .comment("Whether a supercharger built up by hand may break when it's asked for too much: belts snap, shafts shear, rotors that are fitted too close rub or seize, and an engine that knocks can backfire through it. (The ones that come in one piece never do.)")
                 .define("superchargerFailures", true);
+        COOLING_FAILURES = builder
+                .comment("Whether a radiator that was soldered badly drips, and coolant hoses burst with more pressure in them than they hold. Only for cooling that's built by hand.")
+                .define("coolingFailures", true);
         FUEL_LEAKS = builder
                 .comment("Whether a tank welded up by hand loses fuel through whatever holes were missed, and fuel lines do with more pressure in them than they hold.")
                 .define("fuelLeaks", true);

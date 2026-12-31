@@ -76,6 +76,8 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "blowerpulley": (-38, 14), "blowerbelt": (-34, 18), "ecu": (152, 14),
          "carb": (-38, 26), "throats": (-36, 34), "floatbowl": (-34, 24), "jets": (-34, 18), "squirter": (-34, 22), "airhorn": (-36, 24), "injection": (38, 28), "throttle": (-36, 32), "injector": (-28, 14),
          "fuelrail": (-52, 24), "regulator": (-150, 22), "pumpbody": (-48, 20), "pumprotor": (-34, 16), "pumpmotor": (-146, 20), "strainer": (-42, 18), "fuelline": (-38, 34), "fueltank": (-40, 24),
+         "radcore": (-34, 16), "radfan": (-146, 14), "shroud": (-146, 18), "shroud_ducted": (-34, 18), "radcap": (-34, 42), "overflow": (-34, 16), "waterpump": (-36, 18), "impeller": (-146, 24), "thermostat": (-40, -22),
+         "coolhose": (-38, 26), "oilcooler": (-34, 16), "oilcooler_fan": (-146, 16),
          "springs": (-28, 16), "shocks": (-28, 14), "sway_bar_blade": (-40, 30), "snorkel": (-40, 10), "cans": (-146, 22), "water_tank": (-146, 24), "water_tank_shower": (52, 18), "water_tank_under": (-52, 14), "drawers": (-140, 24), "roofext_wedge": (-128, 16),
          "roofext_tent": (-24, 18), "roofext_family": (-24, 18), "roofext_hardshell": (-132, 16), "roofext_tarp": (-34, 18)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
@@ -162,6 +164,12 @@ def built(id):
             m.pos = (m.pos - (0, 0.8, 0)) * (c.r / was.r, c.r / was.r, c.half / was.half) + (0, c.high, 0)
             one, high, end = one + [(m, (0, 0, 0))], c.high, c.half
         return custom.together(one + [(load("blowerpulley_billet"), (0, high, -end - 1.4))])
+    if kind == "radcore":  # with its fan, a shroud and a cap, as com.reiko.cars.custom.CoolingShapes puts those on one that's as big as it comes
+        shroud, fan = load("shroud_aluminum"), load("radfan_belt")
+        shroud.pos, fan.pos = shroud.pos * (4.2 / 3.9, 5.36 / 4.6, 1), fan.pos * (0.8, 0.8, 1)
+        return custom.together([(load(id), (0, 0, 0)), (shroud, (0, 0, 0)), (fan, (0, 2.68, 0.52)), (load("radcap_plain"), (3.2, 5.62, -0.25))])
+    if kind == "waterpump":
+        return custom.together([(load(id), (0, 0, 0)), (load("thermostat_plain"), (0, 0.92, 0.05)), (load("impeller_cast"), (0, 0, 0.34))])
     if kind in ("carb", "injection", "pumpbody"):
         pieces = []
         for part, variant, at, *how in fed(id):
@@ -377,7 +385,7 @@ def pictures(id, whole=False):
         import custom
         m = custom.together([(m, (0, 0, 0)), (load(id + "_can"), (0, 0, 0))])
     if whole:
-        return drawn(m, id + "_built", VIEWS[id.split("_")[0]])
+        return drawn(m, id + "_built", (-146, 18) if id.startswith("radcore_") else VIEWS[id.split("_")[0]])
     if id.split("_")[0] in ("lights", "taillights", "mirror") and id != "taillights_bar" and not P.PARTS[id][3].get("bike"):
         side = m.pos[..., 0].mean(1) < 0  # one of the pair: both together would be two specks
         m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]

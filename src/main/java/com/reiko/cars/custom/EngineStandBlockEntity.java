@@ -202,15 +202,15 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
     public Spot spot(float partialTick) {
         Direction facing = getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         boolean small = engine != null && engine.part().isCase();
-        double pixel = SCALE * (small ? engine.part().isTurboCore() ? 2.6 : engine.part().isBlowerCase() ? 1.6 : engine.part().isFuelCase() ? 2.2 : 1.3 : 1.0) / 16.0; // (a turbo's no bigger than a football, and a carburetor than a loaf)
-        boolean about = small && engine.part().kind() == PartKind.DIFFERENTIAL; // (an axle's open at the back)
-        boolean middle = about || small && (engine.part().isTurboCore() || engine.part().isFuelCase());
+        double pixel = SCALE * (small ? engine.part().isTurboCore() ? 2.6 : engine.part().isBlowerCase() ? 1.6 : engine.part().isFuelCase() || engine.part().isWaterPump() ? 2.2 : engine.part().isRadiatorCore() ? 1.1 : 1.3 : 1.0) / 16.0; // (a turbo's no bigger than a football, and a carburetor than a loaf)
+        boolean about = small && (engine.part().kind() == PartKind.DIFFERENTIAL || engine.part().isCoolingCase()); // (an axle's open at the back; and that's where a fan goes)
+        boolean middle = about && !engine.part().isRadiatorCore() || small && (engine.part().isTurboCore() || engine.part().isFuelCase());
         FrameKind.EngineSize size = engine == null ? null : FrameKind.engine(engine.part());
         // Its back at the plate, whatever its length; and its crank in line with the pivot.
         boolean blower = engine != null && engine.part().isBlowerCase();
         double ahead = (size == null ? 0.0 : (size.half() + (blower ? BlowerShapes.grown(engine) : 0.0F)) * pixel) - BACK;
         Vec3 at = Vec3.atBottomCenterOf(worldPosition).add(facing.getStepX() * ahead, HEIGHT, facing.getStepZ() * ahead);
-        return new Spot(at, facing.toYRot() + (about ? 180.0F : 0.0F), pixel, level != null && level.isClientSide ? roll(partialTick) : turned * 90.0F, middle ? 0.0F : blower ? BlowerShapes.axis(engine.part()) : AXIS);
+        return new Spot(at, facing.toYRot() + (about ? 180.0F : 0.0F), pixel, level != null && level.isClientSide ? roll(partialTick) : turned * 90.0F, middle ? 0.0F : blower ? BlowerShapes.axis(engine.part()) : small && engine.part().isRadiatorCore() ? CoolingShapes.axis(engine) : AXIS);
     }
 
     /** How high the crank is in an engine's own shape, in its pixels. */
@@ -250,7 +250,7 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
             return Component.translatable("custom.reikocars.stand_wants_block");
         }
         Component no = Engines.refusal(engine, slot, fitted.part());
-        return no != null ? no : engine.part().isTurboCore() ? Turbos.unfit(engine.part(), fitted) : engine.part().isBlowerCase() ? com.reiko.cars.blower.Blowers.unfit(engine.part(), fitted) : engine.part().isFuelCase() ? FuelSystems.wrongSize(engine.part(), fitted) : null;
+        return no != null ? no : engine.part().isTurboCore() ? Turbos.unfit(engine.part(), fitted) : engine.part().isBlowerCase() ? com.reiko.cars.blower.Blowers.unfit(engine.part(), fitted) : engine.part().isFuelCase() ? FuelSystems.wrongSize(engine.part(), fitted) : engine.part().isCoolingCase() ? com.reiko.cars.cooling.CoolingSystem.wrongSize(engine, fitted) : null;
     }
 
     @Override
@@ -354,6 +354,8 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
                     case BOOST -> engine.part().isBlowerCase() ? "blower_builder" : "turbo_builder";
                     case INTAKE -> engine.part().isCarburetor() ? "carb_builder" : "injection_builder";
                     case PUMP -> "pump_builder";
+                    case RADIATOR -> "radiator_builder";
+                    case WATER_PUMP -> "waterpump_builder";
                     default -> "axle_builder";
                 });
             } else if (player instanceof ServerPlayer builder) {

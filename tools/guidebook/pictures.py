@@ -186,6 +186,12 @@ CROPS = {
     'blower_pulley': ('blower_04_crankpulley_steel', 128, 14, 724, 466),
     'blower_front': ('blower_06_car_1_front', 320, 20, 700, 340),
     'blower_dyno': ('blower_09_dyno', 90, 0, 510, 420),
+    'cooling_stages': ('cool_01_stages', 100, 150, 480, 340, 470, 170, 850, 360),  # -Pshowcase=cooling:stands,bench,cars,drive
+    'cooling_hood': ('cool_07_3_left', 340, 0, 820, 480),
+    'cooling_core': ('cool_04_core', 121, 0, 731, 480),
+    'cooling_solder': ('cool_04_solder', 121, 0, 731, 480),
+    'cooling_panel': ('cool_10_panel_hot', 320, 5, 790, 475),
+    'cooling_steam': ('cool_11_steam', 134, 0, 614, 480),
     'fuel_stages': ('fuel_01_stages', 92, 155, 462, 340, 484, 170, 854, 355),  # -Pshowcase=fuel:stands,bench,jets,cars,dyno
     'fuel_hood': ('fuel_06_car_1_hood', 350, 50, 610, 310),
     'fuel_boring': ('fuel_04_throats', 121, 20, 731, 460),

@@ -100,6 +100,11 @@ public record EngineSwap(Build load, float condition, com.reiko.cars.service.Ser
         if (build.has(PartSlot.FUEL_LINES)) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.FUEL_LINES));
         }
+        for (PartSlot other : new PartSlot[] {PartSlot.COOLANT_HOSES, PartSlot.OIL_COOLER}) { // (what's between it and the front of the car)
+            if (build.has(other)) {
+                return Component.translatable("custom.reikocars.take_off_first", frame.slotName(other));
+            }
+        }
         if (build.has(PartSlot.TRANSMISSION) && build.has(PartSlot.DRIVETRAIN)) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.DRIVETRAIN));
         }

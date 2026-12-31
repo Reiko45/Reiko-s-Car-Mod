@@ -306,7 +306,17 @@ public enum PartSlot {
     BRAKES_4L(PartKind.BRAKE, false),
     BRAKES_4R(PartKind.BRAKE, false),
     // On the side of the engine, or both sides: see the headers package.
-    HEADERS(PartKind.HEADERS, false);
+    HEADERS(PartKind.HEADERS, false),
+    // Places on a radiator's core, and in a water pump, that are built up by hand; and what else keeps an engine cool: see the cooling package.
+    FAN(PartKind.FAN, false),
+    SHROUD(PartKind.SHROUD, false),
+    RADIATOR_CAP(PartKind.RADIATOR_CAP, false),
+    OVERFLOW(PartKind.OVERFLOW, false),
+    WATER_PUMP(PartKind.WATER_PUMP, false),
+    IMPELLER(PartKind.IMPELLER, false),
+    THERMOSTAT(PartKind.THERMOSTAT, false),
+    COOLANT_HOSES(PartKind.COOLANT_HOSES, false),
+    OIL_COOLER(PartKind.OIL_COOLER, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -455,7 +465,8 @@ public enum PartSlot {
             case TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR, TIRE_3L, TIRE_3R, TIRE_4L, TIRE_4R -> List.of(wheelmate());
             case EXTRA_AXLE_1, EXTRA_AXLE_2 -> List.of(REAR_SUSPENSION);
             case RIM_3L, RIM_3R, RIM_4L, RIM_4R, BRAKES_3L, BRAKES_3R, BRAKES_4L, BRAKES_4R -> List.of(extraAxle());
-            case INTAKE, BOOST, IGNITION, ALTERNATOR, EXHAUST, TRANSMISSION, HEADERS -> List.of(ENGINE);
+            case INTAKE, BOOST, IGNITION, ALTERNATOR, EXHAUST, TRANSMISSION, HEADERS, WATER_PUMP, OIL_COOLER -> List.of(ENGINE);
+            case COOLANT_HOSES -> List.of(ENGINE, RADIATOR);
             case CHARGE_PIPES -> List.of(BOOST);
             case CRANK_PULLEY -> List.of(ENGINE);
             case BLOWER_PULLEY -> List.of(BOOST);
@@ -512,7 +523,7 @@ public enum PartSlot {
     /** What must come off before this can go on or come off: the hood, to get at the engine; a wheel, to get at its brake. */
     public List<PartSlot> blockedBy() {
         return switch (this) {
-            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, CHARGE_PIPES, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT, HEADERS -> List.of(HOOD);
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, CHARGE_PIPES, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT, HEADERS, WATER_PUMP, COOLANT_HOSES -> List.of(HOOD);
             case BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR, BRAKES_3L, BRAKES_3R, BRAKES_4L, BRAKES_4R -> List.of(ALL_RIMS.get(corner()));
             default -> List.of();
         };
@@ -526,7 +537,7 @@ public enum PartSlot {
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
                  BED, KITCHEN, CUPBOARDS, NOOK, THRESHER, GRAIN_TANK, TOOL, WATER_TANK, DRAWERS, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS,
                  SPRINGS, SHOCKS, EXTRA_AXLE, CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE,
-                 CHARGE_PIPES, BLOWER_BELT, FUEL_LINES -> false; // (it's their hoses that come off; and a slack belt only slips)
+                 CHARGE_PIPES, BLOWER_BELT, FUEL_LINES, COOLANT_HOSES, WATER_PUMP -> false; // (it's their hoses that come off; and a slack belt only slips)
             default -> true;
         };
     }

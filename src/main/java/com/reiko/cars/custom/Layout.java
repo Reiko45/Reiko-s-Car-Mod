@@ -1,6 +1,7 @@
 package com.reiko.cars.custom;
 
 import com.reiko.cars.gears.Cases;
+import com.reiko.cars.cooling.CoolingSystem;
 import com.reiko.cars.custom.FrameKind.Place;
 import com.reiko.cars.wild.Tracks;
 import java.util.ArrayList;
@@ -321,6 +322,10 @@ public final class Layout {
             for (FuelShapes.Bit bit : FuelShapes.of(engine.withInside(Build.EMPTY), null, true)) {
                 pieces.add(bit(null, engine, bit, NOWHERE));
             }
+        } else if (engine.part().isCoolingCase()) {
+            for (FuelShapes.Bit bit : CoolingShapes.shell(engine, 0.0F)) {
+                pieces.add(bit(null, engine, bit, NOWHERE));
+            }
         } else {
             for (TurboShapes.Unit unit : engine.part().isTurboCore() ? onStand(engine) : List.of(new TurboShapes.Unit(0.0F, 0.0F, 0.0F, false))) {
                 pieces.add(engine.part().isBlowerCase() ? new Piece(null, null, engine, BlowerShapes.shell(engine), 0.0F, 0.0F, 0.0F, NOWHERE, Rides.BODY, -1, false)
@@ -439,6 +444,12 @@ public final class Layout {
                 }
                 return out;
             }
+            if (engine != null && engine.part().isCoolingCase()) {
+                for (FuelShapes.Bit bit : CoolingShapes.inside(engine, slot, fitted, 0.0F)) {
+                    out.add(bit(slot, fitted, bit, NOWHERE));
+                }
+                return out;
+            }
             out.add(inside(slot, slot, engine, fitted, NOWHERE));
             return out;
         }
@@ -457,7 +468,7 @@ public final class Layout {
             onExtraAxle(out, slot, part, fitted);
             return out;
         }
-        if (halves != null && part.kind() != PartKind.ROLLERS && part.kind() != PartKind.TRACK && part.kind() != PartKind.FUEL_LINES) {
+        if (halves != null && part.kind() != PartKind.ROLLERS && part.kind() != PartKind.TRACK && part.kind() != PartKind.FUEL_LINES && part.group() != PartKind.Group.COOLING) {
             return joined(slot, fitted);
         }
         if (frame.toy != null) {
@@ -578,6 +589,50 @@ public final class Layout {
                     }
                 } else {
                     all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                }
+            }
+            // One that's been built up by hand; and without its hoses, if there are others on it.
+            case RADIATOR -> {
+                for (Place place : frame.places(slot.id())) {
+                    if (part.isRadiatorCore()) {
+                        cooling(out, slot, fitted, new Place(place.model(), place.x(), place.y() - CoolingSystem.sinks(frame, fitted), place.z(), place.mirrored(), place.turned()), CoolingShapes.ahead(frame, build));
+                    } else if (build.has(PartSlot.COOLANT_HOSES) && slot == PartSlot.RADIATOR) {
+                        out.add(new Piece(slot, slot, fitted, CoolingShapes.bald(part, place.mesh(part.id())), place.x(), place.y(), place.z(), place, Rides.BODY, -1, false));
+                    }
+                }
+                if (out.isEmpty()) {
+                    all(out, slot, fitted, part.shape(), slot.id(), Rides.BODY);
+                }
+            }
+            case WATER_PUMP -> {
+                CustomPart engine = build.part(PartSlot.ENGINE);
+                if (engine != null) {
+                    Place at = frame.places("engine").getFirst();
+                    float turn = at.turned() ? -1.0F : 1.0F;
+                    float[] zero = CoolingShapes.pump(FrameKind.engine(engine));
+                    cooling(out, slot, fitted, new Place(at.model(), at.x() + zero[0] * turn, at.y() + zero[1], at.z() + zero[2] * turn, false, at.turned()), 0.0F);
+                    PartMesh belt = CoolingShapes.belt(fitted, FrameKind.engine(engine));
+                    if (belt != null) {
+                        out.add(new Piece(slot, slot, fitted, belt, at.x(), at.y(), at.z(), at, Rides.BODY, -1, false));
+                    }
+                }
+            }
+            case COOLANT_HOSES -> {
+                if (build.has(PartSlot.ENGINE) && build.has(PartSlot.RADIATOR) && !frame.places("engine").isEmpty() && !frame.places("radiator").isEmpty()) {
+                    out.add(new Piece(slot, slot, fitted, CoolingShapes.hoses(frame, build, fitted), 0.0F, 0.0F, 0.0F, NOWHERE, Rides.BODY, -1, false));
+                }
+            }
+            case OIL_COOLER -> {
+                if (build.has(PartSlot.ENGINE) && !frame.places("engine").isEmpty()) {
+                    List<FuelShapes.Bit> bits = new ArrayList<>();
+                    List<PartMesh> lines = new ArrayList<>();
+                    CoolingShapes.oil(bits, lines, frame, build, fitted);
+                    for (FuelShapes.Bit bit : bits) {
+                        out.add(bit(slot, fitted, bit, frame.places("engine").getFirst()));
+                    }
+                    for (PartMesh line : lines) {
+                        out.add(new Piece(slot, slot, fitted, line, 0.0F, 0.0F, 0.0F, NOWHERE, Rides.BODY, -1, false));
+                    }
                 }
             }
             // From the tank to the pump, and on to the engine.
@@ -1277,6 +1332,13 @@ public final class Layout {
     /** A carburetor, an injection or a pump that's been built by hand, with all of what's in it that shows. */
     private static void fuel(List<Piece> out, PartSlot slot, Fitted built, @Nullable CustomPart engine, Place at) {
         for (FuelShapes.Bit bit : FuelShapes.of(built, engine, false)) {
+            out.add(bit(slot, bit.in() == null ? built : built.inside().get(bit.in()), bit, at));
+        }
+    }
+
+    /** A radiator or a water pump that's been built by hand, with all of what's on it that shows. */
+    private static void cooling(List<Piece> out, PartSlot slot, Fitted built, Place at, float ahead) {
+        for (FuelShapes.Bit bit : CoolingShapes.of(built, ahead)) {
             out.add(bit(slot, bit.in() == null ? built : built.inside().get(bit.in()), bit, at));
         }
     }

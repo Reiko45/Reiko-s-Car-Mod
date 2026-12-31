@@ -37,7 +37,8 @@ choose the **springs, shocks and sway bars**, and set the **camber and toe** on 
 to. Turn your own **brake discs** and bore the calipers at a **Brake Bench**, set how much the front and the back do, and see them glow. Lay out your
 own **dashboard** at a **Dashboard Bench**, every gauge, switch, vent and screen of it, then saw it out and wire it up by hand. Add **axles** until it
 has **six or eight wheels**, and steer with all of them: round in a tight circle, off at an angle like a crab, or straight sideways into a parking
-space. Bend and weld your own **exhaust headers** at a **Header Bench**, where how long the pipes are and which way they go change the power and the
+space. Keep it all cool with a **radiator, fan, water pump, hoses and oil cooler** you've sized and soldered at a **Cooling Bench** to match your engine's heat.
+Bend and weld your own **exhaust headers** at a **Header Bench**, where how long the pipes are and which way they go change the power and the
 sound.
 
 Or start from nothing: at a **Frame Table** you draw **a frame of your own**, tube by tube, for a body as long, low, wide or tall as you like, test how much it twists, then cut the
@@ -879,7 +880,7 @@ The cars at the Car Workbench come ready made. A **custom car** is one you put t
 are 23 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, exhaust headers [you bend yourself](#headers-of-your-own), 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 23 that make [a workshop on wheels](#mobile-workshops), 29 for
-[electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 35 for [turbos](#building-a-turbo), 33 for [superchargers](#building-a-supercharger), 59 for [fuel systems](#building-a-fuel-system), 3 [engine computers](#engine-computers), 11 for [more axles and steering with all of them](#more-axles-and-steering-with-all-of-them), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
+[electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 35 for [turbos](#building-a-turbo), 33 for [superchargers](#building-a-supercharger), 59 for [fuel systems](#building-a-fuel-system), 34 for [cooling systems](#building-a-cooling-system), 3 [engine computers](#engine-computers), 11 for [more axles and steering with all of them](#more-axles-and-steering-with-all-of-them), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -953,6 +954,8 @@ diamond gears).
 | Ignitions | Distributor, Coil Packs, Race Ignition |
 | Alternators | Alternator, High-Output Alternator |
 | Radiators | Small Radiator, Radiator, Large Radiator, Race Radiator, Desert Radiator |
+| [Coolant Hoses](#building-a-cooling-system) | Rubber Coolant Hoses, Silicone Coolant Hoses, Braided Coolant Hoses, Copper Coolant Pipes |
+| [Oil Coolers](#building-a-cooling-system) | Tube Oil Cooler, Stacked-Plate Oil Cooler, Oil Cooler with a Fan, Water-Cooled Oil Cooler |
 | Batteries | Car Battery, Heavy-Duty Battery, Lithium Battery |
 | Nitrous | Nitrous Kit, Twin Nitrous Kit |
 | Fuel Tanks and Battery Packs | Small Fuel Tank, Fuel Tank, Long-Range Fuel Tank, Fuel Cell, Small Battery Pack, Large Battery Pack, Saddle Tanks, Square Saddle Tanks |
@@ -1031,7 +1034,7 @@ diamond gears).
   engine back. The intake, the pump and the tank can all be [built by hand](#building-a-fuel-system).
 - **Transmissions, drivetrains and differentials** in one piece never break. Ones you [build yourself](#building-a-gearbox) can be geared as you like, and can.
 - **Heat:** an engine that makes more than its **radiator** gets rid of runs hot (the dashboard has a gauge) and, past
-  boiling, wears out fast. Ease off, or fit a bigger radiator, a vented hood, or no hood.
+  boiling, wears out fast. Ease off, or fit a bigger radiator, one you've [built yourself](#building-a-cooling-system), a vented hood, or no hood.
   The desert makes it worse, and a boiling radiator runs dry: see [Heat and coolant](#heat-and-coolant).
 - **Battery:** it runs the engine's electrics and the **alternator** charges it. If it's flat, rub **redstone dust** on
   the car.
@@ -2308,6 +2311,52 @@ Midsize with injection for a turbo straight six (783 hp), and a Long-Nose Rig wi
 `customCars.fuelLeaks` turns the leaking off, and `customCars.fuelStarvation` the stumbling and the running dry in corners. Fuel systems can't be built for ready-made cars, motorcycles, off-road toys or tractors, and
 cars from before 1.88.0 drive exactly as they did.
 
+### Building a cooling system
+
+Radiators from the Parts Bench come in one piece, and work as they always have. Build your own to match your engine's heat: **radiators and water pumps** go together from parts on an
+[Engine Stand](#building-an-engine), and **coolant hoses and oil coolers** go straight on the car. There are 34 parts, on the bench's **Cooling** page.
+
+| Parts, in the order they go in | |
+| --- | --- |
+| Radiator Cores | Brass (heavy, and takes solder easily), Aluminum (cools more for its weight), Bolted-Tank (up to six rows deep, for trucks) |
+| Radiator Fans | Belt-Driven Fan, Clutch Fan (lets go when the wind does the work), Electric Fan (fits any car, wherever its engine is), Twin Electric Fans (for a wide core) |
+| Fan Shrouds | Molded Fan Shroud, Aluminum Shroud with Flaps, Ducted Shroud: with one, the fan pulls through the whole core and not just the round bit in front of it |
+| Radiator Caps | Half-Bar Cap (boils at 108°C), Radiator Cap (112°C), High-Pressure Cap (117°C), Two-Bar Race Cap (122°C) |
+| Overflow Bottles | Overflow Bottle (gives back 80% of what boils over), Header Tank (all of it) |
+| Water Pumps | Cast, Billet and Electric Water Pump Bodies |
+| Impellers | Stamped, Cast and Closed Impellers |
+| Thermostats | 71°, 82° and 92° Thermostats, Restrictor Plate |
+| Coolant Hoses | Rubber (1.3 bar), Silicone (2.2 bar, in any color), Braided (3.4 bar), Copper Pipes (4 bar, and they cool a little themselves) |
+| Oil Coolers | Tube, Stacked-Plate, With a Fan (works in traffic), Water-Cooled |
+
+A radiator does without a fan, a shroud or a bottle, and a pump without a thermostat. You don't need all of it, either: any of these work along with a radiator that came in one piece.
+
+**Your own sizes.** Hold a core, a fan, an impeller, hoses or an oil cooler, and right-click a **Cooling Bench** with it. It says what each size is good for before you pay for it. Park a car beside the bench, and it
+draws **how warm that car will run** from standing still to flat out: blue with what you're making, amber as it is now, and red where it boils.
+
+- **Cores** go from 30 x 20 to 85 x 60.5 cm, with 1 to 6 rows of tubes and 8 to 22 fins to the inch. Every frame has room for so much, and the bench says how much. More rows and more fins get rid of more heat, but
+  they're harder to blow through: they want a good fan, or speed.
+- **Solder** a core once it's cut. Hold the torch on the end of a tube, and let go when its gauge is in the green. The tubes beside it warm up as well, so where you go next matters. One that isn't tight **drips**. Get all
+  eight just right and it holds a quarter more pressure.
+- **Fans** go from 20 to 65 cm, with 4 to 11 blades and more or less twist. **Impellers** go from 50 to 95 mm, **hoses** from 24 to 52 mm, and **oil coolers** from 6 to 36 plates.
+
+**What it does as you drive:**
+
+- **At speed the wind does the work. In traffic there's only the fan.** Without one it's lighter and there's nothing for the engine to turn, and it boils at the lights.
+- **A belt-driven fan** takes more and more power the faster the engine turns, and does little at idle. A clutch fan lets go before that gets bad. Electric ones only take current, and go on turning after you've parked.
+- **The water has to get round.** A bigger impeller moves more at low revs, and makes froth sooner at high ones. Wider hoses carry more, and hold less pressure. Whatever carries least is the limit.
+- **More pressure boils later,** and everything else has to hold it. Too much **bursts a hose** or splits a seam: the coolant's all over the road, and the engine boils. Tighten the hoses again, or solder the core again,
+  and fill it up.
+- **A cool thermostat** makes an engine knock later and burn a little more. A warm one burns less.
+- **Oil coolers** take a share of the heat, and the oil lasts longer. They're what an **air-cooled** engine wants, as it has no water in it to cool.
+
+Point a wrench at any of it, and the panel says how warm the car runs in traffic, in town and flat out, what it boils at, and what's wrong if it does.
+
+**Six finished cars** in the creative menu have one: a Cruiser with twin fans on a turbo big-block (1,040 hp), a Roadster with no fan at all that mustn't sit in traffic (302 hp), an Off-Roader for the desert (519 hp), a
+Highboy in brass and copper (455 hp), a Long-Nose Rig with a core five rows deep (763 hp), and a Buggy with no water in it, and an oil cooler for its turbo flat four (309 hp).
+
+`customCars.coolingFailures` turns the dripping and the bursting off. Cooling systems can't be built for ready-made cars, motorcycles, off-road toys or tractors, and cars from before 1.94.0 drive exactly as they did.
+
 ### Headers of your own
 
 Headers are the pipes between an engine and its exhaust, one for each cylinder. Every engine comes with plain ones. At a **Header Bench** you bend and weld your own, for any custom car, truck or bus with an engine in it,
@@ -3452,6 +3501,7 @@ hard, and its **coolant** boils away. The less there is, the hotter it runs, unt
 - **An old trick:** turn the heater up. It takes some of the heat out of the engine and gives it to you. The air conditioning does the opposite.
 - The **Desert Radiator** shrugs off half the heat, and cools a big engine besides. Driving by night helps too.
 - Engines cooled by air, and electric ones, have no coolant to lose.
+- A radiator you [build yourself](#building-a-cooling-system) boils when its cap says so, and an overflow bottle keeps what boils over.
 
 A **snow wagon**, a **desert cruiser** and an **ice road truck** are among the finished cars in the creative menu.
 
@@ -3836,7 +3886,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 293 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 302 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -4117,6 +4167,15 @@ before it (or the one before that) is done.
 | Fair Shares (challenge) | Match a set of injectors as well as anybody could; 50 experience | Made to Measure |
 | Not a Drop (challenge) | Weld up a tank without missing a hole, or wasting a dab; 50 experience | Made to Measure |
 | Well to Wheel (goal) | Put your foot down in a car that gets its fuel from a tank, a pump and an intake that were all built by hand; 50 experience | Pumped |
+| Core Values (goal) | Build a radiator up from its core on an Engine Stand | Block Party |
+| Go with the Flow | Put a water pump together on an Engine Stand | Core Values |
+| Soldering On (goal) | Solder all eight tubes of a radiator so well that they shine; 50 experience | Core Values |
+| No Loitering | Boil a car with no fan by sitting in traffic | Core Values |
+| Letting Off Steam | Put more pressure in a coolant hose than it holds | Core Values |
+| Keep Your Cool (goal) | Drive a car with a radiator, a water pump and hoses that were all built by hand; 50 experience | Go with the Flow |
+| Oil's Well | Drive an air-cooled car with an oil cooler on it | Keep Your Cool |
+| But It's a Dry Heat (challenge) | Go flat out for 40 seconds in the heat of the desert with a radiator you built, and stay cool; 100 experience | Keep Your Cool |
+| Cold Blooded (challenge) | Keep 1,000 horsepower cool for 40 seconds flat out with a radiator you built; 100 experience | Keep Your Cool |
 | On Paper | Draw a blueprint of a custom car | Some Assembly Required |
 | Drawing Board | Plan a car in the Build Planner, and draw it on a blueprint | On Paper |
 | One Step at a Time | Build a car with the First Build showing you how, and drive it 100 blocks; 50 experience | Some Assembly Required |
@@ -4215,6 +4274,7 @@ optional `min`, so a datapack can add its own.
 | Turbo Bench | iron gear, blue dye, grindstone on top, copper ingot, redstone, copper ingot across the middle, iron ingot, iron block, iron ingot below |
 | Blower Bench | iron gear, red dye, iron gear on top, copper ingot, grindstone, copper ingot across the middle, redstone, iron block, iron ingot below |
 | Fuel Bench | glass pane, red dye, iron gear on top, copper ingot, redstone, copper ingot across the middle, iron ingot, iron block, iron ingot below |
+| Cooling Bench | flint and steel, cyan dye, iron gear on top, copper ingots across the middle, iron ingot, copper block, iron ingot below |
 | Jet Kit | gold nugget, copper ingot, gold nugget on top, copper ingot, iron ingot, copper ingot across the middle, leather along the bottom |
 | Tuning Laptop | iron ingot, glass pane, iron ingot on top, redstone, quartz, redstone across the middle, iron ingot, Wire, iron ingot below |
 | Plug-In Harness | Wire along the top and bottom, copper ingot, redstone, copper ingot across the middle |
@@ -4612,6 +4672,7 @@ Server settings are in `serverconfig/reikocars-server.toml` in the world folder:
 | `customCars.drivelineFailures` | `true` | Whether gears, shafts and axles in a gearbox, a driveline or an axle built by hand may break if they're asked for more than they take |
 | `customCars.turboFailures` | `true` | Whether hoses may come off charge pipes with too much boost in them, and a turbo built by hand may burst if its wheels are spun too fast |
 | `customCars.superchargerFailures` | `true` | Whether a supercharger built by hand may break when it's asked for too much: belts, shafts, bearings and rotors, and backfires through it |
+| `customCars.coolingFailures` | `true` | Whether a radiator that was soldered badly drips, and coolant hoses burst with more pressure in them than they hold |
 | `customCars.fuelLeaks` | `true` | Whether a tank with holes left in it, or a fuel line with too much pressure in it, leaks on the road |
 | `customCars.fuelStarvation` | `true` | Whether carburetors built by hand stumble and run dry in hard corners, and a tank built by hand lets its pump suck air when it's nearly empty |
 | `customCars.weldFailures` | `true` | Whether a custom car that's been badly welded together may break in two in a hard crash |
@@ -4682,7 +4743,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, superchargers built by hand, fuel systems built by hand, exhaust headers made by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, superchargers built by hand, fuel systems built by hand, cooling systems built by hand, exhaust headers made by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -4711,6 +4772,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=turbo      # a turbo at every stage, the Turbo Bench and its screens, the finished cars with one, the bench's Turbos page, a drive, one under every frame's hood, the dyno (or turbo:stands,bench,cars,parts,drive,frames,dyno,plated)
 ./gradlew runClient -Pshowcase=blower     # a supercharger at every stage, the Blower Bench and its screens, the finished cars with one, the bench's Superchargers page, a drive, one on every frame, the dyno (or blower:stands,bench,cars,parts,drive,frames,dyno)
 ./gradlew runClient -Pshowcase=fuel       # carburetors, injection and pumps on stands, the Fuel Bench and its screens, the Jet Kit, the finished cars that have them, the same without their bodies, the bench's Fuel Systems page, a drive, some on every frame, the dyno (or fuel:stands,bench,jets,cars,under,parts,drive,frames,dyno)
+./gradlew runClient -Pshowcase=cooling    # radiators and water pumps on stands, the Cooling Bench, its screens and its soldering, the finished cars that have them, the same without their bodies, the bench's Cooling page, one boiling, some on every frame (or cooling:stands,bench,cars,under,parts,drive,frames)
 ./gradlew runClient -Pshowcase=electric   # battery packs, motors, hybrids, home chargers and their screen, the gauges on the road, the bench's Electric page (or electric:bare,packs,cars,motors,charger,port,ports,screen,gauges,bench,dyno)
 ./gradlew runClient -Pshowcase=wild       # a monster truck driving over cars, tracks, cars that swim, jets and the bench's Wild tab (or wild:looks,near,mixes,crush,tracks,swim,jet,bench)
 ./gradlew runClient -Pshowcase=workshop   # cars going up on the Car Lift, the Engine Hoist at work, the ready-made cars with their hoods up and with other parts in them, and working on them by hand (or workshop:lift,hoist,hoods,restomod,hands for some of it)
@@ -4910,6 +4972,7 @@ extenders; a charge port goes on the skin of whatever fenders the car has, which
 `custom_blower.py` draws the supercharger cases, all that goes in them, the pulleys and the belts. Cases, rotors and manifolds are drawn at one length, and the game makes them as long as they were cut; rotors with the lobes and
 the twist they were given, and belts round the pulleys that are there, are worked out by the game (`custom/BlowerShapes`).
 `custom_fuel.py` draws the carburetors, the injection, the pumps, the lines and the tanks. Where they sit on each sort of engine, which way the lines go, and a tank of any size, is worked out by the game (`custom/FuelShapes`).
+`custom_cooling.py` draws the radiators' skins, the fans, the pumps, the hoses' ends and the oil coolers. A core of any size, a fan with as many blades as it was given, the shroud round it, and which way the hoses go, are worked out by the game (`custom/CoolingShapes`).
 `custom_setup.py` draws the arms, springs, shocks and sway bars. Springs, shocks and top mounts are parts of their own, as long as they are at the height a car comes at: the game stretches them for the
 rest (`custom/Layout`).
 `custom_crash.py` draws the seat belts' reels and buckles and the airbags' covers. `custom_sheet.py` measures where a hood or a fender shaped by hand lies on each
@@ -4982,6 +5045,7 @@ src/main/java/com/reiko/cars/
 ├── turbo/                turbos built by hand: how they go together (Turbos), what's made to size and how it's balanced (Sizes, Balancer), what one is (TurboSpec), what's between it and the engine (Plumbing), what an engine makes of it all the way up (TurboCurve), how fast it comes up (Spool), what blows (Blown), and the Turbo Bench; all but the last two have next to nothing of the game in them
 ├── blower/               superchargers built by hand: how they go together and what turns them (Blowers, Pulleys), how rotors are cut and fitted (RotorCut, RotorFit), what one is (BlowerSpec), what an engine makes of it all the way up (BlowerCurve), what it does and what breaks as you drive (Driven), and the Blower Bench. client/blower has the bench's screen
 ├── fuel/                 fuel systems built by hand: how they go together and what they let by (FuelSystems), what's made to size (FuelSizes, TankShape), jets (Jets, Plug, Jetting, the Jet Kit), matching injectors and finding holes (Matcher, Welder), what an engine makes of it all the way up (FuelCurve), how it gets on in a car that's being driven (Supply), and the Fuel Bench
+├── cooling/              cooling built by hand: how it goes together, what fits and what it holds (CoolingSystem), what's made to size (CoolSizes), soldering a core (Soldering), how warm an engine runs with it at every speed (CoolingCurve), what goes on in a car that's being driven (Circuit), what the panel says (CoolingText), and the Cooling Bench. client/cooling has the bench's screen and the fans' hum
 ├── tune/                 engine computers: what's in one (EngineTune) and its maps (Table), which wire goes where (Lead, Harness), what an engine makes of it (Managed), and the Tuning Laptop with its files (LaptopItem, TuneFile, Tuning)
 ├── plating/              buffing, plating and engraving custom cars' parts: what's on a part (Plating, Engraving, EngravingPattern) and which take it (Platable), the three machines (PlatingShop, PlatingShopBlock, PlatingMenu) and what's done at them, stepped the same on both sides (Buffing, Dipping, Graving); how it's drawn is in client/plating
 ├── care/                 looking after paint by hand: what's been done to a car's (Care), where its paint is (Skin: 48 patches, from data/reikocars/care/skins.json or a custom car's own parts), what the tools do (Detailing), and the hand they're in (CareToolItem, CareHands); how it's drawn is in client/care
@@ -5045,6 +5109,7 @@ tools/gears/              draws the Tuning Laptop and the Plug-In Harness, and w
 tools/turbo/              writes the turbos' names and texts, and the Turbo Bench's files and recipe (assets.py); their sounds are tools/sounds/turbo.py
 tools/blower/             writes the superchargers' names and texts, and the Blower Bench's files and recipe (assets.py); their sounds are tools/sounds/blower.py
 tools/fuel/               writes the fuel systems' names and texts, and the Fuel Bench's and the Jet Kit's files and recipes (assets.py); their sounds are tools/sounds/fuel.py
+tools/cooling/            writes the cooling systems' names and texts, and the Cooling Bench's files and recipe (assets.py); the bench is tools/models/coolingbench.py, its sounds tools/sounds/cooling.py
 tools/dash/               draws the dash screen's icons and the Lock Pick Set (assets.py)
 tools/dashboard/          writes the Dashboard Bench's names, texts, recipe and block states (assets.py) and draws the little pictures on switches and warning lights (icons.py); the bench is tools/models/dashbench.py, its sounds tools/sounds/dash.py
 tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py), the sirens' (emergency.py), those of gears breaking and being cut, and of knock (gears.py), the alarms', the locks' and the phone's (security.py), and the driver assists' (assist.py); they need numpy and ffmpeg

@@ -84,7 +84,7 @@ public final class Symptoms {
         double blower = beltGone && build.has(PartSlot.BOOST) && build.part(PartSlot.BOOST).id().startsWith("supercharger") ? 0.7 : 1.0;
         power = (1.0 - missing) * (lean ? 0.86 : 1.0) * (is.has(Fault.SENSOR) ? 0.92 : 1.0) * (1.0 - 0.14 * choked) * blower;
         fuel = (1.0 + 0.5 * missing) * (is.has(Fault.SENSOR) ? 1.35 : 1.0) * (1.0 + 0.2 * choked);
-        boolean pumps = belted && build.has(PartSlot.RADIATOR); // (the belt turns the water pump)
+        boolean pumps = belted && build.has(PartSlot.RADIATOR) && !(build.has(PartSlot.WATER_PUMP) && com.reiko.cars.cooling.CoolingSystem.spun(build.part(PartSlot.WATER_PUMP)) == com.reiko.cars.cooling.CoolingSystem.MOTOR); // (the belt turns the water pump)
         boolean stuck = is.has(Fault.THERMOSTAT) && Fault.THERMOSTAT.canBe(car);
         heat = (lean ? 1.12 : 1.0) * (stuck ? 1.55 : 1.0) * (beltGone && pumps ? 1.6 : slips && pumps ? 1.2 : 1.0);
         crawlHeat = is.has(Fault.FAN_RELAY) && Fault.FAN_RELAY.canBe(car) ? 56.0 : 0.0;

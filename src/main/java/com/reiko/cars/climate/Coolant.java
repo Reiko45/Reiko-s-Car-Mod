@@ -64,8 +64,9 @@ public final class Coolant {
             return;
         }
         float heat = car.heat();
-        if (running && heat > CustomCar.OVERHEATED) {
-            car.setCoolant(level - BOILS - BOILS_MORE * (heat - CustomCar.OVERHEATED), car.antifreeze());
+        if (running && heat > car.boilsAt()) {
+            // (What runs over into a bottle is drawn back again as it cools.)
+            car.setCoolant(level - (BOILS + BOILS_MORE * (heat - car.boilsAt())) * (float) (1.0 - com.reiko.cars.cooling.CoolingSystem.returns(car.build())), car.antifreeze());
             if (car.coolant() <= 0.0F && car.getControllingPassenger() instanceof ServerPlayer driver) {
                 driver.displayClientMessage(Component.translatable("climate.reikocars.boiled_dry"), true);
             }
@@ -96,7 +97,7 @@ public final class Coolant {
             return InteractionResult.SUCCESS;
         }
         Vec3 at = car.partPosition(PartSlot.RADIATOR);
-        if (car.heat() > CustomCar.HOT - 2.0F) {
+        if (car.heat() > Math.min(CustomCar.HOT, car.hotAt()) - 2.0F) {
             // The cap comes off, and so does what's boiling under it.
             if (car.level() instanceof ServerLevel level) {
                 level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.5, at.z, 30, 0.25, 0.3, 0.25, 0.12);
@@ -132,7 +133,7 @@ public final class Coolant {
     }
 
     /** Whether {@code air} is what a desert's like. */
-    static boolean isHot(float air) {
+    public static boolean isHot(float air) {
         return air > (Outside.isShared() ? 26.0F : 28.0F);
     }
 

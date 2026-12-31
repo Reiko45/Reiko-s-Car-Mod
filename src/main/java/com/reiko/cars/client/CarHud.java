@@ -359,8 +359,8 @@ public final class CarHud implements LayeredDraw.Layer {
         int gauges = 1 + (battery ? 1 : 0) + (nitrous ? 1 : 0) + (blown ? 1 : 0);
         int each = (WIDTH - 10 + 4) / gauges;
         float heat = car.heat();
-        boolean cooking = heat >= com.reiko.cars.custom.CustomCar.OVERHEATED;
-        int hot = cooking ? flash ? 0xFFFF3B30 : 0xFF7A1D18 : heat >= com.reiko.cars.custom.CustomCar.HOT ? 0xFFFF7A1A : heat < 55.0F ? 0xFF64B5F6 : 0xFF66BB6A;
+        boolean cooking = heat >= car.boilsAt();
+        int hot = cooking ? flash ? 0xFFFF3B30 : 0xFF7A1D18 : heat >= car.hotAt() ? 0xFFFF7A1A : heat < 55.0F ? 0xFF64B5F6 : 0xFF66BB6A;
         drawGauge(graphics, THERMOMETER, x, y, each - 4, (heat - com.reiko.cars.custom.CustomCar.COLD) / 100.0F, hot);
         if (battery) {
             float charge = car.charge();
