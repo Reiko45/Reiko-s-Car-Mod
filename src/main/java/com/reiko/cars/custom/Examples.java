@@ -1003,12 +1003,12 @@ public final class Examples {
         TOGETHER.add(new Wild("all_hands", CarType.CRUISER_FRAME, color, build, Wiring.NONE));
     }
 
-    /** One you couldn't buy a thing for: an engine cast from scratch, with nitrous on it, a face of its own, and what's held on to while it goes. */
+    /** One you couldn't buy a thing for: an engine cast from scratch, with nitrous on it and a radiator soldered up to go with that, a face of its own, and what's held on to while it goes. */
     private static void sumOfItsParts() {
         int color = 0x6E1B3C;
         Fitted engine = poured(new BlockDesign(BlockLayout.V12, false, 84, 76, BlockDesign.Metal.ALUMINUM, BlockDesign.Walls.THICK), Grade.SPORT, 0xC9A24B,
                 "crank_forged rods_forged pistons_forged gasket_copper heads_aluminum cam_sport timing_gears covers_finned oil_pan_deep flywheel_light");
-        Build build = build(CarType.ROADSTER_FRAME, color, "intake_triple radiator_race pump_high_flow battery_heavy ignition_race exhaust_x_pipe tips_titanium transmission_sequential diff_locking suspension_coilover "
+        Build build = build(CarType.ROADSTER_FRAME, color, "intake_triple pump_high_flow battery_heavy alternator_high ignition_race exhaust_x_pipe tips_titanium transmission_sequential diff_locking suspension_coilover "
                 + "brake_ceramic front_shark lights_swept hood_vented fenders_wide door_sculpted windshield_tinted roof_open rear_fastback taillights_bar skirts_sport mirror_race rim_forged#C9A24B tire_slick "
                 + "seat_leather trim=leather/diamonds/E9DCC3/6E1B3C/C9A24B").with(PartSlot.ENGINE, engine);
         build = build.with(PartSlot.FUEL_PUMP, FuelSystems.sized(geared("pumpbody_twin", Grade.RACE, "pumpmotor_brushless pumprotor_turbine strainer_fine"), PartSlot.PUMP_ROTOR, 40.0))
@@ -1029,6 +1029,11 @@ public final class Examples {
         build = build.with(PartSlot.NITROUS_LINES, Fitted.tight(CustomParts.get("nosline_hard")).withSetting(LineSize.forPower(220.0)))
                 .with(PartSlot.NITROUS_CONTROLLER, Fitted.tight(CustomParts.get("noscontrol_stages")).withSetting(new ShotPlan(10, ShotPlan.REDLINE, 3, 6, 0, 7).setting()))
                 .with(PartSlot.PURGE, Fitted.tight(CustomParts.get("purge_lit")).withColor(0xFFB040));
+        build = build.with(PartSlot.RADIATOR, CoolingSystem.within(FrameKind.of(CarType.ROADSTER_FRAME), CoolingSystem.sized(
+                        CoolingSystem.cored(geared("radcore_aluminum", Grade.RACE, "radfan_twin shroud_ducted radcap_high overflow_tank"), 82.5, 35.0, 2, 16, Solder.FINE), PartSlot.FAN, 35.0, 9, 30)))
+                .with(PartSlot.WATER_PUMP, CoolingSystem.sized(geared("waterpump_billet", Grade.RACE, "impeller_closed thermostat_cool"), PartSlot.IMPELLER, 68.0))
+                .with(PartSlot.COOLANT_HOSES, CoolSizes.made(Fitted.tight(CustomParts.get("coolhose_silicone")).withColor(0xC9A24B), 48.0))
+                .with(PartSlot.OIL_COOLER, CoolSizes.made(Fitted.tight(CustomParts.get("oilcooler_plate")), 30, 30));
         TOGETHER.add(new Wild("sum_of_its_parts", CarType.ROADSTER_FRAME, color, build, Wiring.NONE));
     }
 

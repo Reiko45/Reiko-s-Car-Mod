@@ -10,6 +10,8 @@ import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.casting.BlockDesign;
 import com.reiko.cars.casting.BlockLayout;
+import com.reiko.cars.cooling.CoolSizes.Solder;
+import com.reiko.cars.cooling.CoolingSystem;
 import com.reiko.cars.custom.Assembly;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.BuildStats;
@@ -172,6 +174,61 @@ public final class ByHandGameTests {
         });
         leave(helper, player);
         helper.succeed();
+    }
+
+    /** The biggest radiator there's room for, in front of the longest engine that comes ready and the longest that can be cast: its fan stays out of the pulleys. */
+    @GameTest(template = EMPTY)
+    public static void coolingGoesOnCastBlocks(GameTestHelper helper) {
+        String[] fans = {"radfan_belt", "radfan_clutch", "radfan_electric", "radfan_twin"};
+        for (CarType type : CarType.values()) {
+            FrameKind frame = type.isCustom() ? FrameKind.of(type) : null;
+            if (frame == null || !frame.has(PartSlot.WATER_PUMP) || frame.places("engine").isEmpty() || frame.places("engine").getFirst().turned() || !CoolingSystem.isFacing(frame)) {
+                continue;
+            }
+            for (Fitted engine : longest(frame)) {
+                for (String fan : fans) {
+                    double[] room = CoolingSystem.room(frame);
+                    Fitted core = CoolingSystem.within(frame, CoolingSystem.cored(built("radcore_heavy", Grade.STOCK, fan), room[0], room[1], 6, 14, Solder.GOOD));
+                    Build build = Examples.of(type).without(PartSlot.HOOD).without(PartSlot.BOOST).without(PartSlot.INTERCOOLER).with(PartSlot.ENGINE, engine).with(PartSlot.RADIATOR, core);
+                    Layout layout = Layout.of(frame, build);
+                    float back = -1.0E6F;
+                    float front = 1.0E6F;
+                    for (Layout.Piece piece : layout.pieces(PartSlot.RADIATOR, core.part())) {
+                        for (int i = 0; i < piece.mesh.corners.length; i += 3) {
+                            back = Math.max(back, piece.raw(piece.mesh.corners[i], piece.mesh.corners[i + 1], piece.mesh.corners[i + 2])[2]);
+                        }
+                    }
+                    for (Layout.Piece piece : layout.pieces(PartSlot.ENGINE, engine.part())) {
+                        for (int i = 0; i < piece.mesh.corners.length; i += 3) {
+                            front = Math.min(front, piece.raw(piece.mesh.corners[i], piece.mesh.corners[i + 1], piece.mesh.corners[i + 2])[2]);
+                        }
+                    }
+                    helper.assertTrue(front - back > -0.01F, type.id() + ": a " + fan + " turns " + (back - front) + " pixels into the pulleys of " + engine.part().displayName().getString());
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** The longest engine that comes with that frame, and the longest that could be cast for it. */
+    private static List<Fitted> longest(FrameKind frame) {
+        Fitted stock = null;
+        for (CustomPart part : CustomParts.ALL) {
+            if (part.kind() == PartKind.ENGINE && !part.isBike() && !part.isHandmade() && !Engines.isMotor(part) && part.stat("air") <= 0.0F && frame.takes(PartSlot.ENGINE, part) && frame.hasRoomFor(part)
+                    && (stock == null || FrameKind.engine(part).half() > FrameKind.engine(stock.part()).half())) {
+                stock = Fitted.tight(part);
+            }
+        }
+        Fitted cast = null;
+        for (BlockLayout sort : BlockLayout.values()) {
+            for (int bore = 60; bore <= 130 && !sort.air && sort.sort != BlockLayout.Sort.BIKE; bore += 2) {
+                CustomPart part = CustomParts.get(BlockDesign.PART).with(new BlockDesign(sort, false, bore, 76, BlockDesign.Metal.IRON, BlockDesign.Walls.ORDINARY));
+                if (frame.takes(PartSlot.ENGINE, part) && frame.hasRoomFor(part) && (cast == null || FrameKind.engine(part).half() > FrameKind.engine(cast.part()).half())) {
+                    cast = Fitted.tight(part);
+                }
+            }
+        }
+        return java.util.stream.Stream.of(stock, cast).filter(java.util.Objects::nonNull).toList();
     }
 
     /** The planner has everything that's been drawn up already for what people make themselves, with a name of its own for each; and tells them which bench that's made at. */

@@ -925,7 +925,7 @@ public final class TogetherGameTests {
             boolean first = each.id().equals("all_hands"); // (that one's what was new once, and the other what was after that)
             check(helper, com.reiko.cars.custom.HeaderPipes.of(build) != null && com.reiko.cars.dashboard.DashDesign.on(build) != null
                     && (first ? stats.engine.supercharger != null && stats.engine.fuel != null && build.has(PartSlot.EXTRA_AXLE_1)
-                    : build.part(PartSlot.ENGINE).design() != null && stats.spray != null && com.reiko.cars.bodykit.KitDesign.isWholeKit(build)
+                    : build.part(PartSlot.ENGINE).design() != null && stats.spray != null && com.reiko.cars.cooling.CoolingSystem.isAll(build) && com.reiko.cars.bodykit.KitDesign.isWholeKit(build)
                     && com.reiko.cars.grips.GripDesign.on(build, true) != null && com.reiko.cars.grips.GripDesign.on(build, false) != null), each.id() + " has some of everything");
             check(helper, stats.engine.risk() == null && stats.engine.knock < 1.0, each.id() + " is in no danger: " + stats.engine.risk() + ", " + stats.engine.knock);
             ReikoCars.LOGGER.info("{}: {} hp, {} kg, {} boost, {} parts, {}, {}", each.id(), Math.round(stats.horsepower), Math.round(stats.mass), stats.engine.boost, build.slots().size(), stats.lines().stream().map(net.minecraft.network.chat.Component::getString).toList(), stats.engine.weakest);
