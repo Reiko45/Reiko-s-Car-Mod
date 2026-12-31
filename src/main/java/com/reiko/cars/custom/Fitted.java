@@ -15,6 +15,7 @@ import com.reiko.cars.setup.Alignment;
 import com.reiko.cars.sheet.Panel;
 import com.reiko.cars.sheet.PanelShape;
 import com.reiko.cars.sheet.SheetMetal;
+import com.reiko.cars.springs.Clicks;
 import com.reiko.cars.tune.EngineTune;
 import com.reiko.cars.wheels.Balance;
 import io.netty.buffer.ByteBuf;
@@ -196,7 +197,7 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
         if (!part.takesParts()) {
             inside = Build.EMPTY;
         }
-        setting = part.kind() == PartKind.RIM ? Balance.tidy(setting) : Mth.clamp(setting, -(int) part.stat("down"), (int) part.stat("up"));
+        setting = part.kind() == PartKind.RIM ? Balance.tidy(setting) : Clicks.takes(part) ? Clicks.tidy(part, setting) : Mth.clamp(setting, -(int) part.stat("down"), (int) part.stat("up"));
         if (cover != null && (!part.isCovered() || cover.equals(part.cover()))) {
             cover = null;
         }

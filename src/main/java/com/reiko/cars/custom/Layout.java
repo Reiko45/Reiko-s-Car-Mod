@@ -3,6 +3,8 @@ package com.reiko.cars.custom;
 import com.reiko.cars.gears.Cases;
 import com.reiko.cars.cooling.CoolingSystem;
 import com.reiko.cars.custom.FrameKind.Place;
+import com.reiko.cars.springs.Clicks;
+import com.reiko.cars.springs.Tired;
 import com.reiko.cars.wild.Tracks;
 import java.util.ArrayList;
 import java.util.List;
@@ -384,8 +386,10 @@ public final class Layout {
         if (fitted == null) {
             return 0.0F;
         }
-        CustomPart springs = build.part(slot == PartSlot.FRONT_SUSPENSION ? PartSlot.FRONT_SPRINGS : PartSlot.REAR_SPRINGS);
-        return fitted.part().stat("lift") + (springs == null ? 0.0F : springs.stat("lift")) + fitted.setting() * Dial.HEIGHT_STEP;
+        Fitted springs = build.get(slot == PartSlot.FRONT_SUSPENSION ? PartSlot.FRONT_SPRINGS : PartSlot.REAR_SPRINGS);
+        Fitted shocks = slot == PartSlot.REAR_SUSPENSION ? build.get(PartSlot.REAR_SHOCKS) : null;
+        return fitted.part().stat("lift") + (springs == null ? 0.0F : springs.part().stat("lift") - Tired.lowers(springs)) + Clicks.raises(fitted)
+                + (shocks == null || !shocks.part().isBike() ? 0.0F : shocks.part().stat("lift") + Clicks.raises(shocks)); // (on a motorcycle they're a spring as well)
     }
 
     /** Whether it's only its front wheels that are driven. */
@@ -728,7 +732,7 @@ public final class Layout {
                 }
             }
             case SUSPENSION -> all(out, slot, fitted, part.id(), slot.id(), slot == PartSlot.FRONT_SUSPENSION ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
-            case SPRINGS, SHOCKS -> all(out, slot, fitted, part.id(), slot.suspension().id(), slot.suspension() == PartSlot.FRONT_SUSPENSION ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
+            case SPRINGS, SHOCKS -> all(out, slot, fitted, part.shape(), slot.suspension().id(), slot.suspension() == PartSlot.FRONT_SUSPENSION ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
             case STEERING -> {
                 all(out, slot, fitted, part.id(), slot.id(), Rides.FRONT_AXLE);
                 if (part.stat("rears") > 0.0F) { // (and the other half of it's at the back)
@@ -1248,7 +1252,15 @@ public final class Layout {
             }
             case FRONT -> all(out, slot, fitted, part.id(), part.isFixed() ? "front_end_fixed" : slot.id(), part.isFixed() ? Rides.BODY : Rides.FORK);
             case STEERING, STEERING_WHEEL, DASHBOARD -> all(out, slot, fitted, part.shape(), slot.id(), Rides.FORK);
-            case SUSPENSION -> all(out, slot, fitted, part.id(), slot.id(), part.isFork() ? Rides.FRONT_AXLE : Rides.SWINGARM);
+            case SUSPENSION -> all(out, slot, fitted, part.shape(), slot.id(), part.isFork() ? Rides.FRONT_AXLE : Rides.SWINGARM);
+            case SHOCKS -> {
+                // One on each side, or one in the middle, from the arm to the frame, wherever those are on this one.
+                CustomPart arm = build.part(PartSlot.REAR_SUSPENSION);
+                float[][] ends = BikeShocks.ends(frame, arm);
+                for (int side = BikeShocks.isTwin(arm) ? 0 : 1; side < 2; side++) {
+                    out.add(piece(slot, fitted, BikeShocks.between(PartMesh.of(part.shape(), BikeShocks.isTwin(arm) ? "one" : "mono"), ends, side == 0), NOWHERE, Rides.SWINGARM));
+                }
+            }
             case FENDERS -> all(out, slot, fitted, part.id(), slot.id(), Rides.FRONT_AXLE);
             case BRAKE, RIM, TIRE -> all(out, slot, fitted, part.id(), slot.id(), slot.corner() == 0 ? Rides.FRONT_AXLE : Rides.REAR_AXLE);
             case DRIVETRAIN -> all(out, slot, fitted, part.id(), slot.id(), Rides.CHAIN);
@@ -1732,6 +1744,11 @@ public final class Layout {
     /** What a motorcycle's bars turn about, on the line of the fork, or a toy's on its column: its height, how far back it is, and how far to the right. */
     public float[] neck() {
         return new float[] {frame.neck[0] + (frame.toy != null ? rise(frame.cowl) : frontBody), frame.neck[1], frame.toy != null ? frame.neck[2] : 0.0F};
+    }
+
+    /** What a motorcycle's swingarm turns about: how high it is, and how far back. */
+    public float[] pivot() {
+        return new float[] {frame.pivot[0] + rise(frame.pivot[1]), frame.pivot[1]};
     }
 
     /** Where an engine stands on it: x, y, z, and 1 if its front's to the back of the car; or null if it has no such place. */

@@ -337,7 +337,7 @@ def variants(kind):
             "frame": D.FRAMES, "wheel": {str(r): r for r in D.WHEELS},
             "cell": {"one": 14.0, "tall": 22.4},  # (under a roof; and out in the open, as high as the cab in front of it)
             "bike": B.FRAMES, "sprung": {k: f for k, f in B.FRAMES.items() if not f.hard}, "bike_engine": B.ENGINES, "bike_gas": B.GAS, "bike_wheel": B.WHEELS,
-            "bike_pipes": B.FRAMES | B.GAS}[kind]
+            "bike_pipes": B.FRAMES | B.GAS, "shock": {"one": 1.0, "mono": 1.28}}[kind]  # (one of a pair, or a fatter one by itself)
 
 
 def make(id, kind, fn, variant, **k):

@@ -5,6 +5,9 @@ import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.springs.BikeRide;
+import com.reiko.cars.springs.Clicks;
+import com.reiko.cars.springs.Tired;
 import com.reiko.cars.wild.Tracks;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
@@ -52,7 +55,7 @@ public final class Handling {
         public final double ideal;
         public final double grip;
 
-        private End(double spring, double bar, double damped, boolean built, double[] camber, double[] toe, double ideal) {
+        private End(double spring, double bar, double damped, double lopsided, boolean built, double[] camber, double[] toe, double ideal) {
             this.spring = spring;
             this.bar = bar;
             this.damped = damped;
@@ -66,7 +69,19 @@ public final class Handling {
                 double lost = off <= 1.0 ? off * off : 1.0 + 0.9 * (off - 1.0);
                 holds += Math.max(LEAST, 1.0 + RIGHT_CAMBER * (1.0 - lost) - 0.012 * toe[side] * toe[side]) / 2.0;
             }
-            grip = holds * (1.0 - (built ? mismatch(damped) : 0.0));
+            grip = holds * (1.0 - (built ? mismatch(damped) + lopsided : 0.0));
+        }
+
+        /** One end of a motorcycle: its wheel stands up as straight as the rest of it does. */
+        private End(BikeRide.End end) {
+            this.spring = end.stiff;
+            this.bar = 0.0;
+            this.damped = end.damped();
+            this.built = end.built;
+            this.camber = new double[2];
+            this.toe = new double[2];
+            this.ideal = -1.0;
+            this.grip = end.grip();
         }
     }
 
@@ -101,13 +116,31 @@ public final class Handling {
     public final double returns;
     /** Whether its body moves on its springs, to look at. */
     public final boolean sways;
+    /** How it's set up, for a motorcycle with something to set; null for one without, and for anything else. */
+    @Nullable
+    public final BikeRide bike;
 
     /** What a motorcycle has, or anything else that isn't a car on four springs. */
     public static final Handling PLAIN = new Handling(null, Build.EMPTY, ORDINARY);
 
     /** What {@code build} does, on a car of {@code frame} that weighs {@code mass} kilograms. */
     public static Handling of(FrameKind frame, Build build, double mass) {
-        return frame.bike || frame.farm ? PLAIN : new Handling(frame, build, mass);
+        return frame.isMotorcycle() && BikeRide.isSet(build) ? new Handling(new BikeRide(build, mass)) : frame.bike || frame.farm ? PLAIN : new Handling(frame, build, mass);
+    }
+
+    private Handling(BikeRide ride) {
+        bike = ride;
+        front = new End(ride.front);
+        back = new End(ride.back);
+        roll = 0.0; // (it leans by itself, and the other way)
+        dive = ride.dive;
+        cornering = Math.max(LEAST, ride.cornering());
+        straight = ride.straight();
+        response = ride.response();
+        steady = ride.steady();
+        balance = pull = lock = rears = returns = 0.0;
+        wears = rolls = 1.0;
+        sways = false; // (a motorcycle's springs are seen to elsewhere: see BodyMotion)
     }
 
     private Handling(@Nullable FrameKind frame, Build build, double mass) {
@@ -122,6 +155,7 @@ public final class Handling {
         front = end(build, true, kFront, bars[0], heavy);
         back = end(build, false, kBack, bars[1], heavy);
         sways = frame != null;
+        bike = null;
 
         double even = (front.grip + back.grip) / 2.0 - 0.3 * Math.abs(front.grip - back.grip);
         cornering = Math.max(LEAST, even);
@@ -175,8 +209,8 @@ public final class Handling {
     }
 
     private static double spring(Build build, boolean front) {
-        CustomPart springs = isBuilt(build, front) ? build.part(front ? PartSlot.FRONT_SPRINGS : PartSlot.REAR_SPRINGS) : build.part(suspension(front));
-        return springs == null ? 1.0 : springs.stat("stiff", 1.0F);
+        Fitted springs = build.get(isBuilt(build, front) ? front ? PartSlot.FRONT_SPRINGS : PartSlot.REAR_SPRINGS : suspension(front));
+        return springs == null ? 1.0 : springs.part().stat("stiff", 1.0F) * Tired.left(springs);
     }
 
     /** What its sway bars add at the front, and at the back: how much of that's where is what's set. */
@@ -194,18 +228,28 @@ public final class Handling {
     private End end(Build build, boolean front, double spring, double bar, double heavy) {
         boolean built = isBuilt(build, front);
         double damped = 1.0;
+        double lopsided = 0.0;
         if (built) {
             Fitted shocks = build.get(front ? PartSlot.FRONT_SHOCKS : PartSlot.REAR_SHOCKS);
+            lopsided = shocks == null ? 0.0 : lopsided(shocks);
             damped = shocks == null ? 0.2 : damping(shocks) / Math.sqrt(spring * heavy);
         }
         // (What's on tracks has no wheels there to line up.)
         Alignment align = Tracks.covers(build, front ? 0 : 2) ? Alignment.FACTORY : Alignment.of(build.get(suspension(front)));
-        return new End(spring, bar, damped, built, new double[] {align.camber(true), align.camber(false)}, new double[] {align.toe(true), align.toe(false)}, -(0.9 + 0.32 * roll));
+        return new End(spring, bar, damped, lopsided, built, new double[] {align.camber(true), align.camber(false)}, new double[] {align.toe(true), align.toe(false)}, -(0.9 + 0.32 * roll));
     }
 
-    /** How hard {@code shocks} are to push, clicked round as they are: a tenth more, or less, a click. */
+    /**
+     * How hard {@code shocks} are to push, clicked round as they are: a tenth more, or less, a click. For ones that are harder to push than to pull, or the other way about, by
+     * more than they should be, it's as if they were that much too weak, or too strong.
+     */
     public static double damping(Fitted shocks) {
-        return shocks.good("damps") * Math.max(0.1, 1.0 + 0.1 * shocks.setting());
+        return shocks.part().stat("squash") <= 0.0F ? shocks.good("damps") * Math.max(0.1, 1.0 + 0.1 * shocks.setting()) : (Clicks.squash(shocks) + Clicks.rebound(shocks)) / 2.0;
+    }
+
+    /** What {@code shocks} cost it that are much harder one way than the other, as a share of what it'd hold on with. */
+    private static double lopsided(Fitted shocks) {
+        return shocks.part().stat("squash") <= 0.0F ? 0.0 : 0.03 * Math.min(1.5, Math.max(0.0, Math.abs(Math.log(Clicks.rebound(shocks) / Clicks.squash(shocks)) / Math.log(2.0)) - 0.15));
     }
 
     // ---- at the wheel ----

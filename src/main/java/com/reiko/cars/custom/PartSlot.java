@@ -426,7 +426,7 @@ public enum PartSlot {
         return switch (this) {
             case FRONT_SUSPENSION, STEERING_WHEEL, DASHBOARD, HEADLIGHTS, FRONT_END -> List.of(STEERING);
             case BRAKES_FL, RIM_FL, FENDERS -> List.of(FRONT_SUSPENSION);
-            case BRAKES_RL, RIM_RL -> List.of(REAR_SUSPENSION);
+            case BRAKES_RL, RIM_RL, REAR_SHOCKS -> List.of(REAR_SUSPENSION);
             case DRIVETRAIN -> List.of(TRANSMISSION, REAR_SUSPENSION);
             case DIFFERENTIAL -> List.of(DRIVETRAIN);
             case MIRRORS -> List.of(STEERING_WHEEL);

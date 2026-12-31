@@ -192,6 +192,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BODY_KIT_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.BODY_KIT_BENCH);
     public static final DeferredItem<BlockItem> HEADER_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.HEADER_BENCH);
     public static final DeferredItem<BlockItem> CARVING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.CARVING_BENCH);
+    public static final DeferredItem<BlockItem> SPRING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.SPRING_BENCH);
     public static final DeferredItem<BlockItem> ENGINE_FOUNDRY = ITEMS.registerSimpleBlockItem(ModBlocks.ENGINE_FOUNDRY);
     public static final DeferredItem<BlockItem> MOTORCYCLE_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.MOTORCYCLE_BENCH);
     public static final DeferredItem<BlockItem> WHEEL_FOUNDRY = ITEMS.registerSimpleBlockItem(ModBlocks.WHEEL_FOUNDRY);
@@ -248,6 +249,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> COOLING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.COOLING_BENCH);
     public static final DeferredItem<BlockItem> FUEL_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.FUEL_BENCH);
     /** Every jet there is, for getting an engine to like its carburetors. */
+    /** For clicking shocks and forks round where they are. */
+    public static final DeferredItem<com.reiko.cars.springs.SpannerItem> SHOCK_SPANNER = ITEMS.register("shock_spanner", () -> new com.reiko.cars.springs.SpannerItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<com.reiko.cars.fuel.JetKitItem> JET_KIT = ITEMS.register("jet_kit", () -> new com.reiko.cars.fuel.JetKitItem(new Item.Properties().stacksTo(1)));
     /** What an engine computer's set from, and what saves wiring one up by hand. */
     public static final DeferredItem<com.reiko.cars.tune.LaptopItem> TUNING_LAPTOP = ITEMS.register("tuning_laptop",

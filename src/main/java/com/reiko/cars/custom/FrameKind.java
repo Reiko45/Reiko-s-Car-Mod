@@ -806,8 +806,8 @@ public final class FrameKind {
      * an engine or on a trailer doesn't go on a frame.
      */
     public boolean has(PartSlot slot) {
-        if (slot.suspension() != null) { // (cars only: the rest have springs of their own sort)
-            return !bike && !farm && has(slot.suspension());
+        if (slot.suspension() != null) { // (cars, and the back of a motorcycle: the rest have springs of their own sort)
+            return !farm && (!bike || slot == PartSlot.REAR_SHOCKS && isMotorcycle()) && has(slot.suspension());
         }
         if (bare) {
             return !slot.isInside() && switch (slot) {

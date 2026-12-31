@@ -286,6 +286,15 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> GRIP_RUB = register("grips.rub");
     public static final Supplier<SoundEvent> GRIP_WRAP = register("grips.wrap");
     public static final Supplier<SoundEvent> GRIP_STITCH = register("grips.stitch");
+    // Making springs and shocks: wire winding on, and going in the oil; oil poured, a rod worked up and down, and gas going in; one let go of when it's done; a click round; and one that snaps.
+    public static final Supplier<SoundEvent> SPRING_WIND = register("springs.wind");
+    public static final Supplier<SoundEvent> SPRING_QUENCH = register("springs.quench");
+    public static final Supplier<SoundEvent> SPRING_POUR = register("springs.pour");
+    public static final Supplier<SoundEvent> SPRING_PUMP = register("springs.pump");
+    public static final Supplier<SoundEvent> SPRING_GAS = register("springs.gas");
+    public static final Supplier<SoundEvent> SPRING_BOING = register("springs.boing");
+    public static final Supplier<SoundEvent> SPRING_CLICK = register("springs.click");
+    public static final Supplier<SoundEvent> SPRING_SNAP = register("springs.snap");
     // Casting engine blocks: a block knocked out of its sand; the boring bar, cutting and chattering.
     public static final Supplier<SoundEvent> CASTING_SHAKEOUT = register("casting.shakeout");
     public static final Supplier<SoundEvent> CASTING_BORE = register("casting.bore");

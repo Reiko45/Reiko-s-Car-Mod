@@ -380,6 +380,9 @@ public final class PartMesh {
                 com.reiko.cars.casting.BlockDesign block = com.reiko.cars.casting.BlockDesign.of(part.substring(part.indexOf('#') + 1));
                 return of(com.reiko.cars.casting.BlockDesign.PART, block == null ? "one" : block.stretch().of(block.family()));
             }
+            if (part.startsWith(com.reiko.cars.springs.SpringDesign.COIL, part.indexOf('#') + 1) || part.startsWith(com.reiko.cars.springs.SpringDesign.OIL, part.indexOf('#') + 1)) {
+                return com.reiko.cars.springs.SpringShapes.of(part, model);
+            }
             if (part.startsWith(com.reiko.cars.bodykit.KitDesign.LETTER, part.indexOf('#') + 1)) {
                 return com.reiko.cars.bodykit.KitShapes.of(part, model);
             }

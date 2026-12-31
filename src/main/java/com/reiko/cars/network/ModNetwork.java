@@ -60,6 +60,8 @@ public final class ModNetwork {
         registrar.playToServer(BrakeMakingPayload.TYPE, BrakeMakingPayload.STREAM_CODEC, ModNetwork::handleBrakeMaking);
         registrar.playToServer(HeaderMakingPayload.TYPE, HeaderMakingPayload.STREAM_CODEC, ModNetwork::handleHeaderMaking);
         registrar.playToServer(GripMakingPayload.TYPE, GripMakingPayload.STREAM_CODEC, ModNetwork::handleGripMaking);
+        registrar.playToServer(SpringMakingPayload.TYPE, SpringMakingPayload.STREAM_CODEC, ModNetwork::handleSpringMaking);
+        registrar.playToServer(ClicksPayload.TYPE, ClicksPayload.STREAM_CODEC, ModNetwork::handleClicks);
         registrar.playToServer(CastingPayload.TYPE, CastingPayload.STREAM_CODEC, ModNetwork::handleCasting);
         registrar.playToServer(BikePartMakingPayload.TYPE, BikePartMakingPayload.STREAM_CODEC, ModNetwork::handleBikePartMaking);
         registrar.playToServer(StancePayload.TYPE, StancePayload.STREAM_CODEC, ModNetwork::handleStance);
@@ -936,6 +938,18 @@ public final class ModNetwork {
     private static void handleGripMaking(GripMakingPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.grips.GripMenu menu) {
             menu.act(player, payload);
+        }
+    }
+
+    private static void handleSpringMaking(SpringMakingPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.springs.SpringMenu menu) {
+            menu.act(player, payload);
+        }
+    }
+
+    private static void handleClicks(ClicksPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.level().getEntity(payload.car()) instanceof com.reiko.cars.custom.CustomCar car) {
+            com.reiko.cars.springs.Spannering.turn(player, car, payload.front(), payload.knob(), payload.to());
         }
     }
 

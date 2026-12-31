@@ -42,6 +42,8 @@ final class LiverySkin {
     final Map<Leaf, CustomCarModel.Faces[]> leaves = new LinkedHashMap<>();
     /** The ones that turn with a motorcycle's bars. */
     final CustomCarModel.Faces turning = new CustomCarModel.Faces();
+    /** And of those, the ones that go up and down with its front wheel. */
+    final CustomCarModel.Faces low = new CustomCarModel.Faces();
 
     /** One face, and what turns a texel of its picture into a place on the car: {@code at = origin + u * alongU + v * alongV}. */
     private static final class Patch {
@@ -140,7 +142,7 @@ final class LiverySkin {
             }
             Leaf leaf = layout.leaf(piece, patch.face);
             CustomCarModel.Faces[] on = leaf == null ? faces : leaves.computeIfAbsent(leaf, it -> new CustomCarModel.Faces[] {new CustomCarModel.Faces(), new CustomCarModel.Faces()});
-            (piece.isTurning() ? turning : on[piece.mesh.isDetail(patch.face) ? 1 : 0]).add(face, 0);
+            (piece.isTurning() ? com.reiko.cars.custom.BikeSprings.isLow(layout, piece) ? low : turning : on[piece.mesh.isDetail(patch.face) ? 1 : 0]).add(face, 0);
         }
         for (CustomCarModel.Faces[] on : leaves.values()) {
             for (CustomCarModel.Faces each : on) {
@@ -151,6 +153,7 @@ final class LiverySkin {
             each.trim();
         }
         turning.trim();
+        low.trim();
         this.texture = ReikoCars.id("dynamic/livery/" + made++ + ".png");
         Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(image));
     }

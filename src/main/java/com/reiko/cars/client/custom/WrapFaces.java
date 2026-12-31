@@ -41,7 +41,7 @@ final class WrapFaces {
                     uv[c * 2 + 1] = sheet.y() + mesh.uvs[i * 8 + c * 2 + 1];
                 }
                 Object leaf = layout.leaf(piece, i);
-                Object on = piece.isTurning() ? WrapMap.BARS : leaf == null ? WrapMap.BODY : leaf;
+                Object on = piece.isTurning() ? com.reiko.cars.custom.BikeSprings.isLow(layout, piece) ? WrapMap.LOW : WrapMap.BARS : leaf == null ? WrapMap.BODY : leaf;
                 builder.add(new WrapMap.Group(on, mesh.isDetail(i)), corners, uv, piece.normalX(i), piece.normalY(i), piece.normalZ(i), face);
             }
         }

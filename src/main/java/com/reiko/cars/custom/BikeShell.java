@@ -239,7 +239,12 @@ public final class BikeShell {
 
     /** Where the top of what springs its back wheel is bolted on: how far out, how high and how far back. Which of the two sorts it has isn't up to the frame, so it's got both. */
     public float[] springTop(boolean twin) {
-        float[] at = spring(stance, twin);
+        return top(stance, twin);
+    }
+
+    /** The same on any motorcycle. */
+    static float[] top(BikeStance of, boolean twin) {
+        float[] at = spring(of, twin);
         return new float[] {twin ? 2.4F : 0.0F, at[0], at[1]};
     }
 
@@ -301,7 +306,7 @@ public final class BikeShell {
             case BEHIND -> behind(was);
             case BESIDE -> mesh != null && mesh.max[0] < 3.6F ? behind(was) : beside(was);
             case CHAIN -> chain(was);
-            case ARM -> arm(was, part.endsWith("twin_shock"));
+            case ARM -> arm(was, part.endsWith("twin_shock") || part.endsWith("_dual"));
             case STAND -> stand(was);
             case FORK -> fork(was, mesh == null ? 0.0F : longer(part));
             case FENDER -> fender(was, mesh != null && mesh.min[1] > was.front.radius() - 1.0F);
@@ -310,8 +315,9 @@ public final class BikeShell {
     }
 
     private static float longer(String part) {
-        CustomPart is = CustomParts.get(part);
-        return is == null ? 0.0F : is.stat("long");
+        int mark = part.indexOf('#'); // (somebody's own is as long as they made it)
+        CustomPart is = CustomParts.byId(mark < 0 ? part : part.substring(0, mark));
+        return is == null ? 0.0F : (mark < 0 ? is : is.with(PartDesign.of(part.substring(mark + 1)))).stat("long");
     }
 
     // ---------------------------------------------------------------- making it that shape
