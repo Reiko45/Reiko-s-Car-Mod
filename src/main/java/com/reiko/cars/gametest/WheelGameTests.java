@@ -736,7 +736,7 @@ public final class WheelGameTests {
             check(helper, block.get().defaultBlockState().is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE), block.getId() + " is dug up with a pickaxe");
         }
         Optional<CustomPart> odd = CustomParts.ALL.stream().filter(CustomPart::isHandmade).filter(part -> part.design() == null).findFirst();
-        check(helper, odd.isEmpty() && CustomParts.ALL.stream().filter(CustomPart::isHandmade).count() == 22, "the ones there are (rims, tires, brakes, dashboards, headers, mufflers, engine blocks, steering wheels, shifters, seats, gas tanks and handlebars for motorcycles, the lights at either end, grilles, two bumpers, spoilers, springs, shocks, forks and bike shocks) have a plain design to begin with: " + odd);
+        check(helper, odd.isEmpty() && CustomParts.ALL.stream().filter(CustomPart::isHandmade).count() == 23, "the ones there are (rims, tires, brakes, dashboards, headers, mufflers, engine blocks, speaker boxes, steering wheels, shifters, seats, gas tanks and handlebars for motorcycles, the lights at either end, grilles, two bumpers, spoilers, springs, shocks, forks and bike shocks) have a plain design to begin with: " + odd);
         helper.succeed();
     }
 }

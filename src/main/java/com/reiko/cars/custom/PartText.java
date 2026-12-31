@@ -395,6 +395,12 @@ public final class PartText {
             line(out, "seat_holds", Math.round(seats.hold() * 100.0F));
             line(out, "seat_soft", Math.round(seats.comfort() * 100.0F));
         }
+        if (part.design() instanceof com.reiko.cars.speaker.BoxDesign box) {
+            line(out, "box_size", box.across(), box.high(), box.back());
+            line(out, "box_speakers", box.cones(), com.reiko.cars.speaker.BoxChoice.SIZE.says(box.get(com.reiko.cars.speaker.BoxChoice.SIZE)), box.model().displayName());
+            line(out, "box_kind." + box.kind(), Math.round(box.tuning().tuned));
+            line(out, "box_sounds", Component.translatable("speaker.reikocars.sounds." + box.tuning().sounds()));
+        }
         if (part.kind() == PartKind.BRAKE_BALANCE) {
             line(out, "balance", (int) part.stat("up"));
             line(out, part.stat("knob") > 0 ? "balance_knob" : "balance_valve", Component.keybind("key.reikocars.brakes"));

@@ -1,6 +1,9 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.speaker.BoxDesign;
+import com.reiko.cars.speaker.BoxTone;
 import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What a car's radio is played through: speakers, a subwoofer in the trunk and an amplifier to drive them. A car with none of those
@@ -25,6 +28,10 @@ public final class SoundSystem {
     /** Whether any of it lights up with the music. */
     public final boolean lit;
     private final boolean fitted;
+    /** What a speaker box of somebody's own does to the bass, or null if there's none in there; and which that is, and how badly it's put together, 0 to 1. */
+    @Nullable
+    private final BoxDesign box;
+    private final float rough;
 
     SoundSystem(Build build) {
         CustomPart speakers = build.part(PartSlot.SPEAKERS);
@@ -33,13 +40,16 @@ public final class SoundSystem {
         this.fitted = speakers != null || sub != null || amp != null;
         // A trunk with speakers of its own does for both.
         CustomPart main = sub != null && sub.stat("main") > 0.0F && (speakers == null || speakers.stat("eff") < 5.0F) ? sub : speakers;
+        this.box = BoxDesign.on(build);
+        double made = box == null ? 1.0 : build.get(PartSlot.SUBWOOFER).craft().level().quality;
+        this.rough = (float) Mth.clamp((1.0 - made) * 14.0, 0.0, 1.0);
         double makes = amp == null ? 0.0 : amp.stat("watts");
         double warm = amp == null ? 0.0 : amp.stat("eff");
         double takes = main == null ? 20.0 : main == sub ? 400.0 : main.stat("watts");
         this.bassWatts = sub == null ? 0.0 : Math.min(sub.stat("watts"), Math.max(RADIO_BASS, makes * 0.78));
         this.highWatts = Math.min(takes, Math.max(RADIO, makes - (sub == null ? 0.0 : bassWatts)));
         this.highs = FACTORY + 12.0 * Math.log10(highWatts / 20.0) + (main == null ? 0.0 : main == sub ? 4.0 : main.stat("eff")) + warm;
-        this.bass = sub == null ? 0.0 : 99.0 + 16.0 * Math.log10(bassWatts / 20.0) + sub.stat("eff") + warm;
+        this.bass = sub == null ? 0.0 : 99.0 + 16.0 * Math.log10(bassWatts / 20.0) + sub.stat("eff") + warm + 14.0 * (made - 1.0); // (it's as good as it's glued)
         this.current = amp == null ? 0.0 : amp.stat("current");
         this.lit = speakers != null && speakers.stat("lit") > 0.0F || sub != null && sub.stat("lit") > 0.0F || amp != null && amp.stat("lit") > 0.0F;
     }
@@ -51,7 +61,13 @@ public final class SoundSystem {
 
     /** Whether nobody could tell it from {@code other} with their eyes shut. */
     public boolean soundsLike(SoundSystem other) {
-        return fitted == other.fitted && highs == other.highs && bass == other.bass;
+        return fitted == other.fitted && highs == other.highs && bass == other.bass && java.util.Objects.equals(box, other.box) && rough == other.rough;
+    }
+
+    /** What to play its bass through, for that to sound like the box it's in; null for one that's just a subwoofer. */
+    @Nullable
+    public BoxTone tone() {
+        return box == null ? null : box.tone(rough);
     }
 
     public boolean hasBass() {

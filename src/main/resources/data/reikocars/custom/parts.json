@@ -976,6 +976,7 @@
 {"id": "sub_glass", "kind": "subwoofer", "mass": 35, "value": [9.6, 19.2, 79.2, 239.2], "stats": {"watts": 1200, "eff": 3, "rows": -1, "lit": 1}},
 {"id": "sub_jukebox", "kind": "subwoofer", "mass": 44, "value": [7.9, 14.4, 74.4, 234.4], "stats": {"watts": 900, "eff": 3, "rows": -1, "lit": 2, "main": 1}},
 {"id": "sub_wall", "kind": "subwoofer", "mass": 120, "value": [56.8, 113.6, 233.6, 473.6], "stats": {"watts": 5000, "eff": 8, "rows": -6, "main": 1, "flat": 1}},
+{"id": "sub_handmade", "kind": "subwoofer", "mass": 20, "value": [5.6, 10.8, 40.8, 120.8], "stats": {"watts": 350}},
 {"id": "amp_small", "kind": "amplifier", "mass": 3, "value": [3.4, 6.8, 36.8, 116.8], "stats": {"watts": 200, "current": 0.003}},
 {"id": "amp_four", "kind": "amplifier", "mass": 5, "value": [6.8, 11.2, 41.2, 121.2], "stats": {"watts": 600, "current": 0.008}},
 {"id": "amp_tube", "kind": "amplifier", "mass": 9, "value": [11.55, 15.1, 45.1, 125.1], "stats": {"watts": 400, "eff": 3, "current": 0.008, "lit": 2}},

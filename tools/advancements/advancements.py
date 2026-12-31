@@ -277,6 +277,12 @@ ADVANCEMENTS = [
      'task', 0),
     ('show_off', 'some_assembly', 'reikocars:sub_twin', 'Pop the Trunk', 'Park, open the trunk and let your subwoofers show off', 'show_off', 0, 'goal', 0),
     ('wall_of_sound', 'show_off', 'reikocars:sub_wall', 'Wall of Sound', 'Show off with a system that can be heard streets away', 'loudest_system', 0, 'challenge', 100),
+    # Speaker boxes of people's own.
+    ('box_office', 'some_assembly', 'reikocars:speaker_bench', 'Box Office Hit', 'Build a speaker box of your own at a Speaker Bench', 'own_speaker_box', 0, 'task', 0),
+    ('not_a_whisper', 'box_office', 'reikocars:sub_handmade', 'Not a Whisper', 'Build a speaker box that comes out 95 out of 100 or better', 'airtight', 0, 'challenge', 50),
+    ('nothing_to_hide', 'box_office', 'minecraft:glass', 'Nothing to Hide', 'Build a speaker box you can see right through, with a light in it', 'nothing_to_hide', 0, 'task', 0),
+    ('felt_not_heard', 'box_office', 'minecraft:sculk_sensor', 'Felt, Not Heard', 'Tune a port to 28 Hz or lower, where your ears give up', 'below_the_music', 0, 'goal', 25),
+    ('a_tight_squeeze', 'box_office', 'reikocars:rear_wagon', 'A Tight Squeeze', 'Fit a speaker box of your own that takes up nine tenths of the room there was', 'tight_squeeze', 0, 'goal', 50),
     ('was_that_important', 'some_assembly', 'reikocars:exhaust_stock', 'Was That Important?', 'Have a part with loose bolts fall off while you\'re driving',
      'part_fell_off', 0, 'task', 0),
     ('doors_up', 'some_assembly', 'reikocars:hinges_scissor', 'Doors Up', 'Open a car door that goes up instead of out', 'doors_up', 0, 'task', 0),

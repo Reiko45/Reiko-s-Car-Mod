@@ -41,7 +41,8 @@ has **six or eight wheels**, and steer with all of them: round in a tight circle
 space. Keep it all cool with a **radiator, fan, water pump, hoses and oil cooler** you've sized and soldered at a **Cooling Bench** to match your engine's heat.
 Bend and weld your own **exhaust headers** at a **Header Bench**, where how long the pipes are and which way they go change the power and the
 sound, and choose the rooms, the packing and the pipe inside your own **mufflers** at a **Muffler Bench** until it sounds just the way you like. Carve, wrap and stitch your own **steering wheels and shifters** at a **Carving Bench**, with buttons that work.
-Weld the frame of your own **seats** at a **Seat Bench**, carve the foam, and stretch a cover over them that you've sewn yourself.
+Weld the frame of your own **seats** at a **Seat Bench**, carve the foam, and stretch a cover over them that you've sewn yourself. Build a **speaker box** at a **Speaker Bench** that fills
+your trunk to the last inch, and tune its port to the note you want to feel in your seat.
 Or go right back to the start, and **cast the engine block** yourself at an **Engine Foundry**: pick how many cylinders it has, how they're set out
 and how big they are, melt the metal, pour it and bore it. And when that's still not enough, roll your own **nitrous** bottles at a **Nitrous Bench**, drill the jets, and
 spray up to three stages of it.
@@ -910,7 +911,7 @@ the button is grayed out and JEI marks the missing parts in red.
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 23 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), with frames, gas tanks and handlebars [you draw yourself](#motorcycles-of-your-own), 6 frames and 64 parts for
-[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, exhaust headers [you bend yourself](#headers-of-your-own), mufflers [you build yourself](#mufflers-of-your-own), steering wheels and shifters [you carve yourself](#steering-wheels-and-shifters-of-your-own), seats [you weld and cover yourself](#seats-of-your-own), 34 for
+[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, exhaust headers [you bend yourself](#headers-of-your-own), mufflers [you build yourself](#mufflers-of-your-own), steering wheels and shifters [you carve yourself](#steering-wheels-and-shifters-of-your-own), seats [you weld and cover yourself](#seats-of-your-own), speaker boxes [you build yourself](#speaker-boxes-of-your-own), 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 23 that make [a workshop on wheels](#mobile-workshops), 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 35 for [turbos](#building-a-turbo), 33 for [superchargers](#building-a-supercharger), 59 for [fuel systems](#building-a-fuel-system), 34 for [cooling systems](#building-a-cooling-system), 3 [engine computers](#engine-computers), 11 for [more axles and steering with all of them](#more-axles-and-steering-with-all-of-them), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
 
@@ -1038,7 +1039,7 @@ diamond gears).
 | Gauges | Triple Gauge Pod, Monster Tach, Under-Dash Gauges, Pillar Pods, LED Display, Nixie Speedometer, Brass Clock and Compass |
 | Mirror Hangers | Fuzzy Dice, Spruce Air Freshener, Dream Catcher, Mirror Ball, Little Skull, Tiny Lantern, Creeper Plush, Bee Plush, Lucky Horseshoe, Parade Beads, Pearl in a Net, Axolotl Plush |
 | Speakers | Paper-Cone Speakers, Coaxial Speakers, Component Speakers, Horn Speakers, Light-Up Speakers |
-| Subwoofers | Homemade Subwoofer, Twelve-Inch Subwoofer, Bass Tube, Twin Twelves, Ported Fifteen, Four Tens, Glass Show Box, Jukebox Trunk, Speaker Wall |
+| Subwoofers | Homemade Subwoofer, Twelve-Inch Subwoofer, Bass Tube, Twin Twelves, Ported Fifteen, Four Tens, Glass Show Box, Jukebox Trunk, Speaker Wall, and [any you build yourself](#speaker-boxes-of-your-own) |
 | Hydraulic Pumps | Two-Pump Rack, Four-Pump Rack, Competition Pump Rack |
 | Amplifiers | Two-Channel Amp, Four-Channel Amp, Tube Amp, Monoblock Amp, Amp Rack |
 | Fuse Boxes | Homemade Fuse Board, Glass Fuse Box, Blade Fuse Box, Relay Box |
@@ -3159,6 +3160,49 @@ A custom car's radio plays through what you fit: **speakers** in the doors, a **
 - **Light-Up Speakers** and the **Glass Show Box** glow in any dye's color; the Jukebox Trunk and the Tube Amp glow by themselves.
 - Big subwoofers take room in the trunk: a row of it, or nearly all of it for the Speaker Wall. The lid, hatch or van doors open by
   hand too, as doors do.
+- Or build the box yourself, to fit: see [speaker boxes of your own](#speaker-boxes-of-your-own).
+
+### Speaker boxes of your own
+
+At a **Speaker Bench** you draw a subwoofer box, hear it before it's there, and build it by hand. It goes in the trunk of any custom car, where a subwoofer you bought would. There are ten to start from.
+
+**What there is to look at**, on the left:
+
+| Tab | What it shows |
+| --- | --- |
+| Box | The box itself. Drag it to turn it around, and drag the speakers, ports and letters to where you want them. **Tidy Up** puts everything back in line |
+| Trunk | Your trunk, cut open from the side and from behind, with the box in it. Drag its corners, or press **Fit It** for the biggest that goes in with an amplifier next to it. Cars parked near the bench come first, then every frame there is with every back that goes on it |
+| Sound | How loud it plays every note, from 16 to 160 Hz. On one with a port, drag the blue line to tune it. **Hear It** plays a few bars of bass through it |
+
+**What there is to pick**, on the right:
+
+| Page | What's on it |
+| --- | --- |
+| Shape | Its size, 2 cm at a time, from 24 x 20 x 16 to 160 x 110 x 100 cm. Whether it leans back against the seats, whether its speakers look out or up, and what it's built of (11 kinds), how thick, with how many braces |
+| Cones | One to eight speakers of 8, 10, 12, 15 or 18 inches, in four kinds, and what they look like. Tweeters play the rest of the music |
+| Tune | Sealed, ported or bandpass. How many ports, round or flat, how big and how long, and how much wool is inside |
+| Looks | Carpet, vinyl, quilting, gloss paint, tread plate or bare wood, with corners, studs, up to six letters, and lights that dance with the bass |
+
+**What you hear** is worked out the way real boxes are, and you hear it on the car's radio too:
+
+- **Sealed** ones are smooth and tight, and small. The more air there is inside, the lower they play.
+- **Ported** ones are louder, most of all at the note the port is tuned to. Under that they drop off fast. A longer port sings lower, and a wider one higher.
+- **Bandpass** ones have the speakers on the inside. A few notes come out very loud, and the rest don't.
+- **If the port's too small,** you hear the wind in it. **If the sides are thin and wide,** they rattle: use thicker boards, stiffer wood or braces.
+- **Speakers** only move so far. One that's in too big a box, or plays too low, takes less power. The bench says how much, so you can match the amplifier.
+
+**Building one** takes four steps:
+
+1. **Cut** the hole for a speaker, and one for the port. Lead the saw around the line, and don't push it.
+2. **Glue** the back: one even bead, all the way around.
+3. **Screw** it shut. Stop when the screw is flush. Go on, and it strips.
+4. **Tune** the port: trim it a little at a time and stop to listen, until its note matches. You can't put any back. A sealed box has no port, so look for **leaks** instead, with a smoking stick: where it blows away, click to seal it.
+
+A steady hand makes a better one, as far as your rank in [the machine shop](#the-machine-shop) allows. One that's put together badly is quieter, and rattles.
+
+**In the car** it takes up as much room as it's big, and storage goes with it. **SHOW** brings it up out of the trunk, as far as the roof lets it, with every cone pumping. If it doesn't fit, the car says so, and so does the bench.
+
+**Copy** gives a code for a design (`RKO1-...`) to share. The [Build Planner](#the-build-planner) has all ten ready ones to try on. Four cars in the creative menu have one: Trunk Show, Sub Urban, Parlor Music and Mind the Windows.
 
 ### How it sounds
 
@@ -3508,7 +3552,7 @@ Try any part on any car before you make it. Press **Planner** at a Parts Bench, 
 - **It knows what goes with what.** A part that needs another brings it along, and one that's in the way comes off; it says so
   both before and after. A part that can't go on says why.
 - **What you make by hand** can be tried first as well: [headers](#headers-of-your-own) that are drawn up for the engine you've planned (another engine, or a turbo, and they change along with it), ten mufflers, ten
-  [dashboards](#a-dashboard-of-your-own), engine blocks to cast, steering wheels and shifters, seats, grilles, bumpers and spoilers, gas tanks and handlebars for motorcycles, and whatever you've made yourself and have on you.
+  [dashboards](#a-dashboard-of-your-own), engine blocks to cast, steering wheels and shifters, seats, speaker boxes, grilles, bumpers and spoilers, gas tanks and handlebars for motorcycles, and whatever you've made yourself and have on you.
 - **Two ideas to take apart:** **Sum of Its Parts** (a roadster, 879 hp) and **Own Two Hands** (a motorcycle) have hardly a thing on them you could buy. Cast engines, nitrous, cooling, a face and a tail, what's held on to, and
   the motorcycle's frame: it's all made by hand.
 - **Finish it** fills in whatever the car still needs to drive, and **Add the rest** the brakes, body, lights and interior.
@@ -4337,7 +4381,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 367 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 372 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -4584,6 +4628,11 @@ before it (or the one before that) is done.
 | Doors Up | Open a custom car's door that goes up instead of out | Some Assembly Required |
 | Pop the Trunk (goal) | Park, open the trunk and let your subwoofers show off | Some Assembly Required |
 | Wall of Sound (challenge) | Show off with a system that can be heard streets away; 100 experience | Pop the Trunk |
+| Box Office Hit | Build a speaker box of your own at a Speaker Bench | Some Assembly Required |
+| Not a Whisper (challenge) | Build a speaker box that comes out 95 out of 100 or better; 50 experience | Box Office Hit |
+| Nothing to Hide | Build a speaker box you can see right through, with a light in it | Box Office Hit |
+| Felt, Not Heard (goal) | Tune a port to 28 Hz or lower, where your ears give up; 25 experience | Box Office Hit |
+| A Tight Squeeze (goal) | Fit a speaker box of your own that takes up nine tenths of the room there was; 50 experience | Box Office Hit |
 | Wake the Neighbors | Rev a custom car that's louder than anyone would like | Some Assembly Required |
 | Wink Wink | Wink at someone with one pop-up headlight | Some Assembly Required |
 | Pull a Line | Paint a pinstripe on a car with a Striping Brush | Reiko's Cars |
@@ -4787,6 +4836,7 @@ optional `min`, so a datapack can add its own.
 | Dashboard Bench | glass, leather, redstone on top, iron ingot, redstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Carving Bench | leather, string, iron gear on top, iron ingot, log, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Seat Bench | leather, shears, wool on top, iron ingot, block of iron, iron ingot across the middle, planks, crafting table, planks along the bottom |
+| Speaker Bench | wool, note block, iron gear on top, iron ingot, redstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Motorcycle Bench | iron ingot, sand, iron ingot on top, blast furnace, iron block, water bucket across the middle, planks, crafting table, planks along the bottom |
 | Lamp Bench | glass pane, redstone lamp, glass pane on top, iron ingots across the middle, planks, crafting table, planks along the bottom |
 | Glass Bench | glass on top, iron ingot, grindstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
@@ -5274,7 +5324,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, superchargers built by hand, fuel systems built by hand, cooling systems built by hand, exhaust headers made by hand, mufflers made by hand, steering wheels and shifters made by hand, seats made by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, motorcycles of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, superchargers built by hand, fuel systems built by hand, cooling systems built by hand, exhaust headers made by hand, mufflers made by hand, steering wheels and shifters made by hand, seats made by hand, speaker boxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, motorcycles of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -5347,6 +5397,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=ownboard   # the Dashboard Bench and its screens, sawing one out and wiring it up, all eleven to start from, from the driver's seat of nine cars, switches, vents and gloveboxes by hand, at night, driving, and three cars that have them (or ownboard:bench,screen,make,wall,slots,seats,hands,night,cars,drive)
 ./gradlew runClient -Pshowcase=grips      # the Carving Bench and its screens, a wheel and a shifter made by hand, all twenty to start from, from the driver's seat of eight cars, the horn and buttons by hand, and three cars that have them (or grips:bench,screens,make,knob,wall,close,cars,seats,hands,toys)
 ./gradlew runClient -Pshowcase=seats      # the Seat Bench and its screens, a seat made by hand from the first weld to the last clip, all thirteen to start from, three cars that have them, seven more with the roof off, and sitting in them (or seats:bench,screens,make,glue,wall,close,cars,others,sit,guide)
+./gradlew runClient -Pshowcase=speakerbox # the Speaker Bench and its screens, boxes built by hand, all ten to start from, the four cars that have one showing off by day and at night, and one in the back of six cars (or speakerbox:bench,screens,clicks,make,sealed,slot,clear,slowly,wall,cars,night,trunks)
 ./gradlew runClient -Pshowcase=bodykit    # the Body Kit Bench and its screens, cutting one out and riveting it, all thirty to start from, on a wagon, a sports car and a hauler, and three cars that have them (or bodykit:bench,screen,make,wall,slots,cars,hero)
 ./gradlew runClient -Pshowcase=ownbikes   # motorcycles of your own: the Frame Table's and the Motorcycle Bench's screens, welding a frame, making a tank and handlebars, the finished ones standing and being ridden (or ownbikes:screens,ordinary,mixes,bare,bench,parts,make,drawn,ride,looks,weld,hero,guide)
 ./gradlew runClient -Pshowcase=owntrailers  # trailers of your own: the Frame Table's screen, welding a frame, the finished ones standing, towed and loaded, one on a blueprint (or owntrailers:screens,table,weld,hero,lineup,bare,templates,towed,loaded,paper,guide)
@@ -5471,7 +5522,7 @@ of `car/CarType.java`.
 The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
 benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button), `junk.py` (crushed
 cars, scrap heaps, tire stacks and corrugated fence), `sewing.py` (the sewing machine), `garage.py` (the car lift and the engine hoist, in the pieces that move), `collection.py` (the storage lift and the key rack), `tuning.py` (the engine stand, the dyno and its rollers, the alignment rack and its turn plates) and
-`machining.py` (the lathe and the milling machine), `wheelshop.py` (the wheel foundry, the tire press, the tire machine and the wheel balancer), `frametable.py` (the frame table), `platingshop.py` (the buffing wheel, the plating tank and the engraver's bench), `glassbench.py` (the lamp bench and the glass bench), `brakebench.py` (the brake bench), `headerbench.py` (the header bench), `mufflerbench.py` (the muffler bench), `carvingbench.py` (the carving bench), `seatbench.py` (the seat bench), `motorcyclebench.py` (the motorcycle bench); `doors.py` draws the garage doors' textures. What's drawn in code
+`machining.py` (the lathe and the milling machine), `wheelshop.py` (the wheel foundry, the tire press, the tire machine and the wheel balancer), `frametable.py` (the frame table), `platingshop.py` (the buffing wheel, the plating tank and the engraver's bench), `glassbench.py` (the lamp bench and the glass bench), `brakebench.py` (the brake bench), `headerbench.py` (the header bench), `mufflerbench.py` (the muffler bench), `carvingbench.py` (the carving bench), `seatbench.py` (the seat bench), `speakerbench.py` (the speaker bench), `motorcyclebench.py` (the motorcycle bench); `doors.py` draws the garage doors' textures. What's drawn in code
 has to match them: a pump is two blocks tall and faces north, its screen's face at z = 3, 19 to 26 pixels up, and its
 sign's face at z = 3, 28 to 32 up, because that's where the lit price and the fuel's name are drawn.
 
@@ -5579,6 +5630,7 @@ src/main/java/com/reiko/cars/
 ├── axles/                axles past the second: which there are, which wheels turn and drive (Axles), the ways of steering with all of them (SteerMode), how each wheel looks (Wheels); where there's room for one is custom/AxleRoom, and the arches custom/WheelArches
 ├── grips/                steering wheels and shifters of players' own: what's drawn (GripDesign, with a Choice for everything there is to pick, Stuff and Covering for what it's made of and wrapped in, GripPreset to start from), its shape and colors (GripForm, GripShapes, GripPaint, made as they're needed), making them (GripWork: run on the client, and again on the server from what the hand did), and what a driver's looking at (GripAim)
 ├── seats/                seats of players' own: what's drawn (SeatDesign, with a Pick for everything there is to pick, Tube and Foam for what it's made of, SeatPreset to start from), its shape and colors (SeatForm, SeatShapes, SeatPaint, made as they're needed) and making them (SeatWork: run on the client, and again on the server from what the hand did). What they're covered in is interior/Sewn
+├── speaker/              speaker boxes of players' own: what's drawn (BoxDesign, with a BoxChoice for everything there is to pick, BoxWood and Woofer for what it's made of, BoxPreset to start from), where everything goes on its front (Arranger, BoxThing), what it sounds like (BoxTuning works out how loud it is at every note, BoxTone is what it does to a song), its shape and colors (BoxShapes, BoxPaint, made as they're needed), and building one (BoxWork: run on the client, and again on the server from what the hand did). Where one goes in a trunk is custom/Trunk; client/speaker has the bench's screen, the cut through the trunk, the curve and Hear It
 ├── casting/              engine blocks people cast themselves: what's drawn and what that makes (BlockDesign, BlockLayout, BlockPreset), melting, pouring and boring it (BlockWork), the Engine Foundry and its menu, and how a block's shape is stretched to its size (Stretch)
 ├── headers/              exhaust headers of players' own: what's drawn (HeaderDesign, HeaderPlan), which way that makes the pipes go and what's in their way (HeaderRoute, Flank), making them longer or even (HeaderFit), what they do to an engine (HeaderFlow), their shape (HeaderShapes, made as it's needed), and making them (HeaderWork: run on the client, and again on the server from what was done; HeaderMenu); custom/HeaderPipes puts them on a car
 ├── mufflers/             mufflers of players' own: what's drawn (MufflerDesign, MufflerPreset to start from), what that does to an engine (MufflerFlow; how it sounds is in sound/Muffling, room by room), its shape (MufflerShapes, made as it's needed), and making one (MufflerWork: run on the client, and again on the server from what was done; MufflerMenu); custom/MufflerPipes puts them on a car, and burns out their packing
@@ -5675,6 +5727,7 @@ tools/composite/          writes the names, texts, recipes and block states of t
 tools/axles/              writes the words about more axles and steering with all wheels (assets.py); the parts are in tools/custom/axlelist.py, and their shapes in tools/models/custom_axles.py
 tools/grips/              writes the Carving Bench's names, texts, recipe and block states (assets.py); the parts are in tools/custom/partslist.py, their shapes are made by grips/GripShapes.java, and the sounds are in tools/sounds/grips.py
 tools/seats/              writes the Seat Bench's names, texts, recipe and block states (assets.py); the part is in tools/custom/partslist.py, its shape is made by seats/SeatShapes.java, and the sounds are in tools/sounds/seats.py
+tools/speaker/            writes the Speaker Bench's names, texts, recipe and block states (assets.py); the part is in tools/custom/partslist.py, its shape is made by speaker/BoxShapes.java, the bench is tools/models/speakerbench.py, and the sounds are in tools/sounds/speaker.py
 tools/casting/            writes the Engine Foundry's names, texts, recipe and block states (assets.py)
 tools/headers/            writes the Header Bench's names, texts, recipe and block states (assets.py), and finds the bends there are to start from (Ready.java, which writes headers/HeaderReady.java); the part is in tools/custom/headerlist.py, its shape is made by headers/HeaderShapes.java, and the sounds are in tools/sounds/headers.py
 tools/mufflers/           writes the Muffler Bench's names, texts, recipe and block states, and the packing's icon (assets.py); the part is in tools/custom/mufflerlist.py, its shape is made by mufflers/MufflerShapes.java, and the sounds are in tools/sounds/mufflers.py

@@ -1245,6 +1245,7 @@ PARTS |= {
     "wheel_chain": ("Chain Steering Wheel", 4, "2 chain, 1 iron", dict(turn=-.01), "Tow chain, welded into a ring. It's cold in winter and it's cold in summer."),
     "wheel_banjo": ("Banjo Steering Wheel", 3, "2 iron, 1 bone, 2 string", dict(), "A thin cream rim on bunches of wire. Don't try to play it."),
     "dash_handmade": ("Hand-Built Dashboard", 12, "4 iron, 2 leather", dict(), "Every dial, switch and vent on it is where somebody wanted it. Laid out, cut and wired by hand at a Dashboard Bench."),
+    "sub_handmade": ("Handmade Speaker Box", 20, "4 planks, 4 iron, 2 copper, 1 redstone", dict(watts=350), "Sawn, glued and screwed together by hand at a Speaker Bench, and tuned till it sounds right."),
     "wheel_handmade": ("Handmade Steering Wheel", 2, "4 planks, 2 leather, 2 iron", dict(), "Carved, wrapped and stitched by hand at a Carving Bench. The buttons on it do what somebody wanted them to."),
     "shifter_handmade": ("Handmade Shifter", 1, "2 planks, 1 leather, 1 iron", dict(), "A knob turned by hand at a Carving Bench, on a lever just as long as somebody wanted it."),
     "seat_handmade": ("Handmade Seats", 36, "4 iron, 6 leather, 2 wool", dict(turn=.008, rough=.005), "Welded, carved and covered by hand at a Seat Bench, and just the shape somebody wanted."),
@@ -1341,7 +1342,7 @@ KINDS = {
 
 # What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
 BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade",
-           "wheel_handmade", "shifter_handmade", "block_handmade", *bodykitlist.PARTS, "tank_handmade", "bars_handmade", *mufflerlist.PARTS, *springlist.BY_HAND, "seat_handmade")
+           "wheel_handmade", "shifter_handmade", "sub_handmade", "block_handmade", *bodykitlist.PARTS, "tank_handmade", "bars_handmade", *mufflerlist.PARTS, *springlist.BY_HAND, "seat_handmade")
 
 
 def kind(id):

@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:box_office",
+  "display": {
+    "icon": {
+      "id": "reikocars:rear_wagon"
+    },
+    "title": {
+      "translate": "advancements.reikocars.a_tight_squeeze.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.a_tight_squeeze.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "tight_squeeze": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "tight_squeeze"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tight_squeeze"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

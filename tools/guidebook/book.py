@@ -1115,6 +1115,27 @@ entry('custom', 'own_seats', 'Seats by Hand', 'reikocars:seat_bench', [
     text('They go where any other seats would, in custom cars, trucks and buses. A bench leaves a gap for a shifter on the floor.$(br2)Karts, buggies, motorcycles and tractors keep their own.$(br2)$(l)Copy$() and $(l)Paste$() share designs.'),
 ], sort=2)
 
+entry('custom', 'own_speaker_box', 'Your Own Speaker Box', 'reikocars:speaker_bench', [
+    text(f'At a {I("speaker_bench")} you draw a subwoofer box that fits your trunk, and build it. Start from one of ten, or from what you\'re holding.$(br)$(li)$(l)Shape:$() size and wood$(li)$(l)Cones:$() one to eight speakers'
+         '$(li)$(l)Tune:$() what the air does$(li)$(l)Looks:$() carpet, lights'),
+    craft('speaker_bench'),
+    image('own_box', 'Drag anything on the front.'),
+    text('The $(l)Trunk$() tab cuts a trunk open, from the side and from behind. Cars parked near the bench come first. Drag the box\'s corners, or press $(l)Fit It$() for the biggest one that goes in.$(br2)The blue block is where an '
+         '$(l)amplifier$() goes. Give it one that\'s as strong as the watts the box takes.'),
+    image('own_box_trunk', 'Every last inch.'),
+    text('$(li)$(l)Sealed:$() smooth and tight. More air plays lower$(li)$(l)Ported:$() louder, most of all at the port\'s own note. A longer port sings lower$(li)$(l)Bandpass:$() very loud, for a few notes$(br2)On the $(l)Sound$() tab, drag '
+         'the blue line to tune a port, and press $(l)Hear It$().'),
+    image('own_box_curve', 'High is loud. Left is low.'),
+    text('Music is mostly between 30 and 80 Hz. A $(l)port that\'s too small$() whistles. $(l)Thin, wide sides$() rattle: use braces, or thicker boards.$(br2)$(l)Building it:$()$(li)$(l)Cut$() along the line$(li)$(l)Glue$() all the way around'
+         '$(li)$(l)Screw$() it shut: let go when it\'s flush'),
+    image('own_box_tune', 'You can\'t put any back.'),
+    text('$(li)$(l)Tune$() the port: trim a little, then stop and listen until the needle\'s in the green$(li)A sealed box: look for $(l)leaks$() with the smoke, and click where it blows away$(br2)A steady hand makes a better one, as far as your rank in '
+         + L('custom/machine_shop', 'the Machine Shop') + ' lets you. A bad one\'s quieter, and rattles.'),
+    image('own_box_show', 'Parlor Music, showing off.'),
+    text('It goes in a custom car\'s trunk, like any subwoofer. The radio plays through it, so you hear what you built. Press $(l)SHOW$() to bring it up out of the trunk: see ' + L('custom/sound_systems', 'Sound Systems')
+         + '.$(br2)$(l)Copy$() and $(l)Paste$() share designs.'),
+], sort=2)
+
 entry('custom', 'own_body_kit', 'Your Own Body Kit', 'reikocars:body_kit_bench', [
     text(f'At a {I("body_kit_bench")} you draw $(l)grilles, front bumpers, rear bumpers$() and $(l)spoilers$() of your own. Start from one of the 30 there are, or from what you\'re holding.$(br)$(li)$(l)Shape:$() drag its corners or '
          'edges$(li)$(l)Above:$() how far it comes out$(li)$(l)Parts:$() put things on it$(li)$(l)Look:$() metals, colors, a name$(li)$(l)On a Car:$() see it on before you make it'),
@@ -1625,7 +1646,7 @@ entry('custom', 'sound_systems', 'Sound Systems', 'reikocars:sub_twin', [
     image('sound_wall', 'The Speaker Wall. That\'s the whole trunk.'),
     text('$(l)Power:$() a big amp drinks the battery, most of all turned right up. A $(l)high-output alternator$() and a $(l)heavy-duty battery$() keep up with '
          'it. With the engine off it plays until there\'s just enough left to start.$(br2)Subwoofers take up room in the trunk: a small one none, a big one '
-         'a row, the Speaker Wall nearly all of it.'),
+         'a row, the Speaker Wall nearly all of it. Or build ' + L('custom/own_speaker_box', 'your own') + ' to fit.'),
 ], sort=5)
 
 entry('custom', 'exhaust_notes', 'Exhaust Notes', 'reikocars:muffler_chambered', [

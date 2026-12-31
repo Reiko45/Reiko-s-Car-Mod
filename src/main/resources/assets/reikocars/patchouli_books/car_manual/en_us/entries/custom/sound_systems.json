@@ -42,7 +42,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Power:$() a big amp drinks the battery, most of all turned right up. A $(l)high-output alternator$() and a $(l)heavy-duty battery$() keep up with it. With the engine off it plays until there's just enough left to start.$(br2)Subwoofers take up room in the trunk: a small one none, a big one a row, the Speaker Wall nearly all of it."
+      "text": "$(l)Power:$() a big amp drinks the battery, most of all turned right up. A $(l)high-output alternator$() and a $(l)heavy-duty battery$() keep up with it. With the engine off it plays until there's just enough left to start.$(br2)Subwoofers take up room in the trunk: a small one none, a big one a row, the Speaker Wall nearly all of it. Or build $(l:custom/own_speaker_box)your own$(/l) to fit."
     }
   ]
 }

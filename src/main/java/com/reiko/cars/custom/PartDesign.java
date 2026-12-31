@@ -13,6 +13,7 @@ import com.reiko.cars.mufflers.MufflerDesign;
 import com.reiko.cars.springs.SpringDesign;
 import com.reiko.cars.springs.What;
 import com.reiko.cars.seats.SeatDesign;
+import com.reiko.cars.speaker.BoxDesign;
 import com.reiko.cars.wheels.RimDesign;
 import com.reiko.cars.wheels.WheelDesign;
 import io.netty.buffer.ByteBuf;
@@ -28,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * What somebody's drawn up for a part they make themselves: a rim, a tire ({@link WheelDesign}), a pair of lights ({@link LampDesign}), a brake ({@link BrakeDesign}),
- * a dashboard ({@link DashDesign}), a set of exhaust headers ({@link HeaderDesign}), a muffler ({@link MufflerDesign}), an engine block ({@link BlockDesign}), a steering wheel or a shift knob ({@link GripDesign}),
+ * a dashboard ({@link DashDesign}), a set of exhaust headers ({@link HeaderDesign}), a muffler ({@link MufflerDesign}), an engine block ({@link BlockDesign}), a steering wheel or a shift knob ({@link GripDesign}), a speaker box ({@link BoxDesign}),
  * a car's seats ({@link SeatDesign}), a grille, a bumper or a spoiler ({@link KitDesign}), a pair of springs or shocks or a motorcycle's fork ({@link SpringDesign}), or a motorcycle's gas tank or handlebars ({@link com.reiko.cars.bikeparts.BikePartDesign}).
  * It's part of the {@link CustomPart} it's of, so whatever asks a part for its numbers gets what this one's come to, and wherever a part's
  * kept, its design is too.
@@ -65,6 +66,7 @@ public interface PartDesign {
                 : code.startsWith(BarsDesign.LETTER) ? BarsDesign.of(code)
                 : code.startsWith(HeaderDesign.LETTER) ? HeaderDesign.of(code)
                 : code.startsWith(GripDesign.LETTER) ? GripDesign.of(code)
+                : code.startsWith(BoxDesign.LETTER) ? BoxDesign.of(code)
                 : code.startsWith(BlockDesign.LETTER) ? BlockDesign.of(code)
                 : code.startsWith(MufflerDesign.LETTER) ? MufflerDesign.of(code)
                 : code.startsWith(SeatDesign.LETTER) ? SeatDesign.of(code)
@@ -94,6 +96,7 @@ public interface PartDesign {
             case MufflerDesign.PART -> MufflerDesign.plain();
             case GripDesign.WHEEL -> GripDesign.plain(true);
             case GripDesign.KNOB -> GripDesign.plain(false);
+            case BoxDesign.PART -> BoxDesign.plain();
             case BlockDesign.PART -> BlockDesign.PLAIN;
             case SeatDesign.PART -> SeatDesign.PLAIN;
             case TankDesign.PART -> TankDesign.plain();

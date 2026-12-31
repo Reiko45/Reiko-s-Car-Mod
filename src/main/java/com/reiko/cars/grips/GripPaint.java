@@ -27,7 +27,7 @@ public final class GripPaint {
     }
 
     /** The same number for the same place, 0 to 1, going smoothly from one to the next. */
-    private static float smooth(float x, float y, int seed) {
+    public static float smooth(float x, float y, int seed) {
         int i = (int) Math.floor(x);
         int j = (int) Math.floor(y);
         float u = ease(x - i);
@@ -88,7 +88,7 @@ public final class GripPaint {
     }
 
     /** {@code covering} in {@code color}, {@code x} texels along what it's round and {@code y} round that. */
-    static int covering(Covering covering, DashColor color, float x, float y, float light) {
+    public static int covering(Covering covering, DashColor color, float x, float y, float light) {
         int rgb = color.rgb;
         int i = (int) Math.floor(x);
         int j = (int) Math.floor(y);

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:speaker_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.box_office.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.box_office.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_speaker_box": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_speaker_box"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_speaker_box"
+    ]
+  ]
+}

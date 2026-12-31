@@ -325,6 +325,11 @@ CROPS = {
     'seat_weld': ('seats_make_welded_1weld', 60, 68, 660, 350),
     'seat_cover': ('seats_make_welded_5cover', 270, 84, 806, 346),
     'seat_love': ('seats_in_love_seat', 90, 0, 730, 480),
+    'own_box': ('box_screen_box', 40, 38, 444, 324),  # -Pshowcase=speakerbox:screens,make,cars -PwindowSize=854x480
+    'own_box_trunk': ('box_screen_trunk', 40, 38, 444, 324),
+    'own_box_curve': ('box_screen_hear', 40, 38, 444, 324),
+    'own_box_tune': ('box_make_ported_4tune', 60, 60, 600, 424),
+    'own_box_show': ('box_car_parlor_music_close', 180, 0, 660, 480),
     'kit_draw': ('bodykit_screen_2front_shape', 14, 36, 434, 396),  # -Pshowcase=bodykit:screen,make,hero -PwindowSize=854x480
     'kit_rivet': ('bodykit_make_2rivet', 170, 60, 690, 420),
     'kit_smile': ('bodykit_hero_all_smiles_1front', 248, 125, 568, 405),

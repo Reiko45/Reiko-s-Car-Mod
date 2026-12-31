@@ -1,0 +1,76 @@
+{
+  "name": "Your Own Speaker Box",
+  "icon": "reikocars:speaker_bench",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Speaker Bench$() you draw a subwoofer box that fits your trunk, and build it. Start from one of ten, or from what you're holding.$(br)$(li)$(l)Shape:$() size and wood$(li)$(l)Cones:$() one to eight speakers$(li)$(l)Tune:$() what the air does$(li)$(l)Looks:$() carpet, lights"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:speaker_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_box.png"
+      ],
+      "border": true,
+      "text": "Drag anything on the front."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The $(l)Trunk$() tab cuts a trunk open, from the side and from behind. Cars parked near the bench come first. Drag the box's corners, or press $(l)Fit It$() for the biggest one that goes in.$(br2)The blue block is where an $(l)amplifier$() goes. Give it one that's as strong as the watts the box takes."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_box_trunk.png"
+      ],
+      "border": true,
+      "text": "Every last inch."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Sealed:$() smooth and tight. More air plays lower$(li)$(l)Ported:$() louder, most of all at the port's own note. A longer port sings lower$(li)$(l)Bandpass:$() very loud, for a few notes$(br2)On the $(l)Sound$() tab, drag the blue line to tune a port, and press $(l)Hear It$()."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_box_curve.png"
+      ],
+      "border": true,
+      "text": "High is loud. Left is low."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Music is mostly between 30 and 80 Hz. A $(l)port that's too small$() whistles. $(l)Thin, wide sides$() rattle: use braces, or thicker boards.$(br2)$(l)Building it:$()$(li)$(l)Cut$() along the line$(li)$(l)Glue$() all the way around$(li)$(l)Screw$() it shut: let go when it's flush"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_box_tune.png"
+      ],
+      "border": true,
+      "text": "You can't put any back."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Tune$() the port: trim a little, then stop and listen until the needle's in the green$(li)A sealed box: look for $(l)leaks$() with the smoke, and click where it blows away$(br2)A steady hand makes a better one, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you. A bad one's quieter, and rattles."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_box_show.png"
+      ],
+      "border": true,
+      "text": "Parlor Music, showing off."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It goes in a custom car's trunk, like any subwoofer. The radio plays through it, so you hear what you built. Press $(l)SHOW$() to bring it up out of the trunk: see $(l:custom/sound_systems)Sound Systems$(/l).$(br2)$(l)Copy$() and $(l)Paste$() share designs."
+    }
+  ]
+}

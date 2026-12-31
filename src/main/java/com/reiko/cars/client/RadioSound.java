@@ -191,7 +191,7 @@ public final class RadioSound extends AbstractTickableSoundInstance {
         SystemStream(AudioStream inner, SoundSystem system, @Nullable Beat beat) {
             this.inner = inner;
             AudioFormat in = inner.getFormat();
-            this.amplified = beat == null ? Amplified.subwoofer(in.getChannels(), in.getSampleRate())
+            this.amplified = beat == null ? Amplified.subwoofer(in.getChannels(), in.getSampleRate(), system.tone())
                     : Amplified.speakers(in.getChannels(), in.getSampleRate(), Math.max(1.0, system.high()), beat);
             this.format = beat == null ? new AudioFormat(in.getSampleRate(), 16, 1, true, in.isBigEndian()) : in;
         }

@@ -308,6 +308,16 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SEAT_STRETCH = register("seats.stretch");
     public static final Supplier<SoundEvent> SEAT_CLIP = register("seats.clip");
     public static final Supplier<SoundEvent> SEAT_TEAR = register("seats.tear");
+    // Building speaker boxes: a jigsaw, glue, a drill, a screw that's home and one that's stripped; a port being cut, and blown over; air getting out, and stopped.
+    public static final Supplier<SoundEvent> SPEAKER_SAW = register("speaker.saw");
+    public static final Supplier<SoundEvent> SPEAKER_GLUE = register("speaker.glue");
+    public static final Supplier<SoundEvent> SPEAKER_DRILL = register("speaker.drill");
+    public static final Supplier<SoundEvent> SPEAKER_FLUSH = register("speaker.flush");
+    public static final Supplier<SoundEvent> SPEAKER_STRIP = register("speaker.strip");
+    public static final Supplier<SoundEvent> SPEAKER_TRIM = register("speaker.trim");
+    public static final Supplier<SoundEvent> SPEAKER_TONE = register("speaker.tone");
+    public static final Supplier<SoundEvent> SPEAKER_HISS = register("speaker.hiss");
+    public static final Supplier<SoundEvent> SPEAKER_STOP = register("speaker.stop");
     // Casting engine blocks: a block knocked out of its sand; the boring bar, cutting and chattering.
     public static final Supplier<SoundEvent> CASTING_SHAKEOUT = register("casting.shakeout");
     public static final Supplier<SoundEvent> CASTING_BORE = register("casting.bore");
