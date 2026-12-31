@@ -170,6 +170,7 @@ public final class BlowerBenchScreen extends Screen {
             onClose();
             return;
         }
+        lay();
         left = (width - WIDTH) / 2;
         top = (height - HEIGHT) / 2;
         Pulleys pulley = Pulleys.of(part);
@@ -218,7 +219,18 @@ public final class BlowerBenchScreen extends Screen {
     private RotorCut lying() {
         CustomPart part = part();
         RotorCut is = part == null || Pulleys.of(part) != null ? null : RotorCut.read(setting());
-        return is != null && is.isLike(cut) ? is : null;
+        return is != null && is.isLike(cut) && setting() == laid ? is : null; // (it takes a tick to lay them in there)
+    }
+
+    /** Puts the pair in hand in the bearings, if it isn't there yet. */
+    private void lay() {
+        RotorCut is = Pulleys.of(part()) != null ? null : RotorCut.read(setting());
+        int now = is == null ? 0 : setting();
+        if (now != laid) { // fresh off the cutter, or fresh in the hand
+            laid = now;
+            goes.clear();
+            room = is == null ? new double[0] : RotorFit.room(BlowerBenching.seed(minecraft.player, part(), is), is);
+        }
     }
 
     @Override
@@ -227,13 +239,7 @@ public final class BlowerBenchScreen extends Screen {
             onClose();
             return;
         }
-        RotorCut is = Pulleys.of(part()) != null ? null : RotorCut.read(setting());
-        int now = is == null ? 0 : setting();
-        if (now != laid) { // fresh off the cutter, or fresh in the hand
-            laid = now;
-            goes.clear();
-            room = is == null ? new double[0] : RotorFit.room(BlowerBenching.seed(minecraft.player, part(), is), is);
-        }
+        lay();
         sparks = Math.max(0, sparks - 1);
         turnedBefore = turned;
         if (lying() == null) {
@@ -350,10 +356,11 @@ public final class BlowerBenchScreen extends Screen {
         int y = top + 41;
         int end = top + (lies != null ? BOX_BOTTOM - 62 : BOX_BOTTOM);
         for (Component line : pulley != null ? BlowerText.bench(part, pulley.at(step)) : BlowerText.bench(cut, part)) {
-            for (FormattedCharSequence each : font.split(line, wide)) {
-                if (y + 9 > end) {
-                    break; // (there's something else to look at now)
-                }
+            List<FormattedCharSequence> split = font.split(line, wide);
+            if (y + split.size() * 10 > end + 1) {
+                break; // (there's something else to look at now)
+            }
+            for (FormattedCharSequence each : split) {
                 graphics.drawString(font, each, x, y, GREY, false);
                 y += 10;
             }

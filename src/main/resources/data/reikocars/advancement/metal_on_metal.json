@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:plot_twist",
+  "display": {
+    "icon": {
+      "id": "reikocars:blowerrotors_magnesium"
+    },
+    "title": {
+      "translate": "advancements.reikocars.metal_on_metal.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.metal_on_metal.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "seized_rotors": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "seized_rotors"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "seized_rotors"
+    ]
+  ]
+}

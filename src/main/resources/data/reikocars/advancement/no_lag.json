@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:block_party",
+  "display": {
+    "icon": {
+      "id": "reikocars:blowercase_big"
+    },
+    "title": {
+      "translate": "advancements.reikocars.no_lag.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.no_lag.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "blower_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "blower_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "blower_builder"
+    ]
+  ]
+}

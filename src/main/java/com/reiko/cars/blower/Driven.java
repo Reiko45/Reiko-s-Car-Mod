@@ -239,7 +239,9 @@ public final class Driven {
         }
         broke(gone, PartSlot.BOOST, (wheel ? ModSounds.TURBO_BURST : ModSounds.BLOWER_SEIZE).get(), true);
         tell(Component.translatable(wheel ? "custom.reikocars.wheel_burst" : "custom.reikocars.blower_bearings", gone.part().displayName()));
-        award("shrapnel");
+        if (wheel) {
+            award("shrapnel");
+        }
     }
 
     /**

@@ -1,10 +1,10 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.blower.BlowerText;
 import com.reiko.cars.paint.Paint;
 import com.reiko.cars.plating.Plating;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.tune.EngineTune;
-import com.reiko.cars.blower.BlowerText;
 import com.reiko.cars.turbo.Sizes;
 import com.reiko.cars.turbo.TurboText;
 import com.reiko.cars.wheels.Mounting;

@@ -71,6 +71,11 @@ public final class BlowerShapes {
         return Blowers.isHead(blower.part()) ? 0.0F : (float) RotorCut.of(blower.part(), blower.inside().get(PartSlot.BLOWER_ROTORS)).inches() * INCH / 2.0F;
     }
 
+    /** How much further it is from the middle of {@code blower} to its end than it's made, with the rotors that are in it. */
+    static float grown(Fitted blower) {
+        return Blowers.isHead(blower.part()) ? 0.0F : half(blower) - bores(blower.part()).half;
+    }
+
     /** How high the shaft that turns it is, over what it stands on. */
     static float axis(CustomPart blower) {
         return Blowers.isHead(blower) ? 0.0F : bores(blower).high;

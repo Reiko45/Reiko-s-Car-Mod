@@ -1,12 +1,12 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.blower.BlowerText;
 import com.reiko.cars.car.FuelType;
 import com.reiko.cars.gears.Cases;
 import com.reiko.cars.gears.GearTrain;
 import com.reiko.cars.gears.Teeth;
 import com.reiko.cars.tune.EngineTune;
 import com.reiko.cars.tune.Harness;
-import com.reiko.cars.blower.BlowerText;
 import com.reiko.cars.turbo.Sizes;
 import com.reiko.cars.turbo.TurboText;
 import java.util.ArrayList;

@@ -201,14 +201,15 @@ public final class EngineStandBlockEntity extends BlockEntity implements Workpie
     public Spot spot(float partialTick) {
         Direction facing = getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         boolean small = engine != null && engine.part().isCase();
-        double pixel = SCALE * (small ? engine.part().isTurboCore() ? 2.6 : engine.part().isBlowerCase() ? 1.9 : 1.3 : 1.0) / 16.0; // (a turbo's no bigger than a football)
+        double pixel = SCALE * (small ? engine.part().isTurboCore() ? 2.6 : engine.part().isBlowerCase() ? 1.6 : 1.3 : 1.0) / 16.0; // (a turbo's no bigger than a football)
         boolean about = small && engine.part().kind() == PartKind.DIFFERENTIAL; // (an axle's open at the back)
-        boolean middle = about || small && (engine.part().isTurboCore() || engine.part().isBlowerCase());
+        boolean middle = about || small && engine.part().isTurboCore();
         FrameKind.EngineSize size = engine == null ? null : FrameKind.engine(engine.part());
         // Its back at the plate, whatever its length; and its crank in line with the pivot.
-        double ahead = (size == null ? 0.0 : size.half() * pixel) - BACK;
+        boolean blower = engine != null && engine.part().isBlowerCase();
+        double ahead = (size == null ? 0.0 : (size.half() + (blower ? BlowerShapes.grown(engine) : 0.0F)) * pixel) - BACK;
         Vec3 at = Vec3.atBottomCenterOf(worldPosition).add(facing.getStepX() * ahead, HEIGHT, facing.getStepZ() * ahead);
-        return new Spot(at, facing.toYRot() + (about ? 180.0F : 0.0F), pixel, level != null && level.isClientSide ? roll(partialTick) : turned * 90.0F, middle ? 0.0F : AXIS);
+        return new Spot(at, facing.toYRot() + (about ? 180.0F : 0.0F), pixel, level != null && level.isClientSide ? roll(partialTick) : turned * 90.0F, middle ? 0.0F : blower ? BlowerShapes.axis(engine.part()) : AXIS);
     }
 
     /** How high the crank is in an engine's own shape, in its pixels. */

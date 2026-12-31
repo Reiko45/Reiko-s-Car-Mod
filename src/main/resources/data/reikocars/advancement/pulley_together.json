@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:no_lag",
+  "display": {
+    "icon": {
+      "id": "reikocars:blowerpulley_billet"
+    },
+    "title": {
+      "translate": "advancements.reikocars.pulley_together.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.pulley_together.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_pulley": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_pulley"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_pulley"
+    ]
+  ]
+}

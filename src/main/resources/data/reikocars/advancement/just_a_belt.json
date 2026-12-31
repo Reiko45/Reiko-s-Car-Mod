@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:belted_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:blowerbelt_toothed"
+    },
+    "title": {
+      "translate": "advancements.reikocars.just_a_belt.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.just_a_belt.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "blower_belt": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "blower_belt"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "blower_belt"
+    ]
+  ]
+}

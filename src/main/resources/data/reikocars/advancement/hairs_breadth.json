@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:plot_twist",
+  "display": {
+    "icon": {
+      "id": "reikocars:blowerrotors_billet"
+    },
+    "title": {
+      "translate": "advancements.reikocars.hairs_breadth.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.hairs_breadth.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "snug_rotors": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "snug_rotors"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "snug_rotors"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

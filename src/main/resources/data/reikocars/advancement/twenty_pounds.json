@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:belted_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:blowerbelt_race"
+    },
+    "title": {
+      "translate": "advancements.reikocars.twenty_pounds.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.twenty_pounds.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "twenty_pounds": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "twenty_pounds"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "twenty_pounds"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

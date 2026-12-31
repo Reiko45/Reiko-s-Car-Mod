@@ -58,6 +58,10 @@ public record Showing(PartSlot slot, Layout layout) {
             under = Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_i4"))).with(PartSlot.BOOST, Engines.stock(CustomParts.get("turbocore_single"), Grade.STOCK))
                     .with(PartSlot.CHARGE_PIPES, Fitted.tight(CustomParts.get("chargepipe_aluminum"))).with(PartSlot.INTERCOOLER, Fitted.tight(CustomParts.get("intercooler_front")));
         }
+        if (com.reiko.cars.blower.Blowers.DRIVE.contains(slot)) { // (a belt goes round both pulleys, and is as long as the engine and what's on it say)
+            under = com.reiko.cars.blower.Blowers.driven(Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_v8")))
+                    .with(PartSlot.BOOST, Engines.stock(CustomParts.get("blowercase_big"), Grade.STOCK)), "crankpulley_steel", 6.0, "blowerpulley_steel", 5.0, "blowerbelt_wide").without(slot);
+        }
         if (slot == PartSlot.DOOR_HINGES) {
             for (PartSlot door : PartSlot.of(PartKind.DOOR)) { // (they're on the doors)
                 under = frame.has(door) ? under.with(door, Fitted.tight(CustomParts.get("door_plain"))) : under;
