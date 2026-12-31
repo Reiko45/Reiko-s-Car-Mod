@@ -199,7 +199,7 @@ public final class FirstBuildGameTests {
                     for (BuildSteps.Need need : now.needs()) {
                         CustomPart part = CustomPartItem.of(need.stack());
                         check(helper, !need.met() && BuildSteps.madeAt(need.stack()) != null && FirstBuilds.recipe(PartRecipe.sorted(player.level().getRecipeManager()), need, plan) < 0, id + " needs it, and only their own bench makes it: " + need);
-                        plan.build().fitted().stream().filter(fitted -> fitted.part().listed().equals(part)).limit(need.needed() - need.have()).forEach(fitted -> player.getInventory().add(CustomPartItem.stack(fitted)));
+                        plan.build().fitted().stream().flatMap(on -> java.util.stream.Stream.concat(java.util.stream.Stream.of(on), on.inside().fitted().stream())).filter(fitted -> fitted.part().listed().equals(part)).limit(need.needed() - need.have()).forEach(fitted -> player.getInventory().add(CustomPartItem.stack(fitted)));
                     }
                 }
                 case MOUNT_TIRE -> {
@@ -332,7 +332,7 @@ public final class FirstBuildGameTests {
         ServerPlayer player = join(helper);
         try {
             player.setGameMode(GameType.SURVIVAL);
-            for (Examples.Wild each : List.of(Examples.piped().getFirst(), Examples.muffled().getFirst(), Examples.dashed().getFirst(), Examples.kitted().getFirst(), Examples.handmade().getFirst(), Examples.sprung("shock_value"), Examples.sprung("spring_chicken"), Examples.together().getFirst(), Examples.together().get(1), Examples.together().get(2), Examples.together().getLast())) {
+            for (Examples.Wild each : List.of(Examples.piped().getFirst(), Examples.muffled().getFirst(), Examples.dashed().getFirst(), Examples.kitted().getFirst(), Examples.handmade().getFirst(), Examples.sprung("shock_value"), Examples.sprung("spring_chicken"), Examples.together().getFirst(), Examples.together().get(1), Examples.together().get(2), Examples.together().get(3), Examples.wound("cordless"), Examples.together().getLast())) {
                 build(helper, player, new Blueprint(each.id(), "", each.type(), each.build().without(PartSlot.ENGINE_COMPUTER), each.color(), Livery.PLAIN), each.id());
                 helper.destroyBlock(new BlockPos(1, 1, 3));
             }

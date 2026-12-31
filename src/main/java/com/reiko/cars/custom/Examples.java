@@ -984,6 +984,7 @@ public final class Examples {
         sumOfItsParts();
         ownTwoHands();
         nothingStoreBought();
+        quietHands();
     }
 
     private Examples() {
@@ -1211,6 +1212,23 @@ public final class Examples {
                 .with(PartSlot.COOLANT_HOSES, CoolSizes.made(Fitted.tight(CustomParts.get("coolhose_silicone")).withColor(0xC9A24B), 48.0))
                 .with(PartSlot.OIL_COOLER, CoolSizes.made(Fitted.tight(CustomParts.get("oilcooler_plate")), 30, 30));
         TOGETHER.add(new Wild("sum_of_its_parts", CarType.ROADSTER_FRAME, color, build, Wiring.NONE));
+    }
+
+    /** And one that never sees a gas station: a frame somebody drew, a motor they wound, cells they rolled, and a fork and shocks they filled to carry all that. */
+    private static void quietHands() {
+        int color = 0x1F5A42;
+        CarType type = CarType.CAFE_FRAME;
+        int[] stance = new int[com.reiko.cars.chassis.FrameDesign.Stance.values().length];
+        com.reiko.cars.chassis.FrameDesign design = TRELLIS.on(com.reiko.cars.chassis.FrameDesign.of("Quiet Hands", CHROMOLY, 0, type, type, type, false, stance, List.of(), List.of()));
+        Build build = over(design, color, "engine_hub_motor clamps_billet swingarm_dual clocks_digital lamp_round mudguard_blade gearbox_single pack_bike_four bms_smart cooler_plate port_ring saddle_cafe tail_cowl brakelight_led "
+                + "pegs_rearset chain_gold rim_bike_wire#C9A24B tire_bike_sport brake_bike_radial mirror_bike_bar_end")
+                .with(PartSlot.STEERING_WHEEL, Fitted.tight(CustomParts.get(BarsDesign.PART).with(BarsDesign.Preset.CLUBMAN.design.withFinish(BarsDesign.Finish.BLACK))).withColor(color));
+        build = charged(build, "block_hub_motor", Grade.RACE, 0xC9A24B, "inverter_carbide jacket_oil", CoilPreset.GILDED, CoilPreset.EVERY_OTHER, CellPreset.EVERYDAY);
+        // (It's a good deal heavier than one that burns gas.)
+        SpringDesign fork = SpringPreset.GOLD_RUSH.design.with(com.reiko.cars.springs.Pick.RATE, 17).with(com.reiko.cars.springs.Pick.SQUASH, 9).with(com.reiko.cars.springs.Pick.REBOUND, 9);
+        SpringDesign shocks = SpringPreset.BANANA.design.with(com.reiko.cars.springs.Pick.RATE, 13).with(com.reiko.cars.springs.Pick.SQUASH, 7).with(com.reiko.cars.springs.Pick.REBOUND, 7).with(com.reiko.cars.springs.Pick.COLOR, com.reiko.cars.dashboard.DashColor.GOLD);
+        build = build.with(PartSlot.FRONT_SUSPENSION, Fitted.tight(CustomParts.get(fork.part()).with(fork))).with(PartSlot.REAR_SHOCKS, Fitted.tight(CustomParts.get(shocks.part()).with(shocks)));
+        TOGETHER.add(new Wild("quiet_hands", type, color, build, Wiring.NONE));
     }
 
     /** One that's had a bench to itself for every last thing on it: all its metal's been beaten, its seats sewn, its springs wound, its muffler packed, and there's a box in the trunk that only fits this one. It has a tow ball, too. */
@@ -1544,14 +1562,18 @@ public final class Examples {
     /** One with a motor and a battery made by hand: {@code coils} and {@code rotor} in {@code housing}, and as many modules of {@code cells} as its case has room for. */
     private static void wound(String id, CarType type, int color, String parts, String housing, Grade grade, int metal, String inside, CoilPreset coils, CoilPreset rotor, CellPreset cells) {
         CustomPart whole = CustomParts.get(housing.replace("block_", "engine_"));
+        WOUND.add(new Wild(id, type, color, charged(build(type, color, whole.id() + " " + parts), housing, grade, metal, inside, coils, rotor, cells), Wiring.NONE));
+    }
+
+    /** {@code build} with such a motor in it, and its battery full of such modules. */
+    private static Build charged(Build build, String housing, Grade grade, int metal, String inside, CoilPreset coils, CoilPreset rotor, CellPreset cells) {
         Fitted motor = engine(housing, grade, metal, inside);
-        motor = motor.withInside(motor.inside().with(PartSlot.STATOR, Fitted.tight(coils.design.made())).with(PartSlot.ROTOR, Fitted.tight(rotor.design.made())));
-        Build build = build(type, color, whole.id() + " " + parts).with(PartSlot.ENGINE, motor);
+        build = build.with(PartSlot.ENGINE, motor.withInside(motor.inside().with(PartSlot.STATOR, Fitted.tight(coils.design.made())).with(PartSlot.ROTOR, Fitted.tight(rotor.design.made()))));
         int room = build.slots().stream().map(build::part).filter(java.util.Objects::nonNull).mapToInt(part -> (int) part.stat("modules")).max().orElse(0);
         for (PartSlot slot : PartSlot.MODULES.subList(0, room)) {
             build = build.with(slot, Fitted.tight(cells.design.made()));
         }
-        WOUND.add(new Wild(id, type, color, build, Wiring.NONE));
+        return build;
     }
 
     /** With motors wound and batteries made by hand: four motorcycles that plug in, and two cars. */

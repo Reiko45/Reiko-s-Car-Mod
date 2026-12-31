@@ -70,7 +70,7 @@ A **Car Lift** raises a car to work underneath it, and an **Engine Hoist** swing
 cars can be changed too: open the hood of a minivan, drop in a V8, and put it on other springs, rims and tires. That's a **restomod**.
 
 **Custom motorcycles** go together the same way, from **8 frames** (chopper, bobber, touring bike, superbike, café racer, dirt
-bike, adventure bike and mini bike) and 181 parts of their own: raked-out forks, ape hangers, sissy bars, drag pipes, race
+bike, adventure bike and mini bike) and 189 parts of their own: raked-out forks, ape hangers, sissy bars, drag pipes, race
 fairings and knobbly tires, in any mix. They lean, and pull wheelies. Or [draw your own](#motorcycles-of-your-own), from the frame up: how far
 the fork leans, every tube, the **gas tank** and the **handlebars**. **Electric** ones wear their battery where the tank would be, a module at a time.
 
@@ -911,7 +911,7 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 23 frames and 614 parts, 8 more frames and 181 more parts for [motorcycles](#custom-motorcycles), with frames, gas tanks and handlebars [you draw yourself](#motorcycles-of-your-own), 6 frames and 64 parts for
+are 23 frames and 614 parts, 8 more frames and 189 more parts for [motorcycles](#custom-motorcycles), with frames, gas tanks and handlebars [you draw yourself](#motorcycles-of-your-own), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, exhaust headers [you bend yourself](#headers-of-your-own), mufflers [you build yourself](#mufflers-of-your-own), steering wheels and shifters [you carve yourself](#steering-wheels-and-shifters-of-your-own), seats [you weld and cover yourself](#seats-of-your-own), speaker boxes [you build yourself](#speaker-boxes-of-your-own), coils, rotors and battery cells [you make yourself](#motors-and-battery-cells-of-your-own), 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 23 that make [a workshop on wheels](#mobile-workshops), 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 35 for [turbos](#building-a-turbo), 33 for [superchargers](#building-a-supercharger), 59 for [fuel systems](#building-a-fuel-system), 34 for [cooling systems](#building-a-cooling-system), 3 [engine computers](#engine-computers), 11 for [more axles and steering with all of them](#more-axles-and-steering-with-all-of-them), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
@@ -3621,8 +3621,8 @@ Try any part on any car before you make it. Press **Planner** at a Parts Bench, 
   both before and after. A part that can't go on says why.
 - **What you make by hand** can be tried first as well: [headers](#headers-of-your-own) that are drawn up for the engine you've planned (another engine, or a turbo, and they change along with it), ten mufflers, ten
   [dashboards](#a-dashboard-of-your-own), engine blocks to cast, steering wheels and shifters, seats, speaker boxes, grilles, bumpers and spoilers, gas tanks and handlebars for motorcycles, and whatever you've made yourself and have on you.
-- **Three ideas to take apart:** **Sum of Its Parts** (a roadster, 879 hp), **Own Two Hands** (a motorcycle) and **Nothing Store-Bought** (a sedan) have hardly a thing on them you could buy. Cast engines, nitrous, cooling, a face
-  and a tail, what's held on to, the motorcycle's frame, and the sedan's body, springs, muffler, seats and speaker box: it's all made by hand.
+- **Four ideas to take apart:** **Sum of Its Parts** (a roadster, 879 hp), **Own Two Hands** (a motorcycle), **Nothing Store-Bought** (a sedan) and **Quiet Hands** (an electric motorcycle) have hardly a thing on them you could buy. Cast engines, nitrous, cooling, a face
+  and a tail, what's held on to, the motorcycles' frames, a motor and its battery, and the sedan's body, springs, muffler, seats and speaker box: it's all made by hand.
 - **Finish it** fills in whatever the car still needs to drive, and **Add the rest** the brakes, body, lights and interior.
 - **The frame** changes too: what fits the new one moves over. **+** and **-** make it a Body Section longer or shorter. An [extra axle](#more-axles-and-steering-with-all-of-them) finds a place clear of everything
   else by itself, and makes the frame as long as that takes. **Paint** the whole car, or just one part of it.
@@ -5485,7 +5485,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=plan       # the Build Planner's pages, and a first build at a few places along the way (or plan:start,parts,list,pick,steps)
 ./gradlew runClient -Pshowcase=four       # the car that's handmade all through, turbo cars and brake cars in carbon fiber, turbos on frames of your own, a service truck in carbon fiber with that car on its crane, and all of it from the driver's seat (or four:hero,mixes,shop,seat,bench)
 ./gradlew runClient -Pshowcase=seven      # All Hands, a car with one of everything of 1.88 to 1.93 on it, from outside and at the wheel; what the planner makes of that; the first build at the stand, the welder and other benches (or seven:hero,seat,plan,guide)
-./gradlew runClient -Pshowcase=eight      # Nothing Store-Bought, with everything of 1.101 to 1.107 on it, from outside, with its trunk up, and with a trailer behind it; the tallest seats under hand-shaped roofs; what the planner makes of it (or eight:hero,tow,tall,plan,lineup)
+./gradlew runClient -Pshowcase=eight      # Nothing Store-Bought and Quiet Hands, with everything of 1.101 to 1.107 on them, from outside, with its trunk up, ridden, and one behind the other on a trailer; the tallest seats under hand-shaped roofs; what the planner makes of it (or eight:hero,bike,tow,tall,plan,lineup)
 ./gradlew runClient -Pshowcase=byhand     # Sum of Its Parts and Own Two Hands, with everything of 1.94 to 1.100 on them, from outside, under the hood and at the wheel; what the planner makes of that; the first build at the new benches (or byhand:hero,bike,seat,plan,guide,lineup)
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons

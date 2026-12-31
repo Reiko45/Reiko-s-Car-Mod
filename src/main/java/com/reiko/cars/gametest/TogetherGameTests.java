@@ -913,6 +913,10 @@ public final class TogetherGameTests {
         helper.succeed();
     }
 
+    private static com.reiko.cars.springs.BikeRide ride(Build build, BuildStats stats) {
+        return new com.reiko.cars.springs.BikeRide(build, stats.mass);
+    }
+
     /** The one that has all there is to make by hand under its hood is all there, is in no danger, and stays what it is. */
     @GameTest(template = EMPTY)
     public static void allHandsIsAllThere(GameTestHelper helper) {
@@ -924,7 +928,9 @@ public final class TogetherGameTests {
             check(helper, stats.canRun() && stats.problems.isEmpty(), each.id() + " runs: " + stats.problems);
             // (Each has what was new when it was made.)
             boolean bike = frame.bike;
-            check(helper, bike ? build.part(PartSlot.ENGINE).design() != null && build.part(PartSlot.FUEL_TANK).design() != null && build.part(PartSlot.STEERING_WHEEL).design() != null && frame.bikeShell != null
+            check(helper, bike ? frame.bikeShell != null && build.part(PartSlot.STEERING_WHEEL).design() != null && (each.id().equals("own_two_hands") ? build.part(PartSlot.ENGINE).design() != null && build.part(PartSlot.FUEL_TANK).design() != null
+                    : build.part(PartSlot.FRONT_SUSPENSION).design() != null && build.part(PartSlot.REAR_SHOCKS).design() != null && build.part(PartSlot.MODULE_1).design() != null && build.get(PartSlot.ENGINE).inside().part(PartSlot.STATOR).design() != null
+                    && build.get(PartSlot.ENGINE).inside().part(PartSlot.ROTOR).design() != null && ride(build, stats).front.verdict().equals("good") && ride(build, stats).back.verdict().equals("good"))
                     : com.reiko.cars.custom.HeaderPipes.of(build) != null && com.reiko.cars.dashboard.DashDesign.on(build) != null && switch (each.id()) {
                         case "all_hands" -> stats.engine.supercharger != null && stats.engine.fuel != null && build.has(PartSlot.EXTRA_AXLE_1);
                         case "sum_of_its_parts" -> build.part(PartSlot.ENGINE).design() != null && stats.spray != null && com.reiko.cars.cooling.CoolingSystem.isAll(build) && com.reiko.cars.bodykit.KitDesign.isWholeKit(build)

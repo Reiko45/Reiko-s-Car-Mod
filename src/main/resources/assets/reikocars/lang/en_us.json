@@ -16823,5 +16823,6 @@
   "advancements.reikocars.plug_and_play.title": "Plug and Play",
   "advancements.reikocars.plug_and_play.description": "Get a custom motorcycle running on a battery pack you filled a module at a time",
   "advancements.reikocars.current_events.title": "Current Events",
-  "advancements.reikocars.current_events.description": "Drive on nothing but coils, a rotor and battery modules that were all made by hand"
+  "advancements.reikocars.current_events.description": "Drive on nothing but coils, a rotor and battery modules that were all made by hand",
+  "plan.reikocars.idea.quiet_hands": "Quiet Hands"
 }

@@ -230,6 +230,7 @@ WORDS = [
     ("plan.reikocars.idea.sum_of_its_parts", "Sum of Its Parts"),
     ("plan.reikocars.idea.own_two_hands", "Own Two Hands"),
     ("plan.reikocars.idea.nothing_store_bought", "Nothing Store-Bought"),
+    ("plan.reikocars.idea.quiet_hands", "Quiet Hands"),
     ("plan.reikocars.idea.stub", "Stub"),
     ("plan.reikocars.idea.long_night", "Long Night"),
     ("plan.reikocars.idea.backdraft", "Backdraft"),

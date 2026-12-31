@@ -15,9 +15,31 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
 - **Blueprints of trailers.** Right-click any custom trailer or field tool with a blank blueprint, drawn frame or not. Its shopping list, its codes and the Parts Bench's Blueprint page all work as they do for cars.
 - **Six finished trailers** in the creative menu, drawn from the frame up: Raindrop, Arrowhead, Slipper, Downhill, Low Tide and Big Ask.
 - Five advancements (from Bring It Along to The Tail Wags the Dog) and an entry in the Car Manual.
-- **Everything of 1.101 to 1.107 goes together.** **Nothing Store-Bought**, a green Cruiser in the creative menu and the planner's Ideas, has it all on: every panel beaten into shape, its own springs, shocks, muffler and seats, and a walnut speaker box
-  that fills the trunk to the last inch. The engine, headers, wheels, brakes, lights, bumpers, dashboard and steering wheel are made by hand too, and there's a tow ball for a trailer you've drawn.
+- **Everything of 1.101 to 1.107 goes together.** Two more in the creative menu and the planner's Ideas have the lot on them, all by hand:
+  - **Nothing Store-Bought**, a green Cruiser with every panel beaten into shape, its own springs, shocks, muffler and seats, and a walnut speaker box that fills the trunk to the last inch. 538 hp, and a tow ball for a trailer you've drawn.
+  - **Quiet Hands**, an electric motorcycle on a frame that's drawn, with a motor somebody wound, cells somebody rolled, and a fork and shocks filled to carry them.
 - **Your First Build** sends you to the right bench for all of it, whatever you've planned.
+- Fixed: **Your First Build** and shopping lists counted wheels that were stacked as one, and asked for more of them.
+- Fixed: with more than one engine of your own, the planner could offer headers that were drawn up for the other one.
+
+## 1.106.0
+
+- **Wind your own electric motor.** At a new **Winding Bench** you make both halves of one: the **coils** and the **rotor**.
+  - **Coils:** how many teeth, how many turns, how thick the wire is, round or flat, copper, aluminum or gold. Few turns rev, many pull, and the fuller the slots the more power there is.
+  - **Rotors:** iron, strong or lodestone magnets, or copper bars and no magnets at all; how many, how thick, how close to the coils, and a steel or carbon sleeve so they don't fly off.
+  - The bench draws the curve your motor will have beside one with stock parts, before you pay for anything.
+  - **By hand:** turn the crank and keep the wire just tight enough, stop on the right number of turns, and bake the varnish. Magnets jump at the steel, so let each down gently, and the right way round.
+  - They go in every motor housing there is, on an Engine Stand.
+- **Make your own battery cells** at a new **Cell Bench**: iron, nickel, lapis or blaze on one foil, graphite, silicon or amethyst on the other, rolled into cans, stacked in pouches or folded into bricks. Thick coatings go far, thin ones hit
+  hard and charge fast. Roll one up, fill it, weld its straps, and up to twelve modules come out just like it.
+- **Electric motorcycles you build up.** Three **battery cases** go where the gas tank would, with room for two, four or six of the same modules cars have, and you can see every one of them.
+  - A **Big Electric Bike Motor** makes 164 hp, twice what the other does. It has a housing, too, for coils of your own, and it fits quads, buggies and snowmobiles as well.
+  - Pack managers, coolers and **charge ports** fit motorcycles now, so they plug in at home.
+  - Long cases need a long backbone. On a frame you've drawn, that's up to you.
+- **Four finished motorcycles** in the creative menu and the planner's Ideas (No Smoking, Current Affair, Loose Wire and No Hurry) and **two cars** (Charge Account and Cordless), with every coil, magnet and cell made by hand.
+- Eighteen designs to start from, and codes to share your own (`RKQ1-...` for coils and rotors, `RKX1-...` for cells).
+- Eight advancements (from Going in Circles to Current Events) and three entries in the Car Manual.
+- **The Build Planner** takes the modules out along with a battery case when you go back to an engine that burns gas. It used to leave them in, and the car wouldn't drive.
 
 ## 1.105.0
 
