@@ -5,8 +5,10 @@ import com.reiko.cars.chassis.Drafting;
 import com.reiko.cars.chassis.FrameDesign;
 import com.reiko.cars.chassis.FrameDesign.Gauge;
 import com.reiko.cars.chassis.FrameDesign.Joint;
+import com.reiko.cars.chassis.FrameDesign.Measure;
 import com.reiko.cars.chassis.FrameDesign.Metal;
 import com.reiko.cars.chassis.FrameDesign.Size;
+import com.reiko.cars.chassis.FrameDesign.Stance;
 import com.reiko.cars.chassis.FrameDesign.Tube;
 import com.reiko.cars.chassis.FrameTableMenu;
 import com.reiko.cars.chassis.FrameTableBlockEntity;
@@ -17,6 +19,7 @@ import com.reiko.cars.chassis.Mount;
 import com.reiko.cars.client.chassis.FrameView.From;
 import com.reiko.cars.client.chassis.FrameView.Hit;
 import com.reiko.cars.client.machining.Ink;
+import com.reiko.cars.custom.BikeStance;
 import com.reiko.cars.custom.Blueprint;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
@@ -114,7 +117,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
     }
 
     /** Something at the right that's picked from a few, or slid along: what it's called, what it is, and what clicking on it does. */
-    private record Row(Component label, Supplier<Component> value, IntConsumer step, @Nullable IntSupplier chip, @Nullable Size size, @Nullable Component hint) {
+    private record Row(Component label, Supplier<Component> value, IntConsumer step, @Nullable IntSupplier chip, @Nullable Measure size, @Nullable Component hint) {
     }
 
     // What was last picked, for the next time.
@@ -133,6 +136,10 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
     private FrameTest test;
     private boolean stale;
     private long tested;
+
+    /** What there was of the other sort, a car or a motorcycle, before it was made one of these. */
+    @Nullable
+    private FrameDesign other;
 
     private final Deque<FrameDesign> undone = new ArrayDeque<>();
     private final Deque<FrameDesign> redone = new ArrayDeque<>();
@@ -183,6 +190,14 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
     private void startFrom() {
         FrameTemplate laid = Drafting.template(design);
         template = laid == null || laid == FrameTemplate.BLANK ? template : laid;
+        suit();
+    }
+
+    /** Has it be one of those there are for what's being drawn, car or motorcycle. */
+    private void suit() {
+        if (!FrameTemplate.of(design).contains(template)) {
+            template = FrameTemplate.usual(design);
+        }
     }
 
     // ---------------------------------------------------------------- the design
@@ -201,6 +216,9 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
         stale = true;
         dirty = true;
         fault = -1;
+        if (template != null) {
+            suit();
+        }
     }
 
     /** Has it as {@code now} from here on; what it was can be had back. */
@@ -357,6 +375,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
     private void press(int which) {
         switch (page) {
             case TUBES -> {
+                suit();
                 change((which == 0 ? template : FrameTemplate.BLANK).on(design));
                 joint = -1;
                 tube = -1;
@@ -365,7 +384,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
                     pick(Tool.TUBE);
                 }
             }
-            case BODY, SIZES -> change(which == 0 ? Drafting.carry(design, design.with(new int[Size.values().length])) : surprise());
+            case BODY, SIZES -> change(which == 0 ? Drafting.carry(design, design.ordinary()) : surprise());
             case TEST -> {
                 showing = showing == which + 1 ? 0 : which + 1;
                 shownSince = Util.getMillis();
@@ -378,11 +397,29 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
     private FrameDesign surprise() {
         var random = minecraft.level.random;
         FrameDesign out = design;
+        if (design.isBike()) {
+            for (int tries = 0; tries < 12; tries++) {
+                FrameDesign shape = design.lines(FrameDesign.BIKES.get(random.nextInt(FrameDesign.BIKES.size())), null, null).ordinary();
+                for (Measure size : shape.measures()) {
+                    int[] range = shape.range(size);
+                    if (random.nextInt(size.isWheel() ? 4 : 2) == 0 && range[1] > range[0]) {
+                        float share = (random.nextFloat() + random.nextFloat()) / 2.0F;
+                        shape = shape.with(size, size.isWheel() ? random.nextInt(range[0], range[1] + 1) : Math.round(Mth.lerp(share, range[0] * 0.8F, range[1] * 0.6F)));
+                    }
+                }
+                List<FrameTemplate> ways = FrameTemplate.of(design);
+                out = ways.get(random.nextInt(ways.size() - 1)).on(shape);
+                if (FrameKind.of(out).test().faults.isEmpty()) {
+                    return out;
+                }
+            }
+            return out;
+        }
         for (int tries = 0; tries < 12; tries++) {
             FrameDesign shape = design.lines(FrameDesign.NOSES.get(random.nextInt(FrameDesign.NOSES.size())), FrameDesign.CABINS.get(random.nextInt(FrameDesign.CABINS.size())),
                     FrameDesign.TAILS.get(random.nextInt(FrameDesign.TAILS.size()))).engineBehind(random.nextInt(6) == 0).with(new int[Size.values().length]);
             for (Size size : Size.values()) {
-                int[] range = Shell.range(shape.nose, shape.cabin, shape.tail, shape.sizes(), size);
+                int[] range = shape.range(size);
                 if (random.nextInt(3) == 0 && range[1] > range[0]) {
                     // (Mostly near what it'd be.)
                     float share = (random.nextFloat() + random.nextFloat()) / 2.0F;
@@ -404,7 +441,10 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
         rows.clear();
         switch (page) {
             case TUBES -> {
-                row("template", template::displayName, by -> template = next(FrameTemplate.values(), template, by, FrameTemplate.BLANK));
+                row("template", template::displayName, by -> {
+                    List<FrameTemplate> ways = FrameTemplate.of(design); // (the last of them's none at all)
+                    template = ways.get(Math.floorMod(ways.indexOf(template) + by, ways.size() - 1));
+                });
                 row("gauge", () -> (tube >= 0 ? design.tubes.get(tube).gauge() : gauge).displayName(), by -> {
                     gauge = next(Gauge.values(), tube >= 0 ? design.tubes.get(tube).gauge() : gauge, by, null);
                     if (tube >= 0) {
@@ -416,6 +456,30 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
                         () -> design.finish == FrameDesign.CAR_COLOR ? 0xE8ECF0 : design.finish == FrameDesign.BARE ? design.metal.light : design.color(), null, hint("finish")));
             }
             case BODY -> {
+                row("kind", () -> Component.translatable("gui.reikocars.frame_table.kind." + (design.isBike() ? "bike" : "car")), by -> {
+                    // (Whatever it was before it was one of these, if it's only just been changed; or one to start with.)
+                    boolean bike = design.isBike();
+                    if (other == null || other.isBike() == bike) {
+                        other = FrameTemplate.usual(FrameDesign.blank(bike ? CarType.MIDSIZE_FRAME : CarType.BOBBER_FRAME)).on(FrameDesign.blank(bike ? CarType.MIDSIZE_FRAME : CarType.BOBBER_FRAME));
+                    }
+                    FrameDesign was = design;
+                    change(other.named(design.name).finished(design.finish));
+                    if (other.metal != design.metal) {
+                        change(Drafting.of(design, was.metal));
+                    }
+                    other = was;
+                    startFrom();
+                    fill();
+                });
+                if (design.isBike()) {
+                    row("style", () -> CustomCar.shortName(design.type()), by -> reshape(design.lines(next(FrameDesign.BIKES, design.type(), by), null, null)));
+                    row("front_wheel", () -> wheel(design.stance.front), by -> turn(Stance.FRONT_WHEEL, by));
+                    row("rear_wheel", () -> wheel(design.stance.rear), by -> turn(Stance.REAR_WHEEL, by));
+                    row("back", () -> Component.translatable("gui.reikocars.frame_table.back." + (design.stance.hard ? "rigid" : "sprung")), by -> turn(Stance.RIGID, by));
+                    row("room", () -> Component.translatable("gui.reikocars.frame_table.room", design.stance.bay), by -> turn(Stance.ROOM, by));
+                    row("behind", () -> Component.translatable("gui.reikocars.frame_table.behind." + behind.name().toLowerCase(Locale.ROOT) + (behind == Behind.CAR ? ".bike" : "")), by -> behind = next(Behind.values(), behind, by, null));
+                    return;
+                }
                 row("nose", () -> CustomCar.shortName(design.nose), by -> reshape(design.lines(next(FrameDesign.NOSES, design.nose, by), design.cabin, design.tail)));
                 row("cabin", () -> CustomCar.shortName(design.cabin), by -> reshape(design.lines(design.nose, next(FrameDesign.CABINS, design.cabin, by), design.tail)));
                 row("tail", () -> CustomCar.shortName(design.tail), by -> reshape(design.lines(design.nose, design.cabin, next(FrameDesign.TAILS, design.tail, by))));
@@ -423,8 +487,11 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
                 row("behind", () -> Component.translatable("gui.reikocars.frame_table.behind." + behind.name().toLowerCase(Locale.ROOT)), by -> behind = next(Behind.values(), behind, by, null));
             }
             case SIZES -> {
-                for (Size size : Size.values()) {
-                    rows.add(new Row(size.displayName(), () -> size(size), by -> reshape(design.with(size, design.size(size) + by)), null, size, null));
+                for (Measure size : design.measures()) {
+                    if (!design.isBike() || !size.isWheel()) {
+                        rows.add(new Row(size.displayName(), () -> size(size), by -> reshape(design.with(size, design.size(size) + by)), null, size,
+                                design.isBike() ? Component.translatable("chassis.reikocars.stance." + size.id() + ".hint") : null));
+                    }
                 }
             }
             case TEST -> {
@@ -463,9 +530,23 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
         change(Drafting.carry(design, to));
     }
 
-    /** A size as it'd be said: a wheel's across, and anything else by how much it's more or less than it'd be, in blocks. */
-    private Component size(Size size) {
+    /** The next one of those there are of something on a motorcycle that's picked and not slid along. */
+    private void turn(Stance which, int by) {
+        int[] range = design.range(which);
+        reshape(design.with(which, range[0] + Math.floorMod(design.size(which) + by - range[0], range[1] - range[0] + 1)));
+    }
+
+    /** "Tall", for a motorcycle's wheel, and so on. */
+    private static Component wheel(BikeStance.Wheel wheel) {
+        return Component.translatable("gui.reikocars.frame_table.wheel." + wheel.id());
+    }
+
+    /** A size as it'd be said: a wheel's across, a fork's lean in degrees, and anything else by how much it's more or less than it'd be, in blocks. */
+    private Component size(Measure size) {
         int is = design.size(size);
+        if (size == Stance.RAKE) {
+            return Component.literal(Math.round(design.stance.rake) + "\u00b0");
+        }
         return size.isWheel() ? Component.literal(String.format(Locale.ROOT, "%.2f", is / 8.0F))
                 : Component.literal(is == 0 ? "0" : String.format(Locale.ROOT, "%+.2f", is / 32.0F));
     }
@@ -557,7 +638,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
 
     private Joint snapped(float x, float y, float z, int kept) {
         float grid = hasShiftDown() ? 0.5F : 1.0F;
-        float at = z - body.cowl;
+        float at = z - body.origin;
         int half = Math.round(FrameDesign.HALF);
         return new Joint(Math.max(0, kept == 0 ? Math.round(x * half) : Math.round(Math.round(x / grid) * grid * half)),
                 Math.max(1, kept == 1 ? Math.round(y * half) : Math.round(Math.round(y / grid) * grid * half)),
@@ -628,7 +709,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
             pushing = !turning;
             return true;
         }
-        use(view.at(design, body.cowl, mouseX, mouseY), mouseX, mouseY);
+        use(view.at(design, body.origin, mouseX, mouseY), mouseX, mouseY);
         return true;
     }
 
@@ -687,7 +768,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
             left ^= past;
         } else {
             Joint from = start >= 0 ? design.joints.get(start) : null;
-            float[] through = from == null ? new float[] {body.width * 0.6F, body.floor, body.cowl} : new float[] {from.px(), from.py(), from.pz() + body.cowl};
+            float[] through = from == null ? new float[] {body.width * 0.6F, body.floor, body.origin} : new float[] {from.px(), from.py(), from.pz() + body.origin};
             float[] on = view.under(mouseX, mouseY, new float[] {startLeft && from != null ? -through[0] : through[0], through[1], through[2]});
             left = on[0] < 0.0F;
             placed = Drafting.place(design, place(mouseX, mouseY, through, left));
@@ -730,8 +811,8 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
     }
 
     private void slide(double mouseX) {
-        Size size = rows.get(sliding).size;
-        int[] range = Shell.range(design.nose, design.cabin, design.tail, design.sizes(), size);
+        Measure size = rows.get(sliding).size;
+        int[] range = design.range(size);
         float t = Mth.clamp((float) (mouseX - pageX() - 3) / (PAGE - 6), 0.0F, 1.0F);
         int to = Math.round(Mth.lerp(t, range[0], range[1]));
         // (It catches where it'd be if nobody'd touched it.)
@@ -932,7 +1013,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
             view.grid(graphics, PENCIL, STRONG);
         }
         FrameTest now = test();
-        over = before != null || !onBoard(mouseX, mouseY) || cornerAt(mouseX, mouseY) >= 0 ? Hit.NOTHING : view.at(design, body.cowl, mouseX, mouseY);
+        over = before != null || !onBoard(mouseX, mouseY) || cornerAt(mouseX, mouseY) >= 0 ? Hit.NOTHING : view.at(design, body.origin, mouseX, mouseY);
         Fault shown = page == Page.TEST && fault >= 0 && fault < now.faults.size() ? now.faults.get(fault) : null;
         boolean fits = now.design.tubes.equals(design.tubes) && now.design.joints.size() == design.joints.size();
         IntUnaryOperator colors = i -> i == tube || i == over.tube() ? i == tube ? PICKED : tool == Tool.CUT ? WRONG : POINTED
@@ -949,7 +1030,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
                 moved[i] = Mth.clamp(whole[i] * share, -7.0F, 7.0F);
             }
         }
-        view.tubes(graphics, design, body.cowl, colors, moved, twisted);
+        view.tubes(graphics, design, body.origin, colors, moved, twisted);
         if (moved == null) {
             view.legs(graphics, now, 0x7F8894);
         }
@@ -980,7 +1061,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
     /** Whether tube {@code i} has something to do with what's wrong. */
     private static boolean isAt(FrameTest test, Fault fault, int i) {
         return switch (fault.what()) {
-            case WEAK, SOMEBODY, ENGINE, WHEEL -> fault.where() == i;
+            case WEAK, SOMEBODY, ENGINE, WHEEL, TANK, FORK -> fault.where() == i;
             case LOOSE -> test.design.tubes.get(i).a() == fault.where() || test.design.tubes.get(i).b() == fault.where();
             default -> false;
         };
@@ -998,7 +1079,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
         for (int i = 0; i < design.joints.size(); i++) {
             Joint at = design.joints.get(i);
             for (int side = 1; side >= (at.isMiddle() ? 1 : -1); side -= 2) {
-                Vector3f on = view.onScreen(at.px() * side, at.py(), at.pz() + body.cowl);
+                Vector3f on = view.onScreen(at.px() * side, at.py(), at.pz() + body.origin);
                 boolean here = over.joint() == i && over.left() == side < 0;
                 boolean from = start == i && (startLeft == side < 0 || at.isMiddle());
                 boolean wrong = shown != null && shown.what() == Fault.What.LOOSE && shown.where() == i;
@@ -1036,16 +1117,16 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
     /** The tube that's being run, to where the mouse is. */
     private void drawNext(GuiGraphics graphics, int mouseX, int mouseY) {
         Joint from = design.joints.get(start);
-        Vector3f a = view.onScreen(from.px() * (startLeft ? -1 : 1), from.py(), from.pz() + body.cowl);
+        Vector3f a = view.onScreen(from.px() * (startLeft ? -1 : 1), from.py(), from.pz() + body.origin);
         Vector3f b = new Vector3f(mouseX, mouseY, 0.0F);
         if (over.joint() >= 0) {
             Joint to = design.joints.get(over.joint());
-            b = view.onScreen(to.px() * (over.left() ? -1 : 1), to.py(), to.pz() + body.cowl);
+            b = view.onScreen(to.px() * (over.left() ? -1 : 1), to.py(), to.pz() + body.origin);
         } else if (over.tube() < 0) {
-            float[] through = {from.px(), from.py(), from.pz() + body.cowl};
+            float[] through = {from.px(), from.py(), from.pz() + body.origin};
             boolean left = view.under(mouseX, mouseY, new float[] {startLeft ? -through[0] : through[0], through[1], through[2]})[0] < 0.0F;
             Joint to = place(mouseX, mouseY, through, left);
-            b = view.onScreen(to.px() * (left ? -1 : 1), to.py(), to.pz() + body.cowl);
+            b = view.onScreen(to.px() * (left ? -1 : 1), to.py(), to.pz() + body.origin);
             dot(graphics, b, 1.5F, PICKED);
         }
         Ink.line(graphics, a.x, a.y, b.x, b.y, Math.max(1.0F, gauge.half * view.scale()), 0xC0000000 | PICKED);
@@ -1066,6 +1147,13 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
         int y = topPos + TOP + 2;
         graphics.fill(x, y, x + 12, y + 12, at == 4 ? 0xE0324A62 : 0xC0162A3E);
         int shade = behind == Behind.CAR ? 0xFFFFFFFF : behind == Behind.WORKS ? 0xFF8FB3D3 : 0xFF4A6177;
+        if (design.isBike()) {
+            graphics.fill(x + 3, y + 5, x + 9, y + 7, shade);
+            graphics.fill(x + 8, y + 2, x + 9, y + 9, shade);
+            graphics.fill(x + 1, y + 7, x + 4, y + 10, shade);
+            graphics.fill(x + 8, y + 7, x + 11, y + 10, shade);
+            return;
+        }
         graphics.fill(x + 3, y + 3, x + 8, y + 6, shade);
         graphics.fill(x + 1, y + 5, x + 11, y + 8, shade);
         graphics.fill(x + 2, y + 8, x + 5, y + 10, shade);
@@ -1104,7 +1192,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
         switch (page) {
             case TUBES -> drawFacts(graphics, x, under);
             case TEST -> drawTest(graphics, x, rowsY());
-            case BODY -> wrapped(graphics, Component.translatable("gui.reikocars.frame_table.body.about"), x, under, DIM, under(under));
+            case BODY -> wrapped(graphics, Component.translatable("gui.reikocars.frame_table.body.about" + (design.isBike() ? ".bike" : "")), x, under, DIM, under(under));
             default -> {
             }
         }
@@ -1137,7 +1225,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
     private void drawSlider(GuiGraphics graphics, Row row, int y, boolean hovered) {
         int from = pageX();
         int to = pageX() + PAGE;
-        int[] range = Shell.range(design.nose, design.cabin, design.tail, design.sizes(), row.size);
+        int[] range = design.range(row.size);
         boolean stuck = range[1] <= range[0];
         int is = design.size(row.size);
         int high = rowHigh() - 1;
@@ -1173,7 +1261,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
     }
 
     private static Component stiff(FrameTest test) {
-        return !test.isSound() ? Component.literal("?") : FrameTest.stiffWord(test.stiffness);
+        return !test.isSound() ? Component.literal("?") : FrameTest.stiffWord(test.stiffness / test.scale());
     }
 
     /** Where each thing that's wrong is written: how far down, and to where. */
@@ -1191,11 +1279,16 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
     private void drawTest(GuiGraphics graphics, int x, int y) {
         FrameTest now = test();
         boolean sound = now.isSound();
-        y = bar(graphics, x, y, "stiffness", sound ? (float) (Math.log(Math.max(400.0, now.stiffness) / 400.0) / Math.log(100.0)) : 0.0F,
+        y = bar(graphics, x, y, "stiffness", sound ? (float) (Math.log(Math.max(400.0, now.stiffness / now.scale()) / 400.0) / Math.log(100.0)) : 0.0F,
                 sound ? String.format(Locale.ROOT, "%,d", Math.round(now.stiffness / 50.0) * 50) : "?");
         y = bar(graphics, x, y, "strength", sound ? (float) Mth.clamp(now.strength / 3.0, 0.0, 1.0) : 0.0F, sound ? String.format(Locale.ROOT, "%.1fx", Math.min(99.0, now.strength)) : "?");
-        y = bar(graphics, x, y, "guard", (float) now.guard, Math.round(now.guard * 100.0) + "%");
-        y = bar(graphics, x, y, "light", (float) Mth.clamp((420.0 - now.mass) / 330.0, 0.0, 1.0), Math.round(now.mass) + " kg");
+        if (design.isBike()) {
+            y = bar(graphics, x, y, "light", (float) Mth.clamp((42.0 - now.mass) / 30.0, 0.0, 1.0), Math.round(now.mass) + " kg");
+            y = steering(graphics, x, y);
+        } else {
+            y = bar(graphics, x, y, "guard", (float) now.guard, Math.round(now.guard * 100.0) + "%");
+            y = bar(graphics, x, y, "light", (float) Mth.clamp((420.0 - now.mass) / 330.0, 0.0, 1.0), Math.round(now.mass) + " kg");
+        }
         if (sound) {
             y = wrapped(graphics, Component.translatable("gui.reikocars.frame_table.sag", String.format(Locale.ROOT, "%.1f", now.sag)), x, y, DIM, 2) + 2;
         }
@@ -1209,6 +1302,20 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
             faultsAt.add(new int[] {y, to});
             y = to + 1;
         }
+    }
+
+    /** How it steers: from quick, at the left, to steady. Neither's wrong, so there's only a mark on it. */
+    private int steering(GuiGraphics graphics, int x, int y) {
+        BikeStance is = design.stance;
+        Component says = Component.translatable("chassis.reikocars.steers." + FrameTest.steers(is));
+        graphics.drawString(font, fit(Component.translatable("gui.reikocars.frame_table.bar.steering"), PAGE - 6 - font.width(says)), x, y, LABEL_COLOR, false);
+        graphics.drawString(font, says, x + PAGE - font.width(says), y, DIM, false);
+        graphics.fill(x, y + 9, x + PAGE, y + 13, 0xFF555555);
+        graphics.fill(x + 1, y + 10, x + PAGE - 1, y + 12, 0xFF8FB3D3);
+        int at = x + 2 + Math.round((PAGE - 5) * Mth.clamp(is.trail() / 5.0F, 0.0F, 1.0F));
+        graphics.fill(at - 1, y + 8, at + 2, y + 14, 0xFF17324A);
+        graphics.fill(at, y + 9, at + 1, y + 13, 0xFFEAF2F9);
+        return wrapped(graphics, Component.translatable("gui.reikocars.frame_table.trail", Math.round(is.trail() * 100.0F / 16.0F)), x, y + 16, DIM, 2) + 2;
     }
 
     private int bar(GuiGraphics graphics, int x, int y, String key, float share, String says) {
@@ -1242,7 +1349,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
         Component says = Component.translatable("gui.reikocars.frame_table.tool." + tool.id() + (tool == Tool.TUBE && start >= 0 ? ".to" : ""));
         if (over.joint() >= 0 && design.joints.size() > over.joint()) {
             Joint at = design.joints.get(over.joint());
-            says = Component.translatable("gui.reikocars.frame_table.at", blocks(at.px()), blocks(at.py()), blocks(at.pz() + body.cowl - body.nose));
+            says = Component.translatable("gui.reikocars.frame_table.at", blocks(at.px()), blocks(at.py()), blocks(at.pz() + body.origin - body.nose));
         } else if (over.tube() >= 0 && design.tubes.size() > over.tube()) {
             Tube is = design.tubes.get(over.tube());
             float[] a = FrameView.point(design, 0.0F, is.a(), 1);
@@ -1288,7 +1395,7 @@ public final class FrameTableScreen extends ShopScreenBase<FrameTableMenu> {
             graphics.renderTooltip(font, pointedAt, mouseX, mouseY);
         } else if (at >= 0) {
             graphics.renderTooltip(font, font.split(Component.translatable("gui.reikocars.frame_table.tool." + Tool.ALL[at].id() + ".hint"), 190), mouseX, mouseY);
-        } else if (row >= 0 && rows.get(row).hint != null && mouseX < pageX() + valueX()) {
+        } else if (row >= 0 && rows.get(row).hint != null && (mouseX < pageX() + valueX() || rows.get(row).size != null && sliding < 0)) {
             graphics.renderTooltip(font, font.split(rows.get(row).hint, 190), mouseX, mouseY);
         } else if (onBoard(mouseX, mouseY) && cornerAt(mouseX, mouseY) == 4) {
             graphics.renderTooltip(font, Component.translatable("gui.reikocars.frame_table.behind.hint"), mouseX, mouseY);

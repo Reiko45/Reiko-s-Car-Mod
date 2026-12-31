@@ -83,12 +83,14 @@ public final class Shell {
     }
 
     /** What a place does to what goes there. */
-    record Bend(Shell shell, Warp warp, Place was, Way way) {
-        PartMesh of(PartMesh mesh) {
+    record Bend(Shell shell, Warp warp, Place was, Way way) implements FrameKind.Bend {
+        @Override
+        public PartMesh of(PartMesh mesh) {
             return way == Way.FRAME ? shell.frame() : shell.bent.computeIfAbsent(new Bent(mesh, warp, was, way), key -> warp.make(mesh, was, way));
         }
 
-        float[] point(float x, float y, float z) {
+        @Override
+        public float[] point(float x, float y, float z) {
             if (way != Way.BODY) {
                 return new float[] {x, y, z};
             }

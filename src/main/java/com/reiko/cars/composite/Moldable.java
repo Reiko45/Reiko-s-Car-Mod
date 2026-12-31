@@ -29,7 +29,7 @@ public final class Moldable {
     }
 
     public static boolean takes(@Nullable CustomPart part) {
-        return part != null && KINDS.contains(part.kind()) && !OTHERWISE.contains(part.id()) && !part.isLight() && !part.isPack() && !CustomPartItem.isTwoColored(part)
+        return part != null && KINDS.contains(part.kind()) && !part.isHandmade() && !OTHERWISE.contains(part.id()) && !part.isLight() && !part.isPack() && !CustomPartItem.isTwoColored(part)
                 && TAKES.computeIfAbsent(part.id(), id -> Bed.painted(part) >= (part.kind() == PartKind.DOOR ? ENOUGH_DOOR : ENOUGH));
     }
 

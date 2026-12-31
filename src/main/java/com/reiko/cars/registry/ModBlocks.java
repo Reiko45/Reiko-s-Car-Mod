@@ -137,6 +137,9 @@ public final class ModBlocks {
     /** Where exhaust headers are drawn up, bent and welded. */
     public static final DeferredBlock<com.reiko.cars.headers.HeaderBenchBlock> HEADER_BENCH = BLOCKS.register("header_bench",
             () -> new com.reiko.cars.headers.HeaderBenchBlock(wheelTool(MapColor.COLOR_CYAN).lightLevel(state -> state.getValue(com.reiko.cars.headers.HeaderBenchBlock.LIT) ? 12 : 0)));
+    /** Where gas tanks and handlebars for motorcycles are drawn up and made. */
+    public static final DeferredBlock<com.reiko.cars.bikeparts.BikeBenchBlock> MOTORCYCLE_BENCH = BLOCKS.register("motorcycle_bench",
+            () -> new com.reiko.cars.bikeparts.BikeBenchBlock(wheelTool(MapColor.COLOR_ORANGE).lightLevel(state -> state.getValue(com.reiko.cars.bikeparts.BikeBenchBlock.LIT) ? 12 : 0)));
 
     /** Where rims of somebody's own are cast, and tires pressed; where the two are put together; and where that's balanced. */
     public static final DeferredBlock<com.reiko.cars.wheels.WheelShopBlock> WHEEL_FOUNDRY = BLOCKS.register("wheel_foundry",

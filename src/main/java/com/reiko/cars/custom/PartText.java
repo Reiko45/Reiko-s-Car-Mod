@@ -274,7 +274,9 @@ public final class PartText {
         if (part.isOwnTank()) {
             line(out, "fuel.any_size");
         }
-        if (part.stat("tank") > 0 && part.group() != PartKind.Group.TRAILER) {
+        if (part.design() instanceof com.reiko.cars.bikeparts.TankDesign tank) {
+            line(out, tank.buckets() == 1.0F ? "tank_one" : "tank", com.reiko.cars.bikeparts.BikePartText.quarters(tank.buckets()));
+        } else if (part.stat("tank") > 0 && part.group() != PartKind.Group.TRAILER) {
             line(out, part.isPack() ? "pack" : part.stat("tank") == 1.0F ? "tank_one" : "tank", Math.round(part.stat("tank") * (part.isPack() ? 10_000 : 1)));
         }
         if (part.stat("rating") > 0) {
@@ -328,6 +330,10 @@ public final class PartText {
         }
         if (part.design() instanceof com.reiko.cars.dashboard.DashDesign dash) {
             dash.says().forEach(says -> line(out, says.key(), says.with()));
+        }
+        if (part.design() instanceof com.reiko.cars.bikeparts.BarsDesign bars) {
+            line(out, "bars_size", bars.wide(), bars.high());
+            line(out, "bars_sits." + bars.sits());
         }
         if (part.design() instanceof com.reiko.cars.headers.HeaderDesign headers) {
             com.reiko.cars.headers.HeaderRoute route = headers.route();

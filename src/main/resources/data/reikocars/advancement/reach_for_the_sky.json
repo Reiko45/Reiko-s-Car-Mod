@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:get_a_grip",
+  "display": {
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "translate": "advancements.reikocars.reach_for_the_sky.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.reach_for_the_sky.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "reach_for_the_sky": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "reach_for_the_sky"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "reach_for_the_sky"
+    ]
+  ]
+}

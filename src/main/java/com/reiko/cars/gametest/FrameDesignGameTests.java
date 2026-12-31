@@ -54,7 +54,6 @@ import com.reiko.cars.welding.Seams;
 import com.reiko.cars.welding.Welding;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -77,7 +76,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class FrameDesignGameTests {
     private static final String EMPTY = "empty";
     private static final String YARD = "yard";
-    private static final List<FrameTemplate> LAID = Arrays.stream(FrameTemplate.values()).filter(each -> each != FrameTemplate.BLANK).toList();
+    private static final List<FrameTemplate> LAID = FrameTemplate.of(FrameTableBlockEntity.fresh()).stream().filter(each -> each != FrameTemplate.BLANK).toList();
 
     private FrameDesignGameTests() {
     }
@@ -464,7 +463,7 @@ public final class FrameDesignGameTests {
     }
 
     /** Has {@code player} look at a joint from wherever they can see it, going round the car. */
-    private static void look(ServerPlayer player, CustomCar car, int joint) {
+    static void look(ServerPlayer player, CustomCar car, int joint) {
         for (Seams.Cell cell : Seams.of(car.layout(), Seam.JOINTS)) {
             if (cell.index() != joint) {
                 continue;

@@ -21,6 +21,8 @@ import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.dashboard.DashDesign;
 import com.reiko.cars.dashboard.DashPreset;
 import com.reiko.cars.headers.HeaderDesign;
+import com.reiko.cars.bikeparts.BarsDesign;
+import com.reiko.cars.bikeparts.TankDesign;
 import com.reiko.cars.tune.EngineTune;
 import com.reiko.cars.tune.Harness;
 import com.reiko.cars.turbo.Turbos;
@@ -348,7 +350,7 @@ public final class Planner {
 
     // ---- what's drawn up already ----
 
-    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, and dashboards. */
+    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, dashboards, and gas tanks and handlebars for motorcycles. */
     public static List<CustomPart> ready(Build build, PartKind kind) {
         CustomPart engine = build.part(PartSlot.ENGINE);
         if (kind == PartKind.HEADERS && engine != null && HeaderPipes.layout(engine) != null) {
@@ -356,12 +358,28 @@ public final class Planner {
             return java.util.Arrays.stream(HeaderDesign.Preset.values()).filter(preset -> (preset == HeaderDesign.Preset.TURBO) == turbo)
                     .map(preset -> CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(preset, engine))).toList();
         }
+        if (kind == PartKind.TANK) { // (cars have no place for one of these, or for handlebars: that's up to the frame)
+            return java.util.Arrays.stream(TankDesign.Preset.values()).map(preset -> CustomParts.get(TankDesign.PART).with(preset.design)).toList();
+        }
+        if (kind == PartKind.STEERING_WHEEL) {
+            return java.util.Arrays.stream(BarsDesign.Preset.values()).map(preset -> CustomParts.get(BarsDesign.PART).with(preset.design)).toList();
+        }
         return kind != PartKind.DASHBOARD ? List.of() : java.util.Arrays.stream(DashPreset.values()).filter(preset -> preset != DashPreset.BLANK)
                 .map(preset -> CustomParts.get(DashDesign.PART).with(preset.design)).toList();
     }
 
-    /** What {@code part} is called: and if it's a set of headers that was drawn up already, which. */
+    /** What {@code part} is called: and if it's a set of headers, a gas tank or handlebars that were drawn up already, which. */
     public static Component name(Build build, CustomPart part) {
+        for (TankDesign.Preset each : part.design() instanceof TankDesign ? TankDesign.Preset.values() : new TankDesign.Preset[0]) {
+            if (each.design.equals(part.design())) {
+                return Component.translatable("plan.reikocars.ready", each.displayName(), part.displayName());
+            }
+        }
+        for (BarsDesign.Preset each : part.design() instanceof BarsDesign ? BarsDesign.Preset.values() : new BarsDesign.Preset[0]) {
+            if (each.design.equals(part.design())) {
+                return Component.translatable("plan.reikocars.ready", each.displayName(), part.displayName());
+            }
+        }
         CustomPart engine = build.part(PartSlot.ENGINE);
         HeaderDesign.Preset preset = engine != null && part.design() instanceof HeaderDesign design ? HeaderPipes.preset(design, engine) : null;
         return preset == null || preset == HeaderDesign.Preset.TURBO ? part.displayName() : Component.translatable("plan.reikocars.ready", preset.displayName(), part.displayName());

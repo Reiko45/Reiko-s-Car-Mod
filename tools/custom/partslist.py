@@ -1301,7 +1301,7 @@ KINDS = {
 
 
 # What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
-BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade")
+BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade", "tank_handmade", "bars_handmade")
 
 
 def kind(id):

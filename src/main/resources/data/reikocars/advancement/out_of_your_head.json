@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:on_two_wheels",
+  "display": {
+    "icon": {
+      "id": "reikocars:tank_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.out_of_your_head.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.out_of_your_head.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_motorcycle": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_motorcycle"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_motorcycle"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

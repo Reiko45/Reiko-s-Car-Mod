@@ -1,9 +1,11 @@
 package com.reiko.cars.chassis;
 
+import com.reiko.cars.car.CarType;
 import com.reiko.cars.chassis.FrameDesign.Gauge;
 import com.reiko.cars.chassis.FrameDesign.Joint;
 import com.reiko.cars.chassis.FrameDesign.Tube;
 import com.reiko.cars.chassis.FrameTest.Fault;
+import com.reiko.cars.custom.BikeStance;
 import com.reiko.cars.custom.FrameKind;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -24,8 +26,31 @@ public enum FrameTemplate {
     SPACE,
     /** The same with a cage over everyone's heads. */
     CAGED,
+    /** For a motorcycle: a backbone, and one tube down in front of the engine that splits to go under it. */
+    SINGLE,
+    /** The same with two all the way down. */
+    DOUBLE,
+    /** One great thick tube that everything hangs from. */
+    SPINE,
+    /** Short thin tubes in triangles down both sides. */
+    TRELLIS,
+    /** Two beams round the engine, straight from the steering head to the swingarm. */
+    SPARS,
     /** Nothing at all. */
     BLANK;
+
+    private static final List<FrameTemplate> CARS = List.of(LADDER, PERIMETER, BACKBONE, SPACE, CAGED, BLANK);
+    private static final List<FrameTemplate> BIKES = List.of(SINGLE, DOUBLE, SPINE, TRELLIS, SPARS, BLANK);
+
+    /** The ones there are for {@code design}: a motorcycle's are its own. */
+    public static List<FrameTemplate> of(FrameDesign design) {
+        return design.isBike() ? BIKES : CARS;
+    }
+
+    /** The one most people would start from. */
+    public static FrameTemplate usual(FrameDesign design) {
+        return design.isBike() ? DOUBLE : SPACE;
+    }
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
@@ -37,14 +62,26 @@ public enum FrameTemplate {
 
     /** {@code shape} with tubes laid out like this instead of whatever it has. */
     public FrameDesign on(FrameDesign shape) {
-        FrameDesign drawn = drawn(shape);
-        return this == BLANK ? drawn : settled(drawn);
+        if (!of(shape).contains(this)) {
+            return usual(shape).on(shape);
+        }
+        if (this == BLANK) {
+            return shape.with(List.of(), List.of());
+        }
+        return shape.isBike() ? bike(shape) : settled(drawn(shape));
     }
 
     /** Whether it's {@code design}'s tubes, and nobody's changed any. */
     public boolean isOf(FrameDesign design) {
         if (this == BLANK) {
             return design.tubes.isEmpty();
+        }
+        if (!of(design).contains(this)) {
+            return false;
+        }
+        if (design.isBike()) {
+            FrameDesign laid = bike(design);
+            return laid.joints.equals(design.joints) && laid.tubes.equals(design.tubes);
         }
         // (Working out how it settles takes a moment, so not if it can't be this.)
         FrameDesign drawn = drawn(design);
@@ -55,11 +92,66 @@ public enum FrameTemplate {
         return laid.joints.equals(design.joints) && laid.tubes.equals(design.tubes);
     }
 
+    /** What a motorcycle's tubes come to, however it stands and whatever they're made of. */
+    private record Laid(FrameTemplate how, CarType type, List<Integer> sizes, FrameDesign.Metal metal) {
+    }
+
+    /** The last few, as working one out takes a moment. */
+    private static final java.util.Map<Laid, FrameDesign> BIKES_LAID = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>(64, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(java.util.Map.Entry<Laid, FrameDesign> eldest) {
+            return size() > 64;
+        }
+    });
+
+    /**
+     * A motorcycle's: round every engine it's big enough for if there's a way to, or else round all but the widest of them, or if it comes to that only
+     * the smallest.
+     */
+    private FrameDesign bike(FrameDesign shape) {
+        Laid key = new Laid(this, shape.type(), java.util.Arrays.stream(shape.sizes()).boxed().toList(), shape.metal);
+        FrameDesign laid = BIKES_LAID.get(key);
+        if (laid == null) {
+            FrameDesign empty = shape.with(List.of(), List.of());
+            FrameTest room = FrameTest.of(FrameKind.of(empty));
+            List<FrameKind.EngineSize> all = FrameKind.engines(room.kind.bay);
+            List<List<FrameKind.EngineSize>> tries = java.util.stream.Stream.of(all, slimmer(all, 3.6F), slimmer(all, 3.0F), slimmer(all, 2.5F), FrameKind.engines(1), List.<FrameKind.EngineSize>of()).distinct().toList();
+            long most = -1;
+            for (List<FrameKind.EngineSize> engines : tries) {
+                FrameDesign now = bike(shape, room, engines);
+                FrameTest test = FrameTest.of(FrameKind.of(now));
+                long fits = test.isSound() ? all.stream().filter(engine -> !test.blocks(engine)).count() : -1;
+                if (laid == null || fits > most) {
+                    laid = now;
+                    most = fits;
+                }
+                if (fits == all.size() || !engines.isEmpty() && fits >= engines.size()) {
+                    break;
+                }
+            }
+            BIKES_LAID.put(key, laid);
+        }
+        return shape.with(laid.joints, laid.tubes);
+    }
+
+    private static List<FrameKind.EngineSize> slimmer(List<FrameKind.EngineSize> engines, float side) {
+        return engines.stream().filter(engine -> engine.side() < side).toList();
+    }
+
+    private FrameDesign bike(FrameDesign shape, FrameTest room, List<FrameKind.EngineSize> engines) {
+        BikeDraft draft = new BikeDraft(shape.stance, room, engines);
+        draft.lay(this);
+        FrameTest test = FrameTest.of(FrameKind.of(shape.with(draft.joints, draft.tubes)));
+        for (Fault fault : test.faults) {
+            if (fault.what() == Fault.What.MOUNT) {
+                draft.reach(test.mounts.get(fault.where()));
+            }
+        }
+        return settled(shape.with(draft.joints, draft.tubes));
+    }
+
     private FrameDesign drawn(FrameDesign shape) {
         FrameDesign empty = shape.with(List.of(), List.of());
-        if (this == BLANK) {
-            return empty;
-        }
         Draft draft = new Draft(FrameKind.of(empty));
         switch (this) {
             case LADDER -> draft.rails(5.8F, Gauge.BOX, Gauge.HEAVY);
@@ -80,7 +172,7 @@ public enum FrameTemplate {
             Set<Integer> bending = new HashSet<>();
             for (Fault fault : test.faults) {
                 switch (fault.what()) {
-                    case SOMEBODY, ENGINE, WHEEL -> through.add(fault.where());
+                    case SOMEBODY, ENGINE, WHEEL, TANK, FORK -> through.add(fault.where());
                     case WEAK -> {
                         for (int i = 0; i < test.loads.length; i++) {
                             Gauge is = now.tubes.get(i).gauge();
@@ -117,6 +209,220 @@ public enum FrameTemplate {
             now = next;
         }
         return now;
+    }
+
+    /** A motorcycle's that's being laid out, by where everything on it is. */
+    private static final class BikeDraft {
+        private final BikeStance is;
+        private final List<Joint> joints = new ArrayList<>();
+        private final List<Tube> tubes = new ArrayList<>();
+        /** Knows what's in the way; and which engines ought to go in, too. */
+        private final FrameTest room;
+        private final List<FrameKind.EngineSize> engines;
+        /** How far out something beside the back wheel is. */
+        private final float beside;
+
+        BikeDraft(BikeStance is, FrameTest room, List<FrameKind.EngineSize> engines) {
+            this.is = is;
+            this.room = room;
+            this.engines = engines;
+            this.beside = Math.round(is.rear.width() + 1.3F) / 2.0F;
+        }
+
+        int at(float x, float y, float z) {
+            Joint joint = new Joint(Math.max(0, Math.round(x * 2.0F)), Math.max(1, Math.round(y * 2.0F)), Math.round((z - is.gz) * 2.0F));
+            int i = joints.indexOf(joint);
+            if (i < 0) {
+                joints.add(joint);
+                i = joints.size() - 1;
+            }
+            return i;
+        }
+
+        /** A joint there, or as near as there's nothing in the way. */
+        private int free(float x, float y, float z) {
+            Joint wanted = new Joint(Math.max(0, Math.round(x * 2.0F)), Math.max(1, Math.round(y * 2.0F)), Math.round((z - is.gz) * 2.0F));
+            Joint best = wanted;
+            float least = Float.MAX_VALUE;
+            for (int dx = 0; dx <= 6; dx++) {
+                for (int dy = -6; dy <= 6; dy++) {
+                    for (int dz = -6; dz <= 6; dz++) {
+                        float cost = dx * dx * 1.2F + dy * dy + dz * dz;
+                        if (cost < least && wanted.y() + dy > 0) {
+                            Joint there = new Joint(wanted.x() + dx, wanted.y() + dy, wanted.z() + dz);
+                            if (isClear(Gauge.HEAVY, there, there)) {
+                                least = cost;
+                                best = there;
+                            }
+                        }
+                    }
+                }
+            }
+            return at(best.px(), best.py(), best.pz() + is.gz);
+        }
+
+        /** From each to the next, round whatever's in the way. */
+        void run(Gauge gauge, int... along) {
+            for (int i = 1; i < along.length; i++) {
+                int a = along[i - 1];
+                int b = along[i];
+                int via = a == b || isClear(gauge, joints.get(a), joints.get(b)) ? -1 : round(gauge, joints.get(a), joints.get(b));
+                if (via >= 0) {
+                    add(new Tube(Math.min(a, via), Math.max(a, via), false, gauge));
+                    add(new Tube(Math.min(via, b), Math.max(via, b), false, gauge));
+                } else {
+                    add(new Tube(Math.min(a, b), Math.max(a, b), false, gauge));
+                }
+            }
+        }
+
+        private boolean isClear(Gauge gauge, Joint a, Joint b) {
+            float[] from = {a.px(), a.py(), a.pz() + is.gz};
+            float[] to = {b.px(), b.py(), b.pz() + is.gz};
+            return room.isClear(from, to, gauge.half) && engines.stream().noneMatch(engine -> room.blocks(from, to, gauge.half, engine));
+        }
+
+        /** A joint to go by between {@code a} and {@code b}, as little out of the way as there is, or -1. */
+        private int round(Gauge gauge, Joint a, Joint b) {
+            Joint best = null;
+            float least = Float.MAX_VALUE;
+            for (int part = 1; part < 4; part++) {
+                int x = Math.round(a.x() + (b.x() - a.x()) * part / 4.0F);
+                int y = Math.round(a.y() + (b.y() - a.y()) * part / 4.0F);
+                int z = Math.round(a.z() + (b.z() - a.z()) * part / 4.0F);
+                for (int dx = 0; dx <= 6; dx++) {
+                    for (int dy = -7; dy <= 7; dy++) {
+                        for (int dz = -7; dz <= 7; dz++) {
+                            float cost = dx * dx * 1.4F + dy * dy + dz * dz + Math.abs(part - 2) * 0.5F;
+                            if (cost < least && y + dy > 1) {
+                                Joint via = new Joint(x + dx, y + dy, z + dz);
+                                if (isClear(gauge, a, via) && isClear(gauge, via, b)) {
+                                    least = cost;
+                                    best = via;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return best == null ? -1 : at(best.px(), best.py(), best.pz() + is.gz);
+        }
+
+        /** Out to something that's too far from all of it: from the two nearest joints, so that it's held. */
+        void reach(Mount mount) {
+            List<Integer> near = new ArrayList<>();
+            for (int i = 0; i < joints.size(); i++) {
+                near.add(i);
+            }
+            near.sort(java.util.Comparator.comparingDouble(i -> Math.hypot(Math.hypot(joints.get(i).px() - mount.x(), joints.get(i).py() - mount.y()), joints.get(i).pz() + is.gz - mount.z())));
+            int end = free(Math.max(mount.x(), beside), mount.y() + 0.5F, mount.z());
+            for (int i = 0; i < Math.min(2, near.size()); i++) {
+                run(Gauge.STANDARD, near.get(i), end);
+            }
+            rung(Gauge.STANDARD, end);
+        }
+
+        void rung(Gauge gauge, int joint) {
+            add(new Tube(joint, joint, true, gauge));
+        }
+
+        private void add(Tube tube) {
+            if ((tube.a() != tube.b() || tube.across()) && tubes.stream().noneMatch(tube::isSame)) {
+                tubes.add(tube);
+            }
+        }
+
+        void lay(FrameTemplate how) {
+            float[] low = is.head()[0];
+            float[] mid = is.onFork(is.neck + 1.7F, BikeStance.OFF);
+            int under = at(0.0F, low[0], low[1]);
+            int head = at(0.0F, mid[0], mid[1]);
+            int end = free(0.0F, is.spineY, is.spineZ);
+            int pivot = free(is.hard ? Math.max(2.0F, beside) : 2.6F, is.pivotY, is.pivotZ);
+            float back = is.seatTo - Math.min(1.6F, (is.seatTo - is.seatFrom) * 0.2F);
+            int seat = free(Math.max(1.8F, beside), is.pan(is.seatFrom + 0.8F) - 1.0F, is.seatFrom + 0.8F);
+            int tail = free(Math.max(1.8F, beside), is.pan(back) - 1.0F, back);
+            // The engine's cradle, or what it hangs from.
+            int foot = free(2.0F, is.gy - 0.3F, is.down + (how == SINGLE ? 0.9F : 0.3F));
+            int heel = free(is.hard ? Math.max(2.0F, beside) : 2.0F, is.gy - 0.3F, is.pivotZ - 1.1F);
+            switch (how) {
+                case SINGLE -> {
+                    int fork = free(0.0F, is.gy + 2.5F, is.down);
+                    run(Gauge.HEAVY, head, end);
+                    run(Gauge.HEAVY, under, fork);
+                    run(Gauge.STANDARD, fork, foot, heel, pivot);
+                    run(Gauge.STANDARD, pivot, end);
+                    rung(Gauge.STANDARD, heel);
+                }
+                case DOUBLE -> {
+                    run(Gauge.HEAVY, head, end);
+                    run(Gauge.STANDARD, under, foot, heel, pivot, end);
+                    rung(Gauge.STANDARD, foot);
+                    rung(Gauge.STANDARD, heel);
+                }
+                case SPINE -> {
+                    float z = Math.max(is.backZ + Math.min(1.6F, (is.spineZ - is.backZ) * 0.4F), Math.min(is.down, is.spineZ - 3.0F));
+                    int hook = free(0.0F, is.spineAt(z), z);
+                    int hanger = free(1.6F, is.gy + 2.4F, is.down - 0.2F);
+                    run(Gauge.BOX, head, hook, end);
+                    run(Gauge.HEAVY, end, pivot);
+                    run(Gauge.STANDARD, hook, hanger, under);
+                    rung(Gauge.STANDARD, hanger);
+                }
+                case TRELLIS -> {
+                    float a = Math.max(is.gz - 4.2F, is.backZ + 1.8F);
+                    int top = free(2.5F, is.spineAt(a) - 0.9F, a);
+                    int over = free(2.8F, Math.max(is.pivotY + 2.5F, is.spineAt(is.gz + 0.6F) - 1.4F), is.gz + 0.6F);
+                    int side = free(3.3F, is.gy + 5.4F, Math.max(is.down + 0.6F, low[1] + 1.0F));
+                    int waist = free(3.3F, is.gy + 5.0F, is.gz - 0.6F);
+                    int hanger = free(2.2F, is.gy + 1.6F, is.down + 0.2F);
+                    run(Gauge.STANDARD, head, top, over);
+                    run(Gauge.STANDARD, under, side, waist, pivot);
+                    run(Gauge.THIN, under, top, side, hanger);
+                    run(Gauge.THIN, top, waist, over, pivot);
+                    run(Gauge.THIN, under, hanger);
+                    rung(Gauge.THIN, over);
+                    rung(Gauge.THIN, hanger);
+                    end = over;
+                }
+                default -> {
+                    float a = Math.max(is.gz - 4.0F, is.backZ + 1.6F);
+                    int beam = free(4.3F, is.spineAt(a) - 1.4F, a);
+                    int bend = free(4.0F, Math.max(is.pivotY + 2.5F, is.spineAt(is.gz + 0.7F) - 2.0F), is.gz + 0.7F);
+                    int hanger = free(2.4F, is.gy + 2.2F, is.down - 0.1F);
+                    run(Gauge.BOX, head, beam, bend, pivot);
+                    run(Gauge.HEAVY, under, beam);
+                    run(Gauge.STANDARD, beam, hanger);
+                    rung(Gauge.STANDARD, bend);
+                    rung(Gauge.STANDARD, hanger);
+                    end = bend;
+                }
+            }
+            if (!is.hard) { // (without springs, the wheel's right up behind there)
+                rung(Gauge.STANDARD, pivot);
+            }
+            run(Gauge.STANDARD, end, seat, tail);
+            rung(Gauge.THIN, tail);
+            if (is.hard) {
+                int axle = at(is.rear.width() / 2.0F + 0.85F, is.rear.radius(), is.rearAxle);
+                run(Gauge.STANDARD, pivot, axle, seat);
+                run(Gauge.THIN, tail, axle);
+            } else {
+                run(Gauge.STANDARD, pivot, tail);
+            }
+            tidy();
+        }
+
+        /** Without what nothing goes to. */
+        private void tidy() {
+            for (int i = joints.size() - 1; i >= 0; i--) {
+                int gone = i;
+                if (tubes.stream().noneMatch(tube -> tube.a() == gone || tube.b() == gone)) {
+                    joints.remove(i);
+                    tubes.replaceAll(tube -> new Tube(tube.a() > gone ? tube.a() - 1 : tube.a(), tube.b() > gone ? tube.b() - 1 : tube.b(), tube.across(), tube.gauge()));
+                }
+            }
+        }
     }
 
     /** One that's being laid out. */
@@ -168,7 +474,7 @@ public enum FrameTemplate {
         }
 
         int at(float x, float y, float z) {
-            Joint joint = new Joint(Math.max(0, Math.round(x * 2.0F)), Math.round(y * 2.0F), Math.round((z - kind.cowl) * 2.0F));
+            Joint joint = new Joint(Math.max(0, Math.round(x * 2.0F)), Math.round(y * 2.0F), Math.round((z - kind.origin) * 2.0F));
             int i = joints.indexOf(joint);
             if (i < 0) {
                 joints.add(joint);
@@ -186,7 +492,7 @@ public enum FrameTemplate {
         private boolean isClear(Gauge gauge, int a, int b) {
             Joint from = joints.get(a);
             Joint to = joints.get(b);
-            return room.isClear(new float[] {from.px(), from.py(), from.pz() + kind.cowl}, new float[] {to.px(), to.py(), to.pz() + kind.cowl}, gauge.half);
+            return room.isClear(new float[] {from.px(), from.py(), from.pz() + kind.origin}, new float[] {to.px(), to.py(), to.pz() + kind.origin}, gauge.half);
         }
 
         /** The same, if there's nothing in the way: it'd do without. */
@@ -303,7 +609,7 @@ public enum FrameTemplate {
             run(Gauge.HEAVY, r, t);
             int last = -1;
             for (int on : spine) {
-                float z = joints.get(on).pz() + kind.cowl;
+                float z = joints.get(on).pz() + kind.origin;
                 int out = at(on == c || on == b ? inside : x, low + 0.5F, z);
                 run(Gauge.HEAVY, on, out);
                 run(Gauge.STANDARD, last < 0 ? out : last, out);
@@ -412,7 +718,7 @@ public enum FrameTemplate {
                 run(main, b, b3);
                 int last = c3;
                 for (int i = 1; i + 1 < under.size(); i++) {
-                    int over = at(x + 0.4F, kind.floor + 3.4F, joints.get(under.get(i)).pz() + kind.cowl);
+                    int over = at(x + 0.4F, kind.floor + 3.4F, joints.get(under.get(i)).pz() + kind.origin);
                     run(main, last, over);
                     run(brace, under.get(i), over);
                     run(brace, under.get(i), last);
@@ -434,7 +740,7 @@ public enum FrameTemplate {
             int last = w;
             int lastLow = c2;
             for (int i = 1; i + 1 < under.size() && !rows.isEmpty(); i++) {
-                float z = joints.get(under.get(i)).pz() + kind.cowl;
+                float z = joints.get(under.get(i)).pz() + kind.origin;
                 int hoop = at(out, top, z);
                 int belt = at(x, shoulder, z);
                 run(main, under.get(i), belt, hoop);

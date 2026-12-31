@@ -124,7 +124,7 @@ final class FrameView {
         this.y1 = y1;
         float long_ = kind.tail - kind.nose + 5.0F;
         float wide = kind.width * 2.0F + 6.0F;
-        float high = kind.roof + 5.0F;
+        float high = kind.roof + (kind.bike ? 10.0F : 5.0F); // (bars can stand well above a motorcycle)
         float across = from == From.FRONT ? wide : long_;
         float up = from == From.TOP ? wide : from == From.FREE ? high + wide * 0.35F : high;
         scale = Math.min((x1 - x0) / across, (y1 - y0) / up) * zoom;

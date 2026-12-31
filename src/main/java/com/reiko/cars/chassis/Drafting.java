@@ -3,6 +3,8 @@ package com.reiko.cars.chassis;
 import com.reiko.cars.chassis.FrameDesign.Gauge;
 import com.reiko.cars.chassis.FrameDesign.Joint;
 import com.reiko.cars.chassis.FrameDesign.Tube;
+import com.reiko.cars.custom.BikeShell;
+import com.reiko.cars.custom.BikeStance;
 import com.reiko.cars.custom.FrameKind;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -146,6 +148,12 @@ public final class Drafting {
         if (laid != null) {
             return laid.on(to);
         }
+        if (from.isBike() != to.isBike()) {
+            return FrameTemplate.usual(to).on(to);
+        }
+        if (from.isBike()) {
+            return carried(from, to);
+        }
         FrameKind was = FrameKind.of(bare(from));
         FrameKind is = FrameKind.of(bare(to));
         float[] fromZ = {was.nose, was.frontAxle, was.cowl, was.bulkhead, was.rearAxle, was.tail};
@@ -156,6 +164,26 @@ public final class Drafting {
         for (Joint joint : from.joints) {
             joints.add(new Joint(Math.round(joint.x() * is.width / was.width), Math.round(along(fromY, toY, joint.py()) * FrameDesign.HALF),
                     Math.round((along(fromZ, toZ, joint.pz() + was.cowl) - is.cowl) * FrameDesign.HALF)));
+        }
+        return to.with(joints, from.tubes);
+    }
+
+    /** The same for a motorcycle's: what was on the steering head still is, and the rest goes along with the engine, the axles and the seat. */
+    private static FrameDesign carried(FrameDesign from, FrameDesign to) {
+        BikeStance was = from.stance;
+        BikeStance is = to.stance;
+        List<Joint> joints = new ArrayList<>();
+        for (int i = 0; i < from.joints.size(); i++) {
+            Joint joint = from.joints.get(i);
+            float[] at = {joint.px(), joint.py(), joint.pz() + was.gz};
+            if (from.isAtHead(i)) {
+                float[] on = was.offFork(at[1], at[2]);
+                float[] now = is.onFork(on[0] - was.neck + is.neck, on[1]);
+                at = new float[] {0.0F, now[0], now[1]};
+            } else {
+                BikeShell.carry(was, is, at);
+            }
+            joints.add(new Joint(Math.round(at[0] * FrameDesign.HALF), Math.round(at[1] * FrameDesign.HALF), Math.round((at[2] - is.gz) * FrameDesign.HALF)));
         }
         return to.with(joints, from.tubes);
     }
@@ -174,7 +202,7 @@ public final class Drafting {
     /** Which template it's just as laid out by, or null. */
     @org.jetbrains.annotations.Nullable
     public static FrameTemplate template(FrameDesign design) {
-        for (FrameTemplate template : FrameTemplate.values()) {
+        for (FrameTemplate template : FrameTemplate.of(design)) {
             if (template.isOf(design)) {
                 return template;
             }

@@ -28,7 +28,7 @@ import java.util.Map;
 public final class AdvancementGameTests {
     private static final String EMPTY = "empty";
     /** How many there are (tools/advancements/advancements.py). */
-    private static final int COUNT = 293;
+    private static final int COUNT = 298;
 
     private AdvancementGameTests() {
     }
@@ -37,6 +37,14 @@ public final class AdvancementGameTests {
     static boolean earned(ServerPlayer player, String id) {
         AdvancementHolder holder = player.server.getAdvancements().get(ReikoCars.id(id));
         return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
+    }
+
+    /** Has {@code player} never have earned {@code id}. */
+    static void forget(ServerPlayer player, String id) {
+        AdvancementHolder holder = player.server.getAdvancements().get(ReikoCars.id(id));
+        List<String> done = new ArrayList<>();
+        player.getAdvancements().getOrStartProgress(holder).getCompletedCriteria().forEach(done::add);
+        done.forEach(each -> player.getAdvancements().revoke(holder, each));
     }
 
     @GameTest(template = EMPTY)
