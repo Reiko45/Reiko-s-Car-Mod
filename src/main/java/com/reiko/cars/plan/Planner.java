@@ -560,7 +560,43 @@ public final class Planner {
         }
         if (!left.isEmpty()) {
             Map.Entry<PartSlot, Fitted> first = left.entrySet().iterator().next();
-            Component no = bench.refusal(build, first.getKey(), first.getValue());
+            // It isn't the hood that's to blame (that waits for whatever goes under it), nor something that went on before there was a place for this:
+            // so whatever makes a difference comes off, one after the other, and either it fits then, or what's still said is the true reason.
+            Build open = build;
+            for (PartSlot slot : build.slots()) {
+                open = bench.covers(slot) ? open.without(slot) : open;
+            }
+            Component no = bench.refusal(open, first.getKey(), first.getValue());
+            Build clear = around;
+            List<Fitted> off = new ArrayList<>();
+            for (boolean more = true; more && no != null; ) {
+                more = false;
+                for (PartSlot slot : open.slots()) {
+                    Component then = wanted.containsKey(slot) || under.contains(slot) ? no : bench.refusal(open.without(slot), first.getKey(), first.getValue());
+                    if (then == null || !then.equals(no)) {
+                        if (clear.has(slot)) {
+                            off.add(clear.get(slot));
+                            clear = clear.without(slot);
+                        }
+                        open = open.without(slot);
+                        no = then;
+                        more = true;
+                        break;
+                    }
+                }
+            }
+            if (no == null && !off.isEmpty()) {
+                List<PartSlot> again = new ArrayList<>();
+                Try without = put(bench, wanted, clear, usual, again);
+                if (without.fits()) {
+                    order.clear();
+                    order.addAll(again);
+                    for (Fitted each : without.dropped) {
+                        off = with(off, each);
+                    }
+                    return new Try(without.build, without.added, List.copyOf(off), null);
+                }
+            }
             return new Try(around, List.of(), List.of(), no == null ? Component.translatable("plan.reikocars.nowhere") : no);
         }
         dropped.addAll(rest.values());

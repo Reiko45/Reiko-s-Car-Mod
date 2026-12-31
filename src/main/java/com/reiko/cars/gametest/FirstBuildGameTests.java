@@ -61,7 +61,7 @@ public final class FirstBuildGameTests {
         List<Blueprint> plans = new ArrayList<>();
         Starters.all().forEach(each -> plans.add(each.plan("")));
         java.util.Arrays.stream(CarType.values()).filter(CarType::isCustom).forEach(type -> plans.add(new Blueprint("", "", type, Examples.of(type), 0, Livery.PLAIN)));
-        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(), Examples.driven())
+        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(), Examples.driven(), Examples.fed())
                 .forEach(list -> list.forEach(each -> plans.add(new Blueprint(each.id(), "", each.type(), each.build(), 0, Livery.PLAIN))));
         int most = 0;
         for (Blueprint plan : plans) {
@@ -243,7 +243,7 @@ public final class FirstBuildGameTests {
         ServerPlayer player = join(helper);
         try {
             player.setGameMode(GameType.SURVIVAL);
-            for (Examples.Wild each : List.of(Examples.driven().getFirst(), Examples.blown().getFirst(), Examples.geared().getFirst())) {
+            for (Examples.Wild each : List.of(Examples.driven().getFirst(), Examples.blown().getFirst(), Examples.geared().getFirst(), Examples.fed().getFirst(), Examples.fed().get(3))) {
                 // (An engine's computer wants a laptop, which it says when they get there.)
                 build(helper, player, new Blueprint(each.id(), "", each.type(), each.build().without(PartSlot.ENGINE_COMPUTER), each.color(), Livery.PLAIN), each.id());
                 helper.destroyBlock(new BlockPos(1, 1, 3));

@@ -125,6 +125,7 @@ public final class PlannerGameTests {
                     if (!got.fits()) {
                         refused++;
                         check(helper, got.build().equals(build), "nothing changes");
+                        check(helper, !got.no().getString().contains("Take it off first"), "whatever's in the way is no reason: " + type.id() + " with " + part + ": " + got.no().getString());
                         continue;
                     }
                     check(helper, places.stream().allMatch(slot -> got.build().has(slot, part.id())), type.id() + " has its " + part);
