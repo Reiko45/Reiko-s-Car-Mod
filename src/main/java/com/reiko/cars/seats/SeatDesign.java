@@ -151,7 +151,7 @@ public final class SeatDesign implements PartDesign {
     public static String tidy(String name) {
         StringBuilder out = new StringBuilder();
         name.strip().codePoints().filter(letter -> letter >= ' ' && letter != '§' && !Character.isISOControl(letter)).limit(LONGEST_NAME).forEach(out::appendCodePoint);
-        return out.toString();
+        return out.toString().strip(); // (It can be cut off just after a space.)
     }
 
     // ---- as text ----

@@ -141,7 +141,7 @@ public final class SeatGameTests {
         for (String nonsense : List.of("", "s", "sAAAA", "v" + code.substring(1), code + "A", "RKS1-", "RKS1-AAAAAA", "RKV1-" + share.substring(5), share + "A", "sofa", "s" + "_".repeat(60))) {
             check(helper, SeatDesign.of(nonsense) == null && SeatDesign.shared(nonsense) == null, "that's nothing: " + nonsense);
         }
-        SeatDesign named = all.getFirst().named("  Gwen's §4favorite\nseats, the very best of them all ");
+        SeatDesign named = all.getFirst().named("  Reiko's §4favorite\nseats, the very best of them all ");
         check(helper, named.name.length() <= SeatDesign.LONGEST_NAME && !named.name.contains("§") && !named.name.contains("\n") && named.equals(SeatDesign.of(named.code())), "names are kept short, and plain: " + named.name);
         helper.succeed();
     }
@@ -298,6 +298,11 @@ public final class SeatGameTests {
             check(helper, left.stream().filter(stack -> UpholsteryItem.of(stack).equals(cover) && stack.is(ModItems.UPHOLSTERY.get())).mapToInt(ItemStack::getCount).sum() == 1 && AdvancementGameTests.earned(player, "dressed_to_match"), "and it's used: " + left);
             CustomPart made = left.stream().filter(stack -> stack.getItem() instanceof CustomPartItem).map(CustomPartItem::of).findFirst().orElseThrow();
             check(helper, cover.equals(made.cover()), "they've got it on");
+            // And another roll goes over them, once they're in a car.
+            PartMesh mesh = PartMesh.of(made.shape(), SeatShapes.SHOWN);
+            check(helper, mesh.isUpholstered() && Arrays.equals(mesh.painted(), mesh.painted(cover)), "that's what they look like");
+            Upholstery next = new Upholstery(Fabric.PLAID, Stitch.PLEATS, 0xB02E26, 0x232A2E, 0xF0F0E8);
+            check(helper, !Arrays.equals(mesh.painted(), mesh.painted(next)) && Arrays.equals(mesh.painted(next), PartMesh.of(CustomPartItem.of(CustomPartItem.stack(fitted(design.in(next)))).shape(), SeatShapes.SHOWN).painted()), "and in another, they look like they'd come in it");
         });
         leave(helper, player);
         helper.succeed();
