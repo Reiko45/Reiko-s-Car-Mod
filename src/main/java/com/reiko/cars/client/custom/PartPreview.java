@@ -36,7 +36,7 @@ import org.joml.Vector3f;
 /** Draws a custom car's frame or a part on a screen, turning, as it is on a middling sort of car: for the Parts Bench and JEI. */
 public final class PartPreview {
     /** One of {@link #at} for each corner: where it is about the part's middle, in units of its size, y up. */
-    private record Shape(List<Piece> pieces, Layout layout, float[] middle, float[] extent, float size, Needles needles, boolean half) {
+    private record Shape(List<Piece> pieces, Layout layout, float[] middle, float[] extent, float size, Needles needles, @Nullable com.reiko.cars.dashboard.DashMount dash, boolean half) {
     }
 
     private static final PaintShine SHINE = new PaintShine();
@@ -117,7 +117,8 @@ public final class PartPreview {
         if (key.kind() == com.reiko.cars.custom.PartKind.DASHBOARD || key.kind() == com.reiko.cars.custom.PartKind.GAUGES) {
             pieces.forEach(piece -> needles.add(layout, piece));
         }
-        return new Shape(pieces, layout, new float[] {(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2}, new float[] {x, y, z}, size, needles, half);
+        return new Shape(pieces, layout, new float[] {(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2}, new float[] {x, y, z}, size, needles,
+                key.design() instanceof com.reiko.cars.dashboard.DashDesign ? com.reiko.cars.dashboard.DashMount.of(layout) : null, half);
     }
 
     /** Whether a face is on the one side of the car, going by all of its corners. */
@@ -207,6 +208,9 @@ public final class PartPreview {
             pose.mulPose(CustomCarModel.TO_PIXELS);
             shape.needles.draw(pose.last(), buffers, Needles.Reading.STILL, light, overlay);
             pose.popPose();
+        }
+        if (shape.dash != null) {
+            com.reiko.cars.client.dashboard.InCar.show(shape.dash, pose, buffers, light);
         }
     }
 

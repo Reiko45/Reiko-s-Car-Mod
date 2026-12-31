@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:on_the_dash",
+  "display": {
+    "icon": {
+      "id": "reikocars:switches_cockpit"
+    },
+    "title": {
+      "translate": "advancements.reikocars.all_the_switches.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.all_the_switches.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "many_switches": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "many_switches"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "many_switches"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

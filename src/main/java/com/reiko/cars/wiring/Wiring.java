@@ -151,10 +151,13 @@ public record Wiring(List<Circuit> circuits, int springs, List<String> names) {
         return box != null && box.stat("breakers") > 0.0F;
     }
 
-    /** How many switches {@code car} has on its panel. */
+    /** How many switches {@code car} has: on its panel, or on a dashboard of somebody's own, whichever has more. (They're the same ones, on both.) */
     public static int switches(CustomCar car) {
-        CustomPart panel = car.build().part(PartSlot.SWITCH_PANEL);
-        return panel == null ? 0 : Math.min(Source.SWITCHES, (int) panel.stat("switches"));
+        return Math.min(Source.SWITCHES, Math.max(switches(car.build().part(PartSlot.SWITCH_PANEL)), switches(car.build().part(PartSlot.DASHBOARD))));
+    }
+
+    private static int switches(@Nullable CustomPart part) {
+        return part == null ? 0 : (int) part.stat("switches");
     }
 
     /** Whether {@code car} has {@code source}: every one has the rest, but a panel only has so many switches. */

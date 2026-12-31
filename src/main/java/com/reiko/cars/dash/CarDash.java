@@ -53,9 +53,21 @@ public final class CarDash {
 
     // ---- whether it's on ----
 
+    /** The part of {@code build} that has a screen in it: one that's been put on the dashboard, or the dashboard itself, if it's one of somebody's own that has one. Null if there's none. */
+    @Nullable
+    public static CustomPart screen(com.reiko.cars.custom.Build build) {
+        CustomPart screen = build.part(PartSlot.DASH_SCREEN);
+        CustomPart dash = screen == null ? build.part(PartSlot.DASHBOARD) : null;
+        return dash != null && dash.stat("screen") > 0.0F ? dash : screen;
+    }
+
+    public static boolean hasScreen(com.reiko.cars.custom.Build build) {
+        return screen(build) != null;
+    }
+
     /** Whether it has a screen, and that's lit: one that's plugged in is while there's somebody in the car or its engine's running; the rest go by the wiring. */
     public boolean isOn() {
-        CustomPart screen = car.build().part(PartSlot.DASH_SCREEN);
+        CustomPart screen = screen(car.build());
         return screen != null && lit(screen, Device.SCREEN);
     }
 
@@ -220,7 +232,7 @@ public final class CarDash {
 
     /** On the server. */
     public void tick() {
-        if (car.tickCount % 10 == 0 && car.build().has(PartSlot.DASH_SCREEN) && !ItemStack.matches(car.radioDisc().getItem(0), slot())) {
+        if (car.tickCount % 10 == 0 && hasScreen(car.build()) && !ItemStack.matches(car.radioDisc().getItem(0), slot())) {
             Tag disc = car.radioDisc().getItem(0).saveOptional(car.registryAccess());
             change(tag -> tag.put("Slot", disc));
         }
@@ -228,7 +240,7 @@ public final class CarDash {
             return;
         }
         List<ItemStack> all = songs();
-        if (all.isEmpty() || !car.build().has(PartSlot.DASH_SCREEN) || !ItemStack.isSameItemSameComponents(all.get(at()), car.radioDiscPlaying())) {
+        if (all.isEmpty() || !hasScreen(car.build()) || !ItemStack.isSameItemSameComponents(all.get(at()), car.radioDiscPlaying())) {
             // Somebody's put a disc in the slot, or the screen's gone: it's the radio's again.
             change(tag -> tag.putBoolean("Playing", false));
             car.showDisc(car.radioDisc().getItem(0));

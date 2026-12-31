@@ -9,12 +9,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /** The noise somebody's work at a bench makes, for as long as they're at it. */
-final class BenchSound extends AbstractTickableSoundInstance {
+public final class BenchSound extends AbstractTickableSoundInstance {
     private final DoubleSupplier loud;
     private final DoubleSupplier high;
 
     /** One at {@code at}, as loud as {@code loud} says (less than 0: that's the end of it) and as high as {@code high}. */
-    BenchSound(SoundEvent sound, Vec3 at, DoubleSupplier loud, DoubleSupplier high) {
+    public BenchSound(SoundEvent sound, Vec3 at, DoubleSupplier loud, DoubleSupplier high) {
         super(sound, SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
         this.loud = loud;
         this.high = high;

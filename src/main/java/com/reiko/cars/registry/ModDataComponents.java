@@ -255,6 +255,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.brakes.BrakeDesign>> BRAKE_DESIGN = COMPONENTS.registerComponentType("brake_design",
             builder -> builder.persistent(com.reiko.cars.brakes.BrakeDesign.CODEC).networkSynchronized(com.reiko.cars.brakes.BrakeDesign.STREAM_CODEC));
 
+    /** What somebody's drawn up for a dashboard they've made; missing means a plain one. */
+    public static final Supplier<DataComponentType<com.reiko.cars.dashboard.DashDesign>> DASH_DESIGN = COMPONENTS.registerComponentType("dash_design",
+            builder -> builder.persistent(com.reiko.cars.dashboard.DashDesign.CODEC).networkSynchronized(com.reiko.cars.dashboard.DashDesign.STREAM_CODEC).cacheEncoding());
+
     private ModDataComponents() {
     }
 }

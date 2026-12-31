@@ -73,6 +73,9 @@ public final class Needles {
 
     /** Adds what's on {@code piece}, if there's anything. */
     public void add(Layout layout, Layout.Piece piece) {
+        if (piece.mesh.isMade()) { // (one of somebody's own has its own way of moving them: client/dashboard/InCar)
+            return;
+        }
         String picture = piece.mesh.picture();
         ResourceLocation id = ReikoCars.id(picture.substring(0, picture.length() - 4) + ".dials.json");
         var resource = Minecraft.getInstance().getResourceManager().getResource(id);

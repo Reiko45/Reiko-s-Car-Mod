@@ -264,6 +264,9 @@ CROPS = {
     'lamp_bench': ('glass_lampbench_2lamps', 64, 48, 436, 302),
     'own_brakes': ('brakes_wall', 205, 68, 660, 270),  # -Pshowcase=brakes:wall,make,glow,drive -PwindowSize=854x480
     'brake_bench': ('brakes_make_1', 64, 48, 436, 302),
+    'dash_bench': ('ownboard_screen_5try', 40, 0, 440, 400),  # -Pshowcase=ownboard:screen,make,seats -PwindowSize=854x480
+    'dash_wires': ('ownboard_make_2wire', 300, 20, 700, 420),
+    'dash_seat': ('ownboard_seat_after_dark', 310, 70, 720, 480),
     'hot_brakes': ('brakes_glow_bare_780', 310, 100, 540, 330),
     'brake_panel': ('brakes_drive_smoke', 4, 90, 304, 350),
     'own_glass': ('glass_hero_wagon', 285, 70, 685, 450),

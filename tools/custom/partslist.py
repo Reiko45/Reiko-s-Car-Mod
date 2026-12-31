@@ -1178,6 +1178,7 @@ PARTS |= {
     "pumps_show": ("Competition Pump Rack", 88, "12 iron, 14 copper, 3 piston, 2 battery, 1 gold_gear, 1 diamond_gear, 2 glowstone", dict(punch=.5, thirst=2.2), "Built to win on a hop stick, and lit so the judges can see why. Eats batteries."),
     "wheel_chain": ("Chain Steering Wheel", 4, "2 chain, 1 iron", dict(turn=-.01), "Tow chain, welded into a ring. It's cold in winter and it's cold in summer."),
     "wheel_banjo": ("Banjo Steering Wheel", 3, "2 iron, 1 bone, 2 string", dict(), "A thin cream rim on bunches of wire. Don't try to play it."),
+    "dash_handmade": ("Hand-Built Dashboard", 12, "4 iron, 2 leather", dict(), "Every dial, switch and vent on it is where somebody wanted it. Laid out, cut and wired by hand at a Dashboard Bench."),
     "dash_engine_turned": ("Engine-Turned Dashboard", 13, "5 iron, 2 glass, 1 redstone, 1 nugget", dict(), "Bright metal, swirled all over with a wire brush, and a dial for everything."),
     "ornament_ram": ("Ram Ornament", 1, "2 iron, 2 nugget", dict(), "Head down, horns first."),
     "ornament_lady": ("Winged Lady Ornament", 1, "2 iron, 1 feather", dict(), "Leaning into the wind. She's never once looked back."),
@@ -1269,7 +1270,7 @@ KINDS = {
 
 
 # What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
-BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "lights_handmade", "taillights_handmade")
+BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "lights_handmade", "taillights_handmade", "dash_handmade")
 
 
 def kind(id):

@@ -42,7 +42,7 @@ public final class DashBigScreen extends Screen {
     @Nullable
     private static ScreenFace face() {
         CustomCar car = DashClient.car();
-        return car == null || !car.build().has(PartSlot.DASH_SCREEN) ? null : ScreenFace.of(car.build().part(PartSlot.DASH_SCREEN));
+        return car == null ? null : ScreenFace.of(car);
     }
 
     /** How many of the screen's points there are to one of its. */

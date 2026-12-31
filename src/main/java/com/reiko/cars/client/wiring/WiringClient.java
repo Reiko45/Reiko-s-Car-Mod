@@ -88,6 +88,12 @@ public final class WiringClient {
         return aimed;
     }
 
+    /** On its panel, at its fuse box, or on a dashboard of somebody's own. */
+    private static int aim(CustomCar car, LocalPlayer player) {
+        int at = PanelView.aim(car, player.getEyePosition(), player.getViewVector(1.0F));
+        return at != PanelView.NOTHING ? at : com.reiko.cars.client.dashboard.DashHands.aimWire(car, player.getEyePosition(), player.getViewVector(1.0F));
+    }
+
     // ---- every tick ----
 
     /** Before the game's own keys are looked at, or the hotbar'd have the numbers. */
@@ -101,7 +107,7 @@ public final class WiringClient {
             }
         }
         aimed = car == null || minecraft.screen != null || !minecraft.options.getCameraType().isFirstPerson() ? PanelView.NOTHING
-                : PanelView.aim(car, minecraft.player.getEyePosition(), minecraft.player.getViewVector(1.0F));
+                : aim(car, minecraft.player);
         keys(minecraft, car);
         pedals(minecraft);
         CameraView.tick(minecraft);
@@ -193,7 +199,7 @@ public final class WiringClient {
         if (car == null || !minecraft.options.getCameraType().isFirstPerson()) {
             return;
         }
-        int at = PanelView.aim(car, minecraft.player.getEyePosition(), minecraft.player.getViewVector(1.0F));
+        int at = aim(car, minecraft.player);
         if (worked || at != PanelView.NOTHING) {
             event.setCanceled(true);
             event.setSwingHand(!worked && event.getHand() == InteractionHand.MAIN_HAND);

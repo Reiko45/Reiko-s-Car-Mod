@@ -3,6 +3,23 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.88.0
+
+- **Draw your own dashboard.** At a **Dashboard Bench** you lay out the gauges, switches, vents and screens of a custom car yourself. Pull the outline into any shape, put things on it, drag them where you want them, and
+  pick what it's all covered in: 9 materials, 32 colors. There are ten finished ones to start from, and a blank one.
+  - **Gauges** come round, as fans, as bars or as digits, and show 14 different things: speed, engine speed, fuel, heat, oil, battery, boost, nitrous, brakes, the weather outside, the time, the way you're facing, the gear and
+    the miles. They show what the car's really doing. **14 warning lights** come on for real, too.
+  - **Switches** work the horn, hazards, signals, wipers, washers, heater, radio, pop-up headlights, doors, roof, wing, siren, exhaust valve, winch, cruise control, hitch, locks, drive mode or a jet. Ten more are **wired**: they work
+    whatever you set them up for at the fuse box, so a car like that needs no switch panel. Look at one from a front seat and click.
+  - **Vents** share out what the heater and the AC blow. With enough of them, on both sides, the windows clear sooner. Without any, hardly at all. You can shut them.
+  - **A dash screen** can be built right in, flush, framed, floating or tall. **A glovebox** opens and holds nine stacks. And there are panels, lettering, light strips, speaker grilles and grab handles.
+  - **Try It** shows it moving before you've paid for it: turn it around, step on the gas, flip its switches.
+  - **Making it** is done by hand: saw it out along the line, then plug every wire in where it goes. How well that's done, and your rank in the machine shop, decide how good it is, and it's signed with your name.
+  - **Copy a code** (`RKI1-...`) to send a dashboard to a friend.
+- Three finished cars in the creative menu, each with a dashboard of its own: Grand Occasion, After Dark and Long Way Home. Four advancements (Dash It All, Prepare for Takeoff, Need to Know and Gloves Optional) and an entry
+  in the Car Manual.
+- Cars with the dashboards there were before are as they were.
+
 ## 1.87.0
 
 - **Mobile workshops.** A service truck that brings the garage to whatever broke down: 23 parts on their own **Workshop** tab of the Parts Bench. Two **service bodies** go on a pickup, a

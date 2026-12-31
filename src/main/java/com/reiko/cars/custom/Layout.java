@@ -112,7 +112,7 @@ public final class Layout {
         }
 
         /** The same, moved. */
-        Piece moved(float x, float y, float z) {
+        public Piece moved(float x, float y, float z) {
             return new Piece(this, mesh, this.x + x, this.y + y, this.z + z, false);
         }
 
@@ -155,7 +155,7 @@ public final class Layout {
         }
 
         /** Its own zero, along x, y or z. */
-        float at(int axis) {
+        public float at(int axis) {
             return axis == 0 ? x : axis == 1 ? y : z;
         }
 
@@ -379,6 +379,12 @@ public final class Layout {
     }
 
     public List<Piece> pieces(PartSlot slot, Fitted fitted) {
+        List<Piece> out = placed(slot, fitted);
+        com.reiko.cars.dashboard.DashDesign dash = halves != null || frame == null || out.isEmpty() ? null : com.reiko.cars.dashboard.DashDesign.on(build);
+        return dash == null ? out : com.reiko.cars.dashboard.DashNeighbors.make(out, slot, frame, dash);
+    }
+
+    private List<Piece> placed(PartSlot slot, Fitted fitted) {
         CustomPart part = fitted.part();
         List<Piece> out = new ArrayList<>();
         if (slot.isInside()) {
@@ -739,7 +745,7 @@ public final class Layout {
             // With a screen in the dash, its picture goes on that, and it needs none of its own.
             case BACKUP_CAMERA -> {
                 for (Place place : frame.places(slot.id())) {
-                    if (!place.model().equals("screen") || !build.has(PartSlot.DASH_SCREEN)) {
+                    if (!place.model().equals("screen") || !com.reiko.cars.dash.CarDash.hasScreen(build)) {
                         out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
                     }
                 }
@@ -1258,7 +1264,7 @@ public final class Layout {
     }
 
     /** Whether that's on the half of the car that was kept. */
-    boolean kept(Source source, float x, float y, float z) {
+    public boolean kept(Source source, float x, float y, float z) {
         return source.half < 0 || frame.bodywork.kept(source.half == 0, source.piece.raw(x, y, z)[2]);
     }
 

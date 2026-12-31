@@ -27,11 +27,11 @@ public final class DashHud {
     public static void draw(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         CustomCar car = DashClient.car();
-        if (minecraft.options.hideGui || car == null || !car.build().has(PartSlot.DASH_SCREEN)) {
+        if (minecraft.options.hideGui || car == null || !com.reiko.cars.dash.CarDash.hasScreen(car.build())) {
             return;
         }
         if (isShowing()) {
-            ScreenFace face = ScreenFace.of(car.build().part(PartSlot.DASH_SCREEN));
+            ScreenFace face = ScreenFace.of(car);
             float size = Math.min(1.0F, Math.min(graphics.guiWidth() * 0.27F / face.across(), graphics.guiHeight() * 0.42F / face.down()));
             float w = face.across() * size;
             float h = face.down() * size;

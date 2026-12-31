@@ -34,15 +34,28 @@ public final class Tracing {
     private boolean started;
     /** How good each step was, 0 to 1, or -1 for nothing held to it: to show. */
     private final float[] marks;
+    /** How much nearer the line than a piece of glass takes it has to be kept, for what's long and thin: a share of that. */
+    private final float strict;
 
     public Tracing(Outline outline, float aspect) {
-        float wide = Math.min(1.0F, aspect);
-        float tall = Math.min(1.0F, 1.0F / aspect);
-        float[][] raw = outline.line();
+        this(about(outline.line(), Math.min(1.0F, aspect), Math.min(1.0F, 1.0F / aspect)), 1.0F);
+    }
+
+    private static float[][] about(float[][] raw, float wide, float tall) {
+        float[][] out = new float[raw.length][];
+        for (int i = 0; i < raw.length; i++) {
+            out[i] = new float[] {(raw[i][0] - 0.5F) * wide, (raw[i][1] - 0.5F) * tall};
+        }
+        return out;
+    }
+
+    /** Round {@code raw}, which is in shares of its longer side about its middle, with the hand kept {@code strict} times as near to it. */
+    public Tracing(float[][] raw, float strict) {
+        this.strict = strict;
         int n = raw.length;
         line = new float[n + 1][];
         for (int i = 0; i <= n; i++) {
-            line[i] = new float[] {(raw[i % n][0] - 0.5F) * wide, (raw[i % n][1] - 0.5F) * tall};
+            line[i] = raw[i % n];
         }
         // Each bit takes as long as it's long, and a bit more for the corner after it.
         when = new float[n + 1];
@@ -84,7 +97,7 @@ public final class Tracing {
             // (It waits till somebody's at the start of it, but not for ever.)
             ticks++;
             float[] start = line[0];
-            if (on && Math.hypot(unpack(input >> 8 & 255) - start[0], unpack(input & 255) - start[1]) < FAR || ticks >= LEAD * 4) {
+            if (on && Math.hypot(unpack(input >> 8 & 255) - start[0], unpack(input & 255) - start[1]) < FAR * strict || ticks >= LEAD * 4) {
                 started = true;
                 ticks = 0;
             }
@@ -93,7 +106,7 @@ public final class Tracing {
         float mark = -1.0F;
         if (on) {
             float away = away(unpack(input >> 8 & 255), unpack(input & 255));
-            mark = Math.clamp(1.0F - (away - FREE) / (FAR - FREE), 0.0F, 1.0F);
+            mark = Math.clamp(1.0F - (away / strict - FREE) / (FAR - FREE), 0.0F, 1.0F);
             held++;
             good += mark;
             off += away;
@@ -166,15 +179,19 @@ public final class Tracing {
 
     /** What to say about it: the last bit of a translation key. */
     public String verdict() {
-        return held < takes * 0.9F ? "gaps" : score() >= 85 ? "good" : off / Math.max(1, held) > FREE * 3.2F ? "off" : "shaky";
+        return held < takes * 0.9F ? "gaps" : score() >= 85 ? "good" : off / Math.max(1, held) > FREE * 3.2F * strict ? "off" : "shaky";
     }
 
     /** The same, done all at once, going by what was sent for it. */
     public static Tracing of(GlassDesign design, byte[] trace, int most) {
-        Tracing tracing = of(design);
+        return of(design).after(trace, most);
+    }
+
+    /** This, once all of {@code trace} has been done to it, or as many steps as there can have been. */
+    public Tracing after(byte[] trace, int most) {
         for (int i = 0; i + 1 < trace.length && i / 2 < most; i += 2) {
-            tracing.step((trace[i] & 255) << 8 | trace[i + 1] & 255);
+            step((trace[i] & 255) << 8 | trace[i + 1] & 255);
         }
-        return tracing;
+        return this;
     }
 }

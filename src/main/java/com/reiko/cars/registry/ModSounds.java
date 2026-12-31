@@ -224,6 +224,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> GLASS_WHEEL = register("glass.wheel");
     public static final Supplier<SoundEvent> LAMP_SEAL = register("glass.seal");
     public static final Supplier<SoundEvent> LAMP_CLICK = register("glass.click");
+    // Making a dashboard: a jigsaw, a plug going home, and one that's in the wrong place.
+    public static final Supplier<SoundEvent> DASH_SAW = register("dash.saw");
+    public static final Supplier<SoundEvent> DASH_PLUG = register("dash.plug");
+    public static final Supplier<SoundEvent> DASH_SPARK = register("dash.spark");
     // Making brakes: metal coming off on the lathe, a drill and a boring bar going through; the balance clicking round a step; a pedal that shakes; and pads that have had it.
     public static final Supplier<SoundEvent> BRAKE_TURN = register("brakes.turn");
     public static final Supplier<SoundEvent> BRAKE_DRILL = register("brakes.drill");

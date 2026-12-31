@@ -63,6 +63,16 @@ public final class ModNetwork {
         registrar.playToServer(ServicePayload.TYPE, ServicePayload.STREAM_CODEC, ModNetwork::handleService);
         registrar.playToServer(CustomCarActionPayload.TYPE, CustomCarActionPayload.STREAM_CODEC, ModNetwork::handleCustomCar);
         registrar.playToServer(WiringPayload.TYPE, WiringPayload.STREAM_CODEC, ModNetwork::handleWiring);
+        registrar.playToServer(DashMakingPayload.TYPE, DashMakingPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.dashboard.DashMenu menu) {
+                menu.act(player, payload);
+            }
+        });
+        registrar.playToServer(DashTouchPayload.TYPE, DashTouchPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof com.reiko.cars.custom.CustomCar car) {
+                car.ownDash().touch(player, payload.index());
+            }
+        });
         registrar.playToServer(DashPayload.TYPE, DashPayload.STREAM_CODEC, ModNetwork::handleDash);
         registrar.playToServer(SecurityPayload.TYPE, SecurityPayload.STREAM_CODEC, ModNetwork::handleSecurity);
         registrar.playToServer(WinchHookPayload.TYPE, WinchHookPayload.STREAM_CODEC, ModNetwork::handleWinchHook);

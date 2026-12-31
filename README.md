@@ -32,7 +32,8 @@ practiced hand makes better parts than the bench can, and signs them, and at a *
 **fiberglass** at a fraction of the weight, with the weave showing. **Shift** a manual gearbox yourself, clutch and all, and
 raise, drop, lean and **bounce** a car on hydraulics while you drive. Build the **gearbox, clutch, driveshaft and axle** by hand too, with gears you've cut to
 your own ratios, or give the engine a **computer** and set its fuel and spark from a **laptop**, one step short of blowing it up. Then choose the **springs, shocks and sway bars**, and set the
-**camber and toe** on an **Alignment Rack**, until it goes round corners the way you want it to. Turn your own **brake discs** and bore the calipers at a **Brake Bench**, set how much the front and the back do, and see them glow.
+**camber and toe** on an **Alignment Rack**, until it goes round corners the way you want it to. Turn your own **brake discs** and bore the calipers at a **Brake Bench**, set how much the front and the back do, and see them glow. Lay out your own **dashboard** at a **Dashboard Bench**, every gauge, switch, vent and screen of it, then saw it
+out and wire it up by hand.
 
 Or start from nothing: at a **Frame Table** you draw **a frame of your own**, tube by tube, for a body as long, low, wide or tall as you like, test how much it twists, then cut the
 tubes and weld every joint.
@@ -2632,6 +2633,32 @@ Both work on any car or truck, and always on **your own**, for when you've lost 
 sale, rented out, impounded or shut in a garage. It goes in the car's [logbook](#the-logbook), and a police car's plate reader shows it as **STOLEN**
 until it's back in its owner's hands.
 
+### A dashboard of your own
+
+At a **Dashboard Bench** you lay out a custom car's dashboard yourself, and make it by hand. There are ten finished ones to start from, and a blank one. It goes on where any other dashboard does (not on
+motorcycles, off-road toys, tractors or trailers).
+
+| Tab | What you do there |
+| --- | --- |
+| Shape | Pull the edges up and down, or draw along them, and say how far it leans, how it bends round you, how round its edges are and how deep its lip is |
+| Parts | Put things on it, drag them where you want them, and pick what each one does, its size, its style and its colors |
+| Look | Pick what the top and the face are covered in (9 materials, 32 colors), the stitches and the name |
+| Try It | See it move before you've paid for it: turn it round, step on the gas, flip its switches |
+
+- **Gauges:** round, fans, bars or digits. They show any of 14 things, and it's what the car's really doing: speed, engine speed, fuel, heat, oil, battery, boost, nitrous, brakes, the weather outside, the time, the way
+  you're facing, the gear and the miles. **14 warning lights** come on when there's something to warn you about.
+- **Switches:** look at one from a front seat and click. They work the horn, hazards, signals, wipers, washers, heater, radio, pop-up headlights, doors, roof, wing, siren, exhaust valve, winch, cruise control, hitch, locks, drive
+  mode or a jet. Ten more are **wired:** they work whatever you've set up for them at the [fuse box](#wiring-and-gadgets), so a car like that needs no switch panel.
+- **Vents** share out what the heater and the AC blow. With enough of them, on both sides, the windows clear sooner. Without any, hardly at all. Click one to shut it.
+- **Screens** are built in, flush, framed, floating or tall, and do all a [dash screen](#the-dash-screen) does. It's one or the other: a dash screen won't go on a dashboard that has its own.
+- **A glovebox** opens with a click and holds nine stacks. Take the dashboard off, and what's in it comes out.
+- **For looks:** panels, lettering, light strips, speaker grilles and grab handles.
+
+**Making one** takes two steps: hold the mouse and follow the line to **saw** it out, then pull each plug to the socket with the same color, stripe and pins to **wire** it up. A steady hand makes a better one, as far as your rank in
+[the machine shop](#the-machine-shop) allows. **Copy** gives a code for a design (`RKI1-...`) to share.
+
+Three cars in the creative menu have one: Grand Occasion, After Dark and Long Way Home.
+
 ### The dash screen
 
 A custom car takes a screen on its dash, from the bench's **Wiring** tab: a **Clip-On Screen** that plugs into the lighter, a **Dash Touchscreen**, or a
@@ -3581,7 +3608,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 260 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 264 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3735,6 +3762,10 @@ before it (or the one before that) is done.
 | That Sinking Feeling | Ask so much of your brakes that they fade | Cherry Red |
 | Flat as a Pancake (goal) | Turn a warped disc flat again at a Brake Bench; 25 experience | Cherry Red |
 | Fair Share (goal) | Set the balance between front and rear brakes just right, on a car with two of your own; 50 experience | Stop Right There |
+| Dash It All | Make a dashboard of your own at a Dashboard Bench | Some Assembly Required |
+| Prepare for Takeoff (goal) | Make a dashboard with 12 switches or more; 25 experience | Dash It All |
+| Need to Know (goal) | Make a dashboard with 8 gauges or more; 25 experience | Dash It All |
+| Gloves Optional | Put something in the glovebox of a dashboard of your own | Dash It All |
 | Straight and Narrow | Set a car up on an Alignment Rack | Some Assembly Required |
 | On Rails (goal) | Pick a car's springs and shocks yourself, and line it up to corner 5% harder than it did; 50 experience | Straight and Narrow |
 | Read the Rubber (goal) | Read a warm tire that's just as hot at both edges, on a car that's set up to corner; 50 experience | Straight and Narrow |
@@ -3913,6 +3944,7 @@ optional `min`, so a datapack can add its own.
 | Ceramic Coating | glass bottle, 2 nether quartz, amethyst shard, slimeball |
 | Microfiber Cloth | 3 string and cyan dye in a square |
 | Brake Bench | iron ingot, grindstone, iron ingot on top, redstone, iron block, redstone across the middle, planks, crafting table, planks along the bottom |
+| Dashboard Bench | glass, leather, redstone on top, iron ingot, redstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Lamp Bench | glass pane, redstone lamp, glass pane on top, iron ingots across the middle, planks, crafting table, planks along the bottom |
 | Glass Bench | glass on top, iron ingot, grindstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Suction Cups | iron ingots along the top, a slimeball under each end, black dye under those |
@@ -4447,6 +4479,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=composites # carbon fiber and fiberglass: the two machines, a part molded, laid up, baked and trimmed, every weave, cracks and patches, and cars made of it (or composites:shop,mold,layup,bake,trim,weaves,cracks,cars)
 ./gradlew runClient -Pshowcase=care       # polished cars beside plain ones, wax and coating drying, rain beading up, each tool at work by hand (or care:shine,film,beads,hands,kinds,guide)
 ./gradlew runClient -Pshowcase=brakes     # the Brake Bench and its screens, making a brake and truing one up, eight brakes, three cars that have them, discs glowing at dusk, the balance and wheels locking (or brakes:bench,make,true,wall,cars,glow,hero,balance,drive)
+./gradlew runClient -Pshowcase=ownboard   # the Dashboard Bench and its screens, sawing one out and wiring it up, all eleven to start from, from the driver's seat of nine cars, switches, vents and gloveboxes by hand, at night, driving, and three cars that have them (or ownboard:bench,screen,make,wall,slots,seats,hands,night,cars,drive)
 ./gradlew runClient -Pshowcase=glass      # lights of your own on eight cars, by day and at night (or glass:wall, windows, hero, benches, lampbench, glassbench, hands, open)
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)
 ./gradlew runClient -Pshowcase=four       # the car that's handmade all through, turbo cars and brake cars in carbon fiber, turbos on frames of your own, a service truck in carbon fiber with that car on its crane, and all of it from the driver's seat (or four:hero,mixes,shop,seat,bench)
@@ -4653,6 +4686,7 @@ src/main/java/com/reiko/cars/
 ├── security/             keeping a custom car yours, and getting into one: alarms, immobilizers and remote starters (CarSecurity), the key's screen (Fob), whose cars can be broken into (Theft), LockPicking, Hotwiring, and what the dashcam saw (Incident)
 ├── assist/               what helps with the driving, or does it: cruise control (Cruise, and Ahead, what's in front), lanes (Lane, LaneKeeper, Curves), parking (Space, ParkAssist), being sent from the key (Errand), and how a car finds its way by itself (Ground, Room, Planner, Route) and drives it (Chauffeur); client/assist has its keys, its row on the dashboard, its marks on the ground and its lights
 ├── dash/                 the dash screen's side of things on the server: its songs and who's called (CarDash), and the phones (CarPhones); client/dash has the rest of it: what's on the screen (DashClient, and an App for each page), the map (MapTiles, Route, Waypoints) and the dashcam (Dashcam, Gif, Clip)
+├── dashboard/            dashboards of players' own: what's drawn (DashDesign, with a Thing for each kind of thing on it, Reading, Warning and Job for what those show and do, DashPreset to start from) and its shape (DashForm, DashFace, DashShapes, made as it's needed), where it goes in each car (DashMount) and what makes room for it (DashNeighbors), making one (DashWork with its Loom; DashMenu), and what it does in a car (CarDashboard); client/dashboard has the screen, and draws what moves and lights up
 ├── bodyshop/             taking dents out by hand: where they are on each car (Panels), how far each spot's got (PanelWork), what the tools do and how good it comes out (BodyShop), and what's in someone's hand (HandWork)
 ├── crash/                what a crash does besides the dents: where a car touched what it hit (Contact, Hit), cracks and how they run (Crack), both cars in it (Crashes), seat belts (Belt), airbags (Airbags), and what happens to the people inside (Occupants). client/crash draws the belts and the bags
 ├── service/              custom cars' servicing: what's kept of it (Service, Plug), what can go wrong (Fault), what that does to a car (Symptoms) and what its computer says of it (Code, Reading), where it all is on an engine and a car (EngineSpots, Places), wear and faults on the server (Servicing), and doing the jobs (ServiceWork, ServiceHands). CarServicedEvent is posted for each job done
@@ -4731,6 +4765,7 @@ tools/wiring/             draws the wire, the fuse, the strippers and the soap b
 tools/gears/              draws the Tuning Laptop and the Plug-In Harness, and writes their files, the Gear Cutter's and their recipes (assets.py)
 tools/turbo/              writes the turbos' names and texts, and the Turbo Bench's files and recipe (assets.py); their sounds are tools/sounds/turbo.py
 tools/dash/               draws the dash screen's icons and the Lock Pick Set (assets.py)
+tools/dashboard/          writes the Dashboard Bench's names, texts, recipe and block states (assets.py) and draws the little pictures on switches and warning lights (icons.py); the bench is tools/models/dashbench.py, its sounds tools/sounds/dash.py
 tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py), the sirens' (emergency.py), those of gears breaking and being cut, and of knock (gears.py), the alarms', the locks' and the phone's (security.py), and the driver assists' (assist.py); they need numpy and ffmpeg
 tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)

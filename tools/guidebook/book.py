@@ -954,6 +954,22 @@ entry('custom', 'hot_brakes', 'Hot Brakes', 'reikocars:bias_knob', [
          f'$(li){I("bias_pedals")}: further, as you drive$(li){I("bias_antilock")}: a little, but no wheel ever locks'),
 ], sort=2)
 
+entry('custom', 'own_dashboard', 'Your Own Dashboard', 'reikocars:dash_bench', [
+    text(f'At a {I("dash_bench")} you lay out a dashboard yourself, down to the last switch. Start from one of eleven there are, or from what you\'re holding.$(br)$(li)$(l)Shape:$() pull its edges up and down$(li)$(l)Parts:$() '
+         'put things on and drag them where you want them$(li)$(l)Look:$() covers, colors and a name$(li)$(l)Try It:$() step on the gas and watch the needles'),
+    craft('dash_bench'),
+    image('dash_bench', 'Try it before you make it.'),
+    text('$(li)$(l)Gauges$(): round, fan, bars or digits, for 14 different things$(li)$(l)Warning lights$() for 14 more$(li)$(l)Switches$() for the horn, wipers, doors, cruise control and more. $(l)Wired$() ones work '
+         + L('custom/wiring', 'circuits') + ', like a switch panel$(li)$(l)Vents$() share out the heat: have some on both sides$(li)A $(l)Screen$() is ' + L('custom/dash_screen', 'a dash screen')
+         + ', built in$(li)A $(l)Glovebox$() holds nine stacks'),
+    image('dash_wires', 'Which one is it?'),
+    text('$(l)Making it:$()$(li)$(l)Saw$() it out: hold the button down and follow the ring along the line$(li)$(l)Wire$() it: drag every plug to the socket with the same color, stripe and pins. The wrong one sparks$(br2)'
+         'A steady hand makes a better one, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' lets you. $(l)Copy$() and $(l)Paste$() share designs.'),
+    image('dash_seat', 'Everything where you want it.'),
+    text(f'It goes in any custom car, where another dashboard would. Its gauges show what the car\'s really doing.$(br2)From a front seat, look at a switch, a vent or the glovebox and click {USE}.$(br2)With no vents, the heater '
+         'hardly clears the windshield. $(l)Body Paint$() takes the color you paint the part.'),
+], sort=2)
+
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
     text('$(l)Engine:$() 17 to choose from, in five sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '
          'engine bay. A diesel burns diesel and needs no ignition.$(li)Good $(l)intakes$(), $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '
