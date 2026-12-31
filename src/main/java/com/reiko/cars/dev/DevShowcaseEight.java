@@ -265,7 +265,7 @@ final class DevShowcaseEight {
                     put(player.serverLevel(), all.get(i), 40.0 + (i - 4) * 3.2, 160.0 - Math.abs(i - 4) * 0.9, 0.0F);
                 }
             });
-            aim(mc, 40.0, -59.0, 158.8, 2.0, 3.4, 19.0);
+            aim(mc, 40.0, -59.0, 158.8, 2.0, 4.0, 25.0);
         });
         snap(t + 70, "lineup");
         at(t + 72, mc -> mc.options.fov().set(70));
