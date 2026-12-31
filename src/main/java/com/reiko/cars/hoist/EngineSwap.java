@@ -84,6 +84,11 @@ public record EngineSwap(Build load, float condition, com.reiko.cars.service.Ser
         if (car.closed() != null) {
             return car.closed();
         }
+        for (PartSlot other : com.reiko.cars.blower.Blowers.DRIVE.reversed()) { // (the belt, and then what it's round)
+            if (build.has(other)) {
+                return Component.translatable("custom.reikocars.take_off_first", frame.slotName(other));
+            }
+        }
         for (PartSlot other : frame.holds(PartSlot.ENGINE)) {
             if (build.has(other) && !ON_ENGINE.contains(other)) {
                 return Component.translatable("custom.reikocars.take_off_first", frame.slotName(other));

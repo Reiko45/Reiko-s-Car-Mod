@@ -26,7 +26,7 @@ BONES = ["body", "trim", "lights", "signal_l", "signal_r", "up_paint", "up_trim"
          "leaf_paint", "leaf_trim", "leaf_lights", "tip_paint", "tip_trim", "up_leaf_paint", "up_leaf_trim", "up_leaf_lights"]
 # Which of a part's sizes is drawn, and from where (round, then up): most from the front left, what's at the back from there.
 SIZES = ["one", "screen", "back", "c", "floor", "pod", "m15", "m27", "m27f", "m16", "midsize_frame", "m", "5", "small_trailer_frame", "small_trailer_frame_1", "gooseneck_trailer_frame", "x55", "cafe_frame", "engine_vtwin", "l31", "h68", "b30", "l38x", "b61", "l22",
-         "quad_frame", "sled_frame", "beach_buggy_frame", "kart_frame", "q46r", "ski", "s", "l"]
+         "quad_frame", "sled_frame", "beach_buggy_frame", "kart_frame", "q46r", "ski", "s", "l", "big"]
 # The motorcycle parts that show better on some other frame or engine than those.
 BIKE_SIZES = {"fork": "bobber_frame", "tail_classic": "tourer_frame", "tail_bobbed": "bobber_frame", "tail_stretched": "chopper_frame", "tail_motocross": "motocross_frame",
               "mudguard_classic": "tourer_frame", "mudguard_motocross": "motocross_frame", "fairing": "superbike_frame", "fairing_beak": "adventure_frame",
@@ -71,7 +71,9 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "gearcase": (-46, 36), "gearbearings": (-40, 20), "gearshafts": (-50, 26), "gear": (-44, 18), "synchro": (-46, 30), "gearcover": (-46, 34), "clutch": (-26, 8), "pressureplate": (-26, 8),
          "driveline": (-58, 20), "propshaft": (-52, 24), "joints": (-140, 24), "transfer": (-48, 22), "axlehousing": (146, 24), "carrier": (146, 24), "ringpinion": (-52, 18), "axleshafts": (-128, 22),
          "diffcover": (150, 16), "turbocore": (-58, 20), "turbobearings": (-44, 22), "turbinewheel": (-128, 22), "compwheel": (-42, 22), "turbinehousing": (-116, 16), "compcover": (-46, 16),
-         "wastegate": (-120, 20), "chargepipe": (-40, 28), "intercooler": (-34, 16), "blowoff": (-40, 20), "ecu": (152, 14),
+         "wastegate": (-120, 20), "chargepipe": (-40, 28), "intercooler": (-34, 16), "blowoff": (-40, 20), "blowercase": (-40, 26), "blowercase_head": (-52, 18),
+         "blowerbearings": (-44, 22), "blowerrotors": (-52, 24), "blowergears": (-34, 16), "blowernose": (-52, 18), "blowerbase": (-40, 30), "blowerbypass": (-52, 20), "crankpulley": (-38, 14),
+         "blowerpulley": (-38, 14), "blowerbelt": (-34, 18), "ecu": (152, 14),
          "springs": (-28, 16), "shocks": (-28, 14), "sway_bar_blade": (-40, 30), "snorkel": (-40, 10), "cans": (-146, 22), "water_tank": (-146, 24), "water_tank_shower": (52, 18), "water_tank_under": (-52, 14), "drawers": (-140, 24), "roofext_wedge": (-128, 16),
          "roofext_tent": (-24, 18), "roofext_family": (-24, 18), "roofext_hardshell": (-132, 16), "roofext_tarp": (-34, 18)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
@@ -114,6 +116,21 @@ def built(id):
             turbo.append((m, (0, 0, 0)))
         one = custom.together(turbo)
         return custom.together([(one, (0, 0, -2.2)), (one, (0, 0, 2.2))]) if twin else one
+    if kind == "blowercase":  # with its pulley on
+        import custom_blower
+        case = id.split("_")[1]
+        one = [(load(id), (0, 0, 0))] + [(load(part, case), (0, 0, 0)) for part in ("blowernose_heavy", "blowerbase_plain") if case != "head" or part != "blowerbase_plain"]
+        if case == "head":
+            wheel, high, end = load("compwheel_billet"), 0, 0.0
+            cover = load("compcover_plain")
+            wheel.pos, cover.pos = (m.pos * 1.2 * (-1, 1, -1) + (0, 0, -0.5) for m in (wheel, cover))  # (BlowerShapes: the other way round)
+            wheel.nrm, cover.nrm = (m.nrm * (-1, 1, -1) for m in (wheel, cover))
+            one += [(wheel, (0, 0, 0)), (cover, (0, 0, 0))]
+        else:
+            c, was, m = custom_blower.CASES[case], custom_blower.CASES["compact"], load("blowerrotors_billet")
+            m.pos = (m.pos - (0, 0.8, 0)) * (c.r / was.r, c.r / was.r, c.half / was.half) + (0, c.high, 0)
+            one, high, end = one + [(m, (0, 0, 0))], c.high, c.half
+        return custom.together(one + [(load("blowerpulley_billet"), (0, high, -end - 1.4))])
     if kind in BUILT_CASES:
         size = "x%d" % P.PARTS[id][3].get("speeds", 0)
         parts = BUILT_CASES[kind] + (("transfer_chain" if id == "driveline_all" else "transfer_gear",) if P.PARTS[id][3].get("both") else ())
@@ -335,8 +352,8 @@ def pictures(id, whole=False):
         if id != "tlight_led":
             tail &= m.pos[..., 0].mean(1) < 0
         m.pos, m.nrm, m.uv, m.tint = m.pos[tail], m.nrm[tail], m.uv[tail], m.tint[tail]
-    if id.startswith(("joints_", "axleshafts_")):  # and these: one of the two
-        side = m.pos[..., 2 if id.startswith("joints_") else 0].mean(1) < 0
+    if id.startswith(("joints_", "axleshafts_", "blowerbearings_")):  # and these: one of the two, or the ones in front
+        side = m.pos[..., 0 if id.startswith("axleshafts_") else 2].mean(1) < 0
         m.pos, m.nrm, m.uv, m.tint = m.pos[side], m.nrm[side], m.uv[side], m.tint[side]
     if id.startswith(("springs_", "shocks_")):  # a pair, side by side, and not a car's width apart
         x = m.pos[..., 0].mean(1)

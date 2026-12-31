@@ -4,6 +4,7 @@ import com.reiko.cars.paint.Paint;
 import com.reiko.cars.plating.Plating;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.tune.EngineTune;
+import com.reiko.cars.blower.BlowerText;
 import com.reiko.cars.turbo.Sizes;
 import com.reiko.cars.turbo.TurboText;
 import com.reiko.cars.wheels.Mounting;
@@ -275,6 +276,8 @@ public final class CustomPartItem extends Item {
             }
         } else if (Sizes.of(part) != null) {
             TurboText.size(part, setting == null ? 0 : setting).forEach(tooltip::add);
+        } else if (BlowerText.isMeasured(part)) {
+            BlowerText.size(part, setting == null ? 0 : setting).forEach(tooltip::add);
         } else if (setting != null) {
             tooltip.add(Component.translatable("item.reikocars.part.setting", (setting > 0 ? "+" : "") + setting).withStyle(ChatFormatting.GRAY));
         }
@@ -299,7 +302,7 @@ public final class CustomPartItem extends Item {
         }
         tooltip.add(Component.translatable(part.isToyOnly() ? "item.reikocars.part.fits_toy" : part.isBike() ? "item.reikocars.part.fits_bike" : "item.reikocars.part.fits", part.kindName()).withStyle(ChatFormatting.DARK_GRAY));
         if (part.takesParts() ? !isBuilt(stack) : part.group() == PartKind.Group.ENGINE || part.kind().goesInCase()) {
-            tooltip.add(Component.translatable(part.isCase() ? "item.reikocars.part.case_on_stand" : part.group() == PartKind.Group.GEARS ? "item.reikocars.part.in_case" : part.kind().goesInCase() ? "item.reikocars.part.in_turbo" : "item.reikocars.part.on_stand")
+            tooltip.add(Component.translatable(part.isCase() ? "item.reikocars.part.case_on_stand" : part.group() == PartKind.Group.GEARS ? "item.reikocars.part.in_case" : part.group() == PartKind.Group.BLOWER ? "item.reikocars.part.in_blower" : part.kind().goesInCase() ? "item.reikocars.part.in_turbo" : "item.reikocars.part.on_stand")
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
     }

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/blowercase_head"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:built": 1
+      },
+      "model": "reikocars:item/blowercase_head_built"
+    }
+  ]
+}

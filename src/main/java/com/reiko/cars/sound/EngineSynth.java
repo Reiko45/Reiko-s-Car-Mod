@@ -314,13 +314,17 @@ public final class EngineSynth {
         double loud = (0.35 + 0.65 * voice.boost()) * (voice.blower() == EngineVoice.Blower.ROOTS ? 0.06 + 0.42 * up : 0.42 * up * up);
         switch (voice.blower()) {
             case ROOTS -> { // its rotors' lobes, geared to the crank: a whole number of them to each turn
-                whine(out, cycles * 2.0 * 6.0, loud, 0.8);
-                whine(out, cycles * 2.0 * 12.0, loud * 0.55, 0.8);
-                whine(out, cycles * 2.0 * 18.0, loud * 0.28, 0.8);
+                double hums = voice.whirl() <= 0.0 ? cycles * 2.0 * 6.0 : Math.max(1.0, Math.round(cycles * 2.0 * voice.whirl())); // (or to each time round the loop, for one that's geared as somebody liked)
+                loud *= voice.howl();
+                whine(out, hums, loud, 0.8);
+                whine(out, hums * 2.0, loud * 0.55, 0.8);
+                whine(out, hums * 3.0, loud * 0.28, 0.8);
             }
             case CENTRIFUGAL -> {
-                whine(out, cycles * 2.0 * 26.0, loud * 0.55, 0.5);
-                whine(out, cycles * 2.0 * 39.0, loud * 0.30, 0.5);
+                double hums = voice.whirl() <= 0.0 ? cycles * 2.0 * 26.0 : Math.max(1.0, Math.round(cycles * voice.whirl()) * 2.0);
+                loud *= voice.howl();
+                whine(out, hums, loud * 0.55, 0.5);
+                whine(out, hums * 1.5, loud * 0.30, 0.5);
             }
             default -> { // a turbo spins as it likes: a whistle in a rush of air
                 double hz = 2300.0 + 4300.0 * high();

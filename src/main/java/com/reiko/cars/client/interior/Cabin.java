@@ -129,7 +129,7 @@ public final class Cabin implements Needles.Reading {
                 case "fuel" -> car.fuelFraction();
                 case "oil" -> (0.3 + 0.4 * revs) * (0.25 + 0.75 * car.condition().get(Part.OIL));
                 case "volts" -> 0.2 + 0.45 * car.charge() + (car.isElectric() ? 0.0 : 0.08);
-                case "boost" -> engine.turbo != null ? 0.85 * car.turbo().share() : car.build().has(PartSlot.BOOST) ? Mth.clamp((revs - 0.25) * 1.3, 0.0, 1.0) * (0.2 + 0.8 * pedal(car)) : 0.0;
+                case "boost" -> engine.turbo != null ? 0.85 * car.turbo().share() : engine.supercharger != null ? 0.85 * car.blower().share() : car.build().has(PartSlot.BOOST) ? Mth.clamp((revs - 0.25) * 1.3, 0.0, 1.0) * (0.2 + 0.8 * pedal(car)) : 0.0;
                 default -> car.nitrous();
             };
             // (A bit of a tremble, at the top of its revs.)

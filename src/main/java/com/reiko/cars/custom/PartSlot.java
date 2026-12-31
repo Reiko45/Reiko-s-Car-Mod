@@ -268,7 +268,17 @@ public enum PartSlot {
     WORKBENCH(PartKind.WORKBENCH, false),
     SHOP_POWER(PartKind.SHOP_POWER, false),
     FLUIDS(PartKind.FLUIDS, false),
-    WORK_LIGHT(PartKind.WORK_LIGHT, false);
+    WORK_LIGHT(PartKind.WORK_LIGHT, false),
+    // Places in a supercharger that's built up by hand (one that's half a turbo has that half's as well); and what turns it: see the blower package.
+    BLOWER_BEARINGS(PartKind.BLOWER_BEARINGS, false),
+    BLOWER_ROTORS(PartKind.BLOWER_ROTORS, false),
+    BLOWER_GEARS(PartKind.BLOWER_GEARS, false),
+    BLOWER_NOSE(PartKind.BLOWER_NOSE, false),
+    BLOWER_BASE(PartKind.BLOWER_BASE, false),
+    BLOWER_BYPASS(PartKind.BLOWER_BYPASS, false),
+    CRANK_PULLEY(PartKind.CRANK_PULLEY, false),
+    BLOWER_PULLEY(PartKind.BLOWER_PULLEY, false),
+    BLOWER_BELT(PartKind.BLOWER_BELT, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
@@ -298,7 +308,7 @@ public enum PartSlot {
         return Component.translatable("part_slot.reikocars." + id());
     }
 
-    /** Whether it's a place inside an engine, or in a gearbox, an axle or a turbo that's built up the same way, rather than on a car. */
+    /** Whether it's a place inside an engine, or in a gearbox, an axle, a turbo or a supercharger that's built up the same way, rather than on a car. */
     public boolean isInside() {
         return kind.group == PartKind.Group.ENGINE || kind.goesInCase();
     }
@@ -397,6 +407,9 @@ public enum PartSlot {
             case TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR -> List.of(RIMS.get(corner()));
             case INTAKE, BOOST, IGNITION, ALTERNATOR, EXHAUST, TRANSMISSION -> List.of(ENGINE);
             case CHARGE_PIPES -> List.of(BOOST);
+            case CRANK_PULLEY -> List.of(ENGINE);
+            case BLOWER_PULLEY -> List.of(BOOST);
+            case BLOWER_BELT -> List.of(CRANK_PULLEY, BLOWER_PULLEY);
             case INTERCOOLER, BLOW_OFF -> List.of(CHARGE_PIPES);
             case FUEL_PUMP -> List.of(FUEL_TANK);
             case DRIVETRAIN -> List.of(TRANSMISSION);
@@ -448,7 +461,7 @@ public enum PartSlot {
     /** What must come off before this can go on or come off: the hood, to get at the engine; a wheel, to get at its brake. */
     public List<PartSlot> blockedBy() {
         return switch (this) {
-            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, CHARGE_PIPES, BLOW_OFF -> List.of(HOOD);
+            case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, CHARGE_PIPES, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT -> List.of(HOOD);
             case BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR -> List.of(RIMS.get(corner()));
             default -> List.of();
         };
@@ -462,7 +475,7 @@ public enum PartSlot {
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
                  BED, KITCHEN, CUPBOARDS, NOOK, THRESHER, GRAIN_TANK, TOOL, WATER_TANK, DRAWERS, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS,
                  SPRINGS, SHOCKS, CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE,
-                 CHARGE_PIPES -> false; // (it's their hoses that come off)
+                 CHARGE_PIPES, BLOWER_BELT -> false; // (it's their hoses that come off; and a slack belt only slips)
             default -> true;
         };
     }

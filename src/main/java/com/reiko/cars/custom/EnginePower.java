@@ -1,7 +1,10 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.blower.BlowerCurve;
+import com.reiko.cars.blower.Blowers;
 import com.reiko.cars.tune.Managed;
 import com.reiko.cars.tune.Table;
+import com.reiko.cars.turbo.BoostCurve;
 import com.reiko.cars.turbo.Plumbing;
 import com.reiko.cars.turbo.Spool;
 import com.reiko.cars.turbo.TurboCurve;
@@ -25,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
  * at ({@link Managed}), and not one setting for all of them. Then where it knocks and how hard it's pressed are what they are at the worst of its revs.
  *
  * <p>A turbo that's been built by hand has a curve of its own, for how big its wheels are ({@link TurboCurve}), and takes a while to spin up on the road.
+ * So has a supercharger, for its rotors and its pulleys ({@link BlowerCurve}); that's there at once, and takes some of the engine's power to turn.
  */
 public final class EnginePower {
     /** Torque in Nm is this much horsepower, over the revs a minute. */
@@ -60,6 +64,9 @@ public final class EnginePower {
     /** What a turbo that's been built by hand does on it, or null for any other sort or none; and what's between the blower and the engine, if anything. */
     @Nullable
     public final TurboCurve turbo;
+    /** The same of a supercharger that's been built by hand. */
+    @Nullable
+    public final BlowerCurve supercharger;
     public final Plumbing plumbing;
     /** What it's squeezed to, against 1: "9.5". 0 for an electric motor. */
     public final double compression;
@@ -111,6 +118,9 @@ public final class EnginePower {
     private final double fall;
     private final double peak;
     private final double most;
+    /** Whichever of those it has. */
+    @Nullable
+    private final BoostCurve curve;
     private final double extra;
     private final int blows;
     /** How hot its boost is, against an ordinary turbo's with nothing to cool it; and what there is to knock for, with the exhaust backing up. */
@@ -134,12 +144,14 @@ public final class EnginePower {
         this.managed = Managed.of(engine, build);
         int spark = electric || diesel || managed != null ? 0 : Dial.TIMING.get(build);
         int mixture = electric || managed != null ? 0 : Dial.MIXTURE.get(build);
-        this.plumbing = blower == null ? Plumbing.NONE : Turbos.plumbing(build);
-        double blown = blower == null || Turbos.isBuilt(blower) || Turbos.leaks(build) ? 0.0 : blower.good("power") * turnedUp(blower, managed);
+        boolean belted = Blowers.isBuilt(blower);
+        this.plumbing = blower == null ? Plumbing.NONE : belted ? Blowers.plumbing(build) : Turbos.plumbing(build);
+        double blown = blower == null || belted || Turbos.isBuilt(blower) || Turbos.leaks(build) ? 0.0 : blower.good("power") * turnedUp(blower, managed);
         this.blows = blower == null ? 0 : blower.part().is("supercharger_roots") ? 1 : blower.part().is("supercharger_centrifugal") ? 2 : 3;
         this.extra = electric ? 0.0 : good(build, PartSlot.INTAKE) + good(build, PartSlot.IGNITION) + good(build, PartSlot.EXHAUST) + good(build, PartSlot.MUFFLER)
                 + (build.has(PartSlot.EXHAUST_TIPS) ? build.part(PartSlot.EXHAUST_TIPS).stat("power") : 0.0)
-                + (build.has(PartSlot.EXHAUST) || engine == null ? 0.0 : 0.02);
+                + (build.has(PartSlot.EXHAUST) || engine == null ? 0.0 : 0.02)
+                - (belted && !Blowers.isHead(blower.part()) && !Blowers.blows(build) ? Blowers.DEAD_WEIGHT : 0.0); // (it's in the way, if it isn't turning)
         double tuned = (1.0 + 0.012 * spark - 0.001 * spark * spark) * (1.0 + 0.015 * mixture - 0.0075 * mixture * mixture);
 
         // ---- what's in it ----
@@ -264,11 +276,13 @@ public final class EnginePower {
         double whole = part == null ? 0.0 : part.stat("hp") * quality * makes;
         double alone = whole * (managed == null ? tuned : 1.0);
         this.turbo = blower == null ? null : Turbos.curve(engine, build, managed, turning -> alone * plain(turning / peak, this.flat, fall) * (1.0 + extra), redline, PSI);
-        if (turbo != null) {
-            this.boost = turbo.boost;
-            this.hot = 0.35 + 0.65 * turbo.warm;
-            this.backs = 0.5 * turbo.chokes;
-            this.set = turbo.most;
+        this.supercharger = !belted ? null : Blowers.curve(engine, build, turning -> alone * plain(turning / peak, this.flat, fall) * (1.0 + extra), redline);
+        this.curve = turbo != null ? turbo : supercharger;
+        if (curve != null) {
+            this.boost = curve.mostWorth();
+            this.hot = 0.35 + 0.65 * curve.warmth();
+            this.backs = 0.5 * curve.backsUp();
+            this.set = curve.mostPsi();
         } else {
             this.set = blown <= 0.0 ? 0.0 : psi(build);
             double pushed = Math.max(0.0, set - plumbing.drops(alone * (1.0 + blown)));
@@ -286,8 +300,8 @@ public final class EnginePower {
             this.goodFor = part == null || electric ? 0.0 : Math.max(0.0, strong * (1.0 + boost) / pressure - 1.0) * perShare();
             this.most = whole * tuned * (1.0 - 0.6 * knocking);
             this.worstRpm = Math.min(peak, redline);
-            this.peakRpm = turbo == null ? Math.min(peak, redline) : bestRevs();
-            this.burn = burns * (1.0 - 0.015 * squeeze) * (1.0 + 0.06 * mixture);
+            this.peakRpm = curve == null ? Math.min(peak, redline) : bestRevs();
+            this.burn = burns * (1.0 - 0.015 * squeeze) * (1.0 + 0.06 * mixture) * sips();
             this.heat = electric ? amps : (1.0 - 0.05 * mixture) * (1.0 + 0.01 * spark) * (1.0 + knocking);
         } else {
             // At every speed it turns at with the pedal down: the worst of them is what it's judged by.
@@ -316,12 +330,17 @@ public final class EnginePower {
             this.goodFor = Math.max(0.0, strong * (1.0 + boost) / presses - 1.0) * perShare();
             this.worstRpm = at;
             this.peakRpm = bestAt;
-            this.burn = burns * (1.0 - 0.015 * squeeze) * managed.burns();
+            this.burn = burns * (1.0 - 0.015 * squeeze) * managed.burns() * sips();
             this.heat = Math.max(0.5, warms) * managed.runsHot();
         }
         this.horsepower = part == null ? 0.0 : power(peakRpm);
         this.wear = wears * (1.0 + 20.0 * Math.max(0.0, strain - 1.0) + 8.0 * Math.max(0.0, knock - 1.0) + 10.0 * Math.max(0.0, redline / Math.max(1.0, safeRevs) - 1.0));
-        this.spread = turbo != null ? spreadBuilt() : !built || electric ? 1.0 : spread(flat, fall, redline / peak) / spread(FLAT, 1.0 / ((1.0 - FLAT) * (3.0 - FLAT)), STOCK_REVS);
+        this.spread = curve != null ? spreadBuilt() : !built || electric ? 1.0 : spread(flat, fall, redline / peak) / spread(FLAT, 1.0 / ((1.0 - FLAT) * (3.0 - FLAT)), STOCK_REVS);
+    }
+
+    /** How much more it drinks for having to turn a supercharger that's been built by hand. */
+    private double sips() {
+        return supercharger == null ? 1.0 : 1.0 + supercharger.blower.sips();
     }
 
     /** What a blower's set to, against how it came: by the dial on it, or by a computer that sees to that. */
@@ -434,8 +453,8 @@ public final class EnginePower {
 
     /** Its power turning at {@code r} of the revs that peaks at, against what the engine itself makes there. */
     private double shape(double r, double flat, double fall) {
-        if (turbo != null) {
-            return plain(r, flat, fall) * (1.0 + extra + turbo.worthAt(r * peak)) * turbo.leavesAt(r * peak);
+        if (curve != null) {
+            return plain(r, flat, fall) * (1.0 + extra + curve.worthAt(r * peak)) * curve.leavesAt(r * peak);
         }
         return plain(r, flat, fall) * (1.0 + extra + boost * blown(r));
     }
@@ -450,6 +469,9 @@ public final class EnginePower {
     private double blown(double r) {
         if (turbo != null) {
             return turbo.boost <= 0.0 ? 0.0 : turbo.worthAt(r * peak) / turbo.boost;
+        }
+        if (supercharger != null) {
+            return supercharger.most <= 0.0 ? 0.0 : supercharger.psiAt(r * peak) / supercharger.most;
         }
         return switch (blows) {
             case 1 -> 1.0; // geared to the crank: all of it, always
@@ -466,10 +488,10 @@ public final class EnginePower {
 
     /** About how many psi there are to each engine's worth of boost. */
     private double perShare() {
-        return turbo == null || turbo.boost < 0.05 ? PSI : turbo.most / turbo.boost;
+        return curve == null || curve.mostWorth() < 0.05 ? PSI : curve.mostPsi() / curve.mostWorth();
     }
 
-    /** The revs its power's best at, with a turbo that has ideas of its own about that. */
+    /** The revs its power's best at, with a blower that has ideas of its own about that. */
     private double bestRevs() {
         double best = 0.0;
         double at = redline;
@@ -508,7 +530,8 @@ public final class EnginePower {
         return sum / 11.0 / shape(Math.min(1.0, revs), flat, fall);
     }
 
-    /** The same with a turbo that's been built by hand, against the same boost from an ordinary one: what wakes up late has less of it to drive with. */
+    /** The same with a turbo or a supercharger that's been built by hand, against the same boost from an ordinary one: what wakes up late has less of it to drive with, and what's there from the
+     * start has more. */
     private double spreadBuilt() {
         double sum = 0.0;
         double plain = 0.0;
@@ -537,12 +560,12 @@ public final class EnginePower {
 
     /** The boost there is at {@code rpm} with the pedal down, in psi, once it's had time to come up. */
     public double psiAt(double rpm) {
-        return turbo != null ? turbo.psiAt(rpm) : boost <= 0.0 ? 0.0 : set * boostAt(rpm);
+        return curve != null ? curve.psiAt(rpm) : boost <= 0.0 ? 0.0 : set * boostAt(rpm);
     }
 
     /** The most boost there is anywhere, in psi. */
     public double mostPsi() {
-        return turbo != null ? turbo.most : set;
+        return set;
     }
 
     /** What it makes at {@code rpm} with its turbo spun up as far as {@code spool} has it, against what it would once that's had time to come up. */
@@ -575,6 +598,9 @@ public final class EnginePower {
         }
         if (Turbos.isBuilt(blower)) {
             return Turbos.asks(blower, Managed.of(build.get(PartSlot.ENGINE), build));
+        }
+        if (Blowers.isBuilt(blower)) { // (nobody sets that: it's the pulleys that do)
+            return new EnginePower(build.get(PartSlot.ENGINE), build).mostPsi();
         }
         double psi = switch (blower.part().id()) {
             case "turbo_twin" -> 12.0;

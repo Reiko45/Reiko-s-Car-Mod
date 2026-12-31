@@ -189,6 +189,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue ENGINE_FAILURES;
     public static final ModConfigSpec.BooleanValue DRIVELINE_FAILURES;
     public static final ModConfigSpec.BooleanValue TURBO_FAILURES;
+    public static final ModConfigSpec.BooleanValue SUPERCHARGER_FAILURES;
     public static final ModConfigSpec.BooleanValue RESTOMODS;
     public static final ModConfigSpec.BooleanValue SHOP_TOOLS;
     public static final ModConfigSpec.BooleanValue TRAILER_WEIGHT;
@@ -870,6 +871,9 @@ public final class CarsConfig {
         TURBO_FAILURES = builder
                 .comment("Whether charge pipes may come off with more boost in them than their hoses hold, and a turbo built up by hand may burst if its wheels are spun too fast.")
                 .define("turboFailures", true);
+        SUPERCHARGER_FAILURES = builder
+                .comment("Whether a supercharger built up by hand may break when it's asked for too much: belts snap, shafts shear, rotors that are fitted too close rub or seize, and an engine that knocks can backfire through it. (The ones that come in one piece never do.)")
+                .define("superchargerFailures", true);
         RESTOMODS = builder
                 .comment("Whether a ready-made car's engine, suspension and wheels can be swapped for custom ones. (Cars that have had it done keep them.)")
                 .define("restomods", true);

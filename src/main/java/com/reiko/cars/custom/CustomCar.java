@@ -218,6 +218,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private final EngineRock rock = new EngineRock();
     /** What its turbo's doing, if somebody built that or the pipes to it. */
     private final com.reiko.cars.turbo.Blown turbo = new com.reiko.cars.turbo.Blown(this);
+    /** And its supercharger, if somebody built that. */
+    private final com.reiko.cars.blower.Driven blower = new com.reiko.cars.blower.Driven(this);
     /** On the server: the tick its gearbox last did something, and how many gears its driver's gone up through without missing one. */
     private int gearNews;
     private int cleanGears;
@@ -619,7 +621,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** What's on it, but for a hood that's up, for getting at {@code slot}: most of what's bolted to an engine can come off and go on with it like that. */
     private Build reachedBy(PartSlot slot) {
-        boolean small = slot == PartSlot.INTAKE || slot == PartSlot.BOOST || slot == PartSlot.IGNITION || slot == PartSlot.ALTERNATOR || slot == PartSlot.CHARGE_PIPES || slot == PartSlot.BLOW_OFF;
+        boolean small = slot == PartSlot.INTAKE || slot == PartSlot.BOOST || slot == PartSlot.IGNITION || slot == PartSlot.ALTERNATOR || slot == PartSlot.CHARGE_PIPES || slot == PartSlot.BLOW_OFF
+                || com.reiko.cars.blower.Blowers.DRIVE.contains(slot);
         return small && open.isOpen(Leaf.Opens.HOOD) ? build().without(PartSlot.HOOD) : build();
     }
 
@@ -1370,6 +1373,12 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (turbo.turn(revs.rpm(), down, isEngineRunning() && !electricDrive.isSilent())) {
             spit(ParticleTypes.FLAME, 0.16);
         }
+        blower.turn(revs.rpm(), down, isEngineRunning() && !electricDrive.isSilent());
+    }
+
+    /** What its supercharger's doing, if it's one that's been built by hand. */
+    public com.reiko.cars.blower.Driven blower() {
+        return blower;
     }
 
     /** What its turbo's doing. */
@@ -3258,6 +3267,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         electricDrive.tick(blocks, running);
         driveline.tick(blocks, running && !electricDrive.isSilent());
         turbo.tick(blocks, running && !electricDrive.isSilent());
+        blower.tick(blocks, running && !electricDrive.isSilent());
         warmUp(stats, running && !electricDrive.isSilent(), boosting, blocks);
         gear.serverTick(blocks);
         if (isPlowDown() && driver() != null && build().part(PartSlot.PLOW).stat("clear") > 0.0F) {

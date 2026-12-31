@@ -152,6 +152,14 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
                     pose.mulPose(Axis.ZP.rotation(car.jet().turned(partialTick)));
                     yield true;
                 }
+                case CRANK_PULLEY -> {
+                    pose.mulPose(Axis.ZP.rotation(turned(1.0)));
+                    yield true;
+                }
+                case BLOWER_PULLEY -> {
+                    pose.mulPose(Axis.ZP.rotation(turned(com.reiko.cars.blower.Blowers.ratio(car.build()))));
+                    yield true;
+                }
                 case WATER_DRIVE -> {
                     float turned = car.screw(partialTick);
                     pose.mulPose(mover.part().is("waterdrive_paddle") ? Axis.XP.rotation(turned) : Axis.ZP.rotation(turned));
@@ -184,6 +192,18 @@ public final class CustomCarRenderer extends EntityRenderer<CarEntity> {
                 }
                 default -> true;
             };
+        }
+
+        /** How far round something is, in radians, that goes {@code times} round for each turn of the crankshaft. (An engine that's in backwards goes the other way.) */
+        private float turned(double times) {
+            double turns = crank() * times;
+            boolean backwards = car.frame().places("engine").getFirst().turned();
+            return (float) ((turns - Math.floor(turns)) * 2.0 * Math.PI) * (backwards ? -1.0F : 1.0F);
+        }
+
+        @Override
+        public double crank() {
+            return car.blower().turned(partialTick);
         }
 
         @Override

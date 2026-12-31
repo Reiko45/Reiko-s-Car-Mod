@@ -81,6 +81,7 @@ public final class ModNetwork {
         registrar.playToServer(AlignmentPayload.TYPE, AlignmentPayload.STREAM_CODEC, ModNetwork::handleAlignment);
         registrar.playToServer(GearCutPayload.TYPE, GearCutPayload.STREAM_CODEC, ModNetwork::handleGearCut);
         registrar.playToServer(TurboBenchPayload.TYPE, TurboBenchPayload.STREAM_CODEC, ModNetwork::handleTurboBench);
+        registrar.playToServer(BlowerBenchPayload.TYPE, BlowerBenchPayload.STREAM_CODEC, ModNetwork::handleBlowerBench);
         registrar.playToServer(TunePayload.TYPE, TunePayload.STREAM_CODEC, ModNetwork::handleTune);
         registrar.playToServer(MachiningPayload.TYPE, MachiningPayload.STREAM_CODEC, ModNetwork::handleMachining);
         registrar.playToServer(SheetWorkPayload.TYPE, SheetWorkPayload.STREAM_CODEC, ModNetwork::handleSheetWork);
@@ -1021,6 +1022,16 @@ public final class ModNetwork {
                 com.reiko.cars.turbo.TurboBenching.make(player, payload.pos(), payload.step());
             } else {
                 com.reiko.cars.turbo.TurboBenching.balance(player, payload.pos(), payload.goes());
+            }
+        }
+    }
+
+    private static void handleBlowerBench(BlowerBenchPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.mayBuild()) {
+            if (payload.setting() > 0) {
+                com.reiko.cars.blower.BlowerBenching.make(player, payload.pos(), payload.setting());
+            } else {
+                com.reiko.cars.blower.BlowerBenching.fit(player, payload.pos(), payload.goes());
             }
         }
     }

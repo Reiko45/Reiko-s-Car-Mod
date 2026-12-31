@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import restomods  # noqa: E402
 import view  # noqa: E402
 
-BOOKS = ("cars", "pickups", "vans", "trucks", "big", "works", "machines", "bikes", "trailers", "street", "shops", "tuning", "machining", "booth", "garage", "roadside", "junk", "sewing", "hop", "collection", "sheetbench", "wheelshop", "frametable", "platingshop", "glassbench", "compositeshop", "brakebench", "turbobench")
+BOOKS = ("cars", "pickups", "vans", "trucks", "big", "works", "machines", "bikes", "trailers", "street", "shops", "tuning", "machining", "booth", "garage", "roadside", "junk", "sewing", "hop", "collection", "sheetbench", "wheelshop", "frametable", "platingshop", "glassbench", "compositeshop", "brakebench", "turbobench", "blowerbench")
 
 
 def models():

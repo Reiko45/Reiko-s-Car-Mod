@@ -219,9 +219,12 @@ And how it's blown (com.reiko.cars.turbo; the parts are in turbolist.py, and 4 i
   bursts   the psi charge pipes hold on to           soaks   the share of the heat an intercooler takes out at its best
   core     the horsepower's worth of air that goes through one without hurrying            litres   the room there is in it
   lets_go  what a blow-off valve does with the air: 1 sends it round again, 2 lets it out, 3 keeps the turbo going without it
+
+A supercharger that's built by hand has numbers of its own (com.reiko.cars.blower): those are in blowerlist.py, with its parts; 5 is the "case" of one.
 """
 
 import assistlist
+import blowerlist
 import brakelist
 import bikeslist
 import emergencylist
@@ -1301,10 +1304,12 @@ PARTS = setuplist.tuned(PARTS) | setuplist.PARTS
 KINDS |= setuplist.KINDS
 PARTS |= turbolist.PARTS
 KINDS |= turbolist.KINDS
+PARTS |= blowerlist.PARTS
+KINDS |= blowerlist.KINDS
 
-KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES | turbolist.CASES  # the Parts Bench lists blocks and cases on their own
+KIND_NAMES = {k: name for k, name in KINDS.values()} | {"engine_block": "Engine Blocks"} | gearlist.CASES | turbolist.CASES | blowerlist.CASES  # the Parts Bench lists blocks and cases on their own
 
-BUILT = gearlist.BUILT | turbolist.BUILT  # what's in a case, once it's all there
+BUILT = gearlist.BUILT | turbolist.BUILT | blowerlist.BUILT  # what's in a case, once it's all there
 
 # And motorcycles.
 FRAMES |= bikeslist.FRAMES

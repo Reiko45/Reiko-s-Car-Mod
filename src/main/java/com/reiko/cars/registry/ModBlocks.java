@@ -259,6 +259,13 @@ public final class ModBlocks {
                     .strength(2.5F, 6.0F)
                     .sound(SoundType.METAL)
                     .noOcclusion()));
+    /** Cuts a supercharger's rotors, and fits them to each other; and turns its pulleys to the size somebody wants. */
+    public static final DeferredBlock<com.reiko.cars.blower.BlowerBenchBlock> BLOWER_BENCH = BLOCKS.register("blower_bench",
+            () -> new com.reiko.cars.blower.BlowerBenchBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED)
+                    .strength(2.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
     /** A machine shop's two machines, for making parts by hand: one two blocks wide, the other two tall. */
     public static final DeferredBlock<com.reiko.cars.machining.MachineBlock> LATHE = BLOCKS.register("lathe",
             () -> machine(com.reiko.cars.machining.Machine.LATHE));

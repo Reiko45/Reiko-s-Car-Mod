@@ -1,0 +1,20 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:slime_balls",
+      "count": 4
+    },
+    {
+      "item": "minecraft:dried_kelp",
+      "count": 5
+    },
+    {
+      "item": "minecraft:chain",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "reikocars:blowerbelt_race"
+  }
+}

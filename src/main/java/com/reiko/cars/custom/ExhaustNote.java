@@ -68,7 +68,7 @@ public final class ExhaustNote {
         loud *= (float) Mth.clamp(Math.pow(litres / 2.5, 0.1), 0.78, 1.12);
         CustomPart blower = build.part(PartSlot.BOOST);
         Blower blows = blower == null ? Blower.NONE : blower.is("supercharger_roots") ? Blower.ROOTS : blower.is("supercharger_centrifugal") ? Blower.CENTRIFUGAL : Blower.TURBO;
-        if (blows == Blower.TURBO) { // it's in the way of the exhaust
+        if (blows == Blower.TURBO && !blower.isBlowerCase()) { // it's in the way of the exhaust
             loud *= 0.94F;
             free *= 0.9;
         }
@@ -77,14 +77,20 @@ public final class ExhaustNote {
             CustomPart gate = build.get(PartSlot.BOOST).inside().part(PartSlot.WASTEGATE);
             loud *= 1.0F + (gate == null ? 0.0F : gate.stat("loud"));
         }
+        Fitted charger = build.get(PartSlot.BOOST);
+        boolean charged = com.reiko.cars.blower.Blowers.isBuilt(charger);
+        if (charged) { // (and one of these is on a belt, not in the pipes)
+            blows = power.supercharger == null ? Blower.NONE : com.reiko.cars.blower.Blowers.isHead(charger.part()) ? Blower.CENTRIFUGAL : Blower.ROOTS;
+        }
         this.loudness = loud;
         CustomPart intake = build.part(PartSlot.INTAKE);
         boolean diesel = Engines.isDiesel(engine.part());
         Firing firing = firing(engine.part());
         double each = litres / Math.max(1.0, engine.part().stat("cylinders", firing.beats()));
-        this.voice = new EngineVoice(firing, each, power.idle, power.redline, power.lope, free, exhaust == null ? 0.3 : exhaust.stat("pipe", 2.0F),
+        EngineVoice voice = new EngineVoice(firing, each, power.idle, power.redline, power.lope, free, exhaust == null ? 0.3 : exhaust.stat("pipe", 2.0F),
                 exhaust == null ? 0.8 : exhaust.stat("split"), deep, rasp, chop, whistle, blows, power.boost,
                 (intake == null ? 0.9 : intake.stat("roar", 0.2F)) * (diesel ? 0.4 : 1.0), diesel ? 1.0 : engine.part().stat("air") > 0.0F ? 0.4 : 0.15);
+        this.voice = charged && blows != Blower.NONE ? voice.humming(com.reiko.cars.blower.Blowers.hums(build), 0.45 + 0.95 * com.reiko.cars.blower.Blowers.whines(build)) : voice;
     }
 
     /** How {@code engine}'s cylinders fire. */

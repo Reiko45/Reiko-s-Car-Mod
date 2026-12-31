@@ -31,7 +31,7 @@ final class LimitsPage extends TuningScreen.Page {
 
     private boolean isOn(Slider slider) {
         return switch (slider) {
-            case BOOST -> screen.part().stat("boosts") > 0.0F && screen.car.build().has(PartSlot.BOOST);
+            case BOOST -> screen.part().stat("boosts") > 0.0F && screen.car.build().has(PartSlot.BOOST) && !com.reiko.cars.blower.Blowers.isBuilt(screen.car.build().get(PartSlot.BOOST)); // (only a pulley changes that)
             case LIMIT -> true;
             case LAUNCH -> screen.part().stat("launches") > 0.0F;
         };
