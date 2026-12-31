@@ -282,6 +282,7 @@ public final class ModCreativeTabs {
                 Examples.setUp().forEach(each -> output.accept(each.stack()));
                 Examples.light().forEach(each -> output.accept(each.stack()));
                 Examples.braked().forEach(each -> output.accept(each.stack()));
+                Examples.axled().forEach(each -> output.accept(each.stack()));
                 Examples.handmade().forEach(each -> output.accept(each.stack()));
                 Examples.farm().forEach(each -> output.accept(each.stack()));
                 ExampleTrailers.all().forEach(output::accept);

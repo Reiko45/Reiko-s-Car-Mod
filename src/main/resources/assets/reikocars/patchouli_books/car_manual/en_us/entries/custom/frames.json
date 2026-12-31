@@ -98,6 +98,14 @@
     },
     {
       "type": "patchouli:entity",
+      "entity": "reikocars:multi_axle_frame",
+      "scale": 0.462,
+      "rotate": true,
+      "text": "$(l)2$() seats · engine bay $(l)size 4$()$(br)Room for two more axles",
+      "offset": -0.15
+    },
+    {
+      "type": "patchouli:entity",
       "entity": "reikocars:van_frame",
       "scale": 0.529,
       "rotate": true,

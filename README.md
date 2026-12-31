@@ -32,7 +32,8 @@ practiced hand makes better parts than the bench can, and signs them, and at a *
 **fiberglass** at a fraction of the weight, with the weave showing. **Shift** a manual gearbox yourself, clutch and all, and
 raise, drop, lean and **bounce** a car on hydraulics while you drive. Build the **gearbox, clutch, driveshaft and axle** by hand too, with gears you've cut to
 your own ratios, or give the engine a **computer** and set its fuel and spark from a **laptop**, one step short of blowing it up. Then choose the **springs, shocks and sway bars**, and set the
-**camber and toe** on an **Alignment Rack**, until it goes round corners the way you want it to. Turn your own **brake discs** and bore the calipers at a **Brake Bench**, set how much the front and the back do, and see them glow.
+**camber and toe** on an **Alignment Rack**, until it goes round corners the way you want it to. Turn your own **brake discs** and bore the calipers at a **Brake Bench**, set how much the front and the back do, and see them glow. Add **axles** until it has **six or eight wheels**,
+and steer with all of them: round in a tight circle, off at an angle like a crab, or straight sideways into a parking space.
 
 Or start from nothing: at a **Frame Table** you draw **a frame of your own**, tube by tube, for a body as long, low, wide or tall as you like, test how much it twists, then cut the
 tubes and weld every joint.
@@ -870,10 +871,10 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 22 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
+are 23 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), 6 frames and 64 parts for
 [trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 23 that make [a workshop on wheels](#mobile-workshops), 29 for
-[electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 35 for [turbos](#building-a-turbo), 3 [engine computers](#engine-computers), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
+[electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 35 for [turbos](#building-a-turbo), 3 [engine computers](#engine-computers), 11 for [more axles and steering with all of them](#more-axles-and-steering-with-all-of-them), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
 
 1. Craft a **Parts Bench** and a **Mechanic's Wrench** (BuildCraft's wrench does as well). Right-click the bench: it
    makes every frame and part straight from what you're carrying.
@@ -915,6 +916,7 @@ are 22 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](
 | Pickup Frame | 2 | 4 | A ladder frame with a cab for two and room for a bed. Tows small trailers. |
 | Off-Road Frame | 4 | 4 | Stands tall on big wheels, with four seats. Tows small trailers. |
 | Heavy Hauler Frame | 4 | 4 | Doubled rails and a tow hitch. Pulls any small trailer without slowing much. |
+| Multi-Axle Truck Frame | 2 | 4 | The longest truck frame there is, with room for [two more axles](#more-axles-and-steering-with-all-of-them) under its bed. |
 | Van Frame | 2 | 3 | Two seats up front and all the rest for cargo. |
 | Highboy Frame | 2 | 4 | [A hot rod](#hot-rods-and-lowriders): a narrow nose, four wheels out in the open, and room for any engine. |
 | Lowrider Frame | 4 | 4 | Two long doors, four seats and a trunk you could sleep in. |
@@ -952,7 +954,8 @@ diamond gears).
 | Exhausts | Stock Exhaust, Dual Exhaust, Straight Pipe, Side Pipes, Exhaust Stacks, Titanium Exhaust, X-Pipe Exhaust, Zoomies, Mitre-Cut Stacks, Turnout Stacks, Single Stack, Quad Stacks, Lakes Pipes, Open Headers |
 | Mufflers | Stock Muffler, Luxury Silencer, Turbo Muffler, Chambered Muffler, Glasspack, Race Can, Carbon Fiber Muffler, Valved Muffler, Muffler Delete, Whistle Tip Muffler |
 | Exhaust Tips | Chrome Tips, Slash-Cut Tips, Twin Tips, Over-Under Tips, Burnt Titanium Tips, Carbon Tips, Square Tips, Fishtail Tips, Megaphone Tips, Cannon Tips, Flame-Thrower Tips, Dragon Tips |
-| Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack, Adjustable Rack, Drift Angle Kit, Four-Wheel Steering |
+| Steering | Manual Steering Box, Power Steering, Quick-Ratio Rack, Adjustable Rack, Drift Angle Kit, Four-Wheel Steering, Crab Steering, All-Wheel Rig Steering, Corner Modules |
+| Extra Axles | Tag, Lift, Self-Steering, Tandem Drive, Steering Drive, Walking Beam, Portal Drive and Wishbone Axles |
 | Suspension | Leaf Springs, Stock Suspension, Lowered Suspension, Coilovers, Air Suspension, Hydraulics, Lifted Suspension, Crawler Suspension, Heavy-Duty Springs, Monster Suspension, Long-Haul Air Ride, Dropped Axle, Control Arms, Strut Arms, Multi-Link Arms, Four-Link Axle, Camber Arms |
 | Springs | Comfort Springs, Touring Springs, Sport Springs, Race Springs, Progressive Springs, Long-Travel Springs, Load Springs |
 | Shocks | Oil Shocks, Gas Shocks, Adjustable Shocks, Race Shocks, Bypass Shocks |
@@ -2455,6 +2458,45 @@ outside. Hot inside, and it leans in too much; hot outside, and not enough; the 
 - **Four finished cars** in the creative menu are set up already: a Low Sport for canyon roads, a Compact for drifting, a Midsize with all its wheels leaning in, and a
   Pickup for the desert.
 
+### More axles, and steering with all of them
+
+**Six wheels or eight.** An **extra axle** is a part like any other: hold it up to the frame and it goes on right there, anywhere along the car there's room, with arches cut round its wheels by itself. Then it
+takes rims, tires and brakes of its own. A car can have two of them.
+
+| Axle | Drives | Steers | |
+| --- | --- | --- | --- |
+| Tag Axle | | | Carries, and that's all. Light and cheap |
+| Lift Axle | | | Carries more, and tucks its wheels up when you don't need them (**Right Shift**) |
+| Self-Steering Axle | | 18° | Its wheels follow round corners by themselves |
+| Tandem Drive Axle | yes | | Two more wheels that push |
+| Steering Drive Axle | yes | 26° | Behind the front wheels, it makes four that steer |
+| Walking Beam Axle | yes | | Rocks over rough ground, and carries the most |
+| Portal Drive Axle | yes | 24° | High off the ground, for rocks |
+| Wishbone Axle | yes | | Light, for cars with too much power for four tires |
+
+- **Room:** the **Multi-Axle Truck Frame** takes two as it comes, and so do a Highboy, a School Bus and a Coach. A Van, a Long-Nose Rig and a Cab-Over Rig take one. Most others have to be longer first: hold the axle
+  up and the panel says how many **Body Sections** to [weld in](#cutting-and-welding), three to five for a first one. Or draw a longer frame on a [Frame Table](#frames-of-your-own).
+- **What they're good for:** they carry and tow, grip and brake better, sink less into soft ground, and those that drive get more of a strong engine to the road. They're heavy, and axles that don't steer drag a little
+  in corners. The panel says what it is now: 6x4, 8x8 and so on.
+- **A lift axle** that's up saves a little fuel and turns sharper, but carries nothing.
+- They don't go on motorcycles, off-road toys, tractors, three-wheelers, ready-made cars or beside tank tracks. Wheels and axles come off before a car's cut in two.
+
+**Steering with every wheel** takes one of these, where the steering goes. **Backspace** goes from one way to the next, and a small plan of the car in the corner shows where all its wheels point.
+
+| Steering | Turns the back wheels | Road | Circle | Crab | Sideways | Spin |
+| --- | --- | --- | --- | --- | --- | --- |
+| Crab Steering | 22° | yes | yes | yes | | |
+| All-Wheel Rig Steering | 30° | yes | yes | yes | | |
+| Corner Modules | 32° | yes | yes | yes | yes | yes |
+
+- **Road** is ordinary driving. **Circle** turns the back wheels against the front ones, to come round in much less room. **Crab** turns them all the same way: the car goes off at an angle, still facing ahead, at up to
+  32 km/h (20 mph).
+- **Sideways** and **Spin** start from a standstill. Steer left or right to slide straight into a parking space, or to turn round on the spot. Not with a trailer on.
+- An axle whose wheels don't turn can't walk sideways. Fit one that steers, or lift it. A mode that can't be had is skipped, and it says why.
+
+**Eight finished cars** are in the creative menu: a six-wheeled pickup, an eight-wheeled camper that crab walks, an off-roader that does too, a tiny electric car that parks sideways, a six-wheeled limo, a six-wheeled
+sports car, a rig with a lift axle and a monster truck on six.
+
 ### Air suspension and hydraulics
 
 With **Air Suspension** or **Hydraulics** at both ends (or at one, for that end alone), how the car sits is up to its driver,
@@ -3581,7 +3623,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 260 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 265 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -3739,6 +3781,11 @@ before it (or the one before that) is done.
 | On Rails (goal) | Pick a car's springs and shocks yourself, and line it up to corner 5% harder than it did; 50 experience | Straight and Narrow |
 | Read the Rubber (goal) | Read a warm tire that's just as hot at both edges, on a car that's set up to corner; 50 experience | Straight and Narrow |
 | Weak at the Knees | Lean all four wheels in by 10 degrees or more | Straight and Narrow |
+| More Is More | Build a car with three axles | Some Assembly Required |
+| Eight Is Enough (goal) | Build a car with four axles; 50 experience | More Is More |
+| Tuck Your Feet Up | Raise a lift axle off the road | More Is More |
+| Pinch Me | Switch a car to crab steering | Some Assembly Required |
+| Parking Wizard (goal) | Switch a car to drive straight sideways; 25 experience | Pinch Me |
 | Elbow Grease | Buff a part of a custom car to bare, shiny metal | Some Assembly Required |
 | Heavy Metal | Plate a part in a Plating Tank | Elbow Grease |
 | Triple Chrome (goal) | Chrome a part so well that it scores 90 or more; 50 experience | Heavy Metal |
@@ -4446,6 +4493,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=plating    # plated, engraved and gold-trimmed cars, the three machines, and a part being buffed, plated and engraved (or plating:cars,shop,buff,tank,engrave)
 ./gradlew runClient -Pshowcase=composites # carbon fiber and fiberglass: the two machines, a part molded, laid up, baked and trimmed, every weave, cracks and patches, and cars made of it (or composites:shop,mold,layup,bake,trim,weaves,cracks,cars)
 ./gradlew runClient -Pshowcase=care       # polished cars beside plain ones, wax and coating drying, rain beading up, each tool at work by hand (or care:shine,film,beads,hands,kinds,guide)
+./gradlew runClient -Pshowcase=axles      # axles held up to a frame, all eight of them from underneath, a lift axle going up, cars turning on the spot, crabbing and parking sideways, the finished cars (or axles:cars,fit,frames,lift,turn,park,crab,hero)
 ./gradlew runClient -Pshowcase=brakes     # the Brake Bench and its screens, making a brake and truing one up, eight brakes, three cars that have them, discs glowing at dusk, the balance and wheels locking (or brakes:bench,make,true,wall,cars,glow,hero,balance,drive)
 ./gradlew runClient -Pshowcase=glass      # lights of your own on eight cars, by day and at night (or glass:wall, windows, hero, benches, lampbench, glassbench, hands, open)
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)
@@ -4662,6 +4710,7 @@ src/main/java/com/reiko/cars/
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
 ├── wheels/               rims and tires of players' own: what's drawn (WheelDesign, RimDesign, TireDesign, TreadPattern) and its shape (WheelShapes, made as it's needed), casting and curing (Forming, Pouring, Curing: run on the client, and again on the server from what was done), putting them together (Mounting, the Tire Machine and the Wheel Balancer), how well they're balanced (Balance) and what that does on the road (Wobble)
 ├── composite/            body parts of cloth and resin: what one's made of (Composite, Fiber, Weave), which can be (Moldable), the mold and what's lying in it (Mold), the two machines (CompositeShop, CompositeMenu), and what's done by hand (HandJob: Rolling on a Bed, Baking, Trimming)
+├── axles/                axles past the second: which there are, which wheels turn and drive (Axles), the ways of steering with all of them (SteerMode), how each wheel looks (Wheels); where there's room for one is custom/AxleRoom, and the arches custom/WheelArches
 ├── brakes/               brakes of players' own: what's drawn (BrakeDesign) and its shape (BrakeShapes, made as it's needed), making one (BrakeWork: run on the client, and again on the server from what was done; BrakeMenu), how hot they are and what that does (CarBrakes, on whichever side drives the car; Disc and Stopping have nothing of the game in them), and discs that aren't flat any more (Warp)
 ├── glass/                lights and glass of players' own: the shape of either (Outline, Shears), what's drawn (LampDesign with its LampCells, PaneDesign with its PaneArt) and what there is to start from (LampPreset, PanePreset), lights' shapes (LampShapes, made as they're needed) and when each lamp's lit (LampDesign.lit, by its tag and a LampState), what's been done to a part's windows (Glazing) and doing it (Glazier), the two benches (GlassMenu) and the hand work at them (Tracing: run on the client, and again on the server from what was done). custom/GlassMesh cuts the windows into a part's mesh, and custom/WindowFitting says where one can go; client/glass has the screens, holding a pane up to a car, and the glow
 ├── offroad/              off the road: sinking into the ground and getting out of it (Bog, which has nothing of the game in it), what each kind of ground and tire is to it (Terrain, Tread), what's locked and geared (Drivetrain), TirePressure, a car's own share of it all, with climbing (Footing), how it leans on its wheels (Lean, on clients), what somebody beside it can do (Recovery), and the mud, boards and compressor
@@ -4739,6 +4788,7 @@ tools/setup/              writes the Alignment Rack's, the Turn Plate's and the 
 tools/plating/            draws the patterns there are to engrave (patterns.py)
 tools/shining/            writes the names, texts and recipes of the plating machines and of what looks after paint, and draws its tools, the wax haze, the coating's shimmer and the beads of rain (assets.py); their sounds are tools/sounds/shining.py, and where each ready-made car's paint is is tools/models/skins.py (run it again after changing a car's shape)
 tools/composite/          writes the names, texts, recipes and block states of the Layup Table, the Autoclave, the cloths and the Patch Kit, and draws their icons (assets.py); their sounds are tools/sounds/composites.py, and the machines' models tools/models/compositeshop.py
+tools/axles/              writes the words about more axles and steering with all wheels (assets.py); the parts are in tools/custom/axlelist.py, and their shapes in tools/models/custom_axles.py
 tools/brakes/             writes the Brake Bench's names, texts, recipe and block states (assets.py); the parts that set the balance are in tools/custom/brakelist.py, their shapes in tools/models/custom_brakes.py, and the sounds in tools/sounds/brakes.py
 tools/glass/              writes the Lamp Bench's and the Glass Bench's names, texts, recipes and block states, and draws the suction cups (assets.py); their sounds are tools/sounds/glass.py, and tools/models/custom_lamps.py measures where each frame has room for lights (data/reikocars/custom/lamps.json)
 tools/climate/            draws the tire chains, the ice scraper, the coolant and the washer fluid, and writes their recipes (assets.py)

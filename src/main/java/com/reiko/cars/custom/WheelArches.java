@@ -88,6 +88,9 @@ final class WheelArches {
             if (!Float.isNaN(z) && outer > room.inside + 1.0F) {
                 PartSlot slot = PartSlot.EXTRA_AXLES.get(i);
                 Arch arch = new Arch(z, room.middle, room.arch);
+                if (!layout.build.has(PartSlot.REAR_BODY) && pieces.stream().noneMatch(piece -> piece.slot != null && piece.slot.kind != PartKind.SEATS && isPanel(piece) && cut(piece, List.of(arch), room.inside, true) != piece)) {
+                    continue; // (there's nothing over it yet for a well to be in)
+                }
                 Piece well = Layout.piece(slot, layout.build.get(slot), well(room.arch, room.inside, outer), new Place("one", 0.0F, room.middle, z, false, false), Layout.Rides.BODY);
                 out.add(cut(well, all.stream().filter(other -> !other.toString().equals(arch.toString())).toList(), room.inside - 1.0F, false));
             }

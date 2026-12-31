@@ -721,7 +721,7 @@ entry('construction', 'crane', 'The Crane', 'reikocars:crane', [
 entry('custom', 'building', 'Building a Custom Car', 'reikocars:hot_rod_frame', [
     text('The cars at the ' + L('getting_started/workbench', 'Car Workbench') + ' come ready made. A $(l)custom car$() is one you put '
          'together yourself: start with a bare frame, bolt on every part by hand, and it drives as well (or as badly) as what '
-         'you put in it.$(br2)There are $(l)20 frames$() and over 550 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ', ' + L('custom/toys', 'quads, karts and buggies') + ' and '
+         'you put in it.$(br2)There are $(l)23 frames$() and over 550 parts, and more again for ' + L('custom/bikes', 'motorcycles') + ', ' + L('custom/toys', 'quads, karts and buggies') + ' and '
          + L('custom/trailers', 'trailers') + '.'),
     image('custom_stages', 'Halfway there: running gear, wheels and seats, and no body yet.'),
     text(f'$(li)Make a frame and some parts at a {I("parts_bench")} (' + L('custom/parts_bench', 'the next page') + '), or draw ' + L('custom/own_frame', 'a frame of your own') + '.'
@@ -1185,6 +1185,29 @@ entry('custom', 'springs', 'Springs and Shocks', 'reikocars:springs_sport', [
     text(f'$(l)Steering:$()$(li)An {I("steering_ratio")} goes from calm to darting.$(li)A {I("steering_angle")} turns the front wheels much further, for long slides.$(li)'
          f'{I("steering_four_wheel")} turns the back ones too: the other way when you\'re parking, the same way when you\'re flying.$(br2)Springs, shocks and all go in '
          + L('custom/restomods', 'restomods') + ' as well.'),
+], sort=5)
+
+entry('custom', 'more_axles', 'Six Wheels, or Eight', 'reikocars:xaxle_drive', [
+    text(f'An $(l)extra axle$() goes on anywhere along a frame there\'s room. Hold it up to the car, and click {USE} where you want it. The body gets arches by itself. Then give it rims, tires and brakes. A car can have '
+         f'two.$(br2)Easiest is the {I("multi_axle_frame")}: it\'s made for them.'),
+    image('axle_fit', 'Two on, waiting for wheels.'),
+    text('$(l)Too short?$() Most frames are. The panel says how many $(item)Body Sections$() to ' + L('custom/welding', 'weld in') + '. Or draw one longer on a ' + L('custom/own_frame', 'Frame Table') + '.$(br2)More axles carry, tow, '
+         'grip and brake better, and sink less into mud. They\'re heavy, and those that don\'t steer drag a bit in corners.'),
+    text(f'$(li){I("xaxle_tag")}: only carries$(li){I("xaxle_lift")}: {K("lift_axles")} picks it up$(li){I("xaxle_steer")}: follows round corners$(li){I("xaxle_drive")}: pushes$(li){I("xaxle_drive_steer")}: pushes and steers'
+         f'$(li){I("xaxle_beam")}: for rough ground$(li){I("xaxle_portal")}: for rocks; steers$(li){I("xaxle_sport")}: for speed'),
+    image(['axle_eight', 'axle_six'], 'Eight wheels, and six.'),
+    text(f'A $(l)lift axle$() that\'s up saves fuel, and the car turns sharper. It carries nothing until you let it down again with {K("lift_axles")}.$(br2)Axles drive only with $(l)rear$() or $(l)four-wheel drive$().'),
+], sort=5)
+
+entry('custom', 'crab_steering', 'Walking Sideways', 'reikocars:steering_crab', [
+    text(f'With the right steering, $(l)every$() wheel turns. At the wheel, {K("steer_mode")} changes how:$(li)$(l)Road$(): as usual$(li)$(l)Circle$(): the back wheels turn against the front ones, for tight turns$(li)$(l)Crab$(): '
+         'all the same way. It goes off at an angle, still facing ahead'),
+    image('crab_walk', 'Off to the left, facing ahead.'),
+    text(f'$(li){I("steering_crab")}: turns the back wheels 22°$(li){I("steering_heavy_all")}: 30°, for anything long$(li){I("steering_corner")}: 32°, and two more ways:$(br2)$(l)Sideways$() slides straight into a parking space. '
+         '$(l)Spin$() turns the car where it stands. Stop first, then steer left or right.'),
+    image('park_sideways', 'No room to spare, and none needed.'),
+    text(f'An ' + L('custom/more_axles', 'extra axle') + f' has to steer too, or be lifted, before a car can crab. A {I("xaxle_steer")} does Crab, but not Sideways or Spin.$(br2)If a way is skipped, the message says why. With a trailer on, there\'s no '
+         'going sideways.'),
 ], sort=5)
 
 entry('custom', 'alignment', 'Lining Up the Wheels', 'reikocars:alignment_rack', [
@@ -1990,6 +2013,7 @@ FRAME_TEXT = {
     'pickup_frame': 'Room for a bed; tows',
     'off_road_frame': 'Tall, on big wheels; tows',
     'hauler_frame': 'Made for towing trailers',
+    'multi_axle_frame': 'Room for two more axles',
     'van_frame': 'The rest is for cargo',
     'highboy_frame': 'Narrow nose, wheels in the open',
     'lowrider_frame': 'Long and low, with a big trunk',

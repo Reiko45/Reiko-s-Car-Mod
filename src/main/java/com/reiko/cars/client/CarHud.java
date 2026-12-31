@@ -193,7 +193,7 @@ public final class CarHud implements LayeredDraw.Layer {
         if (unitX + font.width(unitLabel) < warningX - 2 || warning == null) {
             graphics.drawString(font, unitLabel, unitX, y + 12, 0xB0B0B0, false);
         }
-        if (car.displaySpeed() < -0.01 && !sideways && !car.shiftsByHand()) {
+        if (car.displaySpeed() < -0.01 && !sideways && !car.shiftsByHand() && !car.steerMode().isOnTheSpot()) {
             graphics.drawString(font, "R", x + WIDTH - 12, y + 6, 0xFFD54F, false);
         }
         long meter = car.meterCents();

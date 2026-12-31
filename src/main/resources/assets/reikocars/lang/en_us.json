@@ -11104,5 +11104,15 @@
   "axles.reikocars.skipped": "%s (Skipped: %s.)",
   "axles.reikocars.no_lift": "This car has no axle that lifts. A Lift Axle does.",
   "axles.reikocars.lifted": "Lift axle up: less drag, and it carries less",
-  "axles.reikocars.lowered": "Lift axle down"
+  "axles.reikocars.lowered": "Lift axle down",
+  "advancements.reikocars.more_is_more.title": "More Is More",
+  "advancements.reikocars.more_is_more.description": "Build a car with three axles",
+  "advancements.reikocars.eight_is_enough.title": "Eight Is Enough",
+  "advancements.reikocars.eight_is_enough.description": "Build a car with four axles",
+  "advancements.reikocars.tuck_your_feet_up.title": "Tuck Your Feet Up",
+  "advancements.reikocars.tuck_your_feet_up.description": "Raise a lift axle off the road",
+  "advancements.reikocars.pinch_me.title": "Pinch Me",
+  "advancements.reikocars.pinch_me.description": "Switch a car to crab steering",
+  "advancements.reikocars.parking_wizard.title": "Parking Wizard",
+  "advancements.reikocars.parking_wizard.description": "Switch a car to drive straight sideways"
 }

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:steering_crab"
+    },
+    "title": {
+      "translate": "advancements.reikocars.pinch_me.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.pinch_me.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "crab_walk": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "crab_walk"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crab_walk"
+    ]
+  ]
+}

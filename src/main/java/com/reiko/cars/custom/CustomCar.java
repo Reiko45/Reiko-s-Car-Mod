@@ -576,6 +576,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             if (stats.pack != null && stats.pack.isBuilt()) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "pack_builder");
             }
+            if (stats.axles.count > 0) {
+                com.reiko.cars.advancement.CarAdvancements.reach(builder, "extra_axles", stats.axles.count);
+            }
             player.displayClientMessage(Component.translatable("custom.reikocars.ready"), true);
         }
     }
@@ -1294,6 +1297,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         level().playSound(null, this, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.PLAYERS, 0.35F, up ? 1.6F : 0.7F);
         if (driver != null) {
             driver.displayClientMessage(Component.translatable(up ? "axles.reikocars.lifted" : "axles.reikocars.lowered"), true);
+            if (up) {
+                com.reiko.cars.advancement.CarAdvancements.award(driver, "lift_axle");
+            }
         }
     }
 

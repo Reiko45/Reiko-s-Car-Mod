@@ -1,0 +1,36 @@
+{
+  "name": "Walking Sideways",
+  "icon": "reikocars:steering_crab",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "With the right steering, $(l)every$() wheel turns. At the wheel, $(k:key.reikocars.steer_mode) changes how:$(li)$(l)Road$(): as usual$(li)$(l)Circle$(): the back wheels turn against the front ones, for tight turns$(li)$(l)Crab$(): all the same way. It goes off at an angle, still facing ahead"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/crab_walk.png"
+      ],
+      "border": true,
+      "text": "Off to the left, facing ahead."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(item)Crab Steering$(): turns the back wheels 22°$(li)$(item)All-Wheel Rig Steering$(): 30°, for anything long$(li)$(item)Corner Modules$(): 32°, and two more ways:$(br2)$(l)Sideways$() slides straight into a parking space. $(l)Spin$() turns the car where it stands. Stop first, then steer left or right."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/park_sideways.png"
+      ],
+      "border": true,
+      "text": "No room to spare, and none needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "An $(l:custom/more_axles)extra axle$(/l) has to steer too, or be lifted, before a car can crab. A $(item)Self-Steering Axle$() does Crab, but not Sideways or Spin.$(br2)If a way is skipped, the message says why. With a trailer on, there's no going sideways."
+    }
+  ]
+}
