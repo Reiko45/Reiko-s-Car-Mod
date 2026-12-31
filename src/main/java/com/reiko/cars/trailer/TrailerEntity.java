@@ -226,6 +226,28 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
         return type.axleBack();
     }
 
+    /** How far ahead of its middle its coupler or its kingpin is. */
+    public double couplerForward() {
+        return type.couplerForward();
+    }
+
+    public double wheelRadius() {
+        return type.wheelRadius();
+    }
+
+    /** How wide it is, and how wide each of the boxes that cover its length is; and how far ahead of its middle the {@code i}th of those is. */
+    public double across() {
+        return type.width;
+    }
+
+    protected float boxWidth() {
+        return type.partWidth();
+    }
+
+    protected double boxAt(int i) {
+        return partOffsets[i];
+    }
+
     /** How high it is {@code along} blocks ahead of its middle. */
     protected float heightAt(double along) {
         return type.height;
@@ -249,6 +271,11 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
         return Livestock.Pens.of(type);
     }
 
+    /** Where an animal in {@code place} of its pens stands, in pixels: ahead of its middle, to its right, and up. */
+    protected double[] penSpot(Livestock.Place place) {
+        return new double[] {place.along(), place.across(), pens().floor()};
+    }
+
     /** Whether vehicles can ride on it at all, and whether there's room on it for {@code car}. */
     public boolean carriesCars() {
         return type.carSlots > 0;
@@ -262,6 +289,11 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
     protected Vec3 carPosition(CarEntity car) {
         int slot = Math.max(0, cars().indexOf(car));
         return position().add(forward().scale(TrailerType.carSlotForward(slot))).add(0.0, TrailerType.DECK_HEIGHT / 16.0, 0.0);
+    }
+
+    /** How far {@code car}'s nose is up on it, in degrees, where its deck slopes. */
+    protected float carPitch(CarEntity car) {
+        return 0.0F;
     }
 
     /** Told when {@code car} has driven aboard, or off. */
@@ -620,7 +652,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
 
     /** The kingpin, which sits on a tractor's fifth wheel, or a bumper-pull's coupler, which sits on a tow ball. */
     public Vec3 coupler() {
-        return position().add(forward().scale(type.couplerForward())).add(0.0, type.couplerHeight(), 0.0);
+        return position().add(forward().scale(couplerForward())).add(0.0, type.couplerHeight(), 0.0);
     }
 
     /** The middle of the back end, where cars drive onto a car hauler and animals walk into a livestock trailer. */
@@ -666,11 +698,11 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
         }
         yaw = getYRot() + Mth.wrapDegrees(yaw - getYRot()); // keep turning smoothly, never jumping by 360
         Vec3 direction = fromYaw(yaw);
-        double couplerToAxle = type.couplerForward() + axleBack();
+        double couplerToAxle = couplerForward() + axleBack();
         axle = new Vec3(hitch.x - direction.x * couplerToAxle, 0.0, hitch.z - direction.z * couplerToAxle);
         Vec3 before = position();
         setYRot(yaw);
-        setPos(hitch.x - direction.x * type.couplerForward(), hitch.y - type.couplerHeight(), hitch.z - direction.z * type.couplerForward());
+        setPos(hitch.x - direction.x * couplerForward(), hitch.y - type.couplerHeight(), hitch.z - direction.z * couplerForward());
         updateParts();
         Vec3 moved = position().subtract(before);
         if (level().isClientSide) {
@@ -687,7 +719,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
 
     private void spinWheels(Vec3 moved) {
         if (moved.lengthSqr() < 64.0) { // not a teleport
-            wheelAngle += (float) (moved.dot(forward()) / type.wheelRadius());
+            wheelAngle += (float) (moved.dot(forward()) / wheelRadius());
         }
     }
 
@@ -705,8 +737,8 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
                 Vec3 chair = toWorld(chairs.get(part.index()));
                 part.setPos(chair.x, getY(), chair.z);
             } else {
-                double along = partOffsets[part.index()];
-                part.setHeight(heightAt(along));
+                double along = boxAt(part.index());
+                part.setSize(boxWidth(), heightAt(along));
                 part.setPos(getX() + forward.x * along, getY(), getZ() + forward.z * along);
             }
         }
@@ -973,8 +1005,8 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
             }
             int index = animals.indexOf(passenger);
             Livestock.Place place = stockPlaces != null && index >= 0 && index < stockPlaces.size() ? stockPlaces.get(index) : new Livestock.Place(0, 0);
-            Vec3 at = position().add(forward().scale(place.along() / 16.0)).add(right().scale(place.across() / 16.0))
-                    .add(0.0, pens().floor() / 16.0, 0.0);
+            double[] spot = penSpot(place);
+            Vec3 at = position().add(forward().scale(spot[0] / 16.0)).add(right().scale(spot[1] / 16.0)).add(0.0, spot[2] / 16.0, 0.0);
             at = swung(at);
             callback.accept(passenger, at.x, at.y, at.z);
             passenger.setYRot(getYRot() + swing());
@@ -990,6 +1022,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
         }
         Vec3 at = swung(carPosition(car));
         callback.accept(passenger, at.x, at.y, at.z);
+        car.setTowPitch(carPitch(car));
         car.setYRot(getYRot() + swing());
     }
 
@@ -1166,8 +1199,8 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
             yaw = tractorYaw + Math.copySign(type.maxArticulation(), relative);
         }
         Vec3 direction = fromYaw(yaw);
-        return new Pose(new Vec3(hitch.x - direction.x * type.couplerForward(), hitch.y - type.couplerHeight(),
-                hitch.z - direction.z * type.couplerForward()), yaw);
+        return new Pose(new Vec3(hitch.x - direction.x * couplerForward(), hitch.y - type.couplerHeight(),
+                hitch.z - direction.z * couplerForward()), yaw);
     }
 
     /**
@@ -1176,7 +1209,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
      */
     public boolean blockedAt(Pose pose) {
         Vec3 forward = fromYaw(pose.yaw());
-        double half = type.width * 0.42;
+        double half = across() * 0.42;
         double bottom = pose.position().y + 1.01;
         double top = pose.position().y + Math.max(1.3, Math.min(getBbHeight() - 0.1, 3.4));
         for (double along = -behind() + half; along <= ahead() - half + 1.0E-3; along += 1.0) {
@@ -1210,7 +1243,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
      */
     @Override
     public AABB getBoundingBoxForCulling() {
-        double reach = Math.max(Math.max(ahead(), behind()), type.couplerForward()) + (type.camper ? 2.5 : 1.0);
+        double reach = Math.max(Math.max(ahead(), behind()), couplerForward()) + (type.camper ? 2.5 : 1.0);
         return getBoundingBox().inflate(reach, 0.5, reach);
     }
 

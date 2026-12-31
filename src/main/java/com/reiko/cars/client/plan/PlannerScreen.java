@@ -811,6 +811,10 @@ public final class PlannerScreen extends Screen {
 
     private void paste() {
         Blueprint.Reading reading = Blueprint.read(minecraft.keyboardHandler.getClipboard());
+        if (reading.blueprint() != null && reading.blueprint().isTrailer()) {
+            say(0xFFFF9C8F, Component.translatable("plan.reikocars.no_trailers"));
+            return;
+        }
         if (reading.blueprint() != null) {
             begin(card(reading.blueprint(), false));
         }

@@ -33,7 +33,7 @@ public final class Plans {
                 if (Files.exists(file())) {
                     for (String line : Files.readAllLines(file())) {
                         Blueprint plan = line.isBlank() ? null : Blueprint.read(line).blueprint();
-                        if (plan != null) {
+                        if (plan != null && !plan.isTrailer()) {
                             plans.add(plan);
                         }
                     }

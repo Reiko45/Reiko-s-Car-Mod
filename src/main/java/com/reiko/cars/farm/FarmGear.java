@@ -723,7 +723,7 @@ public final class FarmGear {
         for (TrailerEntity trailer : level.getEntitiesOfClass(TrailerEntity.class, new AABB(spout, spout).inflate(6.0), trailer -> trailer.isAlive() && trailer.cargoRows() > 0 && trailer.canBeUsedBy(driver))) {
             Vec3 to = spout.subtract(trailer.position());
             double ahead = to.dot(trailer.forward());
-            if (Math.abs(to.dot(trailer.right())) < trailer.trailerType().width / 2.0 + 0.5 && ahead < trailer.ahead() + 0.4 && ahead > -trailer.behind() - 0.4) {
+            if (Math.abs(to.dot(trailer.right())) < trailer.across() / 2.0 + 0.5 && ahead < trailer.ahead() + 0.4 && ahead > -trailer.behind() - 0.4) {
                 box = trailer.cargo();
                 room = trailer.cargoRows() * 9;
                 break;
@@ -886,7 +886,7 @@ public final class FarmGear {
         boolean gone = false;
         for (TrailerEntity trailer : level.getEntitiesOfClass(TrailerEntity.class, new AABB(lip, lip).inflate(5.0), trailer -> trailer.isAlive() && trailer.cargoRows() > 0 && trailer.canBeUsedBy(driver) && trailer != car.trailer())) {
             Vec3 to = lip.subtract(trailer.position());
-            if (Math.abs(to.dot(trailer.right())) < trailer.trailerType().width / 2.0 + 0.4 && Math.abs(to.dot(trailer.forward())) < trailer.behind() + 0.4) {
+            if (Math.abs(to.dot(trailer.right())) < trailer.across() / 2.0 + 0.4 && Math.abs(to.dot(trailer.forward())) < trailer.behind() + 0.4) {
                 gone = put(trailer.cargo(), trailer.cargoRows() * 9, one).isEmpty();
                 break;
             }

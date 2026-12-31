@@ -74,6 +74,7 @@ public final class CustomTrailerRenderer extends EntityRenderer<TrailerEntity> {
         } else if (trailer.full() > 0.0F && distance < LOAD_DISTANCE && trailer.showsLoad()) {
             drawLoad(trailer, frame, pose, buffers, light);
         }
+        SeamLines.draw(trailer, partialTick, pose, buffers, light, distance);
         pose.popPose();
         super.render(entity, entityYaw, partialTick, pose, buffers, light);
     }
@@ -134,8 +135,9 @@ public final class CustomTrailerRenderer extends EntityRenderer<TrailerEntity> {
     private static void drawLoad(CustomTrailer trailer, TrailerFrame frame, PoseStack pose, MultiBufferSource buffers, int light) {
         CustomPart sides = trailer.build().part(PartSlot.SIDES);
         boolean logs = sides != null && sides.stat("logs") > 0.0F;
+        float front = frame.deckFrom(logs ? 0.85F : 0.4F);
         float wide = frame.width * 2.0F - 3.0F;
-        float length = frame.back - frame.front - 3.0F;
+        float length = frame.back - front - 3.0F;
         if (logs) {
             int across = (int) (wide / LOG_WIDE);
             int along = Math.max(1, (int) (length / 31.0F));
@@ -147,16 +149,23 @@ public final class CustomTrailerRenderer extends EntityRenderer<TrailerEntity> {
             for (int layer = 0; layer < 3; layer++) {
                 for (int i = 0; i < across - layer; i++) {
                     for (int j = 0; j < along && left > 0; j++, left--) {
-                        draw(LOG, (i - (across - layer - 1) / 2.0F) * LOG_WIDE, frame.floor + layer * LOG_WIDE * 0.87F,
-                                frame.front + 1.5F + length * (j + 0.5F) / along, 0.0F, pose, buffers, light);
+                        float z = front + 1.5F + length * (j + 0.5F) / along;
+                        draw(LOG, (i - (across - layer - 1) / 2.0F) * LOG_WIDE, frame.floor(z - 14.0F, z + 14.0F, true) + layer * LOG_WIDE * 0.87F, z, 0.0F, pose, buffers, light);
                     }
                 }
             }
             return;
         }
-        int across = Math.max(1, (int) (wide / STEP));
         int along = Math.max(1, (int) (length / STEP));
-        int spots = across * along;
+        java.util.List<float[]> places = new java.util.ArrayList<>(); // x, y, z
+        for (int row = 0; row < along; row++) {
+            float z = front + 1.5F + (row + 0.5F) * length / along;
+            int across = Math.max(1, (int) ((Math.min(frame.widthAt(z - 4.0F), frame.widthAt(z + 4.0F)) * 2.0F - 3.0F) / STEP));
+            for (int i = 0; i < across; i++) {
+                places.add(new float[] {(i - (across - 1) / 2.0F) * STEP, frame.floor(z - 4.0F, z + 4.0F, true), z});
+            }
+        }
+        int spots = places.size();
         int count = Mth.clamp(Math.round(trailer.full() * spots * 1.6F), 1, spots * 2);
         boolean[] crates = new boolean[spots];
         for (int i = 0; i < count; i++) {
@@ -168,9 +177,8 @@ public final class CustomTrailerRenderer extends EntityRenderer<TrailerEntity> {
                 continue; // nothing flat to stand on
             }
             crates[spot] = mesh == CRATE;
-            float x = (spot % across - (across - 1) / 2.0F) * STEP;
-            float z = frame.front + 1.5F + (spot / across + 0.5F) * length / along;
-            draw(mesh, x, frame.floor + (i >= spots ? CRATE_HIGH : 0.0F), z, (random >> 8 & 15) - 7.5F, pose, buffers, light);
+            float[] at = places.get(spot);
+            draw(mesh, at[0], at[1] + (i >= spots ? CRATE_HIGH : 0.0F), at[2], (random >> 8 & 15) - 7.5F, pose, buffers, light);
         }
     }
 

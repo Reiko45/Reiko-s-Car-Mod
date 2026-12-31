@@ -330,7 +330,7 @@ final class CustomCarModel extends CarModel {
             wheelShine = new PaintShine().shape(0.0F, 0.0F, 0.0F, 0.8F, 0.9F, 0.9F);
         } else if (layout.trailer != null) {
             TrailerFrame trailer = layout.trailer;
-            float tall = trailer.floor + trailer.tall * 0.6F;
+            float tall = trailer.design == null ? trailer.floor + trailer.tall * 0.6F : trailer.top();
             shine.shape(0.0F, 1.5F - tall / 32.0F, (trailer.nose + trailer.tail) / 32.0F, trailer.width / 8.0F, tall / 16.0F, (trailer.tail - trailer.nose) / 16.0F);
             wheelShine = new PaintShine().shape(0.0F, 0.0F, 0.0F, 0.8F, 0.9F, 0.9F);
         } else {
@@ -636,10 +636,10 @@ final class CustomCarModel extends CarModel {
         }
         float foot = trailer.floor - 1.0F;
         return switch (piece.fitted.part().id()) {
-            case "gate_doors" -> new float[] {side * (trailer.width - 1.3F), foot, trailer.back + 0.1F};
+            case "gate_doors" -> new float[] {side * (trailer.widthAt(trailer.back) - 1.3F), foot, trailer.back + 0.1F};
             case "gate_ramp_door" -> new float[] {0.0F, foot, trailer.back + 0.1F};
             case "gate_roller" -> new float[] {0.0F, piece.mesh.max[1], trailer.back};
-            case "gate_bar" -> new float[] {1.0F - trailer.width, trailer.sill, trailer.tail - 0.6F};
+            case "gate_bar" -> new float[] {1.0F - trailer.widthAt(trailer.back), trailer.sill, trailer.tail - 0.6F};
             default -> new float[] {0.0F, trailer.sill, trailer.tail};
         };
     }

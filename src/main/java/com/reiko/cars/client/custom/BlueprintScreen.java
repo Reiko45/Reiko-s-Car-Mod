@@ -2,9 +2,9 @@ package com.reiko.cars.client.custom;
 
 import com.reiko.cars.custom.Blueprint;
 import com.reiko.cars.custom.BlueprintItem;
-import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.PartRecipe;
 import com.reiko.cars.custom.ShoppingList;
+import com.reiko.cars.custom.Workpiece;
 import com.reiko.cars.network.BlueprintPayload;
 import com.reiko.cars.welding.Welding;
 import java.util.List;
@@ -55,13 +55,13 @@ public final class BlueprintScreen extends Screen {
     private final InteractionHand hand;
     /** The car it was held up to, or null: then it's whichever one's near. */
     @Nullable
-    private final CustomCar heldTo;
+    private final Workpiece heldTo;
     /** Whether the one in hand is blank: {@link #blueprint} is only what's been pasted so far. */
     private final boolean blank;
     @Nullable
     private Blueprint blueprint;
     @Nullable
-    private CustomCar car;
+    private Workpiece car;
     private ShoppingList list = new ShoppingList(List.of());
     private List<SizedIngredient> needed = List.of();
     private List<RecipeHolder<PartRecipe>> recipes = List.of();
@@ -81,7 +81,7 @@ public final class BlueprintScreen extends Screen {
     private boolean draggingBar;
     private int ticks;
 
-    private BlueprintScreen(InteractionHand hand, @Nullable Blueprint blueprint, @Nullable CustomCar heldTo) {
+    private BlueprintScreen(InteractionHand hand, @Nullable Blueprint blueprint, @Nullable Workpiece heldTo) {
         super(Component.translatable("item.reikocars.blueprint"));
         this.hand = hand;
         this.blueprint = blueprint;
@@ -90,7 +90,7 @@ public final class BlueprintScreen extends Screen {
     }
 
     /** Opens the blueprint in {@code hand}, held up to {@code car} or to nothing. */
-    public static void open(InteractionHand hand, @Nullable CustomCar car) {
+    public static void open(InteractionHand hand, @Nullable Workpiece car) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null && minecraft.player.getItemInHand(hand).getItem() instanceof BlueprintItem) {
             minecraft.setScreen(new BlueprintScreen(hand, BlueprintItem.of(minecraft.player.getItemInHand(hand)), car));
@@ -129,11 +129,14 @@ public final class BlueprintScreen extends Screen {
             nameBox.setValue(name);
             nameBox.setHint(blueprint.named("").title().copy().withStyle(ChatFormatting.DARK_GRAY));
             int half = (LEFT_WIDTH - 4) / 2;
-            Button change = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.blueprint.change"), button -> com.reiko.cars.client.plan.PlannerScreen.open(null, blueprint.named(nameBox.getValue()), hand))
+            boolean trailer = blueprint.isTrailer(); // (the planner has only cars)
+            Button change = trailer ? null : addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.blueprint.change"), button -> com.reiko.cars.client.plan.PlannerScreen.open(null, blueprint.named(nameBox.getValue()), hand))
                     .bounds(left + LEFT, buttons, half, 17).build());
-            change.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.blueprint.change.hint")));
+            if (change != null) {
+                change.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.blueprint.change.hint")));
+            }
             Button copy = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.blueprint.copy"), button -> copy())
-                    .bounds(left + LEFT + half + 4, buttons, half, 17).build());
+                    .bounds(trailer ? left + LEFT : left + LEFT + half + 4, buttons, trailer ? LEFT_WIDTH : half, 17).build());
             copy.setTooltip(Tooltip.create(Component.translatable("gui.reikocars.blueprint.copy.hint")));
         }
         tabs = new Button[] {tab("parts", 0, false), tab("materials", 1, true)};
@@ -156,7 +159,7 @@ public final class BlueprintScreen extends Screen {
         if (blueprint == null || minecraft.player == null) {
             return;
         }
-        car = heldTo == null || heldTo.isRemoved() || !ShoppingList.isFor(blueprint, heldTo) ? ShoppingList.carFor(blueprint, minecraft.player) : heldTo;
+        car = heldTo == null || heldTo.isGone() || !ShoppingList.isFor(blueprint, heldTo) ? ShoppingList.workFor(blueprint, minecraft.player) : heldTo;
         list = ShoppingList.of(blueprint, car, minecraft.player.getInventory().items).unfinishedFirst();
         needed = list.materials(recipes);
         scroll = Mth.clamp(scroll, 0.0F, maxScroll());
@@ -274,8 +277,12 @@ public final class BlueprintScreen extends Screen {
         lastFrame = now;
         if (blueprint != null) {
             graphics.enableScissor(x0, y0, x1, y1);
-            PartPreview.draw(graphics, blueprint.frame(), blueprint.build(), blueprint.color(), blueprint.livery(), (x0 + x1) / 2.0F, (y0 + y1) / 2.0F,
-                    LEFT_WIDTH * 0.84F, yaw);
+            if (blueprint.isTrailer()) {
+                PartPreview.draw(graphics, blueprint.trailer(), blueprint.build(), blueprint.color(), (x0 + x1) / 2.0F, (y0 + y1) / 2.0F, LEFT_WIDTH * 0.84F, yaw);
+            } else {
+                PartPreview.draw(graphics, blueprint.frame(), blueprint.build(), blueprint.color(), blueprint.livery(), (x0 + x1) / 2.0F, (y0 + y1) / 2.0F,
+                        LEFT_WIDTH * 0.84F, yaw);
+            }
             graphics.disableScissor();
         }
         if (status != null) {
@@ -291,7 +298,7 @@ public final class BlueprintScreen extends Screen {
             graphics.drawString(font, fit(blueprint == null ? title : blueprint.title(), LEFT_WIDTH), x, top + 11, LABEL, false);
         }
         if (blueprint != null) {
-            graphics.drawString(font, fit(Welding.frameName(blueprint.frame(), blueprint.build()), LEFT_WIDTH), x, y, LABEL, false);
+            graphics.drawString(font, fit(blueprint.frameName(), LEFT_WIDTH), x, y, LABEL, false);
             y += 10;
             List<Component> shape = Welding.shape(blueprint.build().work().form());
             for (Component line : shape) {
@@ -302,7 +309,7 @@ public final class BlueprintScreen extends Screen {
                 graphics.drawString(font, fit(Component.translatable("item.reikocars.blueprint.by", blueprint.author()), LEFT_WIDTH), x, y, MUTED, false);
                 y += 10;
             }
-            for (Component line : blueprint.stats().lines().stream().limit(shape.isEmpty() ? 3 : 2).toList()) {
+            for (Component line : blueprint.lines().stream().limit(shape.isEmpty() ? 3 : 2).toList()) {
                 for (FormattedCharSequence part : font.split(line, LEFT_WIDTH)) {
                     graphics.drawString(font, part, x, y, MUTED, false);
                     y += 9;
@@ -354,7 +361,7 @@ public final class BlueprintScreen extends Screen {
         int y1 = top + LIST_BOTTOM;
         Component how = list.missing() == 0 && list.fitted() == list.needed() ? Component.translatable("gui.reikocars.blueprint.built")
                 : materials ? Component.translatable(needed.isEmpty() ? "gui.reikocars.blueprint.all_made" : "gui.reikocars.blueprint.to_make", list.missing())
-                : car != null ? Component.translatable("gui.reikocars.blueprint.on_car", list.fitted(), list.needed())
+                : car != null ? Component.translatable(blueprint.isTrailer() ? "gui.reikocars.blueprint.on_trailer" : "gui.reikocars.blueprint.on_car", list.fitted(), list.needed())
                 : Component.translatable("gui.reikocars.blueprint.with_you", list.needed() - list.missing(), list.needed());
         graphics.drawString(font, fit(how, LIST_WIDTH + 7), x, top + 27, LABEL, false);
         graphics.fill(x - 1, y0 - 1, x + LIST_WIDTH + 1, y1 + 1, 0xFF373737);

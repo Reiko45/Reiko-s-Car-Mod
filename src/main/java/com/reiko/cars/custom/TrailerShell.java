@@ -120,6 +120,11 @@ final class TrailerShell {
         return bed.heap * Math.min(1.0F, tall / bed.tall);
     }
 
+    /** How high a tank is over the deck {@code z} back: it's squeezed or pulled to go under the roof it'd have. */
+    float tank(float z) {
+        return (2.0F * Math.min(bed.width - 2.2F, 13.6F) + 1.4F) * design.tallAt(z) / bed.tall;
+    }
+
     /** How many axles the fenders it has are made for. */
     int fenders() {
         return design.outside ? Math.min(2, design.axleCount()) : Math.clamp(design.axleCount(), 2, 3);

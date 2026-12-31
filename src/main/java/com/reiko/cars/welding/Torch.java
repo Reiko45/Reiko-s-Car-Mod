@@ -4,6 +4,7 @@ import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.Metalwork.Half;
 import com.reiko.cars.custom.Metalwork.Seam;
+import com.reiko.cars.custom.Workpiece;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.welding.Seams.Aim;
 import java.util.Collections;
@@ -35,7 +36,11 @@ public final class Torch {
     }
 
     /** {@code does} to what's at {@code aim} on {@code car}; {@code no} is why it can't be, or what to point at if {@code does} is null. */
-    public record Job(CustomCar car, @Nullable Does does, @Nullable Aim aim, @Nullable CustomCar other, @Nullable Component no) {
+    public record Job(Workpiece on, @Nullable Does does, @Nullable Aim aim, @Nullable CustomCar other, @Nullable Component no) {
+        /** The car it's on: all but welding joints and grinding those flat is only done to cars. */
+        public CustomCar car() {
+            return (CustomCar) on;
+        }
     }
 
     /** How many ticks it takes to cut a bit of a seam, to grind one flat, and to weld one that's as hot as it should be. */
@@ -105,20 +110,24 @@ public final class Torch {
         if (job == null || job.no != null) {
             return job;
         }
-        Component no = Welding.refusal(player, job.car);
+        Component no = Welding.refusal(player, job.on);
         if (no == null && job.other != null) {
             no = Welding.refusal(player, job.other);
         }
-        return no == null ? job : new Job(job.car, job.does, job.aim, job.other, no);
+        return no == null ? job : new Job(job.on, job.does, job.aim, job.other, no);
     }
 
-    private static Job hint(CustomCar car, String key) {
+    private static Job hint(Workpiece car, String key) {
         return new Job(car, null, null, null, Component.translatable("custom.reikocars.weld." + key));
     }
 
     @Nullable
     private static Job nowhere(Player player, String key) {
-        CustomCar car = Seams.carAt(player);
+        Workpiece at = Seams.at(player);
+        if (at instanceof com.reiko.cars.custom.CustomTrailer) {
+            return hint(at, key.equals("where_cut") ? "no_trailers" : at.build().work().tacked() > 0 ? "where_weld" : "trailer_done");
+        }
+        CustomCar car = (CustomCar) at;
         return car == null ? null : car.frame().bike && (car.frame().design() == null || key.equals("where_cut")) ? hint(car, "no_bikes") : car.frame().farm ? hint(car, "no_tractors") : hint(car, key);
     }
 
@@ -126,8 +135,8 @@ public final class Torch {
     private static Job grinder(Player player) {
         boolean sneaking = player.isShiftKeyDown();
         Aim aim = Seams.aim(player, Torch::isGrindable);
-        if (aim != null && aim.car().build().work().tacked() > 0 && aim.cell().seam() != Seam.JOINTS) {
-            return hint(aim.car(), "joints_first");
+        if (aim != null && aim.on().build().work().tacked() > 0 && aim.cell().seam() != Seam.JOINTS) {
+            return hint(aim.on(), "joints_first");
         }
         if (aim != null && aim.state() == Metalwork.CUT && !Seams.isThrough(aim.car(), aim.cell().seam())) {
             Aim uncut = Seams.aim(player, at -> at.state() != Metalwork.CUT && isGrindable(at));
@@ -149,7 +158,7 @@ public final class Torch {
             boolean can = !aim.car().frame().lowered(sneaking ? -1 : 1).equals(aim.car().frame().form);
             return new Job(aim.car(), sneaking ? Does.RAISE : Does.LOWER, aim, null, can ? null : Component.translatable("custom.reikocars.weld." + (sneaking ? "no_higher" : "no_lower")));
         }
-        return new Job(aim.car(), aim.cell().seam() == Seam.JOINTS || state >= Metalwork.POOR && !aim.isSmooth() && !sneaking ? Does.SMOOTH : Does.CUT, aim, null, null);
+        return new Job(aim.on(), aim.cell().seam() == Seam.JOINTS || state >= Metalwork.POOR && !aim.isSmooth() && !sneaking ? Does.SMOOTH : Does.CUT, aim, null, null);
     }
 
     /** A frame's joints can be ground flat once they're welded, but nobody cuts them. */
@@ -173,7 +182,7 @@ public final class Torch {
         if (aim == null) {
             return nowhere(player, on != null && on.build().work().isOpen() ? "where_weld" : "nothing_cut");
         }
-        return new Job(aim.car(), does, aim, null, hasRod(player) ? null : Component.translatable("custom.reikocars.weld.no_rods"));
+        return new Job(aim.on(), does, aim, null, hasRod(player) ? null : Component.translatable("custom.reikocars.weld.no_rods"));
     }
 
     private static boolean isMendable(Aim at) {
@@ -247,18 +256,18 @@ public final class Torch {
             case WELD -> spot -> spot.state() == Metalwork.CUT;
             default -> Torch::isMendable;
         };
-        aim = Seams.aim(player, at -> wanted.test(at) && !(client && now - finishedAt < 20 && finished == key(at.car().getId(), at.cell().seam(), at.cell().index())));
+        aim = Seams.aim(player, at -> wanted.test(at) && !(client && now - finishedAt < 20 && finished == key(at.entity().getId(), at.cell().seam(), at.cell().index())));
         if (aim == null) {
             return;
         }
-        if (car != aim.car().getId() || seam != aim.cell().seam() || index != aim.cell().index()) {
-            car = aim.car().getId();
+        if (car != aim.entity().getId() || seam != aim.cell().seam() || index != aim.cell().index()) {
+            car = aim.entity().getId();
             seam = aim.cell().seam();
             index = aim.cell().index();
             done = good = 0.0F;
         }
         ServerPlayer worker = player instanceof ServerPlayer server ? server : null;
-        if (worker != null && (Welding.refusal(player, aim.car()) != null || welds && !hasRod(player))) {
+        if (worker != null && (Welding.refusal(player, aim.on()) != null || welds && !hasRod(player))) {
             player.stopUsingItem();
             return;
         }

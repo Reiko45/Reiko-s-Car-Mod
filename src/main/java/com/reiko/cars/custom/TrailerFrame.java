@@ -59,6 +59,9 @@ public final class TrailerFrame {
     public final TrailerDesign design;
     @Nullable
     private final TrailerShell shell;
+    /** How wide each of the boxes that cover it is, in blocks, and how far ahead of its middle all but the one in the middle are. */
+    private final double box;
+    private final double[] boxes;
     private final Map<String, List<Place>> places = new HashMap<>();
     /** The ones of somebody's own that have been asked about lately. */
     private static final Map<TrailerDesign, TrailerFrame> OWN = java.util.Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75F, true) {
@@ -100,6 +103,8 @@ public final class TrailerFrame {
         json.getAsJsonObject("places").entrySet().forEach(entry -> places.put(entry.getKey(), FrameKind.list(entry.getValue())));
         this.design = null;
         this.shell = null;
+        this.box = type.width;
+        this.boxes = boxes(type.width);
     }
 
     private TrailerFrame(TrailerDesign design) {
@@ -127,6 +132,15 @@ public final class TrailerFrame {
         this.shell = new TrailerShell(design);
         this.heap = shell.heap();
         places.putAll(shell.places());
+        // (There are as many as an ordinary one of its type has, before anyone's asked what it's like: they're as wide as it takes.)
+        int each = of(type).boxes.length / 2;
+        this.box = Math.max(across(), design.length / 16.0 / (2 * each + 1));
+        this.boxes = new double[each * 2];
+        for (int i = 0; i < each; i++) {
+            double out = design.length / 32.0 - box / 2.0;
+            boxes[i] = out * (each - i) / each;
+            boxes[each + i] = -boxes[i];
+        }
     }
 
     public static TrailerFrame of(TrailerType type) {
@@ -183,6 +197,39 @@ public final class TrailerFrame {
     /** The highest its deck is anywhere from {@code from} to {@code to}, or if {@code highest} isn't so, the lowest. */
     public float floor(float from, float to, boolean highest) {
         return design == null ? floor : design.floor(from, to, highest) + TrailerDesign.DECK;
+    }
+
+    /** Where from there's a deck that's as wide as {@code share} of it: a pointed one's front is no use to a car. */
+    public float deckFrom(float share) {
+        float z = front;
+        while (design != null && z < 0.0F && design.widthAt(z) < width * share) {
+            z += 1.0F;
+        }
+        return z;
+    }
+
+    /** How low its roof comes over its deck from {@code from} to {@code to}. */
+    public float low(float from, float to) {
+        float out = tallAt(to);
+        for (float z = from; design != null && z < to; z += 2.0F) {
+            out = Math.min(out, tallAt(z));
+        }
+        return out;
+    }
+
+    /** How much of its front it brings to a point, or slopes back: 0 for one that's flat, to 1. */
+    public double sleek() {
+        if (design == null) {
+            return 0.0;
+        }
+        double wide = design.widthAt(front) / width;
+        double high = design.tallAt(front) / Math.max(1.0, top() - floorAt(front));
+        return Math.clamp((1.0 - wide * high) * 1.3, 0.0, 1.0);
+    }
+
+    /** How high a tank on it is over its deck {@code z} back. */
+    float tankAt(float z) {
+        return shell == null ? 2.0F * Math.min(width - 2.2F, 13.6F) + 1.4F : shell.tank(z);
     }
 
     /** How high the highest bit of its roof is off the ground. */
@@ -277,14 +324,22 @@ public final class TrailerFrame {
         return slot.corner() < 0 ? slot.displayName() : Component.translatable("trailer_slot.reikocars." + slot.kind.id() + (slot.corner() % 2 == 0 ? "_left" : "_right"), slot.corner() / 2 + 1);
     }
 
-    /** How wide the boxes that cover it are, in blocks. */
+    /** How wide it is, in blocks. */
     public double across() {
         return design == null ? type.width : Math.max(0.75, Math.min(type.width, (design.outside ? track + design.tread() / 2.0F : width) * 2.0 / 16.0));
     }
 
+    /** How wide each of the boxes that cover it is, in blocks. */
+    public double box() {
+        return box;
+    }
+
     /** How far ahead of its middle, in blocks, each of the boxes that cover the rest of its length is. */
     public double[] partOffsets() {
-        double wide = across();
+        return boxes;
+    }
+
+    private double[] boxes(double wide) {
         List<Double> out = new java.util.ArrayList<>();
         for (double end : new double[] {-nose / 16.0, -tail / 16.0}) {
             double left = Math.abs(end) - wide / 2.0;

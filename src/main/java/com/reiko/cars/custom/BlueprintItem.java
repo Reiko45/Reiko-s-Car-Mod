@@ -20,13 +20,13 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A blueprint of a custom car, or a blank one. A blank one used on a car draws it; used anywhere else, it takes a friend's code. A
+ * A blueprint of a custom car or trailer, or a blank one. A blank one used on a car draws it; used anywhere else, it takes a friend's code. A
  * drawn one shows the car and its shopping list, and used on a car, what that still needs.
  */
 public final class BlueprintItem extends Item {
-    /** Opens a blueprint's screen for the one in this hand, about this car or none: set on the client. */
+    /** Opens a blueprint's screen for the one in this hand, about this car or trailer or none: set on the client. */
     public interface Opener {
-        void open(InteractionHand hand, @Nullable CustomCar car);
+        void open(InteractionHand hand, @Nullable Workpiece car);
     }
 
     public static Opener openScreen = (hand, car) -> {
@@ -74,22 +74,27 @@ public final class BlueprintItem extends Item {
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }
 
-    /** Used on a custom car: draws it on a blank one, or holds a drawn one up to it. */
-    static InteractionResult useOn(CustomCar car, Player player, InteractionHand hand) {
+    /** Used on a custom car or trailer: draws it on a blank one, or holds a drawn one up to it. */
+    static InteractionResult useOn(Workpiece on, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         boolean client = player.level().isClientSide;
         if (of(held) != null) {
             if (client) {
-                openScreen.open(hand, car);
+                openScreen.open(hand, on);
             }
         } else if (!client) {
-            Component no = !car.canManage(player) ? Component.translatable("car.reikocars.not_yours", car.ownerName())
-                    : car.build().isEmpty() ? Component.translatable("blueprint.reikocars.bare") : null;
+            Component no = on instanceof CustomCar car && !car.canManage(player) ? Component.translatable("car.reikocars.not_yours", car.ownerName())
+                    : on instanceof CustomTrailer trailer && !trailer.canManage(player) ? Component.translatable("trailer.reikocars.not_yours", trailer.ownerName())
+                    : on.build().isEmpty() ? Component.translatable("blueprint.reikocars.bare") : null;
             if (no != null) {
                 player.displayClientMessage(no, true);
             } else {
-                Blueprint blueprint = Blueprint.of(car, player.getGameProfile().getName());
+                String by = player.getGameProfile().getName();
+                Blueprint blueprint = on instanceof CustomTrailer trailer ? Blueprint.of(trailer, by) : Blueprint.of((CustomCar) on, by);
                 swap(player, hand, blueprint);
+                if (blueprint.isTrailer() && player instanceof ServerPlayer drafter) {
+                    CarAdvancements.award(drafter, "trailer_blueprint");
+                }
                 player.displayClientMessage(Component.translatable("blueprint.reikocars.drawn", blueprint.title(), blueprint.build().size()), true);
             }
         }
@@ -183,10 +188,10 @@ public final class BlueprintItem extends Item {
         if (!blueprint.author().isEmpty()) {
             tooltip.add(Component.translatable("item.reikocars.blueprint.by", blueprint.author()).withStyle(ChatFormatting.GRAY));
         }
-        tooltip.add(Component.translatable("item.reikocars.blueprint.parts", com.reiko.cars.welding.Welding.frameName(blueprint.frame(), blueprint.build()),
+        tooltip.add(Component.translatable("item.reikocars.blueprint.parts", blueprint.frameName(),
                 blueprint.build().size()).withStyle(ChatFormatting.GRAY));
-        tooltip.addAll(com.reiko.cars.welding.Welding.lines(blueprint.frame(), blueprint.build()));
-        blueprint.stats().lines().forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
+        tooltip.addAll(blueprint.work());
+        blueprint.lines().forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         tooltip.add(Component.translatable("item.reikocars.blueprint.look").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

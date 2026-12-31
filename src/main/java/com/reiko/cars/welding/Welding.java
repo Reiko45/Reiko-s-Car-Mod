@@ -17,6 +17,7 @@ import com.reiko.cars.custom.Metalwork.Half;
 import com.reiko.cars.custom.Metalwork.Seam;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Past;
+import com.reiko.cars.custom.Workpiece;
 import com.reiko.cars.registry.ModEntities;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.registry.ModSounds;
@@ -54,9 +55,9 @@ public final class Welding {
 
     /** Why {@code player} can't work on {@code car} right now, or null if they can. */
     @Nullable
-    static Component refusal(Player player, CustomCar car) {
+    static Component refusal(Player player, Workpiece car) {
         Component no = car.mayNot(player);
-        return no != null ? no : car.isVehicle() ? Component.translatable("custom.reikocars.weld.everyone_out") : null;
+        return no != null ? no : ((net.minecraft.world.entity.Entity) car).isVehicle() ? Component.translatable("custom.reikocars.weld.everyone_out") : null;
     }
 
     /** What there's no half of: it goes from one end of a car to the other. In the order it comes off. */
@@ -181,6 +182,20 @@ public final class Welding {
         if (form.half() == Half.WHOLE && (work.isWelded(Seam.ROOF) || work.isWelded(Seam.MIDDLE)) && !isOpen(FrameKind.of(form.design(), type), build)) {
             int worst = Math.min(work.isWelded(Seam.ROOF) ? quality(work, Seam.ROOF) : Metalwork.PERFECT, work.isWelded(Seam.MIDDLE) ? quality(work, Seam.MIDDLE) : Metalwork.PERFECT);
             out.add(quality(worst));
+        }
+        return out;
+    }
+
+    /** The same for a trailer to somebody's own {@code design}: what it's called, and how its frame's welded. */
+    public static java.util.List<Component> lines(com.reiko.cars.chassis.TrailerDesign design, Build build) {
+        java.util.List<Component> out = new java.util.ArrayList<>();
+        if (!build.isEmpty()) {
+            out.add(Component.translatable("custom.reikocars.weld.line.own", design.displayName()).withStyle(net.minecraft.ChatFormatting.BLUE));
+        }
+        if (build.work().tacked() > 0) {
+            out.add(Component.translatable("custom.reikocars.weld.line.tacked", build.work().tacked()).withStyle(net.minecraft.ChatFormatting.GOLD));
+        } else {
+            out.add(quality(quality(build.work(), Seam.JOINTS)));
         }
         return out;
     }
@@ -353,15 +368,15 @@ public final class Welding {
         player.displayClientMessage(message, true);
     }
 
-    private static void sound(CustomCar car, Vec3 at, SoundEvent sound, float volume, float pitch) {
-        car.level().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
+    private static void sound(Workpiece car, Vec3 at, SoundEvent sound, float volume, float pitch) {
+        car.workLevel().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
     }
 
     private static void wear(ServerPlayer player, ItemStack tool) {
         tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(player.getUsedItemHand()));
     }
 
-    private static Metalwork set(CustomCar car, Metalwork work) {
+    private static Metalwork set(Workpiece car, Metalwork work) {
         car.setBuild(car.build().withWork(work));
         return work;
     }
@@ -381,11 +396,10 @@ public final class Welding {
     }
 
     static void smooth(ServerPlayer player, Aim aim, ItemStack tool) {
-        CustomCar car = aim.car();
-        Metalwork work = set(car, car.build().work().smoothed(aim.cell().seam(), aim.cell().index()));
+        Metalwork work = set(aim.on(), aim.on().build().work().smoothed(aim.cell().seam(), aim.cell().index()));
         wear(player, tool);
         int[] ground = work.ground();
-        if (aim.cell().seam() != Seam.JOINTS && ground[0] == ground[1] && !isOpen(car.frame(), car.build())) {
+        if (aim.cell().seam() != Seam.JOINTS && ground[0] == ground[1] && !isOpen(aim.car().frame(), aim.on().build())) {
             say(player, Component.translatable("custom.reikocars.weld.all_flat"));
         }
     }
@@ -423,23 +437,24 @@ public final class Welding {
     }
 
     static void weld(ServerPlayer player, Aim aim, ItemStack tool, int quality) {
-        CustomCar car = aim.car();
+        Workpiece on = aim.on();
         Seam seam = aim.cell().seam();
         boolean first = aim.state() == Metalwork.CUT;
         int is = Math.max(first ? 0 : aim.state(), quality);
-        car.claim(player);
+        on.claim(player);
         if (seam != Seam.JOINTS || aim.cell().index() % 2 == 0) { // (one does two of those)
             useRod(player);
         }
         wear(player, tool);
-        Metalwork work = set(car, car.build().work().with(seam, aim.cell().index(), is));
-        sound(car, aim.inWorld(), SoundEvents.LAVA_EXTINGUISH, 0.25F, 1.8F);
+        Metalwork work = set(on, on.build().work().with(seam, aim.cell().index(), is));
+        sound(on, aim.inWorld(), SoundEvents.LAVA_EXTINGUISH, 0.25F, 1.8F);
         if (seam == Seam.JOINTS && work.tacked() > 0) {
             Component left = Component.translatable("custom.reikocars.weld.joints_left", quality(is), work.tacked());
             say(player, Torch.isMasked(player) ? left : Component.translatable("custom.reikocars.weld.no_mask", left));
             return;
         }
-        if (Seams.isOpen(car.frame(), car.build(), seam)) {
+        CustomCar car = on instanceof CustomCar whole ? whole : null;
+        if (car != null && Seams.isOpen(car.frame(), car.build(), seam)) {
             say(player, Torch.isMasked(player) ? quality(is) : Component.translatable("custom.reikocars.weld.no_mask", quality(is)));
             return;
         }
@@ -450,7 +465,11 @@ public final class Welding {
         if (!first) {
             return;
         }
-        sound(car, aim.inWorld(), SoundEvents.ANVIL_USE, 0.5F, 1.3F);
+        sound(on, aim.inWorld(), SoundEvents.ANVIL_USE, 0.5F, 1.3F);
+        if (car == null) {
+            CarAdvancements.award(player, "own_trailer");
+            return;
+        }
         Form form = work.form();
         if (seam == Seam.ROOF && form.lowest() > 0) {
             CarAdvancements.award(player, "chopped");
@@ -472,9 +491,9 @@ public final class Welding {
     /** Too hot: there's a hole where the weld was. */
     static void burn(ServerPlayer player, Aim aim) {
         useRod(player);
-        set(aim.car(), aim.car().build().work().with(aim.cell().seam(), aim.cell().index(), Metalwork.CUT));
+        set(aim.on(), aim.on().build().work().with(aim.cell().seam(), aim.cell().index(), Metalwork.CUT));
         Vec3 at = aim.inWorld();
-        sound(aim.car(), at, SoundEvents.FIRE_EXTINGUISH, 0.6F, 0.8F);
+        sound(aim.on(), at, SoundEvents.FIRE_EXTINGUISH, 0.6F, 0.8F);
         player.serverLevel().sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 8, 0.08, 0.08, 0.08, 0.01);
         say(player, Component.translatable("custom.reikocars.weld.burned"));
     }

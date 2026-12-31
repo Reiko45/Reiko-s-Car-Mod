@@ -99,17 +99,17 @@ public final class WeldingHud {
             graphics.fill(x, y, x + Math.round(WIDE * torch.progress()), y + 3, HandTools.LOOSE);
         }
         Job at = job;
-        if (at == null || at.car().isRemoved()) {
+        if (at == null || at.on().isGone()) {
             return;
         }
         List<HandTools.Line> lines = new ArrayList<>();
         Font font = minecraft.font;
         int widest = Math.min(150, graphics.guiWidth() / 2 - 24);
-        CustomCar car = at.car();
-        Build build = car.build();
+        CustomCar car = at.on() instanceof CustomCar is ? is : null;
+        Build build = at.on().build();
         Form form = build.work().form();
         Aim aim = at.aim();
-        HandTools.add(lines, font, widest, aim == null ? car.kindName() : Component.translatable("custom.reikocars.weld.bit." + aim.cell().seam().id()
+        HandTools.add(lines, font, widest, aim == null ? car == null ? at.on().workName() : car.kindName() : Component.translatable("custom.reikocars.weld.bit." + aim.cell().seam().id()
                 + (aim.cell().seam() == Seam.MIDDLE ? "_" + aim.cell().index() % 4 : "")), 0xFFFFFFFF);
         if (aim != null) {
             int is = aim.state();
@@ -137,7 +137,7 @@ public final class WeldingHud {
         // How it's coming on: how much of that seam's cut, or welded, and what the car's come to.
         if (aim != null) {
             Seam seam = aim.cell().seam();
-            List<Integer> all = Seams.indexes(car.frame(), build, seam);
+            List<Integer> all = car == null ? Seams.joints(at.on().layout().trailer) : Seams.indexes(car.frame(), build, seam);
             long cut = all.stream().filter(i -> build.work().cell(seam, i) == Metalwork.CUT).count();
             if (cut > 0) {
                 HandTools.add(lines, font, widest, held.getItem() instanceof WelderItem ? Component.translatable("custom.reikocars.weld.left", (int) cut, all.size())

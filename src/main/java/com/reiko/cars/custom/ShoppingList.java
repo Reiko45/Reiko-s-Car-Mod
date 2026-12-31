@@ -4,7 +4,9 @@ import com.reiko.cars.car.CarType;
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.chassis.FrameDesign;
 import com.reiko.cars.chassis.FrameTableBlockEntity;
+import com.reiko.cars.chassis.TrailerDesign;
 import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.trailer.TrailerType;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -27,13 +29,20 @@ public record ShoppingList(List<Line> lines) {
      * So many of one part.
      *
      * @param part  the part, or null for the frame
-     * @param design what the frame's to be like, if it's one of somebody's own
+     * @param frame the frame of the car it's for, or null if it's for a {@code trailer}
+     * @param design what the frame's to be like, if it's one of somebody's own; {@code own} is the same for a trailer's
      * @param sections whether it's Body Sections, to make the frame longer (and {@code part} is null)
      * @param grade the least it's to be made to: a better one will do
      */
-    public record Line(@Nullable CustomPart part, CarType frame, @Nullable FrameDesign design, boolean sections, Grade grade, int needed, int fitted, int carried) {
+    public record Line(@Nullable CustomPart part, @Nullable CarType frame, @Nullable FrameDesign design, boolean sections, @Nullable TrailerType trailer, @Nullable TrailerDesign own, Grade grade,
+            int needed, int fitted, int carried) {
         Line(CustomPart part, CarType frame, Grade grade, int needed, int fitted, int carried) {
-            this(part, frame, null, false, grade, needed, fitted, carried);
+            this(part, frame, null, false, null, null, grade, needed, fitted, carried);
+        }
+
+        /** What it is without anything on it, if it's a frame: a car's, or a trailer's. */
+        private net.minecraft.world.item.Item bare() {
+            return trailer != null ? ModItems.trailer(trailer) : ModItems.car(frame);
         }
 
         /** Whether it's what everything else goes on. */
@@ -51,7 +60,7 @@ public record ShoppingList(List<Line> lines) {
         }
 
         public ItemStack stack() {
-            return sections ? new ItemStack(ModItems.BODY_SECTION.get()) : design != null ? FrameTableBlockEntity.frame(design, false) : part == null ? new ItemStack(ModItems.car(frame)) : CustomPartItem.withGrade(CustomPartItem.fresh(part), grade);
+            return sections ? new ItemStack(ModItems.BODY_SECTION.get()) : design != null ? FrameTableBlockEntity.frame(design, false) : own != null ? FrameTableBlockEntity.frame(own, false) : part == null ? new ItemStack(bare()) : CustomPartItem.withGrade(CustomPartItem.fresh(part), grade);
         }
 
         public Component name() {
@@ -60,12 +69,12 @@ public record ShoppingList(List<Line> lines) {
 
         /** Which of {@code recipes} makes it, or -1 if a data pack's taken that away or it's made on a Frame Table. */
         public int recipeIndex(List<RecipeHolder<PartRecipe>> recipes) {
-            if (design != null || sections) { // (those are crafted)
+            if (design != null || own != null || sections) { // (those are crafted)
                 return -1;
             }
             for (int i = 0; i < recipes.size(); i++) {
                 ItemStack made = recipes.get(i).value().result(Grade.STOCK);
-                if (part == null ? made.is(ModItems.car(frame)) : CustomPartItem.of(made) == part) {
+                if (part == null ? made.is(bare()) : CustomPartItem.of(made) == part) {
                     return i;
                 }
             }
@@ -76,14 +85,14 @@ public record ShoppingList(List<Line> lines) {
     /**
      * What {@code blueprint} takes.
      *
-     * @param on      a car that's being built to it, or null
+     * @param on      a car or a trailer that's being built to it, or null
      * @param carried what the player has on them
      */
-    public static ShoppingList of(Blueprint blueprint, @Nullable CustomCar on, List<ItemStack> carried) {
+    public static ShoppingList of(Blueprint blueprint, @Nullable Workpiece on, List<ItemStack> carried) {
         boolean started = on != null && isFor(blueprint, on);
         List<Line> lines = new ArrayList<>();
         Metalwork.Form form = blueprint.build().work().form();
-        lines.add(frame(blueprint.frame(), form.design(), started, carried));
+        lines.add(blueprint.isTrailer() ? frame(blueprint.trailer(), form.trailer(), started, carried) : frame(blueprint.frame(), form.design(), started, carried));
         CarType rear = form.rear();
         if (rear != null) { // it's half of another one
             Metalwork.Form is = started ? on.build().work().form() : null;
@@ -92,7 +101,7 @@ public record ShoppingList(List<Line> lines) {
         int sections = form.stretch() / Metalwork.SECTION;
         if (sections > 0) {
             int in = started ? Math.min(sections, on.build().work().form().stretch() / Metalwork.SECTION) : 0;
-            lines.add(new Line(null, blueprint.frame(), null, true, Grade.STOCK, sections, in,
+            lines.add(new Line(null, blueprint.frame(), null, true, null, null, Grade.STOCK, sections, in,
                     Math.min(sections - in, carried.stream().filter(stack -> stack.is(ModItems.BODY_SECTION.get())).mapToInt(ItemStack::getCount).sum())));
         }
         // How many of each, and how many of those are on it.
@@ -128,8 +137,17 @@ public record ShoppingList(List<Line> lines) {
     }
 
     private static Line frame(CarType type, @Nullable FrameDesign design, boolean there, List<ItemStack> carried) {
-        return new Line(null, type, design, false, Grade.STOCK, 1, there ? 1 : 0, there ? 0
+        return new Line(null, type, design, false, null, null, Grade.STOCK, 1, there ? 1 : 0, there ? 0
                 : (int) carried.stream().filter(stack -> stack.getItem() instanceof CarItem car && car.carType() == type && isSame(CustomCarItem.build(stack).work().form().design(), design)).count());
+    }
+
+    private static Line frame(TrailerType type, @Nullable TrailerDesign design, boolean there, List<ItemStack> carried) {
+        return new Line(null, null, null, false, type, design, Grade.STOCK, 1, there ? 1 : 0, there ? 0
+                : (int) carried.stream().filter(stack -> stack.getItem() instanceof CustomTrailerItem trailer && trailer.trailerType() == type && isSame(CustomCarItem.build(stack).work().form().trailer(), design)).count());
+    }
+
+    private static boolean isSame(@Nullable TrailerDesign a, @Nullable TrailerDesign b) {
+        return a == null || b == null ? a == b : a.named("").equals(b.named(""));
     }
 
     /** Whether two frames are cut the same, whatever they're called. */
@@ -137,9 +155,12 @@ public record ShoppingList(List<Line> lines) {
         return a == null || b == null ? a == b : a.named("").equals(b.named(""));
     }
 
-    /** Whether {@code car} stands on the frame that {@code blueprint}'s for. */
-    public static boolean isFor(Blueprint blueprint, CustomCar car) {
-        return car.carType() == blueprint.frame() && isSame(car.build().work().form().design(), blueprint.build().work().form().design());
+    /** Whether {@code on}, a car or a trailer, stands on the frame that {@code blueprint}'s for. */
+    public static boolean isFor(Blueprint blueprint, Workpiece on) {
+        if (on instanceof CustomTrailer trailer) {
+            return trailer.trailerType() == blueprint.trailer() && isSame(trailer.build().work().form().trailer(), blueprint.build().work().form().trailer());
+        }
+        return !blueprint.isTrailer() && on instanceof CustomCar car && car.carType() == blueprint.frame() && isSame(car.build().work().form().design(), blueprint.build().work().form().design());
     }
 
     /** One more of {@code wanted}, which {@code there} will do for if it's as good. */
@@ -163,6 +184,14 @@ public record ShoppingList(List<Line> lines) {
         }
         return part == null || !part.takesParts() ? Stream.of(stack)
                 : Stream.concat(Stream.of(stack), CustomPartItem.fitted(stack, 0).inside().fitted().stream().map(CustomPartItem::stack));
+    }
+
+    /** The same for a blueprint of anything: a car, or a trailer. */
+    @Nullable
+    public static Workpiece workFor(Blueprint blueprint, Player player) {
+        return !blueprint.isTrailer() ? carFor(blueprint, player) : player.level().getEntitiesOfClass(CustomTrailer.class, player.getBoundingBox().inflate(NEARBY),
+                trailer -> isFor(blueprint, trailer) && trailer.canManage(player)).stream()
+                .max(Comparator.comparingInt(trailer -> of(blueprint, trailer, List.of()).fitted())).orElse(null);
     }
 
     /** The car near {@code player} that they're building to {@code blueprint}: of theirs or nobody's on its frame, the one that's furthest along. Or null. */
@@ -201,6 +230,10 @@ public record ShoppingList(List<Line> lines) {
         for (Line line : lines) {
             if (line.design != null && line.missing() > 0) { // (cut out of tube on a Frame Table)
                 out.add(new SizedIngredient(Ingredient.of(FrameTableBlockEntity.tube(line.design.metal)), FrameKind.of(line.design).test().tubing));
+                continue;
+            }
+            if (line.own != null && line.missing() > 0) {
+                out.add(new SizedIngredient(Ingredient.of(FrameTableBlockEntity.tube(line.own.metal)), TrailerFrame.of(line.own).test().tubing));
                 continue;
             }
             int index = line.missing() == 0 ? -1 : line.recipeIndex(recipes);

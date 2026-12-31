@@ -393,7 +393,7 @@ public final class PartsBenchScreen extends ShopScreenBase<PartsBenchMenu> {
 
     /** The same for the blueprint's page: everything on it, group by group, and what they have already below that. */
     private void layOutPlan(Blueprint blueprint) {
-        ShoppingList list = ShoppingList.of(blueprint, ShoppingList.carFor(blueprint, minecraft.player), minecraft.player.getInventory().items);
+        ShoppingList list = ShoppingList.of(blueprint, ShoppingList.workFor(blueprint, minecraft.player), minecraft.player.getInventory().items);
         rows.add(new Row(blueprint.title(), List.of(), 0));
         rows.add(new Row(Component.translatable(list.missing() == 0 ? "gui.reikocars.parts_bench.all_made" : "gui.reikocars.parts_bench.to_make", list.missing()),
                 List.of(), HEADER));

@@ -21,22 +21,31 @@ public final class CustomTrailerItem extends TrailerItem {
 
     @Override
     public Component getName(ItemStack stack) {
-        return CustomCarItem.build(stack).isEmpty() ? super.getName(stack) : Component.translatable("entity.reikocars." + trailerType().id());
+        Build build = CustomCarItem.build(stack);
+        com.reiko.cars.chassis.TrailerDesign design = build.work().form().trailer();
+        return design != null ? design.displayName() : build.isEmpty() ? super.getName(stack) : Component.translatable("entity.reikocars." + trailerType().id());
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         Build build = CustomCarItem.build(stack);
-        TrailerFrame frame = TrailerFrame.of(trailerType());
+        TrailerFrame frame = TrailerFrame.of(trailerType(), build);
         if (build.isEmpty()) {
-            tooltip.add(Component.translatable("item.reikocars." + trailerType().id() + ".about").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-            tooltip.add(Component.translatable("item.reikocars.frame.build").withStyle(ChatFormatting.DARK_GRAY));
+            if (frame.test() != null) {
+                frame.test().lines(build.work().strength(Metalwork.Seam.JOINTS)).forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.GRAY)));
+            } else {
+                tooltip.add(Component.translatable("item.reikocars." + trailerType().id() + ".about").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            }
+            tooltip.add(Component.translatable(build.work().tacked() > 0 ? "chassis.reikocars.weld_it" : "item.reikocars.frame.build").withStyle(ChatFormatting.DARK_GRAY));
         } else {
             TrailerStats stats = new TrailerStats(frame, build);
             stats.lines().forEach(line -> tooltip.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
             if (!stats.canRoll()) {
                 tooltip.add(Component.translatable("item.reikocars.frame.unfinished", build.size(), stats.problems.size()).withStyle(ChatFormatting.GOLD));
             }
+        }
+        if (frame.design != null) {
+            tooltip.addAll(com.reiko.cars.welding.Welding.lines(frame.design, build));
         }
         tooltip.addAll(Craft.lines(build));
         SimpleFluidContent fluid = stack.get(ModDataComponents.TANK_FLUID.get());

@@ -72,7 +72,7 @@ final class WinchHands {
     /** How far along the line it comes to {@code vehicle}, turned as it is; or {@code most} if it's not within that. */
     static double through(Entity vehicle, Vec3 eye, Vec3 way, double most) {
         double length = vehicle instanceof CarEntity car ? car.length() : ((TrailerEntity) vehicle).trailerType().length;
-        double width = vehicle instanceof CarEntity car ? car.across() : ((TrailerEntity) vehicle).trailerType().width;
+        double width = vehicle instanceof CarEntity car ? car.across() : ((TrailerEntity) vehicle).across();
         double height = vehicle instanceof CarEntity car ? car.tall() : ((TrailerEntity) vehicle).trailerType().height;
         Vec3 from = PartPicker.toModel(vehicle, eye);
         AABB box = new AABB(-width * 8.0, 0.0, -length * 8.0, width * 8.0, height * 16.0, length * 8.0);

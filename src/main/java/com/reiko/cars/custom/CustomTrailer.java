@@ -198,7 +198,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
 
     @Override
     public EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
-        return EntityDimensions.scalable(trailerType().width, stats().height);
+        return EntityDimensions.scalable(boxWidth(), stats().heightAt(0.0F));
     }
 
     @Override
@@ -212,6 +212,31 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     }
 
     @Override
+    public double couplerForward() {
+        return -frame().coupler / 16.0;
+    }
+
+    @Override
+    public double wheelRadius() {
+        return Math.max(1.0F, frame().wheel) / 16.0;
+    }
+
+    @Override
+    public double across() {
+        return frame().across();
+    }
+
+    @Override
+    protected float boxWidth() {
+        return (float) frame().box();
+    }
+
+    @Override
+    protected double boxAt(int i) {
+        return frame().partOffsets()[i];
+    }
+
+    @Override
     public double axleBack() {
         return frame().pivot(build()) / 16.0;
     }
@@ -221,7 +246,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     protected float heightAt(double along) {
         TrailerFrame frame = frame();
         double z = -along * 16.0;
-        return z < frame.front ? 1.45F : z > frame.back ? frame.sill / 16.0F : stats().height;
+        return z < frame.front ? 1.45F : z > frame.back ? frame.sill / 16.0F : stats().heightAt((float) z);
     }
 
     @Override
@@ -242,7 +267,17 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     @Override
     public Livestock.Pens pens() {
         TrailerFrame frame = frame();
-        return new Livestock.Pens(Math.max(1, stats().pens), frame.back - frame.front - 2.0, -frame.front - 1.0, frame.floor, frame.width * 0.47, frame.ramp);
+        float front = frame.deckFrom(0.6F);
+        return new Livestock.Pens(Math.max(1, stats().pens), frame.back - front - 2.0, -front - 1.0, frame.floor, frame.width * 0.47, frame.ramp);
+    }
+
+    /** (The floor of one that's drawn isn't as high everywhere, nor as wide.) */
+    @Override
+    protected double[] penSpot(Livestock.Place place) {
+        TrailerFrame frame = frame();
+        float z = (float) -place.along();
+        double most = frame.widthAt(z) * 0.47;
+        return new double[] {place.along(), Mth.clamp(place.across(), -most, most), frame.floor(z - 5.0F, z + 5.0F, true)};
     }
 
     @Override
@@ -261,7 +296,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         }
         return stats.deck > 0.0F && car != tractor() && !car.carType().isTractor() && car.trailer() == null && animals().isEmpty()
                 && used + car.length() * 16.0F <= stats.deck + 4.0F && car.across() * 16.0F <= frame.width * 2.0F + OVERHANG
-                && (!stats.shut || car.tall() * 16.0F <= frame.tall) && load() + car.mass() <= stats.payload * MOST;
+                && (!stats.shut || car.tall() * 16.0F <= frame.low(frame.back - stats.deck + used, frame.back)) && load() + car.mass() <= stats.payload * MOST;
     }
 
     @Override
@@ -272,16 +307,42 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     /** One behind the other, the first aboard at the front. */
     @Override
     protected Vec3 carPosition(CarEntity car) {
-        float z = frame().front;
+        float z = carAt(car);
+        float[] ends = under(car, z);
+        return position().add(forward().scale(-z / 16.0)).add(0.0, (ends[0] + ends[1]) / 32.0, 0.0);
+    }
+
+    /** How far back the middle of {@code car} is. */
+    private float carAt(CarEntity car) {
+        float z = frame().deckFrom(0.85F);
         for (CarEntity other : cars()) {
             float length = other.length() * 16.0F;
             if (other == car) {
-                z += length / 2.0F;
-                break;
+                return z + length / 2.0F;
             }
             z += length + GAP;
         }
-        return position().add(forward().scale(-z / 16.0)).add(0.0, frame().floor / 16.0, 0.0);
+        return z;
+    }
+
+    /** How high the deck is under {@code car}'s front wheels and its back ones, or as high as those have to be for it to clear what's between them. */
+    private float[] under(CarEntity car, float z) {
+        TrailerFrame frame = frame();
+        float out = car.length() * 5.0F;
+        float front = frame.floorAt(Math.max(frame.front, z - out));
+        float back = frame.floorAt(Math.min(frame.back, z + out));
+        float lift = 0.0F;
+        for (int i = -4; i <= 4 && frame.design != null; i++) {
+            lift = Math.max(lift, frame.floorAt(z + out * i / 4.0F) - Mth.lerp((i + 4) / 8.0F, front, back) - car.length() * 0.6F);
+        }
+        return new float[] {front + lift, back + lift};
+    }
+
+    /** It stands along the deck, however that slopes. */
+    @Override
+    protected float carPitch(CarEntity car) {
+        float[] ends = under(car, carAt(car));
+        return (float) Math.toDegrees(Math.atan2(ends[0] - ends[1], car.length() * 10.0F));
     }
 
     @Override
@@ -318,7 +379,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     private Component overloadedText() {
         TrailerStats stats = stats();
         return Component.translatable("custom_trailer.reikocars.overloaded", load(), Math.round(stats.payload),
-                TrailerStats.weakest(stats.weakest));
+                stats.weakestName());
     }
 
     @Override
@@ -334,7 +395,8 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         }
         TrailerStats stats = stats();
         double over = isOverloaded() ? Math.pow(load() / Math.max(1.0, stats.payload), 1.5) : 1.0;
-        return Mth.clamp((stats.mass + load()) / ORDINARY * over, 0.1, 2.4);
+        double sleek = stats.shut ? 1.0 - 0.14 * frame().sleek() : 1.0; // (a flat front's a sail)
+        return Mth.clamp((stats.mass + load()) / ORDINARY * over * sleek, 0.1, 2.4);
     }
 
     /** With brakes of its own it stops itself; without, it's the tractor's to stop. */
@@ -386,8 +448,14 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     /** An empty frame's called what its item is; with anything on it, it's somebody's own trailer. */
     @Override
     public Component kindName() {
-        CustomPart tool = trailerType().isImplement() ? build().part(PartSlot.TOOL) : null;
-        return tool != null ? tool.displayName() : build().isEmpty() ? Component.translatable("item.reikocars." + trailerType().id()) : super.kindName();
+        return kindName(trailerType(), build());
+    }
+
+    /** What one on a frame of {@code type} with {@code build} on it is called. */
+    public static Component kindName(TrailerType type, Build build) {
+        CustomPart tool = type.isImplement() ? build.part(PartSlot.TOOL) : null;
+        com.reiko.cars.chassis.TrailerDesign own = build.work().form().trailer();
+        return tool != null ? tool.displayName() : own != null ? own.displayName() : Component.translatable((build.isEmpty() ? "item.reikocars." : "entity.reikocars.") + type.id());
     }
 
     @Override
@@ -659,7 +727,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
         TrailerFrame frame = frame();
         Vec3 from = PartPicker.toModel(this, player.getEyePosition());
         Vec3 way = PartPicker.turn(this, player.getLookAngle()).scale(reach * 16.0);
-        return new AABB(-frame.width, 0.0, frame.tail, frame.width, frame.sill + 1.0, frame.tail + frame.ramp).clip(from, from.add(way)).isPresent();
+        return new AABB(-frame.widthAt(frame.back), 0.0, frame.tail, frame.widthAt(frame.back), frame.sill + 1.0, frame.tail + frame.ramp).clip(from, from.add(way)).isPresent();
     }
 
     /** What somebody's looking at on it: the nearest part in line, or null for its frame or nothing at all. */
@@ -675,6 +743,9 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+        if (held.getItem() instanceof BlueprintItem) {
+            return BlueprintItem.useOn(this, player, hand);
+        }
         if (CustomPartItem.of(held) != null || WrenchItem.isWrench(held) || held.getItem() instanceof DyeItem || held.getItem() instanceof WireBrushItem
                 || held.getItem() instanceof com.reiko.cars.paint.SprayGunItem) {
             return InteractionResult.sidedSuccess(level().isClientSide); // the client says which part they're pointing at: see CustomCarActionPayload
@@ -740,7 +811,7 @@ public final class CustomTrailer extends TrailerEntity implements Workpiece {
 
     @Override
     public boolean isInReach(Player player) {
-        double reach = player.blockInteractionRange() + Math.max(Math.max(ahead(), behind()), trailerType().couplerForward()) + 1.5;
+        double reach = player.blockInteractionRange() + Math.max(Math.max(ahead(), behind()), couplerForward()) + 1.5;
         return player.distanceToSqr(this) <= reach * reach;
     }
 

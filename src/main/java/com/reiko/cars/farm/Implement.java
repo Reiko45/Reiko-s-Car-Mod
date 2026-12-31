@@ -768,7 +768,7 @@ public final class Implement {
         int tool = tool();
         if (tool == RAKE || tool == DRILL || trailer.build().has(PartSlot.FINISHER) && tool != TILL) {
             // (As far as its wheels have gone since.)
-            turned += (isDown() || !hitched) && trailer.tickCount > 2 ? (trailer.wheelAngle(1.0F) - rolled) * trailer.trailerType().wheelRadius() / ROLLS : 0.0F;
+            turned += (isDown() || !hitched) && trailer.tickCount > 2 ? (trailer.wheelAngle(1.0F) - rolled) * trailer.wheelRadius() / ROLLS : 0.0F;
         } else if (isDown() && hitched && trailer.tractor().isEngineRunning()) {
             turned += 1.0F / SHAFT;
         }

@@ -147,7 +147,7 @@ public final class PartPicker {
     /** The same for a trailer on {@code frame}, its tongue and all. */
     public static boolean through(Entity trailer, TrailerFrame frame, Vec3 eye, Vec3 way, double reach) {
         Vec3 from = toModel(trailer, eye);
-        AABB room = new AABB(-frame.width - 3.0, 0.0, Math.min(frame.nose, frame.coupler) - 5.0, frame.width + 3.0, frame.floor + frame.tall, frame.tail + 5.0);
+        AABB room = new AABB(-frame.width - 3.0, 0.0, Math.min(frame.nose, frame.coupler) - 5.0, frame.width + 3.0, frame.top(), frame.tail + 5.0);
         return room.contains(from) || room.clip(from, from.add(turn(trailer, way.normalize()).scale(reach * 16.0))).isPresent();
     }
 

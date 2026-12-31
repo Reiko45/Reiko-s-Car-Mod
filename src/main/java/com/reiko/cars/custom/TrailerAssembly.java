@@ -23,6 +23,9 @@ public final class TrailerAssembly {
     @Nullable
     public static Component refusal(TrailerFrame frame, Build build, PartSlot slot, Fitted fitted) {
         CustomPart part = fitted.part();
+        if (build.work().tacked() > 0) {
+            return Component.translatable("custom.reikocars.weld.joints_to_do", build.work().tacked());
+        }
         if (PartSlot.of(part.kind()).getFirst().isInside()) {
             return Component.translatable(part.kind().goesInCase() ? part.kind().group == PartKind.Group.TURBO ? "custom.reikocars.goes_in_turbo" : part.kind().group == PartKind.Group.BLOWER ? "custom.reikocars.goes_in_blower" : part.kind().group == PartKind.Group.COOLING ? "custom.reikocars.goes_in_cooling.radiator" : part.kind().group == PartKind.Group.FUEL ? "custom.reikocars.goes_in_fuel" : part.kind().group == PartKind.Group.NITROUS ? "custom.reikocars.goes_in_nitrous." + com.reiko.cars.nitrous.NitrousSystems.goesIn(part) : "custom.reikocars.goes_in_case" : "custom.reikocars.goes_in_engine", part.displayName());
         }

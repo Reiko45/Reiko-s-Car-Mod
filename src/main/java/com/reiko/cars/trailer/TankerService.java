@@ -76,7 +76,7 @@ public final class TankerService {
         Vec3 forward = tanker.forward();
         double along = offset.x * forward.x + offset.z * forward.z;
         double across = Math.abs(offset.x * forward.z - offset.z * forward.x);
-        return along <= tanker.ahead() + REACH && -along <= tanker.behind() + REACH && across <= tanker.trailerType().width / 2.0 + REACH;
+        return along <= tanker.ahead() + REACH && -along <= tanker.behind() + REACH && across <= tanker.across() / 2.0 + REACH;
     }
 
     public static void load(ServerPlayer player, TrailerEntity tanker) {

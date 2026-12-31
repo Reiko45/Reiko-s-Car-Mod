@@ -1,8 +1,10 @@
 package com.reiko.cars.welding;
 
+import com.reiko.cars.chassis.TrailerTest;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
+import com.reiko.cars.custom.CustomTrailer;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Layout;
 import com.reiko.cars.custom.Metalwork;
@@ -12,9 +14,12 @@ import com.reiko.cars.custom.PartPicker;
 import com.reiko.cars.custom.PartPicker.Hit;
 import com.reiko.cars.custom.PartPicker.Spot;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.custom.TrailerFrame;
+import com.reiko.cars.custom.Workpiece;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -50,27 +55,32 @@ public final class Seams {
     public record Cell(Seam seam, int index, List<Bit> bits) {
     }
 
-    /** What someone's pointing at: which car, which bit of which seam, and where on it, in the car's pixels. */
-    public record Aim(CustomCar car, Cell cell, float[] at, Bit bit) {
+    /** What someone's pointing at: which car or trailer, which bit of which seam, and where on it, in its pixels. */
+    public record Aim(Workpiece on, Cell cell, float[] at, Bit bit) {
+        /** The car it's on. (Only a car can be cut: what's to weld may be on a trailer.) */
+        public CustomCar car() {
+            return (CustomCar) on;
+        }
+
+        public Entity entity() {
+            return (Entity) on;
+        }
+
         public int state() {
-            return car.build().work().cell(cell.seam, cell.index);
+            return on.build().work().cell(cell.seam, cell.index);
         }
 
         public boolean isSmooth() {
-            return car.build().work().isSmooth(cell.seam, cell.index);
+            return on.build().work().isSmooth(cell.seam, cell.index);
         }
 
         public Vec3 inWorld() {
-            return Spot.of(car).toWorld(at);
+            return Spot.of(entity()).toWorld(at);
         }
 
         /** Away from the car, there. */
         public Vec3 out() {
-            return Spot.of(car).turned(bit.nx, bit.ny, 0.0);
-        }
-
-        boolean isSame(@Nullable Aim other) {
-            return other != null && other.car == car && other.cell.seam == cell.seam && other.cell.index == cell.index;
+            return Spot.of(entity()).turned(bit.nx, bit.ny, 0.0);
         }
     }
 
@@ -141,9 +151,33 @@ public final class Seams {
         return out;
     }
 
+    /** The numbers of all the joints there are to weld on {@code trailer}: none, unless its frame's to somebody's own design. */
+    public static List<Integer> joints(TrailerFrame trailer) {
+        return trailer.test() == null ? List.of() : java.util.stream.IntStream.range(0, trailer.test().welds.size()).boxed().toList();
+    }
+
     public static List<Cell> of(Layout layout, Seam seam) {
         FrameKind frame = layout.frame;
         List<Cell> out = new ArrayList<>();
+        if (layout.trailer != null && seam == Seam.JOINTS) {
+            for (int index : joints(layout.trailer)) {
+                TrailerTest.Weld weld = layout.trailer.test().welds.get(index);
+                List<Bit> bits = new ArrayList<>();
+                for (int side = weld.twice() ? -1 : 1; side <= 1; side += 2) {
+                    // (All round it, so it's found from whichever side someone gets at it.)
+                    for (int i = weld.round() ? 0 : 1; i < 4; i += weld.round() ? 1 : 2) {
+                        float[] a = weld.corner(i, 0.0F, 0.0F, side);
+                        float[] b = weld.corner((i + 1) % 4, 0.0F, 0.0F, side);
+                        float nx = (a[0] + b[0]) / 2.0F - weld.at()[0] * side;
+                        float ny = (a[1] + b[1]) / 2.0F - weld.at()[1];
+                        float length = (float) Math.sqrt(nx * nx + ny * ny);
+                        bits.add(new Bit(a[0], a[1], a[2], b[0], b[1], b[2], length < 0.1F ? side * 0.7F : nx / length, length < 0.1F ? 0.7F : ny / length));
+                    }
+                }
+                out.add(new Cell(seam, index, bits));
+            }
+            return out;
+        }
         if (frame == null) {
             return out;
         }
@@ -199,19 +233,31 @@ public final class Seams {
     /** The custom car {@code player} is looking at, near enough to work on, or null. */
     @Nullable
     public static CustomCar carAt(Player player) {
+        return at(player) instanceof CustomCar car ? car : null;
+    }
+
+    /** The same, or a trailer that somebody's drawn. */
+    @Nullable
+    static Workpiece at(Player player) {
         Vec3 eye = player.getEyePosition();
         Vec3 way = player.getLookAngle();
         double reach = reach(player);
-        CustomCar out = null;
+        Workpiece out = null;
         double best = Double.MAX_VALUE;
-        for (CustomCar car : player.level().getEntitiesOfClass(CustomCar.class, new AABB(eye, eye).inflate(reach + 6.0))) {
-            List<Hit> hits = PartPicker.along(car, car.layout(), eye, way, reach);
+        for (Entity each : near(player, eye, reach)) {
+            Workpiece car = (Workpiece) each;
+            List<Hit> hits = PartPicker.along(each, car.layout(), eye, way, reach);
             if (!hits.isEmpty() && hits.getFirst().distance() < best) {
                 best = hits.getFirst().distance();
                 out = car;
             }
         }
         return out;
+    }
+
+    /** What there may be to work on round here: custom cars, and trailers on frames of somebody's own. */
+    private static List<Entity> near(Player player, Vec3 eye, double reach) {
+        return player.level().getEntitiesOfClass(Entity.class, new AABB(eye, eye).inflate(reach + 6.0), each -> each instanceof CustomCar || each instanceof CustomTrailer trailer && trailer.frame().design != null);
     }
 
     private static double reach(Player player) {
@@ -232,14 +278,15 @@ public final class Seams {
         double reach = reach(player);
         Aim out = null;
         double best = Double.MAX_VALUE;
-        for (CustomCar car : player.level().getEntitiesOfClass(CustomCar.class, new AABB(eye, eye).inflate(reach + 6.0))) {
-            if (car.frame().bike && car.frame().design() == null || car.frame().farm || car.frame().isHalf()) {
+        for (Entity each : near(player, eye, reach)) {
+            if (each instanceof CustomCar is && (is.frame().bike && is.frame().design() == null || is.frame().farm || is.frame().isHalf())) {
                 continue;
             }
-            Spot spot = Spot.of(car);
+            Workpiece car = (Workpiece) each;
+            Spot spot = Spot.of(each);
             Vec3 from = spot.toModel(eye);
             Vec3 along = spot.turn(way);
-            List<Hit> hits = PartPicker.along(car, car.layout(), eye, way, reach);
+            List<Hit> hits = PartPicker.along(each, car.layout(), eye, way, reach);
             double wall = hits.isEmpty() ? Double.MAX_VALUE : hits.getFirst().distance() * 16.0 + BEHIND;
             for (Cell cell : of(car.layout())) {
                 for (Bit bit : cell.bits) {

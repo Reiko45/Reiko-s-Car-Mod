@@ -44,7 +44,7 @@ public final class FirstBuilds {
 
     /** Walks {@code player} through building {@code plan}, instead of whatever they were building. */
     public static void start(ServerPlayer player, Blueprint plan) {
-        if (plan.build().isEmpty()) {
+        if (plan.build().isEmpty() || plan.isTrailer()) {
             return;
         }
         set(player, new FirstBuild(plan, null, null, false, FirstBuild.of(player).built()));
@@ -56,7 +56,7 @@ public final class FirstBuilds {
         switch (payload.action()) {
             case FirstBuildPayload.START -> {
                 Blueprint plan = Blueprint.read(payload.code()).blueprint();
-                if (plan != null) {
+                if (plan != null && !plan.isTrailer()) {
                     start(player, plan);
                 }
             }

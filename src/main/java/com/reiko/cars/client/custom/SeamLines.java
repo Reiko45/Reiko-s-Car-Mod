@@ -6,7 +6,9 @@ import com.mojang.math.Axis;
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.client.custom.SeamFit.Laid;
 import com.reiko.cars.client.custom.SeamFit.Step;
+import com.reiko.cars.chassis.TrailerTest;
 import com.reiko.cars.custom.CustomCar;
+import com.reiko.cars.custom.CustomTrailer;
 import com.reiko.cars.custom.Metalwork;
 import com.reiko.cars.custom.PartPicker.Spot;
 import com.reiko.cars.registry.ModParticles;
@@ -26,6 +28,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -50,9 +53,30 @@ public final class SeamLines {
     private static final class Seen {
         Metalwork work;
         final Map<Integer, Long> hot = new java.util.HashMap<>();
+
+        /** What's changed since the last time was welded {@code now}. */
+        void see(Metalwork work, long now) {
+            if (this.work != null && this.work.equals(work)) {
+                return;
+            }
+            for (Metalwork.Seam seam : Metalwork.Seam.values()) {
+                for (int i = 0; this.work != null && i < (seam == Metalwork.Seam.JOINTS ? work.joints().length() : Metalwork.Seam.CELLS); i++) {
+                    int is = work.cell(seam, i);
+                    if (is >= Metalwork.POOR && !work.isSmooth(seam, i) && is != this.work.cell(seam, i)) {
+                        hot.put(seam.ordinal() * Metalwork.Seam.MOST + i, now);
+                    }
+                }
+            }
+            this.work = work;
+        }
+
+        /** How hot the {@code i}th joint of a frame still is: 1 when it's just been welded, and 0 or less once it's cold. */
+        float joint(int i, float now) {
+            return 1.0F - (now - hot.getOrDefault(Metalwork.Seam.JOINTS.ordinal() * Metalwork.Seam.MOST + i, -1000L)) / GLOWS;
+        }
     }
 
-    private static final Map<CustomCar, Seen> SEEN_AT = new WeakHashMap<>();
+    private static final Map<Entity, Seen> SEEN_AT = new WeakHashMap<>();
 
     private SeamLines() {
     }
@@ -68,17 +92,7 @@ public final class SeamLines {
         }
         long now = car.level().getGameTime();
         Seen seen = SEEN_AT.computeIfAbsent(car, key -> new Seen());
-        if (seen.work == null || !seen.work.equals(work)) {
-            for (Metalwork.Seam seam : Metalwork.Seam.values()) {
-                for (int i = 0; seen.work != null && i < (seam == Metalwork.Seam.JOINTS ? work.joints().length() : Metalwork.Seam.CELLS); i++) {
-                    int is = work.cell(seam, i);
-                    if (is >= Metalwork.POOR && !work.isSmooth(seam, i) && is != seen.work.cell(seam, i)) {
-                        seen.hot.put(seam.ordinal() * Metalwork.Seam.MOST + i, now);
-                    }
-                }
-            }
-            seen.work = work;
-        }
+        seen.see(work, now);
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
         float tow = car.towPitch(partialTick);
@@ -92,18 +106,17 @@ public final class SeamLines {
                     && !Minecraft.getInstance().options.hideGui;
             Aim at = welder ? WeldingHud.aimed() : null;
             for (int i = 0; i < work.joints().length(); i++) {
-                float hot = 1.0F - (now + partialTick - seen.hot.getOrDefault(Metalwork.Seam.JOINTS.ordinal() * Metalwork.Seam.MOST + i, -1000L)) / GLOWS;
-                boolean on = at != null && at.car() == car && at.cell().seam() == Metalwork.Seam.JOINTS && at.cell().index() == i;
+                float hot = seen.joint(i, now + partialTick);
+                boolean on = at != null && at.on() == car && at.cell().seam() == Metalwork.Seam.JOINTS && at.cell().index() == i;
                 if (hot > 0.0F || welder && work.cell(Metalwork.Seam.JOINTS, i) == Metalwork.CUT) {
-                    strips.joint(car.frame().test(), i, hot > 0.0F ? Strips.mix(0x6A6E76, hot > 0.6F ? 0xFFE7A8 : 0xFF6A1E, Math.min(1.0F, hot * 1.6F)) : on ? 0xFFD24A : 0xF07A28,
-                            hot > 0.0F ? 0.03F : on ? 0.16F : 0.08F, hot > 0.0F && hot < 0.15F ? light : LightTexture.FULL_BRIGHT, car.layout());
+                    strips.joint(car.frame().test(), i, color(hot, on), hot > 0.0F ? 0.03F : on ? 0.16F : 0.08F, hot > 0.0F && hot < 0.15F ? light : LightTexture.FULL_BRIGHT, car.layout());
                 }
             }
         }
         for (Laid laid : SeamFit.of(car.layout())) {
             Cell cell = laid.cell();
             int is = work.cell(cell.seam(), cell.index());
-            boolean on = aim != null && aim.car() == car && aim.cell().seam() == cell.seam() && aim.cell().index() == cell.index();
+            boolean on = aim != null && aim.on() == car && aim.cell().seam() == cell.seam() && aim.cell().index() == cell.index();
             float hot = Math.max(0.0F, 1.0F - (now + partialTick - seen.hot.getOrDefault(cell.seam().ordinal() * Metalwork.Seam.MOST + cell.index(), -1000L)) / GLOWS);
             int seed = cell.seam().ordinal() * 31 + cell.index() * 7;
             for (int i = 0; i < laid.steps().size(); i++) {
@@ -119,6 +132,59 @@ public final class SeamLines {
             }
         }
         pose.popPose();
+    }
+
+    /** What color a frame's joint is marked in: glowing for as long as it's {@code hot}, and otherwise yellow if somebody's pointing at it. */
+    private static int color(float hot, boolean on) {
+        return hot > 0.0F ? Strips.mix(0x6A6E76, hot > 0.6F ? 0xFFE7A8 : 0xFF6A1E, Math.min(1.0F, hot * 1.6F)) : on ? 0xFFD24A : 0xF07A28;
+    }
+
+    /** The same for a trailer on a frame of somebody's own, in a pose that's as its model is: what there is still to weld on it, and what's just been. */
+    static void draw(CustomTrailer trailer, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, double distance) {
+        TrailerTest test = trailer.frame().test();
+        if (test == null || distance > SEEN) {
+            return;
+        }
+        Metalwork work = trailer.build().work();
+        Player player = Minecraft.getInstance().player;
+        boolean welder = player != null && distance < CHALKED && player.getMainHandItem().getItem() instanceof com.reiko.cars.welding.WelderItem && !player.isPassenger()
+                && !Minecraft.getInstance().options.hideGui;
+        long now = trailer.level().getGameTime();
+        Seen seen = SEEN_AT.computeIfAbsent(trailer, key -> new Seen());
+        seen.see(work, now);
+        Aim at = welder ? WeldingHud.aimed() : null;
+        VertexConsumer buffer = null;
+        for (int i = 0; i < Math.min(test.welds.size(), work.joints().length()); i++) {
+            float hot = seen.joint(i, now + partialTick);
+            boolean on = at != null && at.on() == trailer && at.cell().index() == i;
+            if (hot <= 0.0F && (!welder || work.cell(Metalwork.Seam.JOINTS, i) != Metalwork.CUT)) {
+                continue;
+            }
+            buffer = buffer == null ? buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE)) : buffer;
+            TrailerTest.Weld weld = test.welds.get(i);
+            float off = hot > 0.0F ? 0.5F : on ? 0.44F : 0.32F; // (over the bead, once there is one)
+            int color = 0xFF000000 | color(hot, on);
+            int lit = hot > 0.0F && hot < 0.15F ? light : LightTexture.FULL_BRIGHT;
+            for (int side = weld.twice() ? -1 : 1; side <= 1; side += 2) {
+                for (int edge = weld.round() ? 0 : 1; edge < 4; edge += weld.round() ? 1 : 2) {
+                    float[] a = weld.corner(edge, 0.0F, 0.0F, side);
+                    float[] b = weld.corner((edge + 1) % 4, 0.0F, 0.0F, side);
+                    // Two strips at right angles, that stand up from it as a bead does.
+                    float[][] ups = {weld.corner(edge, 0.04F, off, side), weld.corner((edge + 1) % 4, 0.04F, off, side), weld.corner(edge, 0.04F, -off, side), weld.corner((edge + 1) % 4, 0.04F, -off, side)};
+                    float[][] outs = {weld.corner(edge, off, 0.0F, side), weld.corner((edge + 1) % 4, off, 0.0F, side)};
+                    float nx = (a[0] + b[0]) / 2.0F - weld.at()[0] * side;
+                    float ny = (a[1] + b[1]) / 2.0F - weld.at()[1];
+                    float nz = (a[2] + b[2]) / 2.0F - weld.at()[2];
+                    float length = Math.max(0.01F, (float) Math.sqrt(nx * nx + ny * ny + nz * nz));
+                    for (float[][] quad : new float[][][] {{ups[0], ups[1], outs[1], outs[0]}, {outs[0], outs[1], ups[3], ups[2]}}) {
+                        for (float[] corner : quad) {
+                            buffer.addVertex(pose.last(), -corner[0] / 16.0F, 1.5F - corner[1] / 16.0F, corner[2] / 16.0F).setColor(color).setUv(0.5F, 0.5F)
+                                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(lit).setNormal(pose.last(), -nx / length, -ny / length, nz / length);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /** Draws flat strips along a seam. */

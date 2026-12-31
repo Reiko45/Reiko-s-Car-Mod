@@ -44,10 +44,10 @@ public final class TrailerPart extends PartEntity<TrailerEntity> {
         refreshDimensions();
     }
 
-    /** Makes it this high, if it isn't already. */
-    void setHeight(float height) {
-        if (size.height() != height) {
-            size = EntityDimensions.scalable(size.width(), height);
+    /** Makes it this wide and high, if it isn't already. */
+    void setSize(float width, float height) {
+        if (size.height() != height || size.width() != width) {
+            size = EntityDimensions.scalable(width, height);
             refreshDimensions();
         }
     }

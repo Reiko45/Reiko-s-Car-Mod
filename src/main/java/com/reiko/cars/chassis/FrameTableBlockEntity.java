@@ -144,6 +144,13 @@ public final class FrameTableBlockEntity extends BlockEntity {
         return stack;
     }
 
+    /** The same for a trailer's. */
+    public static ItemStack frame(TrailerDesign design, boolean welded) {
+        ItemStack stack = new ItemStack(ModItems.trailer(design.type()));
+        stack.set(ModDataComponents.BUILD.get(), Build.EMPTY.withWork(Metalwork.of(design, welded)));
+        return stack;
+    }
+
     /** Cuts the tubes for what's on it, out of what {@code player}'s carrying, and tacks them together. */
     public boolean cut(ServerPlayer player) {
         FrameTest test = FrameKind.of(design).test();

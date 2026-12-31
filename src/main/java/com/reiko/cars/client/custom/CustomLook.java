@@ -213,6 +213,11 @@ public final class CustomLook {
                     key.add(build.work().joints().hashCode());
                 }
             }
+            if (form.trailer() != null) {
+                key.add(form.trailer().hashCode());
+                key.add(form.trailer().code().hashCode());
+                key.add(build.work().joints().hashCode());
+            }
         }
         for (PartSlot slot : build.slots()) {
             Fitted fitted = build.get(slot);

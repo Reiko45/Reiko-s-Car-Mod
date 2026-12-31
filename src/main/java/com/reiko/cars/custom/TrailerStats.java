@@ -45,9 +45,16 @@ public final class TrailerStats {
     /** How high it is, in blocks: its body, or its deck if that's all it has. */
     public final float height;
     public final List<Problem> problems;
+    /** Whether a frame of somebody's own would bend before anything on it gave. */
+    public final boolean bends;
+    @Nullable
+    private final CustomPart sides;
+    private final TrailerFrame over;
 
     public TrailerStats(TrailerFrame frame, Build build) {
-        double mass = CustomParts.frameMass(frame.type.id());
+        com.reiko.cars.chassis.TrailerTest test = frame.test();
+        double welded = build.work().strength(Metalwork.Seam.JOINTS);
+        double mass = test == null ? CustomParts.frameMass(frame.type.id()) : test.mass;
         for (Fitted fitted : build.fitted()) {
             mass += fitted.mass();
         }
@@ -80,10 +87,14 @@ public final class TrailerStats {
             weakest = PartSlot.DECK;
         }
         boolean farm = frame.type.isImplement(); // (those are as strong as they need to be)
+        this.bends = test != null && test.bears(welded) < least;
+        if (test != null) {
+            least = Math.min(least, test.bears(welded)) * test.carries();
+        }
         this.payload = farm ? 6000.0 : Math.max(0.0, least);
         this.weakest = on == 0 || farm ? null : weakest;
         this.smooth = Mth.clamp((on == 0 ? 0.0 : smooth / on) + stat(build, PartSlot.COUPLER, "smooth") + stat(build, PartSlot.DECK, "smooth"), 0.0, 0.95);
-        this.steady = (on == 0 ? 0.0 : steady / on) + stat(build, PartSlot.COUPLER, "sway");
+        this.steady = (on == 0 ? 0.0 : steady / on) + stat(build, PartSlot.COUPLER, "sway") - (test == null ? 0.0 : 0.45 * test.sways());
         this.reach = stat(build, PartSlot.JACK, "reach");
         this.stop = good(build, PartSlot.TRAILER_BRAKES, "stop");
 
@@ -92,18 +103,35 @@ public final class TrailerStats {
         CustomPart gate = build.part(PartSlot.GATE);
         this.shut = sides != null && sides.stat("shut") > 0.0F;
         double rows = sides != null ? sides.stat("rows") : build.has(PartSlot.DECK) ? 0.8 : 0.0;
-        rows = (rows + stat(build, PartSlot.TRAILER_TOP, "rows")) * frame.length();
+        boolean stock = sides != null && sides.is("side_stock");
+        float high = shut || stock ? frame.headroom() : 1.0F; // (there's no roof to pile anything up to over the rest)
+        rows = (rows * high + stat(build, PartSlot.TRAILER_TOP, "rows")) * frame.room();
         this.rows = farm ? com.reiko.cars.farm.Implement.rows(build) : Mth.clamp((int) Math.round(rows) + (int) stat(build, PartSlot.TONGUE, "rows"), 0, 6);
-        this.buckets = farm ? com.reiko.cars.farm.Implement.buckets(build) : sides == null ? 0 : Math.round(sides.stat("tank") * frame.length());
-        this.pens = sides != null && gate != null && sides.stat("stock") > 0.0F ? Mth.clamp(Math.round(3.2F * frame.length()), 1, 6) : 0;
+        this.buckets = farm ? com.reiko.cars.farm.Implement.buckets(build) : sides == null ? 0 : Math.round(sides.stat("tank") * frame.room() * frame.headroom());
+        this.pens = sides != null && gate != null && sides.stat("stock") > 0.0F ? Mth.clamp(Math.round(3.2F * frame.room()), 1, 6) : 0;
         boolean open = sides == null || sides.stat("tank") <= 0.0F && sides.stat("logs") <= 0.0F;
-        this.deck = build.has(PartSlot.DECK) && open && gate != null && gate.stat("ramp") > 0.0F ? frame.back - frame.front : 0.0F;
+        this.deck = build.has(PartSlot.DECK) && open && gate != null && gate.stat("ramp") > 0.0F ? frame.back - frame.deckFrom(0.85F) : 0.0F;
         this.winch = build.has(PartSlot.TONGUE) && build.part(PartSlot.TONGUE).stat("shift") > 0.0F;
         this.spare = build.has(PartSlot.TONGUE, "tongue_spare");
         this.power = good(build, PartSlot.TONGUE, "tops_up");
-        this.height = farm ? frame.type.height : (sides == null ? frame.floor : shut ? frame.floor + frame.tall - 1.4F : sides.is("side_stock") ? frame.floor + STOCK
-                : sides.stat("tank") > 0.0F ? frame.floor + 2.0F * Math.min(frame.width - 2.2F, 13.6F) + 1.4F : frame.floor) / 16.0F;
+        this.sides = sides;
+        this.over = frame;
+        float height = 0.0F;
+        for (float z : frame.design == null ? new float[] {0.0F} : frame.design.cuts()) {
+            height = Math.max(height, heightAt(z));
+        }
+        this.height = height;
         this.problems = problems(frame, build);
+    }
+
+    /** How high its body is {@code z} pixels back, in blocks; or its deck, if that's all it has. */
+    public float heightAt(float z) {
+        if (over.type.isImplement()) {
+            return over.type.height;
+        }
+        float floor = over.floorAt(z);
+        return (sides == null ? floor : shut ? floor + over.tallAt(z) - 1.4F : sides.is("side_stock") ? floor + (over.design == null ? STOCK : over.tallAt(z))
+                : sides.stat("tank") > 0.0F ? floor + over.tankAt(z) : floor) / 16.0F;
     }
 
     /** Whether the {@code n}th axle has a wheel at each end. */
@@ -124,6 +152,9 @@ public final class TrailerStats {
     /** What keeps it from being towed. */
     private static List<Problem> problems(TrailerFrame frame, Build build) {
         List<Problem> out = new ArrayList<>();
+        if (build.work().tacked() > 0) {
+            out.add(new Problem(Component.literal(Integer.toString(build.work().tacked())), null, Reason.JOINTS_TACKED));
+        }
         for (PartSlot slot : List.of(PartSlot.COUPLER, PartSlot.JACK)) {
             if (frame.has(slot)) {
                 check(out, frame, build, slot);
@@ -161,9 +192,9 @@ public final class TrailerStats {
         return problems.isEmpty();
     }
 
-    /** What to call the part that bears least: "axles", "coupler" or "deck". */
-    static Component weakest(@Nullable PartSlot slot) {
-        return Component.translatable("custom_trailer.reikocars.weakest." + (slot == null ? PartKind.AXLE : slot.kind).id());
+    /** What to call the part that bears least: "axles", "coupler", "deck" or "frame". */
+    Component weakestName() {
+        return Component.translatable("custom_trailer.reikocars.weakest." + (bends ? "frame" : (weakest == null ? PartKind.AXLE : weakest.kind).id()));
     }
 
     /** What it weighs, bears and holds, in words. */
@@ -171,7 +202,7 @@ public final class TrailerStats {
         List<Component> out = new ArrayList<>();
         out.add(Component.translatable("custom_trailer.reikocars.weight", Math.round(mass)));
         if (weakest != null && payload > 0.0) {
-            out.add(Component.translatable("custom_trailer.reikocars.payload", Math.round(payload / 10.0) * 10, weakest(weakest)));
+            out.add(Component.translatable("custom_trailer.reikocars.payload", Math.round(payload / 10.0) * 10, weakestName()));
         } else if (weakest != null) {
             out.add(Component.translatable("custom_trailer.reikocars.too_heavy"));
         }

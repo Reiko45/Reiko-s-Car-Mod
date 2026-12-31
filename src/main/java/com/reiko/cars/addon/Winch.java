@@ -158,8 +158,8 @@ public final class Winch {
             return new Vec3(0.0, 8.0, nose ? car.frame().nose - 0.5 : car.frame().tail + 0.5);
         }
         if (vehicle instanceof TrailerEntity trailer) {
-            return nose ? new Vec3(0.0, trailer.trailerType().couplerHeight() * 16.0, -trailer.trailerType().couplerForward() * 16.0)
-                    : new Vec3(0.0, 9.0, trailer.trailerType().length * 8.0);
+            return nose ? new Vec3(0.0, trailer.trailerType().couplerHeight() * 16.0, -trailer.couplerForward() * 16.0)
+                    : new Vec3(0.0, 9.0, trailer.behind() * 16.0);
         }
         double half = vehicle instanceof CarEntity car ? car.length() * 8.0 : vehicle.getBbWidth() * 8.0;
         return new Vec3(0.0, 8.0, nose ? -half : half);
