@@ -1189,7 +1189,7 @@ entry('custom', 'nitrous', 'Nitrous by Hand', 'reikocars:nosbottle_steel', [
          'they last, and how much $(item)Blaze Powder$() fills them.'),
     image('nitrous_roll', 'Ten pounds, in one.'),
     text('$(l)Test$() a bottle once you\'ve rolled it. Hold the mouse on the pump and let go before the needle\'s in the green: it runs on a bit. Top it up if you stopped short.$(br2)Right on $(l)1,800 psi$(), and it holds '
-         '6% more. Too far, and the test disc pops: start over.'),
+         'a bit more of everything. Too far, and the test disc pops: start over.'),
     image('nitrous_pump', 'Let go about here.'),
 ], sort=4)
 

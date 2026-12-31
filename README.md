@@ -2329,7 +2329,7 @@ It takes bottles, a line, at least one stage and a controller to spray. A car ta
 
 **Your own sizes.** Hold a bottle and right-click a **Nitrous Bench** with it. Choose how many side by side (up to four), how wide and how long. The bench says how much goes in, how long that lasts and what it weighs, and what
 there's room for if your car's parked nearby. Then **test it**: hold the mouse on the pump, and let go before the needle gets to the green, because it runs on. Go past, and the test disc pops and you start over. One that's
-stopped **right on 1,800 psi** holds 6% more. One nobody's tested lets go sooner when it's hot.
+stopped **right on 1,800 psi** takes 6% more pressure and holds 4% more nitrous. One nobody's tested lets go sooner when it's hot.
 
 **Jets.** The same bench drills them. The blue number is nitrous and the red one's fuel, in thousandths of an inch: 100 hp from one nozzle is a 52. Carburetors push their fuel much less hard than injection does, so they want a far
 bigger fuel jet for the same nitrous. Too much fuel is only wasted. **Too little melts pistons.** To change them on the car, open its hood and right-click it with a **Jet Kit**: *Match the fuel* works out the fuel jet for you.
