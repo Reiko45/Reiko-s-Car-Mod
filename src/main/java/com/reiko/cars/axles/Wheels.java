@@ -11,7 +11,7 @@ import net.minecraft.util.Mth;
  */
 public final class Wheels {
     /** How far a lifted axle's wheels come up, against how big round they are. */
-    public static final float LIFTS = 0.42F;
+    public static final float LIFTS = 0.3F;
 
     private final CustomCar car;
     /** From 0, where its wheels go as they usually do, to 1, where they're all turned to go nowhere. */

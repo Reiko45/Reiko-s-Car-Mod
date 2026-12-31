@@ -2,12 +2,14 @@ package com.reiko.cars.custom;
 
 import com.reiko.cars.custom.FrameKind.Place;
 import com.reiko.cars.custom.Layout.Piece;
+import com.reiko.cars.wild.Tracks;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,6 +43,8 @@ public final class AxleRoom {
     final float arch;
     /** How many there's room for. */
     public final int most;
+    /** How much longer it'd have to be for one more than each number of them; -1 for what nobody's asked yet. */
+    private final int[] longer = {-1, -1};
 
     private AxleRoom(FrameKind frame) {
         float wheel = frame.rearWheel;
@@ -255,9 +259,17 @@ public final class AxleRoom {
 
     /** How many pixels longer {@code frame} has to be for one more axle than {@code on} to go on it, let in behind its front doors; or 0 if that won't do it. */
     public static int wants(FrameKind frame, int on) {
-        if (!frame.comesApart()) {
+        if (!frame.comesApart() || on >= MOST) {
             return 0;
         }
+        AxleRoom room = of(frame);
+        if (room.longer[on] < 0) {
+            room.longer[on] = longer(frame, on);
+        }
+        return room.longer[on];
+    }
+
+    private static int longer(FrameKind frame, int on) {
         for (int more = 1; frame.stretch() + more <= Metalwork.LONGEST; more++) {
             Metalwork.Form form = frame.form.stretched(frame.stretch() + more);
             if (of(frame.uncut().shaped(new Metalwork(form, 0L, 0L, ""))).most > on) {
@@ -265,6 +277,26 @@ public final class AxleRoom {
             }
         }
         return 0;
+    }
+
+    /** Why {@code axle} can't go in {@code slot} of {@code build}, whose frame is one that has them; or null if it can. */
+    @Nullable
+    static Component refusal(FrameKind frame, Build build, PartSlot slot, Fitted axle) {
+        int n = PartSlot.EXTRA_AXLES.indexOf(slot);
+        if (of(frame).most <= n) {
+            int more = wants(frame, n);
+            return more > 0 ? Component.translatable("axles.reikocars.too_short", more, axle.part().displayName())
+                    : Component.translatable(frame.form.design() != null ? "axles.reikocars.draw_longer" : "axles.reikocars.no_room", axle.part().displayName());
+        }
+        if (Tracks.any(build)) {
+            return Component.translatable("custom.reikocars.in_the_way", frame.slotName(build.has(PartSlot.ROLLERS_LEFT) ? PartSlot.ROLLERS_LEFT : PartSlot.ROLLERS_RIGHT));
+        }
+        float at = places(frame, build.with(slot, axle))[n];
+        if (Float.isNaN(at)) { // (one that's on already is in the middle of what room there is)
+            return Component.translatable("axles.reikocars.between");
+        }
+        PartSlot way = inTheWay(Layout.of(frame, build), at);
+        return way == null ? null : Component.translatable("axles.reikocars.in_the_way", frame.slotName(way));
     }
 
     /** What of what's on {@code layout} is where the wheels of an axle {@code z} back would be, that nobody can cut an arch in: a tank, a pipe. Null if they're clear. */
@@ -278,10 +310,15 @@ public final class AxleRoom {
         return null;
     }
 
-    /** Whether {@code pieces}, which are going on {@code layout}, would be where the wheels of one of its extra axles are; which one of those it is, or null. */
+    /** Whether {@code fitted}, going in {@code slot}, would be where the wheels of one of its extra axles are; which one of those it is, or null. */
     @Nullable
-    static PartSlot inTheWay(Layout layout, PartSlot slot, List<Piece> pieces) {
-        for (int i = 0; isSolid(slot) && i < MOST; i++) {
+    static PartSlot inTheWay(FrameKind frame, Build build, PartSlot slot, Fitted fitted) {
+        if (!isSolid(slot) || !build.has(PartSlot.EXTRA_AXLE_1) && !build.has(PartSlot.EXTRA_AXLE_2)) {
+            return null;
+        }
+        Layout layout = Layout.of(frame, build);
+        List<Piece> pieces = layout.pieces(slot, fitted);
+        for (int i = 0; i < MOST; i++) {
             float z = layout.extraAxle(i);
             for (Piece piece : pieces) {
                 if (!Float.isNaN(z) && meets(layout, piece, z)) {

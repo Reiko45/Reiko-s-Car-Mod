@@ -266,13 +266,13 @@ public final class Tracks {
 
     /** Whether {@code corner} stands on something: a wheel with a tire on, or a track. */
     public static boolean isHeldUp(Build build, int corner) {
-        return covers(build, corner) ? build.has(belt(corner % 2)) : build.has(PartSlot.RIMS.get(corner)) && build.has(PartSlot.TIRES.get(corner));
+        return covers(build, corner) ? build.has(belt(corner % 2)) : build.has(PartSlot.ALL_RIMS.get(corner)) && build.has(PartSlot.ALL_TIRES.get(corner));
     }
 
     /** What {@code corner} grips the road with: a tire, or a track; null if there's neither. */
     @Nullable
     public static CustomPart underneath(Build build, int corner) {
-        return covers(build, corner) ? build.part(belt(corner % 2)) : build.part(PartSlot.TIRES.get(corner));
+        return covers(build, corner) ? build.part(belt(corner % 2)) : build.part(PartSlot.ALL_TIRES.get(corner));
     }
 
     /** Whether it runs on tracks alone, and steers by them. */

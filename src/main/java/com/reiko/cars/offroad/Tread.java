@@ -64,9 +64,9 @@ public record Tread(double mud, double sand, double snow, double rock, double ru
         double rock = 0.0;
         double rubber = 0.0;
         int found = 0;
-        for (int wheel = 0; wheel < 4; wheel++) {
+        for (int wheel = 0; wheel < 4 + 2 * PartSlot.EXTRA_AXLES.size(); wheel++) {
             CustomPart on = Tracks.underneath(car.build(), wheel);
-            if (on == null || wheel % 2 == 1 && car.carType().isBike()) {
+            if (on == null || wheel >= 4 && (car.stats().axles.get(wheel / 2 - 2) == null || (car.liftedAxles() >> wheel / 2 - 2 & 1) != 0) || wheel % 2 == 1 && car.carType().isBike()) {
                 continue;
             }
             boolean track = Tracks.covers(car.build(), wheel);

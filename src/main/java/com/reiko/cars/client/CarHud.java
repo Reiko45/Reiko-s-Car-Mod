@@ -545,6 +545,7 @@ public final class CarHud implements LayeredDraw.Layer {
             suspensionHints(hints, minecraft, truck);
             openingHints(hints, truck);
             electricHints(hints, truck);
+            axleHints(hints, minecraft, truck);
         }
         // And the siren key, in a police car or ambulance: lit up while they're on.
         if (car.carType().hasSiren() && driving) {
@@ -609,6 +610,23 @@ public final class CarHud implements LayeredDraw.Layer {
         if (drive.isElectrified()) {
             hints.add(new Hint(Component.translatable("hud.reikocars.regen", DriverControls.REGEN_MORE.getTranslatedKeyMessage(),
                     DriverControls.REGEN_LESS.getTranslatedKeyMessage(), drive.braking().displayName()), 0xC0FFFFFF));
+        }
+    }
+
+    /** For one whose wheels all turn, or that has an axle it can lift: which way they do now, and how to change it. */
+    private static void axleHints(List<Hint> hints, Minecraft minecraft, com.reiko.cars.custom.CustomCar car) {
+        com.reiko.cars.axles.SteerMode mode = car.steerMode();
+        boolean still = Math.abs(car.displaySpeed()) <= 0.05;
+        if (car.stats().axles.hasModes() && (still || mode != com.reiko.cars.axles.SteerMode.ROAD)) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.steer_mode", com.reiko.cars.client.axles.AxleKeys.MODE.getTranslatedKeyMessage(), mode.displayName()),
+                    mode == com.reiko.cars.axles.SteerMode.ROAD ? 0xC0FFFFFF : 0xFFFFD54F));
+            if (mode.isOnTheSpot()) {
+                hints.add(new Hint(Component.translatable(mode == com.reiko.cars.axles.SteerMode.SPIN ? "hud.reikocars.spin" : "hud.reikocars.sidle",
+                        minecraft.options.keyLeft.getTranslatedKeyMessage(), minecraft.options.keyRight.getTranslatedKeyMessage()), 0xFFFFD54F));
+            }
+        }
+        if (car.stats().axles.lifts() != 0 && still) {
+            hints.add(new Hint(Component.translatable("hud.reikocars.lift_axles", com.reiko.cars.client.axles.AxleKeys.LIFT.getTranslatedKeyMessage()), car.liftedAxles() != 0 ? 0xFFFFD54F : 0xC0FFFFFF));
         }
     }
 

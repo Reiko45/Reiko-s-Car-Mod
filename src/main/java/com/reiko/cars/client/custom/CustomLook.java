@@ -219,8 +219,8 @@ public final class CustomLook {
             if (fitted.part().design() != null) {
                 key.add(fitted.part().design().hashCode()); // (somebody's own rim or tire)
             }
-            if (slot.kind == PartKind.SUSPENSION && fitted.setting() != 0) {
-                key.add(-100 - fitted.setting()); // how high it rides
+            if ((slot.kind == PartKind.SUSPENSION || slot.kind == PartKind.EXTRA_AXLE) && fitted.setting() != 0) {
+                key.add(-100 - fitted.setting()); // how high it rides, or how far back it is
             }
             if (fitted.shape() != null) {
                 key.add(-3_000_000 - fitted.shape().number);
@@ -838,6 +838,11 @@ public final class CustomLook {
     /** How far its back wheels are turned, for the car it's about to draw. */
     void steerBehind(float angle) {
         model.steerBehind(angle);
+    }
+
+    /** See {@link CustomCarModel#go}. */
+    void go(@Nullable com.reiko.cars.axles.Wheels axles, float partialTick) {
+        model.go(axles, partialTick);
     }
 
     /** Only the wheels for which {@code turns} is true go round, for the car it's about to draw. */

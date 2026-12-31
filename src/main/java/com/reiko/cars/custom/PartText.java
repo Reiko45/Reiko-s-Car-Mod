@@ -411,11 +411,12 @@ public final class PartText {
         train(out, part, good);
         TurboText.stats(out, part, good);
         setup(out, part, good);
+        axles(out, part);
         if (part.kind() == PartKind.SHOCKS && part.stat("up") > 0) {
             line(out, "clicks", (int) (part.stat("up") + part.stat("down")));
         } else if ((part.kind() == PartKind.SWAY_BAR || part.kind() == PartKind.STEERING) && part.stat("up") > 0) {
             line(out, "adjusts_rack");
-        } else if (part.stat("up") > 0 && part.group() != PartKind.Group.GEARS && part.kind() != PartKind.BRAKE && part.kind() != PartKind.BRAKE_BALANCE && Sizes.of(part) == null) {
+        } else if (part.stat("up") > 0 && part.kind() != PartKind.EXTRA_AXLE && part.group() != PartKind.Group.GEARS && part.kind() != PartKind.BRAKE && part.kind() != PartKind.BRAKE_BALANCE && Sizes.of(part) == null) {
             line(out, part.isTurboCore() ? "adjusts_boost" : "adjusts");
         }
         if (part.stat("spare") > 0) {
@@ -426,6 +427,31 @@ public final class PartText {
         }
         line(out, "mass", Math.round(part.mass() * (part.kind().graded ? grade.mass : 1.0F)));
         return out;
+    }
+
+    /** What an axle past the second does, and steering that turns all of a car's wheels. */
+    private static void axles(List<Component> out, CustomPart part) {
+        if (part.stat("crab") > 0) {
+            line(out, "crab", Component.keybind("key.reikocars.steer_mode"), (int) part.stat("crab"));
+        }
+        if (part.stat("pivots") > 0) {
+            line(out, "pivots");
+        }
+        if (part.kind() != PartKind.EXTRA_AXLE) {
+            return;
+        }
+        line(out, "axle_goes");
+        if (part.stat("drives") > 0) {
+            line(out, "axle_drives");
+        }
+        if (part.stat("steers") > 0) {
+            line(out, part.stat("trails") > 0 ? "axle_trails" : "axle_steers", (int) part.stat("steers"));
+        } else if (part.stat("lifts") <= 0) {
+            line(out, "axle_fixed");
+        }
+        if (part.stat("lifts") > 0) {
+            line(out, "axle_lifts", Component.keybind("key.reikocars.lift_axles"));
+        }
     }
 
     /** "quads and buggies": which off-road toys it goes on. */

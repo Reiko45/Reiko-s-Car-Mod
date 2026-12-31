@@ -49,6 +49,12 @@ public final class OffRoadHud implements LayeredDraw.Layer {
         readings(graphics, minecraft.font, car, x + 40, y + 4, deltaTracker.getGameTimeDeltaPartialTick(false));
     }
 
+    /** Whether it's there now, for what else goes in that corner. */
+    public static boolean isShown() {
+        CarEntity car = OffRoadKeys.driving(Minecraft.getInstance());
+        return car != null && CarsClientConfig.showOffRoadPanel() && isWanted(car);
+    }
+
     private static boolean isWanted(CarEntity car) {
         Footing footing = car.footing();
         Drivetrain drive = car.drivetrain();

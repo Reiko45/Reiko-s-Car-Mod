@@ -16,13 +16,13 @@ public final class Lean {
     private static final int UP = 0;
     private static final int NOSE = 1;
     private static final int SIDE = 2;
-    /** Four more: how far each wheel's up or down from where the body would have it. */
+    /** Eight more: how far each wheel's up or down from where the body would have it. */
     private static final int WHEELS = 3;
 
     private final CarEntity car;
-    private final double[] now = new double[7];
-    private final double[] was = new double[7];
-    private final double[] pace = new double[7];
+    private final double[] now = new double[11];
+    private final double[] was = new double[11];
+    private final double[] pace = new double[11];
     private boolean leaning;
 
     public Lean(CarEntity car) {
@@ -54,14 +54,17 @@ public final class Lean {
         leaning = true;
         double moved = car.getY() - car.yo;
         now[UP] -= Mth.clamp(moved, -2.5, 2.5); // (the world's moved it at one go; it follows)
-        double[] under = new double[4];
-        double[][] feet = new double[4][];
+        double[] under = new double[8];
+        double[][] feet = new double[8][];
         double radius = car.wheelRadius();
         Vec3 forward = car.forward();
         boolean climbing = car.footing().isClimbing();
         double way = car.displaySpeed() < -0.002 || car.footing().spinsBack() ? -1.0 : 1.0;
         int touching = 0;
-        for (int wheel = 0; wheel < 4; wheel++) {
+        for (int wheel = 0; wheel < 8; wheel++) {
+            if (!has(wheel)) {
+                continue;
+            }
             feet[wheel] = Terrain.foot(car, wheel);
             Vec3 at = Terrain.at(car, feet[wheel]);
             double top = Double.NaN;
@@ -70,7 +73,7 @@ public final class Lean {
                 double height = Terrain.under(car.level(), at.add(forward.scale(bit * radius * 0.7)), 1.05, 2.3, FLOATS).height() - (bit == 0 ? 0.0 : radius * 0.29);
                 top = Double.isNaN(top) || height > top ? Double.isNaN(height) ? top : height : top;
             }
-            touching += Double.isNaN(top) ? 0 : 1;
+            touching += Double.isNaN(top) || wheel >= 4 ? 0 : 1;
             under[wheel] = Double.isNaN(top) ? car.getY() - 0.6 : top;
             if (climbing && (way > 0.0) == (wheel < 2)) {
                 under[wheel] = Math.max(under[wheel], car.getY() + 0.05); // on the face of what it's going up
@@ -81,7 +84,7 @@ public final class Lean {
             swing(UP, 0.0, 0.25, 0.5);
             swing(NOSE, Mth.clamp(moved * 30.0, -18.0, 18.0), 0.05, 0.85);
             swing(SIDE, 0.0, 0.05, 0.85);
-            for (int wheel = 0; wheel < 4; wheel++) {
+            for (int wheel = 0; wheel < 8; wheel++) {
                 swing(WHEELS + wheel, -travel() * 0.6, 0.3, 0.5);
             }
             return;
@@ -102,7 +105,10 @@ public final class Lean {
         swing(NOSE, Mth.clamp(slope, -STEEPEST, STEEPEST), 0.24, 0.62);
         swing(SIDE, Mth.clamp(bank * (1.0 - travel() * 0.9), -STEEPEST, STEEPEST), 0.18, 0.62);
         double bankNow = Math.tan(Math.toRadians(now[SIDE]));
-        for (int wheel = 0; wheel < 4; wheel++) {
+        for (int wheel = 0; wheel < 8; wheel++) {
+            if (feet[wheel] == null) {
+                continue; // (it stands on the ones at its ends: what's between them only goes along)
+            }
             double body = car.getY() + now[UP] + sunk + tan * feet[wheel][1] + bankNow * feet[wheel][0];
             swing(WHEELS + wheel, bike ? 0.0 : Mth.clamp(under[wheel] - body, -travel(), travel()), 0.45, 0.42);
         }
@@ -131,6 +137,11 @@ public final class Lean {
             return 0.0; // (it has no springs)
         }
         return 0.12 + 0.5 * Mth.clamp(car.clearance(), 0.0, 0.4);
+    }
+
+    /** Whether it has a wheel {@code wheel}: past the fourth, few do. */
+    private boolean has(int wheel) {
+        return wheel < 4 || car instanceof com.reiko.cars.custom.CustomCar custom && custom.frame() != null && !Float.isNaN(custom.layout().extraAxle(wheel / 2 - 2));
     }
 
     private void swing(int i, double to, double stiff, double left) {

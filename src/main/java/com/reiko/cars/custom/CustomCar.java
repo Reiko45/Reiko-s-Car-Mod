@@ -3293,7 +3293,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     /** A bit of the road, knocked up from under each wheel. */
     private void dust() {
         var ground = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, getBlockStateOn());
-        for (int wheel = 0; wheel < 4 && !getBlockStateOn().isAir(); wheel++) {
+        for (int wheel = 0; wheel < (layout().hasExtraAxles() ? 8 : 4) && !getBlockStateOn().isAir(); wheel++) {
             Vec3 at = PartPicker.toWorld(this, layout().hub(wheel));
             for (int i = 0; i < 6; i++) {
                 level().addParticle(ground, at.x + (random.nextDouble() - 0.5) * 0.4, getY() + 0.1, at.z + (random.nextDouble() - 0.5) * 0.4, 0.0, 0.1, 0.0);
