@@ -960,6 +960,7 @@ public final class Examples {
         allHands();
         sumOfItsParts();
         ownTwoHands();
+        nothingStoreBought();
     }
 
     private Examples() {
@@ -1189,6 +1190,49 @@ public final class Examples {
         TOGETHER.add(new Wild("sum_of_its_parts", CarType.ROADSTER_FRAME, color, build, Wiring.NONE));
     }
 
+    /** One that's had a bench to itself for every last thing on it: all its metal's been beaten, its seats sewn, its springs wound, its muffler packed, and there's a box in the trunk that only fits this one. It has a tow ball, too. */
+    private static void nothingStoreBought() {
+        CarType type = CarType.CRUISER_FRAME;
+        int color = 0x1F5A42;
+        int gold = 0xC9A24B;
+        Fitted engine = poured(new BlockDesign(BlockLayout.V8, false, 96, 86, BlockDesign.Metal.ALUMINUM, BlockDesign.Walls.THICK), Grade.SPORT, 0xB4683C,
+                "crank_forged rods_forged pistons_forged gasket_copper heads_aluminum cam_sport covers_finned oil_pan_deep flywheel_light");
+        Build build = build(type, color, "intake_triple radiator_race pump_high_flow battery_heavy alternator_high ignition_race exhaust_dual tips_chrome transmission_manual6 diff_limited suspension_arms sway_bar_blade "
+                + "steering_quick front_retro windshield_tinted rear_notchback skirts_boards mirror_chrome speaker_component amp_tube trim=leather/diamonds/7A3B1E/8C4A28/F0D9B0").with(PartSlot.ENGINE, engine);
+        SheetMetal steel = SheetMetal.STEEL;
+        build = skinned(build, type, color, com.reiko.cars.sheet.Samples.bulge(steel), com.reiko.cars.sheet.Samples.hips(steel), com.reiko.cars.sheet.Samples.creased(steel), com.reiko.cars.sheet.Samples.bubbles(steel),
+                com.reiko.cars.sheet.Samples.ducktail(steel));
+        for (KitDesign each : List.of(KitPreset.BRIGHTWORK.design, KitPreset.BIG_CHROME.design, KitPreset.BRIGHT_TAIL.design.draft().put(com.reiko.cars.bodykit.KitThing.of(com.reiko.cars.bodykit.KitThing.Kind.BALL, 0, 18)).done())) {
+            build = build.with(each.what.slot, Fitted.tight(CustomParts.get(each.part()).with(each)).withColor(color));
+        }
+        build = build.with(PartSlot.HEADERS, Fitted.tight(CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(HeaderDesign.Preset.LONG_TUBE, engine.part()))));
+        com.reiko.cars.wheels.RimDesign rim = com.reiko.cars.wheels.RimDesign.PLAIN.withSpokes(com.reiko.cars.wheels.RimDesign.Spokes.SPLIT).withCount(5).withWidth(1).withDepth(1).withLip(com.reiko.cars.wheels.RimDesign.Lip.POLISHED);
+        com.reiko.cars.wheels.TireDesign tire = com.reiko.cars.wheels.TireDesign.PLAIN.withTread(com.reiko.cars.wheels.TreadPattern.Preset.SPORT.pattern).withWidth(1).withWall(com.reiko.cars.wheels.TireDesign.Wall.GOLD).withName("BY HAND");
+        for (int i = 0; i < 4; i++) {
+            PartSlot at = PartSlot.RIMS.get(i);
+            build = build.with(PartSlot.BRAKES.get(i), Fitted.tight(CustomParts.get("brake_handmade").with(BrakeDesign.Preset.CERAMICS.design.withHat(DyeColor.YELLOW))).withColor(gold))
+                    .with(at, Fitted.tight(CustomParts.get(rim.part()).with(rim)).withColor(gold)).with(at.wheelmate(), Fitted.tight(CustomParts.get(tire.part()).with(tire)));
+        }
+        SpringDesign springs = SpringPreset.CORNER_CARVER.design.with(com.reiko.cars.springs.Pick.COLOR, com.reiko.cars.dashboard.DashColor.GOLD);
+        for (Fitted each : List.of(
+                Fitted.tight(CustomParts.get("lights_handmade").with(com.reiko.cars.glass.LampPreset.HALOS.design)),
+                Fitted.tight(CustomParts.get("taillights_handmade").with(com.reiko.cars.glass.LampPreset.AFTERBURNERS.design)),
+                Fitted.tight(CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART).with(com.reiko.cars.dashboard.DashPreset.GRAND_TOURER.design)).withColor(color),
+                Fitted.tight(CustomParts.get(GripDesign.WHEEL).with(GripPreset.GENTLEMAN.design)), Fitted.tight(CustomParts.get(GripDesign.KNOB).with(GripPreset.OLD_TIMER.design)),
+                Fitted.tight(CustomParts.get(SeatDesign.PART).with(SeatPreset.GRAND_TOURER.design)))) {
+            build = build.with(PartSlot.of(each.part().kind()).getFirst(), each);
+        }
+        // (92 x 38 x 74 cm: a hair more, and it won't go in.)
+        BoxDesign box = BoxPreset.OLD_OAK.design.sized(34, 9, 29).with(BoxChoice.SIZE, 2).with(BoxChoice.WOOD, BoxWood.WALNUT).arranged().named("Nothing Store-Bought");
+        build = build.with(PartSlot.SUBWOOFER, Fitted.tight(CustomParts.get(BoxDesign.PART).with(box)));
+        for (PartSlot slot : List.of(PartSlot.FRONT_SPRINGS, PartSlot.REAR_SPRINGS, PartSlot.FRONT_SHOCKS, PartSlot.REAR_SHOCKS)) {
+            SpringDesign design = slot == PartSlot.FRONT_SPRINGS || slot == PartSlot.REAR_SPRINGS ? springs : SpringPreset.SUNDAY_BEST.design;
+            build = build.with(slot, Fitted.tight(CustomParts.get(design.part()).with(design)));
+        }
+        build = build.with(PartSlot.MUFFLER, Fitted.tight(CustomParts.get(com.reiko.cars.mufflers.MufflerDesign.PART).with(MufflerPipes.ready(com.reiko.cars.mufflers.MufflerPreset.TWO_FACED, build))));
+        TOGETHER.add(new Wild("nothing_store_bought", type, color, build, Wiring.NONE));
+    }
+
     /** The same on two wheels: its frame, its gas tank and its handlebars are drawn, and its engine's cast. */
     private static void ownTwoHands() {
         int color = 0x6E1B3C;
@@ -1202,15 +1246,19 @@ public final class Examples {
 
     /** One with every one of {@code panels} on it, wherever they go; {@code bare}, if they're to be left in their metal. */
     private static void shaped(String id, CarType type, int color, boolean bare, String parts, PanelShape... panels) {
-        Build build = build(type, color, parts);
+        SHAPED.add(new Wild(id, type, color, skinned(build(type, color, parts), type, bare ? null : color, panels), Wiring.NONE));
+    }
+
+    /** {@code build} with {@code panels} on it, wherever they go: painted {@code color}, or bare metal if that's null. */
+    private static Build skinned(Build build, CarType type, @org.jetbrains.annotations.Nullable Integer color, PanelShape... panels) {
         FrameKind frame = FrameKind.of(type).shaped(build.work());
         for (PanelShape shape : panels) {
-            Fitted panel = Fitted.tight(CustomParts.get(shape.panel.part)).withShape(shape).withColor(bare ? shape.metal.bare : color);
+            Fitted panel = Fitted.tight(CustomParts.get(shape.panel.part)).withShape(shape).withColor(color == null ? shape.metal.bare : color);
             for (PartSlot slot : shape.panel.slots()) {
                 build = frame.takes(slot, panel.part()) ? build.with(slot, panel) : build;
             }
         }
-        SHAPED.add(new Wild(id, type, color, build, Wiring.NONE));
+        return build;
     }
 
     /** What's come off a Sheet Metal Bench, from one end to the other. */
@@ -1222,7 +1270,7 @@ public final class Examples {
         return SHAPED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
-    /** What people build by hand, all on one car; and on one motorcycle. */
+    /** What people build by hand, all on one car, round after round; and on one motorcycle. */
     public static List<Wild> together() {
         return List.copyOf(TOGETHER);
     }

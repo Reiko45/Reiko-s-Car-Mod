@@ -16499,5 +16499,6 @@
   "advancements.reikocars.a_tight_squeeze.title": "A Tight Squeeze",
   "advancements.reikocars.a_tight_squeeze.description": "Fit a speaker box of your own that takes up nine tenths of the room there was",
   "gui.reikocars.speaker.trunk.behind": "From Behind",
-  "gui.reikocars.speaker.trunk.smaller": "It fits, with smaller speakers"
+  "gui.reikocars.speaker.trunk.smaller": "It fits, with smaller speakers",
+  "plan.reikocars.idea.nothing_store_bought": "Nothing Store-Bought"
 }

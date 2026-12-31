@@ -322,7 +322,7 @@ public final class FirstBuildGameTests {
         ServerPlayer player = join(helper);
         try {
             player.setGameMode(GameType.SURVIVAL);
-            for (Examples.Wild each : List.of(Examples.piped().getFirst(), Examples.muffled().getFirst(), Examples.dashed().getFirst(), Examples.kitted().getFirst(), Examples.handmade().getFirst(), Examples.sprung("shock_value"), Examples.sprung("spring_chicken"), Examples.together().getFirst(), Examples.together().get(1), Examples.together().getLast())) {
+            for (Examples.Wild each : List.of(Examples.piped().getFirst(), Examples.muffled().getFirst(), Examples.dashed().getFirst(), Examples.kitted().getFirst(), Examples.handmade().getFirst(), Examples.sprung("shock_value"), Examples.sprung("spring_chicken"), Examples.together().getFirst(), Examples.together().get(1), Examples.together().get(2), Examples.together().getLast())) {
                 build(helper, player, new Blueprint(each.id(), "", each.type(), each.build().without(PartSlot.ENGINE_COMPUTER), each.color(), Livery.PLAIN), each.id());
                 helper.destroyBlock(new BlockPos(1, 1, 3));
             }
