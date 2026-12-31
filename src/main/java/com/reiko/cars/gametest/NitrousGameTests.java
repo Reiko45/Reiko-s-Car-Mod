@@ -362,7 +362,8 @@ public final class NitrousGameTests {
             without(() -> drive(car, 400, 0.5));
             check(helper, car.nitrous() == 0.0F && !car.spraying().isFiring(), "and then it's gone");
             car.spraying().hold(false, true);
-            double chilled = spraying.degrees();
+            double chilled = -25.0; // (colder than any weather there might be, whatever mods there are)
+            spraying.setDegrees(chilled);
             drive(car, 3000, 0.5);
             check(helper, spraying.degrees() > chilled + 3.0, "it warms up again by itself: " + chilled + ", " + spraying.degrees());
             player.stopRiding();
