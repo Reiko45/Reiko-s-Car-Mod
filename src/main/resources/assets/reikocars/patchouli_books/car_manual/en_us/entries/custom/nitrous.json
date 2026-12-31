@@ -1,0 +1,64 @@
+{
+  "name": "Nitrous by Hand",
+  "icon": "reikocars:nosbottle_steel",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A Nitrous Kit comes in one piece, and works as it always has. Build your own, and you decide how much, and when.$(br2)The parts are on the Nitrous page of the $(l:custom/parts_bench)Parts Bench$(/l). Bottles and stages go together on an $(item)Engine Stand$()."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/nitrous_bottles.png"
+      ],
+      "border": true,
+      "text": "One, two or three, side by side."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)A bottle:$() a $(l)siphon tube$(), then a $(l)valve$(), and a $(l)blanket$() or a $(l)heater$() if you like.$(br2)$(l)A stage:$() a nozzle or a plate, a $(l)nitrous solenoid$(), a $(l)fuel solenoid$(), and $(l)jets$() last. A dry nozzle has no fuel."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/nitrous_stages.png"
+      ],
+      "border": true,
+      "text": "Plate, fogger, direct port, dry."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)On the car:$() the bottles, a $(l)line$() forward, up to three stages on the intake, and a $(l)controller$() on the dashboard. A $(l)purge kit$() if you want clouds.$(br2)Your own bottles come empty. Rub $(item)Blaze Powder$() on the car: each one is 2.5 lb."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:nitrous_bench"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Your own sizes:$() hold a bottle, jets, a line or a controller, and click $(k:key.use) on a $(item)Nitrous Bench$().$(br2)Bottles can be as wide and as long as there's room for behind the seats. The bench says how long they last, and how much $(item)Blaze Powder$() fills them."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/nitrous_roll.png"
+      ],
+      "border": true,
+      "text": "Ten pounds, in one."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Test$() a bottle once you've rolled it. Hold the mouse on the pump and let go before the needle's in the green: it runs on a bit. Top it up if you stopped short.$(br2)Right on $(l)1,800 psi$(), and it holds 6% more. Too far, and the test disc pops: start over."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/nitrous_pump.png"
+      ],
+      "border": true,
+      "text": "Let go about here."
+    }
+  ]
+}

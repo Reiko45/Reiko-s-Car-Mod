@@ -3,6 +3,26 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.94.0
+
+- **Nitrous by hand.** Build your own for any custom car, truck or bus: 32 new parts, on the Parts Bench's new **Nitrous** page. The kits that come in one piece are still there, and work as they always have.
+  - **Bottles** of steel, aluminum or carbon go together on an Engine Stand: a siphon tube, a valve, and a blanket or a heater if you like. At the new **Nitrous Bench** you choose how many, how wide and how long,
+    as long as they fit behind the seats.
+  - **Test them** before you trust them: hold the pump until the needle's nearly at 1,800 psi, and let go in time. It runs on a bit. Stop right on the mark, and they hold more.
+  - **Stages** go together there too: a dry nozzle, a fogger, a plate under the intake, or a nozzle for every cylinder, each with its own solenoids and jets. A car takes up to three.
+  - **Drill the jets** to any size. The blue one's nitrous and the red one's fuel. Too little fuel melts pistons, too much is wasted.
+  - **Lines** to run it all forward in, from -3 to -10. Thick ones let more by, and take longer to fill.
+  - A **controller** waits for the revs you set, brings in one stage after another, or opens each one gently so that your tires keep up. Set it with a **Jet Kit** under the open hood, along with the jets.
+- **Purge it.** Hold the nitrous key with your foot off the gas, and the lines clear in two tall white clouds. After that it hits at once, where otherwise it takes a moment and the engine bogs. There are pipes in front of
+  the windshield, behind the front wheels, or stacks through the hood, and one sort with a **light in it, in any color** you dye it.
+- **Bottles have a temperature.** Around 32°C is best. Spraying chills them and cold ones push less, so a blanket or a heater helps. On a hot day they push harder, till the safety disc lets go of everything.
+- **Things break** if you're greedy: pistons melt, an engine that's hardly turning coughs it all back out with a bang, lines burst, and clutches slip. The car's panel warns you of all that before you go.
+  `customCars.nitrousFailures` turns it off.
+- **The Dyno** draws what the car makes with the nitrous on, in violet.
+- **Four finished cars** in the creative menu: Laughing Stock, a beige sedan nobody would look at twice; Brain Freeze, a white hatchback with a blue light in its cloud; Last Laugh, a big purple V8 with three stages; and
+  Cold Front, a diesel pickup.
+- Ten advancements, and two entries in the Car Manual. The Build Planner and Your First Build know all of it.
+
 ## 1.93.0
 
 - **The Build Planner.** Try any part on any car before you make it. Press **Planner** at the Parts Bench, or type `/planner`: there's no block to craft.

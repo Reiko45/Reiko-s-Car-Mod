@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "reikocars:item/part/nosbottle_carbon_built"
+    "layer0": "reikocars:item/part/nosbottle_carbon_built_paint",
+    "layer1": "reikocars:item/part/nosbottle_carbon_built_rest"
   }
 }

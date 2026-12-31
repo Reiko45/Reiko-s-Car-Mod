@@ -1,7 +1,8 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "reikocars:item/part/nosbottle_aluminum"
+    "layer0": "reikocars:item/part/nosbottle_aluminum_paint",
+    "layer1": "reikocars:item/part/nosbottle_aluminum_rest"
   },
   "overrides": [
     {

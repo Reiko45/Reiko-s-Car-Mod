@@ -170,7 +170,9 @@ final class NitrousDrawing {
             int at = x + (int) Math.round((wide - 1) * i / seconds);
             graphics.fill(at, head, at + 1, foot, 0x30FFFFFF);
             String number = i + " s";
-            graphics.drawString(font, number, Math.min(at, x + wide - font.width(number)), foot + 3, 0xFF8D9AAA, false);
+            if (i == (int) seconds || at + font.width(number) < x + wide - font.width(number) - 3) { // (the last one's moved over, and wants its room)
+                graphics.drawString(font, number, Math.min(at, x + wide - font.width(number)), foot + 3, 0xFF8D9AAA, false);
+            }
         }
         for (int column = 0; column < wide && all > 0.0; column++) {
             double ticks = column * seconds * 20.0 / wide;

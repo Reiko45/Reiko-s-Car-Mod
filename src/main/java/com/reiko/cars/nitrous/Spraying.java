@@ -61,6 +61,8 @@ public final class Spraying {
     private double prime;
     private double degrees = Double.NaN;
     private int since;
+    /** How much longer it counts as rolling: the driver's own computer moves it, and what that says comes in fits and starts. */
+    private int rolling;
     /** Whether the key's down, and a foot on the gas. */
     private boolean held;
     private boolean foot;
@@ -202,7 +204,8 @@ public final class Spraying {
         double rpm = turns(stats, blocks, running);
         quiet = Math.max(0, quiet - 1);
         boolean live = held && running && quiet == 0 && car.nitrous() > 0.0F && car.hasCurrent();
-        boolean wants = live && foot && blocks > 0.02;
+        rolling = blocks > 0.02 ? 6 : Math.max(0, rolling - 1);
+        boolean wants = live && foot && rolling > 0;
         boolean waits = wants && !spec.plan.allows(rpm / Math.max(1.0, stats.engine.redline));
         boolean purging = live && !foot && spec.purges;
         int before = stages;

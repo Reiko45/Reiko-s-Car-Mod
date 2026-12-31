@@ -16,6 +16,7 @@ import com.reiko.cars.nitrous.NitrousText;
 import com.reiko.cars.nitrous.ShotPlan;
 import com.reiko.cars.nitrous.StageJets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -42,6 +43,9 @@ public final class NitrousKitScreen extends Screen {
     private int left;
     private int top;
     private int high;
+    /** In a window that's too small for all of it at once, the controller's on a page of its own; and whether that's the one that's open. */
+    private boolean split;
+    private boolean second;
     @Nullable
     private Button fit;
     /** What it'd come to like that, worked out once for each lot of numbers. */
@@ -141,12 +145,16 @@ public final class NitrousKitScreen extends Screen {
 
     @Override
     protected void init() {
-        high = 20 + STAGES + 4 + (plans() ? 92 + (ramps() ? 66 : 44) : 0) + 34;
+        int under = plans() ? 92 + (ramps() ? 66 : 44) : 0;
+        high = 20 + STAGES + 4 + under + 34;
+        split = plans() && high > height;
+        second &= split;
+        high = split ? 20 + Math.max(STAGES + 58, under) + 34 : high;
         left = (width - WIDTH) / 2;
         top = Math.max(2, (height - high) / 2);
         Build build = car.build();
         for (int stage = 0; stage < PartSlot.STAGES.size(); stage++) {
-            if (!isSet(stage)) {
+            if (!isSet(stage) || second) {
                 continue;
             }
             int which = stage;
@@ -162,19 +170,31 @@ public final class NitrousKitScreen extends Screen {
                 addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.nitrous_kit.match"), button -> match(which)).bounds(x - 48, top + 102, 96, 16).build());
             }
         }
-        if (plans()) {
-            NitrousDrawing.sliders(left + 8, top + 20 + STAGES + 4 + 92, WIDTH - 16, ramps(), this::plan, this::plan, () -> car.stats().engine.redline).forEach(this::addRenderableWidget);
+        if (plans() && split == second) {
+            NitrousDrawing.sliders(left + 8, under() + 92, WIDTH - 16, ramps(), this::plan, this::plan, () -> car.stats().engine.redline).forEach(this::addRenderableWidget);
         }
         fit = addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.jet_kit.fit"), button -> fit()).bounds(left + WIDTH - 88, top + high - 26, 80, 20).build());
-        if (Jetting.mayNot(minecraft.player, car) == null) {
+        boolean fed = Jetting.mayNot(minecraft.player, car) == null;
+        if (split) {
+            addRenderableWidget(Button.builder(Component.translatable(second ? "gui.reikocars.nitrous_kit.jets" : "gui.reikocars.nitrous_kit.controller"), button -> {
+                second = !second;
+                rebuildWidgets();
+            }).bounds(left + WIDTH - (fed ? 192 : 98), top + 3, 90, 15).build());
+        }
+        if (fed) {
             addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.nitrous_kit.carburetors"), button -> JetKitScreen.open(car)).bounds(left + WIDTH - 98, top + 3, 90, 15).build());
         }
+    }
+
+    /** Where what the controller does is drawn: under the stages, or instead of them. */
+    private int under() {
+        return top + 20 + (second ? 0 : STAGES + 4);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double byX, double byY) {
         int stage = (int) Math.floor((mouseX - left - 8) / (COLUMN + 4));
-        if (stage >= 0 && stage < PartSlot.STAGES.size() && mouseY >= top + 36 && mouseY < top + 76 && isSet(stage)) {
+        if (stage >= 0 && stage < PartSlot.STAGES.size() && mouseY >= top + 36 && mouseY < top + 76 && isSet(stage) && !second) {
             turn(stage, mouseY >= top + 57 && !NitrousSystems.isDry(car.build().part(PartSlot.STAGES.get(stage))), byY > 0.0 ? 1 : -1);
             return true;
         }
@@ -200,15 +220,15 @@ public final class NitrousKitScreen extends Screen {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(left - 1, top - 1, left + WIDTH + 1, top + high + 1, 0xFF0A0B0D);
         graphics.fill(left, top, left + WIDTH, top + high, 0xFF2B3038);
-        for (int stage = 0; stage < PartSlot.STAGES.size(); stage++) {
+        for (int stage = 0; stage < PartSlot.STAGES.size() && !second; stage++) {
             int x = left + 8 + stage * (COLUMN + 4);
             graphics.fill(x, top + 20, x + COLUMN, top + 20 + STAGES, isSet(stage) ? 0xFF1C2128 : 0xFF252A31);
             if (isSet(stage)) {
                 graphics.fill(x, top + 20, x + COLUMN, top + 21, NitrousDrawing.STAGE[stage]);
             }
         }
-        if (plans()) {
-            graphics.fill(left + 8, top + 20 + STAGES + 4, left + 8 + 150, top + 20 + STAGES + 92, 0xFF14181E);
+        if (plans() && split == second) {
+            graphics.fill(left + 8, under(), left + 8 + 150, under() + 88, 0xFF14181E);
         }
     }
 
@@ -231,6 +251,10 @@ public final class NitrousKitScreen extends Screen {
         int shown = 0;
         for (int stage = 0; stage < PartSlot.STAGES.size(); stage++) {
             int x = left + 8 + stage * (COLUMN + 4) + COLUMN / 2;
+            if (second) {
+                each[stage] = isSet(stage) && spec != null ? spec.only(stage, StageJets.PSI).horsepower() : 0.0;
+                continue;
+            }
             if (!isSet(stage)) {
                 middle(graphics, Component.translatable("gui.reikocars.nitrous_kit.no_stage", stage + 1), x, top + 66, 0xFF69737F);
                 continue;
@@ -254,16 +278,19 @@ public final class NitrousKitScreen extends Screen {
             middle(graphics, Component.translatable("gui.reikocars.nitrous_kit.adds", NitrousText.round(shot.horsepower())), x, top + 80, 0xFFFFFFFF);
             middle(graphics, NitrousText.mixed(shot.rich()), x, top + 90, Math.abs(shot.rich()) <= 2.5 ? NitrousDrawing.GREEN : NitrousDrawing.GOLD);
         }
-        int y = top + 20 + STAGES + 4;
+        int y = under();
         if (plans()) {
-            NitrousDrawing.plan(graphics, font, left + 14, y + 4, 138, 84, plan(), each, stats.engine.redline);
+            boolean drawn = split == second;
+            if (drawn) {
+                NitrousDrawing.plan(graphics, font, left + 14, y + 4, 138, 84, plan(), Arrays.stream(each).filter(some -> some > 0.0).toArray(), stats.engine.redline);
+            }
             int at = y + 2;
             for (Component line : says(stats, spec)) {
-                for (FormattedCharSequence split : font.split(line, WIDTH - 150 - 24)) {
-                    if (at > y + 80) {
+                for (FormattedCharSequence words : font.split(line, drawn ? WIDTH - 150 - 24 : WIDTH - 20)) {
+                    if (at > (drawn ? y + 80 : top + high - 38)) {
                         break;
                     }
-                    graphics.drawString(font, split, left + 164, at, line.getStyle().getColor() == null ? FuelBenchScreen.SAYS : NitrousDrawing.GOLD, false);
+                    graphics.drawString(font, words, left + (drawn ? 164 : 10), at, line.getStyle().getColor() == null ? FuelBenchScreen.SAYS : NitrousDrawing.GOLD, false);
                     at += 10;
                 }
                 at += 2;

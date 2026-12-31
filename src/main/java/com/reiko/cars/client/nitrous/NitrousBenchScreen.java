@@ -45,13 +45,14 @@ public final class NitrousBenchScreen extends Screen {
     /** The dark part, with the drawing in it. */
     private static final int BOX = 146;
     private static final int BOX_TOP = 20;
-    private static final int BOX_BOTTOM = 162;
     private static final int WAS = 0xFFE0A94E;
     /** What stages are shown with when there's no car to ask. */
     private static final double[] ANY = {StageJets.MILD, StageJets.MILD, StageJets.MILD};
 
     private final BlockPos pos;
     private final int high;
+    /** Where the dark part ends: a bit sooner when there are so many sliders under it that they'd hang off a small window. */
+    private final int boxBottom;
     private int setting;
     private int left;
     private int top;
@@ -80,7 +81,8 @@ public final class NitrousBenchScreen extends Screen {
         super(Component.translatable("block.reikocars.nitrous_bench"));
         this.pos = pos;
         this.setting = setting;
-        this.high = part.isOwnBottle() || part.kind() == PartKind.STAGE_JETS ? 240 : part.kind() == PartKind.NITROUS_CONTROLLER ? part.stat("ramps") > 0.0F ? 262 : 240 : 218;
+        this.high = part.isOwnBottle() || part.kind() == PartKind.STAGE_JETS ? 240 : part.kind() == PartKind.NITROUS_CONTROLLER ? 240 : 218;
+        this.boxBottom = part.kind() == PartKind.NITROUS_CONTROLLER && part.stat("ramps") > 0.0F ? 140 : 162;
     }
 
     public static void open(BlockPos pos) {
@@ -124,7 +126,7 @@ public final class NitrousBenchScreen extends Screen {
         near = minecraft.level.getEntitiesOfClass(CustomCar.class, minecraft.player.getBoundingBox().inflate(12.0), car -> !car.isElectric() && !car.frame().places("nitrous").isEmpty()).stream()
                 .min(Comparator.comparingDouble(car -> car.distanceToSqr(minecraft.player))).orElse(null);
         int x = left + 8;
-        int y = top + BOX_BOTTOM + 5;
+        int y = top + boxBottom + 5;
         int half = (WIDTH - 20) / 2;
         if (part.isOwnBottle()) {
             addRenderableWidget(new FuelBenchScreen.Slider(x, y, half, BottleShape.MOST, () -> bottle().count() - 1, to -> setting = bottle().with(0, to + 1).setting(),
@@ -154,7 +156,7 @@ public final class NitrousBenchScreen extends Screen {
         done = !part.isOwnBottle() ? null : addRenderableWidget(Button.builder(Component.translatable("gui.reikocars.nitrous_bench.finish"), button -> {
             PacketDistributor.sendToServer(new NitrousBenchPayload(pos, 0, List.copyOf(goes)));
             onClose();
-        }).bounds(left + 8 + BOX + 8, top + BOX_BOTTOM - 20, WIDTH - BOX - 24, 20).build());
+        }).bounds(left + 8 + BOX + 8, top + boxBottom - 20, WIDTH - BOX - 24, 20).build());
     }
 
     private BottleShape bottle() {
@@ -265,7 +267,7 @@ public final class NitrousBenchScreen extends Screen {
         if (super.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        if (isTesting() && mouseX >= left + 8 && mouseX < left + 8 + BOX && mouseY >= top + BOX_TOP && mouseY < top + BOX_BOTTOM) {
+        if (isTesting() && mouseX >= left + 8 && mouseX < left + 8 + BOX && mouseY >= top + BOX_TOP && mouseY < top + boxBottom) {
             pump(true);
             return true;
         }
@@ -288,7 +290,7 @@ public final class NitrousBenchScreen extends Screen {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(left - 1, top - 1, left + WIDTH + 1, top + high + 1, 0xFF0A0B0D);
         graphics.fill(left, top, left + WIDTH, top + high, 0xFF2B3038);
-        graphics.fill(left + 8, top + BOX_TOP, left + 8 + BOX, top + BOX_BOTTOM, 0xFF14181E);
+        graphics.fill(left + 8, top + BOX_TOP, left + 8 + BOX, top + boxBottom, 0xFF14181E);
     }
 
     @Override
@@ -307,7 +309,7 @@ public final class NitrousBenchScreen extends Screen {
             done.active = !pumping && !goes.isEmpty() && is.ordinal() > BottleShape.of(now()).tested().ordinal();
         }
         graphics.drawString(font, part.displayName(), left + 10, top + 7, FuelBenchScreen.INK, false);
-        graphics.enableScissor(left + 8, top + BOX_TOP, left + 8 + BOX, top + BOX_BOTTOM);
+        graphics.enableScissor(left + 8, top + BOX_TOP, left + 8 + BOX, top + boxBottom);
         if (testing) {
             test(graphics, partialTick);
         } else if (part.isOwnBottle()) {
@@ -317,7 +319,7 @@ public final class NitrousBenchScreen extends Screen {
         } else if (part.kind() == PartKind.NITROUS_LINES) {
             line(graphics, part);
         } else {
-            NitrousDrawing.plan(graphics, font, left + 16, top + BOX_TOP + 6, BOX - 16, BOX_BOTTOM - BOX_TOP - 10, plan(), stages(), redline());
+            NitrousDrawing.plan(graphics, font, left + 16, top + BOX_TOP + 6, BOX - 16, boxBottom - BOX_TOP - 10, plan(), stages(), redline());
         }
         graphics.disableScissor();
         // What it comes to.
@@ -335,11 +337,14 @@ public final class NitrousBenchScreen extends Screen {
             y += 21;
         }
         if (testing && !goes.isEmpty() && !pumping && popped == 0) {
-            graphics.drawString(font, is == BottleShape.Tested.NEVER ? Component.translatable("gui.reikocars.nitrous_bench.not_there") : is.displayName(), x, y, is == BottleShape.Tested.FINE ? NitrousDrawing.GREEN
+            for (FormattedCharSequence each : font.split(is == BottleShape.Tested.NEVER ? Component.translatable("gui.reikocars.nitrous_bench.not_there") : is.displayName(), wide)) {
+                graphics.drawString(font, each, x, y, is == BottleShape.Tested.FINE ? NitrousDrawing.GREEN
                     : is == BottleShape.Tested.GOOD ? 0xFFFAD04E : FuelBenchScreen.SAYS, false);
-            y += 12;
+                y += 10;
+            }
+            y += 2;
         }
-        int until = top + BOX_BOTTOM - (testing ? 30 : 6);
+        int until = top + boxBottom - (testing ? 30 : 6);
         for (Component line : says(part, testing)) {
             for (FormattedCharSequence each : font.split(line, wide)) {
                 if (y > until) {
@@ -429,7 +434,7 @@ public final class NitrousBenchScreen extends Screen {
 
     private void jets(GuiGraphics graphics, CustomPart part) {
         boolean steel = part.is("nosjets_flared");
-        float y = top + (BOX_TOP + BOX_BOTTOM) / 2.0F - 6.0F;
+        float y = top + (BOX_TOP + boxBottom) / 2.0F - 6.0F;
         float x = left + 8 + BOX / 2.0F;
         NitrousDrawing.jet(graphics, x - 35.0F, y, 30.0F, jets().nitrous(), false, steel);
         NitrousDrawing.jet(graphics, x + 35.0F, y, 30.0F, jets().fuel(), true, steel);
@@ -446,7 +451,7 @@ public final class NitrousBenchScreen extends Screen {
     private void line(GuiGraphics graphics, CustomPart part) {
         Matrix4f pose = graphics.pose().last().pose();
         float x = left + 8 + BOX / 2.0F;
-        float y = top + (BOX_TOP + BOX_BOTTOM) / 2.0F;
+        float y = top + (BOX_TOP + boxBottom) / 2.0F;
         float radius = LineSize.dash(setting) * 4.6F;
         float wall = part.is("nosline_hard") ? 3.5F : part.is("nosline_braided") ? 9.0F : 6.0F;
         FuelBenchScreen.disc(graphics, pose, x, y, radius, radius + wall, 64, part.is("nosline_nylon") ? 0xFF2A5CC8 : 0xFFB9C3CF);
@@ -470,7 +475,7 @@ public final class NitrousBenchScreen extends Screen {
         double now = pumping ? before + ProofTest.pumped(seed(), pounds(), held + partialTick) : shown;
         NitrousDrawing.gauge(graphics, font, x + shake, top + BOX_TOP + 57, 48.0F, now);
         // The pump's handle, going up and down.
-        int foot = top + BOX_BOTTOM - 8;
+        int foot = top + boxBottom - 8;
         float down = pumping ? 6.0F + 5.0F * Mth.sin((ticks + partialTick) * Mth.TWO_PI / 7.0F) : 0.0F;
         graphics.fill((int) x - 4, foot - 14, (int) x + 4, foot, 0xFF69737F);
         graphics.fill((int) x - 4, foot - 14, (int) x - 2, foot, 0xFFB9C3CF);

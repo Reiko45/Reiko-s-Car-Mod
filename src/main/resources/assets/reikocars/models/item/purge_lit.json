@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "reikocars:item/part/purge_lit"
+    "layer0": "reikocars:item/part/purge_lit_paint",
+    "layer1": "reikocars:item/part/purge_lit_rest"
   }
 }
