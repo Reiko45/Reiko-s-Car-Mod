@@ -11,12 +11,24 @@ import net.minecraft.util.valueproviders.ConstantFloat;
 
 /** One of the loops a custom car's engine is heard as: all of them play at once, and {@link EngineSounds} says how much of each there is. */
 final class EngineLayer extends AbstractTickableSoundInstance {
-    private final EngineSounds.Playing engine;
+    /** What a set of these are all of: how far on it is, and where. */
+    interface Source {
+        boolean isDone();
+
+        /** How much there is of {@code layer} just now, and how much higher than it was made it's played. */
+        float volume(EngineLayer layer);
+
+        float pitch(EngineLayer layer);
+
+        double[] place();
+    }
+
+    private final Source engine;
     final EngineVoices.Loops loops;
     final int index;
     private final int reach;
 
-    EngineLayer(EngineSounds.Playing engine, EngineVoices.Loops loops, int index, double reach) {
+    EngineLayer(Source engine, EngineVoices.Loops loops, int index, double reach) {
         super(ModSounds.ENGINE.get(), SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
         this.engine = engine;
         this.loops = loops;
@@ -25,9 +37,14 @@ final class EngineLayer extends AbstractTickableSoundInstance {
         this.looping = true;
         this.delay = 0;
         this.volume = 0.0F;
-        this.x = engine.x;
-        this.y = engine.y;
-        this.z = engine.z;
+        stand();
+    }
+
+    private void stand() {
+        double[] at = engine.place();
+        x = at[0];
+        y = at[1];
+        z = at[2];
     }
 
     /** (Heard from as far off as this engine is, not as an ordinary one.) */
@@ -51,9 +68,7 @@ final class EngineLayer extends AbstractTickableSoundInstance {
             stop();
             return;
         }
-        x = engine.x;
-        y = engine.y;
-        z = engine.z;
+        stand();
         volume = engine.volume(this);
         pitch = engine.pitch(this);
     }

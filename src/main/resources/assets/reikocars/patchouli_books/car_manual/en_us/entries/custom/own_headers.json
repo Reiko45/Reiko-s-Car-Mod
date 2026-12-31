@@ -1,0 +1,40 @@
+{
+  "name": "Headers of Your Own",
+  "icon": "reikocars:header_bench",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Headers$() are the pipes from each cylinder of an engine to its exhaust, or to its turbo. At a $(item)Header Bench$() you bend and weld your own.$(br2)Pick an engine and one of six designs to start from. Then $(l)drag the dots$() to move the pipes. A red pipe is too tight, or in the way of something."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:header_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_headers.png"
+      ],
+      "border": true,
+      "text": "Drag it round to see behind."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)-$() and $(l)+$() make every pipe an inch shorter or longer, and $(l)Even$() makes them all one length$(li)$(l)Hear It$() revs the engine up with your pipes on it$(li)$(l)Copy$() and $(l)Paste$() share designs$(br2)Only one side is drawn. The other's the same.$(br2)They bolt on under the hood, to any engine with the same cylinders. Any exhaust can go behind them, but for zoomies and open headers, which are headers already."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/header_bench.png"
+      ],
+      "border": true,
+      "text": "Keep the needle in the green."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Making them:$()$(li)$(l)Bend:$() hold $(k:key.attack) to pull the lever, and let go a little past the green line, as the pipe $(l)springs back$(). Titanium does most$(li)$(l)Weld:$() follow the seam up and down. Hold for more heat, and let go before it burns through$(br2)A steady hand makes better ones, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you."
+    }
+  ]
+}

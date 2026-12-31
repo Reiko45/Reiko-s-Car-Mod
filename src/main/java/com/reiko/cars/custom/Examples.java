@@ -11,6 +11,8 @@ import static com.reiko.cars.chassis.FrameTemplate.SPACE;
 import com.reiko.cars.blower.Blowers;
 import com.reiko.cars.blower.RotorCut;
 import com.reiko.cars.brakes.BrakeDesign;
+import com.reiko.cars.headers.HeaderDesign;
+import com.reiko.cars.headers.HeaderLayout;
 import com.reiko.cars.car.CarItem;
 import com.reiko.cars.car.CarType;
 import com.reiko.cars.gears.Cases;
@@ -83,6 +85,7 @@ public final class Examples {
     private static final List<Wild> BRAKED = new ArrayList<>();
     private static final List<Wild> DASHED = new ArrayList<>();
     private static final List<Wild> AXLED = new ArrayList<>();
+    private static final List<Wild> PIPED = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
     private static final List<Wild> ASSISTED = new ArrayList<>();
     private static final List<Wild> OWN = new ArrayList<>();
@@ -524,6 +527,21 @@ public final class Examples {
                 + "drive_four diff_locking tank_long_range suspension_monster brake_sport front_retro grille_egg_crate lights_quad bumper_front_tube hood_cutout fenders_wide door_two_tone windshield_visor "
                 + "roof_hard rear_bed taillights_block bumper_rear_tube skirts_rock mirror_truck cage_show roofext_lightbar rim_monster#F2C318 tire_monster seat_race wheel_sport dash_race shifter_pistol "
                 + "gauges_tach charm_beads trim=scales/hexes/2A1040/7A2FBF/F2C318");
+        // Three on headers somebody bent: a V8 with a nest of snakes on each side, a V12 with twelve pipes all of a length, and a flat four with two long ones and two short.
+        piped("snake_charmer", CarType.HOT_ROD_FRAME, 0x1C1E22, "engine_big_v8 intake_triple transmission_sequential pump_high_flow radiator_race battery_heavy exhaust_side suspension_coilover brake_sport front_retro "
+                        + "grille_waterfall lights_round bumper_front_tube hood_cutout fenders_cycle door_plain windshield_split roof_hard rear_tube taillights_trailer bumper_rear_tube skirts_plain "
+                        + "mirror_chrome rim_muscle tire_slick seat_tuck wheel_wood dash_wood shifter_skull gauges_tach trim=leather/pleats/2F8F4E/2F8F4E/E9F2DC",
+                HeaderDesign.Preset.SNAKES, 0x3FBF5A);
+        piped("high_note", CarType.SPORT_FRAME, 0xE8E4DA, "engine_v12 intake_stacks transmission_sequential pump_high_flow radiator_race battery_heavy exhaust_titanium tips_titanium suspension_coilover "
+                        + "steering_quick brake_ceramic front_shark grille_mesh lights_round bumper_front_sport hood_vented fenders_smooth door_sculpted windshield_clear roof_glass rear_fastback "
+                        + "taillights_round bumper_rear_sport skirts_plain mirror_race rim_wire#C9A24B tire_sport seat_leather wheel_wood dash_engine_turned shifter_gated gauges_triple "
+                        + "trim=leather/pleats/7A3B1E/7A3B1E/E8E4DA",
+                HeaderDesign.Preset.RACE, 0);
+        piped("potato_potato", CarType.COMPACT_FRAME, 0x1F4FA8, "engine_flat4 intake_cold_air pump_high_flow radiator_large exhaust_straight tips_cannon transmission_manual6 drive_all diff_limited "
+                        + "suspension_coilover steering_quick brake_sport front_round grille_mesh lights_rally bumper_front_sport hood_scoop fenders_flared door_plain windshield_tinted roof_scoop rear_notchback "
+                        + "taillights_smoked bumper_rear_sport skirts_sport spoiler_gt mirror_door rim_ten_spoke#C9A24B tire_all_terrain seat_rally wheel_sport dash_digital shifter_short gauges_pillar "
+                        + "trim=suede/plain/1D1F24/1F4FA8/C9A24B",
+                HeaderDesign.Preset.RUMBLER, 0);
         blown("early_bird", CarType.COMPACT_FRAME, 0xF3C53C, "intake_cold_air pump_high_flow radiator_large exhaust_dual tips_chrome transmission_manual6 suspension_coilover steering_quick brake_sport "
                         + "front_round grille_mesh lights_round bumper_front_sport hood_vented fenders_flared door_plain windshield_tinted roof_hard rear_notchback taillights_round bumper_rear_sport "
                         + "skirts_sport spoiler_lip mirror_door rim_mesh#2A2C31 tire_sport seat_sport wheel_sport dash_digital shifter_short gauges_pillar trim=plaid/plain/2A2C31/F3C53C/F0F0EA",
@@ -753,8 +771,8 @@ public final class Examples {
     }
 
     /**
-     * One with hardly a thing on it that came out of a box: its frame's been drawn, its body laid up in carbon fiber, and its engine, turbo, gears,
-     * brakes, wheels, tires and lights are all made for it.
+     * One with hardly a thing on it that came out of a box: its frame's been drawn, its body laid up in carbon fiber, and its engine, headers, turbo,
+     * gears, brakes, wheels, tires and lights are all made for it.
      */
     private static void byHand() {
         int[] sizes = new int[com.reiko.cars.chassis.FrameDesign.Size.values().length];
@@ -775,6 +793,7 @@ public final class Examples {
                 engine("block_i6", Grade.RACE, 0x12805C, "crank_forged rods_titanium pistons_forged gasket_copper heads_four_valve cam_race valves_titanium timing_gears oil_pan_deep covers_finned flywheel_light"),
                 Turbos.sized(geared("turbocore_single", Grade.RACE, "turbobearings_ceramic turbinewheel_aluminide compwheel_billet turbinehousing_twin_scroll compcover_ported wastegate_external"), 60, 66,
                         Sizes.Balanced.DEAD, 8),
+                Fitted.tight(CustomParts.get(HeaderDesign.PART).with(HeaderDesign.Preset.TURBO.of(HeaderLayout.I6).withMetal(HeaderDesign.Metal.INCONEL))),
                 Turbos.sized(Fitted.tight(CustomParts.get("chargepipe_titanium")), 3.0), Turbos.sized(Fitted.tight(CustomParts.get("intercooler_front")), 4.0), Fitted.tight(CustomParts.get("blowoff_vented")),
                 Cases.cut(geared("gearcase_dog", Grade.RACE, "gear_straight synchro_dog gearbearings_ceramic gearshafts_billet gearcover_finned clutch_twin pressureplate_race"), 18, 23, 27, 30, 33, 35),
                 geared("driveline_rear", Grade.RACE, "propshaft_carbon joints_cv"),
@@ -944,6 +963,22 @@ public final class Examples {
 
     public static Wild fed(String id) {
         return FED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** One with headers made by hand from {@code bends} for whichever engine it has, and painted {@code coat} if that isn't 0. */
+    private static void piped(String id, CarType type, int color, String parts, HeaderDesign.Preset bends, int coat) {
+        Build build = build(type, color, parts);
+        Fitted headers = Fitted.tight(CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(bends, build.part(PartSlot.ENGINE))));
+        PIPED.add(new Wild(id, type, color, build.with(PartSlot.HEADERS, coat == 0 ? headers : headers.withColor(coat)), Wiring.NONE));
+    }
+
+    /** Three with exhaust headers somebody bent and welded: tangled, howling, and lopsided on purpose. */
+    public static List<Wild> piped() {
+        return List.copyOf(PIPED);
+    }
+
+    public static Wild piped(String id) {
+        return PIPED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** An axle's wheels, both sides alike: camber in tenths of a degree, toe in twentieths, and caster in halves over the usual. */

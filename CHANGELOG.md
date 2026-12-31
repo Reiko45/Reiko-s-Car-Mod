@@ -82,6 +82,21 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
   Corner Modules also go straight **Sideways**, into a space no longer than the car, and **Spin** on the spot. A small plan of the car shows where every wheel points.
 - Eight finished cars in the creative menu, from a six-wheeled pickup to a tiny electric car that parks sideways, five advancements (from More Is More to Parking Wizard) and two entries in the Car Manual.
 
+## headers
+
+- **Exhaust headers of your own**, for every custom car, truck and bus with an engine: the pipes from each cylinder to the exhaust, or up to a turbo. At a **Header Bench** you see the engine with the pipes on it. Turn it
+  round, grab a pipe by one of its dots and bend it to where you want it. The bench says how long each pipe is, and what's wrong if one kinks, or runs into the engine, another pipe or the car.
+  - **Length and shape change the power.** Long pipes pull at low revs and short ones at high revs. Narrow ones choke an engine up high, and pipes that are all one length add the most: up to 11% where they work best. A
+    curve shows what yours add at every engine speed.
+  - **And the sound.** Even pipes howl, uneven ones make an engine lope like an old flat four, long ones are deeper, and titanium rings. **Hear It** revs the engine up with your pipes on it before you make them.
+  - **You make them by hand:** pull each pipe round in the bender, a little too far as it springs back, then weld the seam without letting the puddle get too hot or too cold.
+  - Six designs to start from for each of eight sorts of engine, buttons to make every pipe longer, shorter or all the same, four metals, wrap or a ceramic coat in any color, and codes (`RKH1-...`) to share.
+- **Turbo headers** lead up to a turbo, one-piece or built by hand. Short, wrapped ones wake it up sooner.
+- They go on under the hood with four bolts, and come out with the engine. They can be polished, plated and engraved. Ready-made cars take
+  them too, with the hood open. Cars without any drive and sound as they always did.
+- Three finished cars in the creative menu (a hot rod with a bundle of snakes on each side, a V12 with twelve pipes all of a length, and a flat four that rumbles), five advancements (Round the Bend, Bundle of Snakes, Potato, Potato,
+  Under Wraps and In Full Song) and two entries in the Car Manual. No Half Measures, the car that's handmade all through, has a set as well.
+
 ## 1.87.0
 
 - **Mobile workshops.** A service truck that brings the garage to whatever broke down: 23 parts on their own **Workshop** tab of the Parts Bench. Two **service bodies** go on a pickup, a

@@ -165,12 +165,19 @@ public final class Assembly {
                 if (slot == PartSlot.INTAKE && FuelSystems.refusal(build.part(PartSlot.ENGINE), part) != null) {
                     return FuelSystems.refusal(build.part(PartSlot.ENGINE), part);
                 }
+                Component pipes = HeaderPipes.refusal(build, slot, part);
+                if (pipes != null) {
+                    return pipes;
+                }
             }
             case FUEL_PUMP -> {
                 List<BuildStats.Problem> left = Engines.problems(fitted);
                 if (!left.isEmpty()) {
                     return Component.translatable("custom.reikocars.case_unfinished", left.getFirst().text());
                 }
+            }
+            case HEADERS -> {
+                return HeaderPipes.refusal(build, part);
             }
             case FUEL_LINES -> {
                 if (Engines.isMotor(build.part(PartSlot.ENGINE)) || build.part(PartSlot.FUEL_TANK).isPack()) {
@@ -718,6 +725,9 @@ public final class Assembly {
         if (frame.farm && slot == PartSlot.ROOF && build.has(PartSlot.WINDSHIELD, "farm_glass_cab")) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.WINDSHIELD));
         }
+        if (slot == PartSlot.BOOST && HeaderPipes.of(build) != null && HeaderPipes.of(build).plan().turbo()) { // (it stands on those)
+            return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.HEADERS));
+        }
         if (slot == PartSlot.ROOF && frame.type == com.reiko.cars.car.CarType.COMBINE_FRAME && build.has(PartSlot.MIRRORS)) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.MIRRORS));
         }
@@ -914,6 +924,10 @@ public final class Assembly {
             }
             if (fitted.craft().maker().equals(player.getGameProfile().getName())) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "own_work");
+            }
+            com.reiko.cars.headers.HeaderDesign pipes = HeaderPipes.of(car.build());
+            if (pipes != null && pipes.plan().turbo() && pipes.finish() == com.reiko.cars.headers.HeaderDesign.Finish.WRAP) {
+                com.reiko.cars.advancement.CarAdvancements.award(builder, "wrapped_turbo");
             }
         }
         if (fitted.isTight()) {

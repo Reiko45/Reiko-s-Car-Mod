@@ -144,7 +144,7 @@ final class Leaves {
                     }
                 }
                 case SUBWOOFER -> subwoofer(piece);
-                case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, CHARGE_PIPES, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT -> {
+                case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, CHARGE_PIPES, BLOW_OFF, CRANK_PULLEY, BLOWER_PULLEY, BLOWER_BELT, HEADERS -> {
                     Leaf engine = engine();
                     if (engine != null) {
                         whole.put(piece, engine);

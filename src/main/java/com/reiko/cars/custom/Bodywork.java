@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 final class Bodywork {
     /** The parts that only have to be where the engine is. */
     private static final java.util.Set<PartSlot> ON_ENGINE = java.util.EnumSet.of(PartSlot.ENGINE, PartSlot.INTAKE, PartSlot.BOOST, PartSlot.IGNITION, PartSlot.ALTERNATOR,
-            PartSlot.TRANSMISSION, PartSlot.CHARGE_PIPES, PartSlot.INTERCOOLER, PartSlot.BLOW_OFF, PartSlot.CRANK_PULLEY, PartSlot.BLOWER_PULLEY, PartSlot.BLOWER_BELT);
+            PartSlot.TRANSMISSION, PartSlot.CHARGE_PIPES, PartSlot.INTERCOOLER, PartSlot.BLOW_OFF, PartSlot.CRANK_PULLEY, PartSlot.BLOWER_PULLEY, PartSlot.BLOWER_BELT, PartSlot.HEADERS);
     /** How far behind the cowl a front door starts to change shape, and in how many steps it does. */
     private static final float BEND_FROM = 1.4F;
     private static final int STEPS = 6;

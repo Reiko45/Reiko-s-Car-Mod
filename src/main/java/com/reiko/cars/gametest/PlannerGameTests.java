@@ -79,7 +79,7 @@ public final class PlannerGameTests {
     public static void plansGoTogetherByHand(GameTestHelper helper) {
         frames().forEach(type -> checkOrder(helper, type, Examples.of(type)));
         List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(),
-                Examples.driven(), Examples.fed(), Examples.dashed(), Examples.axled(), Examples.wired(), Examples.weathered(), Examples.assisted()).forEach(list -> list.forEach(each -> checkOrder(helper, each.type(), each.build())));
+                Examples.driven(), Examples.fed(), Examples.piped(), Examples.dashed(), Examples.axled(), Examples.wired(), Examples.weathered(), Examples.assisted()).forEach(list -> list.forEach(each -> checkOrder(helper, each.type(), each.build())));
         helper.succeed();
     }
 

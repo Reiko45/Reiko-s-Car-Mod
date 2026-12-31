@@ -247,7 +247,9 @@ public enum PartKind {
     STRAINER(Group.FUEL, 1, true),
     FUEL_LINES(Group.FUEL, 4, false),
     /** An axle more than the two a car comes with: see the axles package. */
-    EXTRA_AXLE(Group.MECHANICAL, 4, true);
+    EXTRA_AXLE(Group.MECHANICAL, 4, true),
+    // Pipes that are bent and welded by hand, from the engine to the exhaust: see the headers package.
+    HEADERS(Group.MECHANICAL, 4, true);
 
     /** The Parts Bench's pages. */
     public enum Group {

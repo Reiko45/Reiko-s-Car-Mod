@@ -948,6 +948,29 @@ entry('custom', 'own_brakes', 'Brakes of Your Own', 'reikocars:brake_bench', [
          'A steady hand makes a better brake, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' lets you. $(l)Copy$() and $(l)Paste$() share designs.'),
 ], sort=2)
 
+entry('custom', 'own_headers', 'Headers of Your Own', 'reikocars:header_bench', [
+    text(f'$(l)Headers$() are the pipes from each cylinder of an engine to its exhaust, or to its turbo. At a {I("header_bench")} you bend and weld your own.$(br2)Pick an engine and one of six designs to start from. '
+         'Then $(l)drag the dots$() to move the pipes. A red pipe is too tight, or in the way of something.'),
+    craft('header_bench'),
+    image('own_headers', 'Drag it round to see behind.'),
+    text('$(li)$(l)-$() and $(l)+$() make every pipe an inch shorter or longer, and $(l)Even$() makes them all one length$(li)$(l)Hear It$() revs the engine up with your pipes on it$(li)$(l)Copy$() and $(l)Paste$() share designs$(br2)'
+         'Only one side is drawn. The other\'s the same.$(br2)They bolt on under the hood, to any engine with the same cylinders. Any exhaust can go behind them, but for zoomies and open headers, which are headers already.'),
+    image('header_bench', 'Keep the needle in the green.'),
+    text(f'$(l)Making them:$()$(li)$(l)Bend:$() hold {ATTACK} to pull the lever, and let go a little past the green line, as the pipe $(l)springs back$(). Titanium does most$(li)$(l)Weld:$() follow the seam up and down. Hold for more heat, '
+         'and let go before it burns through$(br2)A steady hand makes better ones, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' lets you.'),
+], sort=2)
+
+entry('custom', 'header_shapes', 'What Pipes Do', 'reikocars:headers_handmade', [
+    text('$(l)How long:$() long pipes pull at $(l)low revs$(), short ones at $(l)high revs$(). The curve at the bench shows what yours add, and a yellow line where they work best.$(br2)$(l)How wide:$() narrow ones choke the engine '
+         'up high. Too wide, and it\'s lazy down low.$(br2)$(l)How even:$() pipes all of one length add the most.'),
+    image('header_shapes', 'Six designs for the same engine.'),
+    text('$(l)How it sounds:$() even pipes howl. Uneven ones make it $(l)lope$(), like an old flat four. Longer ones are deeper, titanium rings, and wrapping hushes it a little.$(br2)$(l)Joined in pairs$(), they help over more of the '
+         'revs, but add less at the best of it.'),
+    image('headers_on', 'A bundle of snakes.'),
+    text('$(l)For a turbo:$() pick $(l)Turbo$() under Lead to. Short, narrow, $(l)wrapped$() pipes keep the heat in, and it wakes up sooner. See ' + L('custom/turbos', 'Building a Turbo') + '.$(br2)$(l)Finish:$() wrap or ceramic keeps the engine bay '
+         'cooler. Ceramic takes any color. Bare pipes turn blue and gold where they\'re hot.'),
+], sort=2)
+
 entry('custom', 'hot_brakes', 'Hot Brakes', 'reikocars:bias_knob', [
     text('Every stop makes $(l)brakes of your own$() hotter. They glow, then smoke and $(l)fade$(): you stop less and less. Drive on, and they cool.$(br2)Keep going and the disc $(l)warps$(). The pedal shakes. Cold water '
          f'on a red hot iron disc does it too. Hold the brake at a {I("brake_bench")} to turn it flat again.'),

@@ -174,7 +174,10 @@ public final class Turbos {
             return null;
         }
         Fitted turbo = build.get(PartSlot.BOOST);
-        return new TurboCurve(spec(turbo, engine.part(), asks(turbo, managed)), plumbing(build), makes, redline, doubles);
+        TurboSpec spec = spec(turbo, engine.part(), asks(turbo, managed));
+        // (Short pipes that keep their heat get it going sooner.)
+        com.reiko.cars.headers.HeaderDesign headers = com.reiko.cars.custom.HeaderPipes.of(build);
+        return new TurboCurve(headers == null ? spec : spec.waking(headers.flow(engine.part().stat("litres", 2.0F), redline).wakes), plumbing(build), makes, redline, doubles);
     }
 
     private static Sizes.Balanced balanced(@Nullable Fitted wheel) {

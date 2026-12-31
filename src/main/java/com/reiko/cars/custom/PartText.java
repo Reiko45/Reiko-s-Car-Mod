@@ -329,6 +329,15 @@ public final class PartText {
         if (part.design() instanceof com.reiko.cars.dashboard.DashDesign dash) {
             dash.says().forEach(says -> line(out, says.key(), says.with()));
         }
+        if (part.design() instanceof com.reiko.cars.headers.HeaderDesign headers) {
+            com.reiko.cars.headers.HeaderRoute route = headers.route();
+            line(out, "header_pipes", com.reiko.cars.headers.HeaderText.tube(headers.plan()), com.reiko.cars.headers.HeaderText.inches(route.length()));
+            line(out, headers.even() > 0.97F ? "header_equal" : "header_spread", com.reiko.cars.headers.HeaderText.inches(route.spread()));
+            line(out, headers.plan().pairs() ? "header_pairs" : "header_all");
+            if (headers.finish() != com.reiko.cars.headers.HeaderDesign.Finish.BARE) {
+                line(out, headers.finish() == com.reiko.cars.headers.HeaderDesign.Finish.WRAP ? "header_wrap" : "header_ceramic");
+            }
+        }
         if (part.kind() == PartKind.BRAKE_BALANCE) {
             line(out, "balance", (int) part.stat("up"));
             line(out, part.stat("knob") > 0 ? "balance_knob" : "balance_valve", Component.keybind("key.reikocars.brakes"));

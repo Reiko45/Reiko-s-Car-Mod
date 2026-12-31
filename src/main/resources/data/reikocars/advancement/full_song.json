@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:round_the_bend",
+  "display": {
+    "icon": {
+      "id": "reikocars:dyno"
+    },
+    "title": {
+      "translate": "advancements.reikocars.full_song.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.full_song.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "full_song": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "full_song"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "full_song"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

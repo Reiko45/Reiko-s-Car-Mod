@@ -23,24 +23,26 @@ package com.reiko.cars.sound;
  * @param dead    how many of its beats don't come, because nothing's firing in there
  * @param whirl   for a supercharger that's been built by hand, how many times it hums for each turn of the engine; 0 for any other
  * @param howl    and how loud it is about it, 1 for one like any other
+ * @param uneven  how much further some of them have to go than others before the pipes meet, in meters: it's that which makes some engines burble
  */
 public record EngineVoice(Firing firing, double litre, double idle, double redline, double lope, double open, double pipe, double split, double deep,
-                          double rasp, double chop, double whistle, Blower blower, double boost, double intake, double clatter, int dead, double whirl, double howl) {
+                          double rasp, double chop, double whistle, Blower blower, double boost, double intake, double clatter, int dead, double whirl, double howl,
+                          double uneven) {
     /** One that fires on every cylinder. */
     public EngineVoice(Firing firing, double litre, double idle, double redline, double lope, double open, double pipe, double split, double deep, double rasp, double chop,
                        double whistle, Blower blower, double boost, double intake, double clatter) {
-        this(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, 0, 0.0, 1.0);
+        this(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, 0, 0.0, 1.0, 0.0);
     }
 
     /** The same engine with a supercharger that hums {@code whirl} times for each turn of it, and is as loud as {@code howl}. */
     public EngineVoice humming(double whirl, double howl) {
-        return new EngineVoice(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, dead, whirl, howl);
+        return new EngineVoice(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, dead, whirl, howl, uneven);
     }
 
     /** The same engine with {@code share} of its cylinders doing nothing. */
     public EngineVoice missing(double share) {
         int beats = share <= 0.0 ? 0 : (int) Math.clamp(Math.round(share * firing.beats()), 1, firing.beats());
-        return beats == dead ? this : new EngineVoice(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, beats, whirl, howl);
+        return beats == dead ? this : new EngineVoice(firing, litre, idle, redline, lope, open, pipe, split, deep, rasp, chop, whistle, blower, boost, intake, clatter, beats, whirl, howl, uneven);
     }
 
     /** Whether beat {@code i} is one of those that don't come. */
@@ -130,6 +132,7 @@ public record EngineVoice(Firing firing, double litre, double idle, double redli
         boost = blower == Blower.NONE ? 0.0 : round(clamp(boost), 0.05);
         intake = round(clamp(intake), 0.05);
         clatter = round(clamp(clatter), 0.05);
+        uneven = round(Math.max(0.0, Math.min(1.0, uneven)), 0.02);
     }
 
     private static double round(double value, double to) {

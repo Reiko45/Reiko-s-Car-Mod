@@ -17,6 +17,8 @@ public final class ExhaustNote {
     private static final double REACH = 24.0;
     private static final double LEAST = 14.0;
     private static final double MOST = 60.0;
+    /** How far it is through the headers an engine comes with, in meters. */
+    private static final double ORDINARY = 0.45;
 
     /** How loud it is: 1 with a stock exhaust. */
     public final float loudness;
@@ -65,6 +67,17 @@ public final class ExhaustNote {
         }
         // A big engine's louder than a little one, but not by as much as you'd think.
         double litres = Math.max(0.1, engine.part().stat("litres", 2.0F));
+        // Headers of somebody's own: longer pipes drone more, thin ones ring, and the more alike they are the smoother it sounds.
+        com.reiko.cars.headers.HeaderDesign headers = HeaderPipes.of(build);
+        double longer = 0.0;
+        double uneven = 0.0;
+        if (headers != null) {
+            longer = headers.metres() - ORDINARY;
+            uneven = headers.route().spread() * 0.0254;
+            deep = Math.max(0.0, deep + headers.deep());
+            rasp += headers.rasp();
+            loud *= 1.0F + 0.25F * headers.rasp() + (headers.finish() == com.reiko.cars.headers.HeaderDesign.Finish.WRAP ? -0.03F : 0.01F);
+        }
         loud *= (float) Mth.clamp(Math.pow(litres / 2.5, 0.1), 0.78, 1.12);
         CustomPart blower = build.part(PartSlot.BOOST);
         Blower blows = blower == null ? Blower.NONE : blower.is("supercharger_roots") ? Blower.ROOTS : blower.is("supercharger_centrifugal") ? Blower.CENTRIFUGAL : Blower.TURBO;
@@ -87,9 +100,9 @@ public final class ExhaustNote {
         boolean diesel = Engines.isDiesel(engine.part());
         Firing firing = firing(engine.part());
         double each = litres / Math.max(1.0, engine.part().stat("cylinders", firing.beats()));
-        EngineVoice voice = new EngineVoice(firing, each, power.idle, power.redline, power.lope, free, exhaust == null ? 0.3 : exhaust.stat("pipe", 2.0F),
+        EngineVoice voice = new EngineVoice(firing, each, power.idle, power.redline, power.lope, free, Math.max(0.2, (exhaust == null ? 0.3 : exhaust.stat("pipe", 2.0F)) + longer),
                 exhaust == null ? 0.8 : exhaust.stat("split"), deep, rasp, chop, whistle, blows, power.boost,
-                (intake == null ? 0.9 : intake.part().isFuelCase() ? com.reiko.cars.fuel.FuelSystems.roars(intake) : intake.part().stat("roar", 0.2F)) * (diesel ? 0.4 : 1.0), diesel ? 1.0 : engine.part().stat("air") > 0.0F ? 0.4 : 0.15);
+                (intake == null ? 0.9 : intake.part().isFuelCase() ? com.reiko.cars.fuel.FuelSystems.roars(intake) : intake.part().stat("roar", 0.2F)) * (diesel ? 0.4 : 1.0), diesel ? 1.0 : engine.part().stat("air") > 0.0F ? 0.4 : 0.15, 0, 0.0, 1.0, uneven);
         this.voice = charged && blows != Blower.NONE ? voice.humming(com.reiko.cars.blower.Blowers.hums(build), 0.45 + 0.95 * com.reiko.cars.blower.Blowers.whines(build)) : voice;
     }
 

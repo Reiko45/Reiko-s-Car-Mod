@@ -676,7 +676,7 @@ public final class FrameKind {
         }
         if (bare) {
             return !slot.isInside() && switch (slot) {
-                case INTAKE, BOOST, IGNITION, ALTERNATOR -> !places("engine").isEmpty();
+                case INTAKE, BOOST, IGNITION, ALTERNATOR, HEADERS -> !places("engine").isEmpty();
                 default -> !places(slot.id()).isEmpty();
             };
         }
@@ -725,6 +725,7 @@ public final class FrameKind {
             default -> switch (slot.kind) {
                 case HYDRAULIC_PUMPS -> !single;
                 case BRAKE_BALANCE -> !places(slot.id()).isEmpty();
+                case HEADERS -> !places("engine").isEmpty();
                 case DOOR, HOOD, FENDERS, CAB_LIGHTS, SLEEPER, STOP_ARM, ORNAMENT -> !places(slot.id()).isEmpty();
                 default -> slot.corner() < 0 || !places(slot.id()).isEmpty();
             };

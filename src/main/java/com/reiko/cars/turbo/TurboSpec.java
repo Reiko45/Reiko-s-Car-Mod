@@ -26,6 +26,11 @@ public record TurboSpec(int count, double intake, double exhaust, double housing
     /** An ordinary housing. */
     public static final double MIDDLING = 0.63;
 
+    /** The same, with something ahead of it that makes it take {@code times} as much exhaust to turn. */
+    TurboSpec waking(double times) {
+        return new TurboSpec(count, intake, exhaust, housing, wakes * times, flows, passes, weight, light, drag, limit, surges, asks, gate);
+    }
+
     /** The horsepower there's air for, at the most. */
     public double feeds() {
         return count * airFor(intake) * flows;

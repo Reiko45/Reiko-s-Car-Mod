@@ -1409,6 +1409,7 @@
 {"id": "worklight_scene", "kind": "work_light", "mass": 12, "value": [5.7, 11.0, 41.0, 121.0], "stats": {"service": 1, "glares": 7, "current": 0.006}},
 {"id": "worklight_mast", "kind": "work_light", "mass": 36, "value": [13.3, 23.1, 83.1, 163.1], "stats": {"service": 1, "glares": 11, "mast": 1, "current": 0.008}},
 {"id": "worklight_balloon", "kind": "work_light", "mass": 28, "value": [12.0, 18.0, 48.0, 128.0], "stats": {"service": 1, "glares": 9, "mast": 1, "current": 0.006}},
+{"id": "headers_handmade", "kind": "headers", "mass": 7, "value": [8, 16, 46, 126], "stats": {}},
 {"id": "springs_soft", "kind": "springs", "mass": 9, "value": [4, 6, 36, 116], "stats": {"stiff": 0.7, "turn": -0.04, "rough": 0.06}},
 {"id": "springs_touring", "kind": "springs", "mass": 9, "value": [4, 6, 36, 116], "stats": {"stiff": 1}},
 {"id": "springs_sport", "kind": "springs", "mass": 8, "value": [4.3, 6.3, 36.3, 116.3], "stats": {"stiff": 1.4, "turn": 0.04, "lift": -0.5, "rough": -0.06}},

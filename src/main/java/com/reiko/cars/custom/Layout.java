@@ -525,6 +525,14 @@ public final class Layout {
                     }
                 }
             }
+            // From the engine to the exhaust, or to whatever turbos there are.
+            case HEADERS -> {
+                CustomPart engine = build.part(PartSlot.ENGINE);
+                if (engine != null && HeaderPipes.layout(engine) != null) {
+                    Place at = frame.places("engine").getFirst();
+                    out.add(new Piece(slot, slot, fitted, HeaderPipes.mesh(frame, build, at, part), at.x(), at.y(), at.z(), at, Rides.BODY, -1, false));
+                }
+            }
             // From the blower to the engine, by way of the front of the car.
             case CHARGE_PIPES, BLOW_OFF -> {
                 Fitted blower = build.get(PartSlot.BOOST);
@@ -655,7 +663,14 @@ public final class Layout {
                 }
             }
             case EXHAUST -> {
-                all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                if (HeaderPipes.of(build) != null && build.has(PartSlot.ENGINE)) { // (without those it came with)
+                    float from = frame.places("engine").getFirst().z();
+                    for (Place place : frame.places(slot.id())) {
+                        out.add(new Piece(slot, slot, fitted, HeaderPipes.behind(PartMesh.of(part.id(), place.model()), from - place.z()), place.x(), place.y(), place.z(), place, Rides.BODY, -1, false));
+                    }
+                } else {
+                    all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                }
                 if (part.stat("can") > 0.0F && !build.has(PartSlot.MUFFLER)) { // the muffler it comes with
                     all(out, slot, fitted, part.id() + "_can", slot.id(), Rides.BODY);
                 }
