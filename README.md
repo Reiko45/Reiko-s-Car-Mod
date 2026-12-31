@@ -42,7 +42,8 @@ space. Keep it all cool with a **radiator, fan, water pump, hoses and oil cooler
 Bend and weld your own **exhaust headers** at a **Header Bench**, where how long the pipes are and which way they go change the power and the
 sound. Carve, wrap and stitch your own **steering wheels and shifters** at a **Carving Bench**, with buttons that work.
 Or go right back to the start, and **cast the engine block** yourself at an **Engine Foundry**: pick how many cylinders it has, how they're set out
-and how big they are, melt the metal, pour it and bore it.
+and how big they are, melt the metal, pour it and bore it. And when that's still not enough, roll your own **nitrous** bottles at a **Nitrous Bench**, drill the jets, and
+spray up to three stages of it.
 
 Or start from nothing: at a **Frame Table** you draw **a frame of your own**, tube by tube, for a body as long, low, wide or tall as you like, test how much it twists, then cut the
 tubes and weld every joint.
@@ -55,7 +56,7 @@ colors, pick a shifter and hang something from the mirror. Then slide it sideway
 Then **wire it up**: run your own wires from a **switch panel** through a **fuse box** to train horns, a smoke screen, strobes, a bubble
 machine, power doors or whatever else it has, and put a **backup camera** on the back, with a live picture on the dash.
 
-Keep it, too: fit an **alarm** that pages you, an **immobilizer** and a **remote starter**, and, where the server allows it, see how long somebody's locks
+Keep it, too: cut your own **key** at a **Key Bench**, design the **fob** that goes with it, and lend friends a **valet key** that only goes as fast and as far as you say. Fit an **alarm** that pages you, an **immobilizer** and a **remote starter**, and, where the server allows it, see how long somebody's locks
 hold out against your **lock picks**. And put a **dash screen** in it, with a map that finds the way along your roads, a **phone** to call other
 cars on, a dozen songs, and a **dashcam** that saves your crashes as moving pictures.
 
