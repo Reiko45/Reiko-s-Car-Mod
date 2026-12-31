@@ -94,6 +94,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.GRIP_DESIGN.get()));
             } else if (part.design() instanceof com.reiko.cars.bodykit.KitDesign) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.KIT_DESIGN.get()));
+            } else if (part.design() instanceof com.reiko.cars.springs.SpringDesign) {
+                registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.SPRING_DESIGN.get()));
             } else if (part.kind().graded) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.GRADE.get()));
             } else if (part.isHandmade()) {
@@ -164,6 +166,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModBlocks.CARVING_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.grips.GripDesign.WHEEL)), ModItems.customPart(CustomParts.get(com.reiko.cars.grips.GripDesign.KNOB)),
                 ModBlocks.ENGINE_FOUNDRY, ModItems.customPart(CustomParts.get(com.reiko.cars.casting.BlockDesign.PART)),
                 ModBlocks.MOTORCYCLE_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.bikeparts.TankDesign.PART)), ModItems.customPart(CustomParts.get(com.reiko.cars.bikeparts.BarsDesign.PART)),
+                ModBlocks.SPRING_BENCH, ModItems.SHOCK_SPANNER, ModItems.customPart(CustomParts.get("springs_handmade")), ModItems.customPart(CustomParts.get("shocks_handmade")),
+                ModItems.customPart(CustomParts.get("fork_handmade")), ModItems.customPart(CustomParts.get("bikeshocks_handmade")),
                 ModBlocks.LAMP_BENCH, ModBlocks.GLASS_BENCH, ModItems.WINDOW_GLASS, ModItems.SUCTION_CUPS,
                 ModItems.customPart(CustomParts.get(LampDesign.HEADLIGHTS)), ModItems.customPart(CustomParts.get(LampDesign.TAILLIGHTS)))) {
             ItemStack stack = new ItemStack(thing);

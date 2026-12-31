@@ -4319,6 +4319,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             if (dropped > 0.0 && onGround && !level().isClientSide) {
                 com.reiko.cars.wheels.Wobble.landed(this, dropped);
                 com.reiko.cars.setup.Knocks.landed(this, dropped);
+                com.reiko.cars.springs.Tired.landed(this, dropped);
             }
             dropped = 0.0;
         } else if (y < 0.0) {

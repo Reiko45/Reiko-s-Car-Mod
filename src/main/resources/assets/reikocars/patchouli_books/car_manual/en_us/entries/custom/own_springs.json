@@ -1,0 +1,61 @@
+{
+  "name": "Springs of Your Own",
+  "icon": "reikocars:spring_bench",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Red springs too stiff, and gray ones too soft? At a $(item)Spring Bench$() you $(l)wind$() your own, and $(l)fill$() shocks to go with them.$(br2)Pick a tab, and something to start from. Park the car close by, and the bench says how it'll sit on them. They fit wherever $(l:custom/springs)bought ones$(/l) do."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:spring_bench",
+      "recipe2": "reikocars:shock_spanner"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_springs.png"
+      ],
+      "border": true,
+      "text": "The mark is where the car sits."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Springs:$()$(li)Thicker $(l)wire$() is a lot stiffer$(li)$(l)Wider$() ones, and $(l)more turns$(), are softer$(li)$(l)Longer$() ones lift the car$(li)$(l)Progressive$() ones start soft and end stiff$(br2)Ask too much of the wire and it sags. Too many turns, and they touch before the wheel's all the way up. The graph shows that in $(l)red$()."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Shocks:$()$(li)More $(l)shims$(), or thicker $(l)oil$(), hold back harder. There's one stack for going in and one for coming out$(li)$(l)Gas$() keeps the oil from frothing up on rough ground$(li)$(l)Knobs$() let you change your mind later$(br2)The bench knows which car is parked there, and says what's too weak or too strong for it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Winding springs:$()$(li)$(l)Wind$() the wire while it glows. Hold $(k:key.attack), and guide it along with the mark$(li)$(l)Harden$() it: click when the glow is in the green, and leave it in the oil till it stops bubbling$(li)$(l)Temper$() it: take it out when it's turned as blue as the box says"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_springs_winding.png"
+      ],
+      "border": true,
+      "text": "Not too fast."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Filling shocks:$()$(li)$(l)Fill$() both to the line$(li)$(l)Bleed$() them: move the rod all the way up and down, slowly, till there's no air left$(li)$(l)Gas$() them up, and let go in the green$(br2)A steady hand makes better ones, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Sagging:$() big jumps with a heavy load ask more of thin wire than it can stand. It stays a bit shorter, or $(l)snaps$(). Take the springs back to the bench, and $(l)Harden Again$() puts them right.$(br2)$(l)Copy$() and $(l)Paste$() share designs with friends, as codes."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_springs_cars.png"
+      ],
+      "border": true,
+      "text": "Orange wire, and green shocks inside."
+    }
+  ]
+}

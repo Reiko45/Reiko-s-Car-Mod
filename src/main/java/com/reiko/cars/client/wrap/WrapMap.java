@@ -20,9 +20,10 @@ import org.joml.Vector3f;
  * <p>Places are in the pixels the models are made in: x to the car's right, y up from the ground, z to its back.
  */
 public final class WrapMap {
-    /** What a face that's fixed to the body is on, and one that turns with a motorcycle's bars, and one on a ready-made car's hood. */
+    /** What a face that's fixed to the body is on, and one that turns with a motorcycle's bars, and one that goes up and down with its front wheel as well, and one on a ready-made car's hood. */
     public static final Object BODY = "body";
     public static final Object BARS = "bars";
+    public static final Object LOW = "low";
     public static final Object HOOD = "hood";
     private static final int MOST_ROWS = 4096;
     /** How many texels there should be to a pixel of the model, at least. */

@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Suspension from the bench comes in one piece, and it's fine. If you want a car to go round corners $(l)your$() way, put it together yourself: $(l)arms$() to hold the wheels, and a pair of $(l)springs$() and a pair of $(l)shocks$() at each end.$(br2)There are five kinds of arms. They're with the suspension at the $(l:custom/parts_bench)Parts Bench$(/l), and the springs and shocks are beside them."
+      "text": "Suspension from the bench comes in one piece, and it's fine. If you want a car to go round corners $(l)your$() way, put it together yourself: $(l)arms$() to hold the wheels, and a pair of $(l)springs$() and a pair of $(l)shocks$() at each end.$(br2)There are five kinds of arms. They're with the suspension at the $(l:custom/parts_bench)Parts Bench$(/l), and the springs and shocks are beside them. Or $(l:custom/own_springs)make your own$(/l)."
     },
     {
       "type": "patchouli:image",

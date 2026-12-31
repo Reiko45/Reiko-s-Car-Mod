@@ -1,4 +1,6 @@
 """Custom motorcycles' bare frames, and what makes them roll: forks, their clamps, swingarms, foot controls, kickstands and crash bars."""
+import math
+
 import bike_dims as D
 import mats as M
 import parts as P
@@ -261,6 +263,26 @@ def fork_long_travel(m, f):
         m.box("body", s * (D.LEGS + 0.9) - 0.12, 0.4, -1.1, s * (D.LEGS + 0.9) + 0.12, cut + 0.4, 0.5, M.paint_edged, name="fork_guard")
 
 
+def fork_cartridge(m, f):
+    """Black over chrome, with what there is to turn on the caps."""
+    dark = M.flat((38, 40, 45), 0.05)
+    top, cut = legs(m, f, M.chrome, dark, 0.42, 0.62, 0.92, foot=M.brushed((178, 181, 188), 0.05))
+    for s in (-1, 1):
+        m.box("trim", s * D.LEGS - 0.3, 0.6, 0.4, s * D.LEGS + 0.3, 3.2, 1.5, M.brushed((178, 181, 188), 0.05), name="caliper_mount")
+        P.tube(m, "trim", (s * D.LEGS, top + 0.25, 0), (s * D.LEGS, top + 0.6, 0), 0.62, M.flat((36, 96, 200), 0.03), 6, "preload_nut", "preloadnut")
+        P.tube(m, "trim", (s * D.LEGS, top + 0.6, 0), (s * D.LEGS, top + 0.95, 0), 0.34, M.flat((206, 40, 36), 0.03), 8, "rebound_knob", "reboundknob")
+        P.tube(m, "trim", (s * D.LEGS, cut + 1.2, 0), (s * D.LEGS, cut + 1.7, 0), 1.0, M.flat((36, 96, 200), 0.03), 10, "fork_band", "forkband")
+
+
+def fork_adventure(m, f):
+    """Long gold legs with half guards, and boots over the seals."""
+    top, cut = legs(m, f, M.brushed((206, 209, 215)), GOLD, 0.5, 0.62, 0.92, foot=M.flat((44, 45, 50), 0.05))
+    for s in (-1, 1):
+        m.box("body", s * D.LEGS - 0.85, 0.4, -1.15, s * D.LEGS + 0.85, cut * 0.8, -0.85, M.paint_edged, name="fork_guard")
+        P.tube(m, "trim", (s * D.LEGS, top + 0.25, 0), (s * D.LEGS, top + 0.55, 0), 0.62, M.flat((36, 96, 200), 0.03), 6, "preload_nut", "preloadnut")
+        P.tube(m, "trim", (s * D.LEGS, top + 0.55, 0), (s * D.LEGS, top + 0.85, 0), 0.34, M.flat((206, 40, 36), 0.03), 8, "rebound_knob", "reboundknob")
+
+
 def fork_springer(m, f):
     """Two pairs of legs and big springs out in the open, as they had before the war."""
     top = f.neck + D.CLAMP + 0.4
@@ -357,6 +379,59 @@ def swingarm_long_travel(m, f):
     mono(m, f, M.flat((238, 238, 240), 0.03), M.flat((40, 70, 150), 0.05), 0.9)
     y, z = f.pivot
     P.tube(m, "trim", (1.6, y + 2.2, z - 1.4), (1.6, y + 4.4, z - 1.4), 0.55, M.flat((40, 70, 150), 0.05), 8, "reservoir")
+
+
+def swingarm_dual(m, f):
+    """A bolt each side to hang a shock on."""
+    x = arm(m, f, M.brushed((60, 62, 68), 0.05), 0.5, 0.85)
+    for s in (-1, 1):
+        bolt(m, s * (x + 0.5), f.rr + 0.9, f.b - 1.0, 0, 0.5)
+        m.box("trim", s * x - 0.35, f.rr + 0.1, f.b - 1.7, s * x + 0.35, f.rr + 1.5, f.b - 0.3, M.brushed((60, 62, 68), 0.05), name="shock_mount")
+
+
+def swingarm_linkage(m, f):
+    """Braced, with a rocker under it for the one shock."""
+    alu = M.brushed((186, 189, 197), 0.05)
+    arm(m, f, alu, 0.48, 0.9, brace=True)
+    y, z = f.pivot
+    for s in (-1, 1):
+        m.panel("trim", [(s * 0.7, y - 0.4, z + 0.4), (s * 0.7, y - 1.9, z + 1.6), (s * 0.7, y - 0.4, z + 2.6)], alu, out=(s, 0, 0), name="link_plate", back=alu)
+        bolt(m, s * 0.8, y - 0.6, z + 1.0, 0, 0.35)
+        bolt(m, s * 0.8, y - 1.5, z + 1.6, 0, 0.3)
+
+
+# ---------------------------------------------------------------- shocks by themselves, stood up: the game puts them where they go
+
+TALL = 6.0  # from one eye to the other (com.reiko.cars.custom.BikeShocks)
+
+
+def coilover(m, k, coil, body, shaft=M.chrome, turns=8, bottle=None, cover=None, wide=0.72):
+    """A spring round a shock: its foot at 0."""
+    r = wide * k
+    for y in (0, TALL):
+        P.tube(m, "trim", (-0.42 * k, y, 0), (0.42 * k, y, 0), 0.4 * k, BLACK, 8, "shock_eye", "shockeye")
+        bolt(m, 0.46 * k, y, 0, 0, 0.22 * k)
+        bolt(m, -0.46 * k, y, 0, 0, 0.22 * k)
+    P.tube(m, "trim", (0, 0.25, 0), (0, 3.3, 0), 0.42 * k, body, 10, "shock_body", "shockbody")
+    P.tube(m, "trim", (0, 3.3, 0), (0, TALL - 0.3, 0), 0.2 * k, shaft, 8, "shock_rod", "shockrod")
+    for y in (0.85, TALL - 0.6):
+        P.tube(m, "trim", (0, y - 0.12, 0), (0, y + 0.12, 0), r + 0.16, body, 10, "spring_seat", "springseat")
+    n = turns * 8
+    turned = [(r * math.cos(2 * math.pi * i / 8), 1.0 + (TALL - 1.75) * i / n, r * math.sin(2 * math.pi * i / 8)) for i in range(n + 1)]
+    for a, b in zip(turned, turned[1:]):
+        m.rod("trim", a, b, 0.17 * k, coil, "shock_spring", square=False)
+    if bottle is not None:
+        z = r + 0.62 * k
+        P.tube(m, "trim", (0, TALL - 2.8, z), (0, TALL - 0.4, z), 0.42 * k, bottle, 10, "shock_bottle", "shockbottle")
+        P.tube(m, "trim", (0, TALL - 3.0, z), (0, TALL - 2.75, z), 0.3 * k, M.flat((206, 40, 36), 0.03), 8, "shock_knob", "shockknob")
+        m.box("trim", -0.24 * k, TALL - 0.75, 0.2, 0.24 * k, TALL - 0.3, z, bottle, name="shock_bridge")
+        P.tube(m, "trim", (0, 0.4, r * 0.4), (0, 0.4, r + 0.2), 0.2 * k, M.flat((36, 96, 200), 0.03), 6, "shock_knob_low", "shockknoblow")
+    if cover is not None:
+        P.tube(m, "trim", (0, TALL - 2.7, 0), (0, TALL - 0.5, 0), r + 0.26, cover, 12, "shock_cover", "shockcover")
+
+
+def stood(*a, **k):
+    return ("shock", lambda m, wide: coilover(m, wide, *a, **k))
 
 
 # ---------------------------------------------------------------- feet
@@ -515,7 +590,12 @@ PARTS |= {"fork_telescopic": ("bike", fork_telescopic), "fork_extended": ("bike"
 PARTS |= {"clamps_steel": ("one", lambda m: clamps(m, GLOSS)), "clamps_chrome": ("one", lambda m: clamps(m, M.chrome)),
           "clamps_billet": ("one", lambda m: clamps(m, M.brushed((196, 154, 66), 0.05), 1.0, 0.85, True, M.flat((36, 96, 200), 0.03)))}
 PARTS |= {"swingarm_twin_shock": ("sprung", swingarm_twin_shock), "swingarm_mono": ("sprung", swingarm_mono), "swingarm_race": ("sprung", swingarm_race),
-          "swingarm_long_travel": ("sprung", swingarm_long_travel)}
+          "swingarm_long_travel": ("sprung", swingarm_long_travel), "swingarm_dual": ("sprung", swingarm_dual), "swingarm_linkage": ("sprung", swingarm_linkage)}
+PARTS |= {"fork_cartridge": ("bike", fork_cartridge), "fork_adventure": ("bike", fork_adventure)}
+PARTS |= {"bikeshocks_chrome": stood(M.chrome, M.brushed((168, 171, 180), 0.05), turns=7, cover=M.chrome),
+          "bikeshocks_reservoir": stood(M.flat((240, 200, 40), 0.03), GOLD, bottle=GOLD),
+          "bikeshocks_long": stood(M.flat((238, 238, 240), 0.03), M.flat((40, 70, 150), 0.05), bottle=M.flat((40, 70, 150), 0.05), turns=10),
+          "bikeshocks_low": stood(BLACK, M.flat((44, 45, 50), 0.05), turns=6, wide=0.84)}
 PARTS |= {"pegs_mid": ("bike", pegs_mid), "pegs_forward": ("bike", pegs_forward), "pegs_floorboards": ("bike", pegs_floorboards), "pegs_rearset": ("bike", pegs_rearset),
           "pegs_serrated": ("bike", pegs_serrated)}
 PARTS |= {"kickstand_side": ("bike", kickstand_side), "kickstand_center": ("bike", kickstand_center)}

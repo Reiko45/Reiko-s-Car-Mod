@@ -198,7 +198,7 @@ And what runs an engine by computer (com.reiko.cars.tune):
   overs    how far past the redline it'll let the engine turn, in hundredths  launches  1 for launch control
   hears    1 if it notes where it heard the engine knock                      saves   1 if it takes the spark back when it does
 
-And how it's held up and steered (com.reiko.cars.setup; the parts are in setuplist.py):
+And how it's held up and steered (com.reiko.cars.setup; the parts are in setuplist.py, and what people make for themselves in springlist.py):
 
   mounts   1 for a suspension that needs springs and shocks of its own
   camber   how far its wheels can be leaned in at the top on an alignment rack, in degrees (and out, a third of that)
@@ -291,6 +291,7 @@ import fuellist
 import nitrouslist
 import coolinglist
 import setuplist
+import springlist
 import turbolist
 import workshoplist
 
@@ -1338,7 +1339,7 @@ KINDS = {
 
 # What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
 BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade",
-           "wheel_handmade", "shifter_handmade", "block_handmade", *bodykitlist.PARTS, "tank_handmade", "bars_handmade", *mufflerlist.PARTS)
+           "wheel_handmade", "shifter_handmade", "block_handmade", *bodykitlist.PARTS, "tank_handmade", "bars_handmade", *mufflerlist.PARTS, *springlist.BY_HAND)
 
 
 def kind(id):
@@ -1370,7 +1371,7 @@ PARTS |= headerlist.PARTS
 KINDS |= headerlist.KINDS
 PARTS |= mufflerlist.PARTS
 PARTS |= bodykitlist.PARTS
-PARTS = setuplist.tuned(PARTS) | setuplist.PARTS
+PARTS = setuplist.tuned(PARTS) | setuplist.PARTS | springlist.CAR
 KINDS |= setuplist.KINDS
 PARTS |= axlelist.PARTS
 KINDS |= axlelist.KINDS
@@ -1392,9 +1393,9 @@ BUILT = gearlist.BUILT | turbolist.BUILT | blowerlist.BUILT | fuellist.BUILT | n
 # And motorcycles.
 FRAMES |= bikeslist.FRAMES
 CAR_NAMES |= bikeslist.CAR_NAMES
-PARTS |= bikeslist.PARTS
-KINDS |= {k: (kind, None) for k, kind in bikeslist.KINDS.items()}
-KIND_NAMES |= {"bike_" + k: name for k, name in bikeslist.KIND_NAMES.items()} | {k: bikeslist.KIND_NAMES[k] for k in ("pegs", "kickstand")}
+PARTS |= bikeslist.PARTS | springlist.BIKE
+KINDS |= {k: (kind, None) for k, kind in bikeslist.KINDS.items()} | springlist.KINDS
+KIND_NAMES |= {"bike_" + k: name for k, name in bikeslist.KIND_NAMES.items()} | {k: bikeslist.KIND_NAMES[k] for k in ("pegs", "kickstand")} | springlist.KIND_NAMES
 
 # And their engines, built up by hand; and blocks people cast themselves.
 import enginelist

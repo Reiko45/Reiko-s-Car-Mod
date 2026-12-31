@@ -192,6 +192,7 @@ public final class CarsConfig {
     public static final ModConfigSpec.BooleanValue SUPERCHARGER_FAILURES;
     public static final ModConfigSpec.BooleanValue NITROUS_FAILURES;
     public static final ModConfigSpec.BooleanValue COOLING_FAILURES;
+    public static final ModConfigSpec.BooleanValue SPRING_FAILURES;
     public static final ModConfigSpec.BooleanValue FUEL_LEAKS;
     public static final ModConfigSpec.BooleanValue FUEL_STARVATION;
     public static final ModConfigSpec.BooleanValue RESTOMODS;
@@ -884,6 +885,9 @@ public final class CarsConfig {
         COOLING_FAILURES = builder
                 .comment("Whether a radiator that was soldered badly drips, and coolant hoses burst with more pressure in them than they hold. Only for cooling that's built by hand.")
                 .define("coolingFailures", true);
+        SPRING_FAILURES = builder
+                .comment("Whether springs that were wound by hand sag when a car comes down harder than their steel can stand, and snap when it's much harder. (Ready-made ones never do.)")
+                .define("springFailures", true);
         FUEL_LEAKS = builder
                 .comment("Whether a tank welded up by hand loses fuel through whatever holes were missed, and fuel lines do with more pressure in them than they hold.")
                 .define("fuelLeaks", true);

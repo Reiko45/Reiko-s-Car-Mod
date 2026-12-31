@@ -225,7 +225,9 @@ public final class CustomLook {
             if (fitted.part().design() != null) {
                 key.add(fitted.part().design().hashCode()); // (somebody's own rim or tire)
             }
-            if ((slot.kind == PartKind.SUSPENSION || slot.kind == PartKind.EXTRA_AXLE) && fitted.setting() != 0) {
+            if (com.reiko.cars.springs.Clicks.takes(fitted.part())) {
+                key.add(-100 - com.reiko.cars.springs.Clicks.of(fitted).preload()); // (that's all there is to see of those)
+            } else if ((slot.kind == PartKind.SUSPENSION || slot.kind == PartKind.EXTRA_AXLE || slot.kind == PartKind.SPRINGS) && fitted.setting() != 0) {
                 key.add(-100 - fitted.setting()); // how high it rides, or how far back it is
             }
             if (fitted.shape() != null) {

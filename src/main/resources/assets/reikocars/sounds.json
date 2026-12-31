@@ -2211,5 +2211,77 @@
       }
     ],
     "subtitle": "subtitles.reikocars.mufflers.creak"
+  },
+  "springs.wind": {
+    "sounds": [
+      {
+        "name": "reikocars:spring_wind",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.springs.wind"
+  },
+  "springs.quench": {
+    "sounds": [
+      {
+        "name": "reikocars:spring_quench",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.springs.quench"
+  },
+  "springs.pour": {
+    "sounds": [
+      {
+        "name": "reikocars:spring_pour",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.springs.pour"
+  },
+  "springs.pump": {
+    "sounds": [
+      {
+        "name": "reikocars:spring_pump",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.springs.pump"
+  },
+  "springs.gas": {
+    "sounds": [
+      {
+        "name": "reikocars:spring_gas",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.reikocars.springs.gas"
+  },
+  "springs.boing": {
+    "sounds": [
+      {
+        "name": "reikocars:spring_boing",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.reikocars.springs.boing"
+  },
+  "springs.click": {
+    "sounds": [
+      {
+        "name": "reikocars:spring_click",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.reikocars.springs.click"
+  },
+  "springs.snap": {
+    "sounds": [
+      {
+        "name": "reikocars:spring_snap",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.reikocars.springs.snap"
   }
 }

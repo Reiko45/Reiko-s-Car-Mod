@@ -4,6 +4,7 @@ import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.Dial;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.PartSlot;
+import com.reiko.cars.springs.Clicks;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
@@ -47,7 +48,12 @@ public enum Knob {
     @Nullable
     private Fitted on(Build build) {
         Fitted fitted = build.get(slot);
-        return fitted == null || fitted.part().stat("up") <= 0.0F ? null : fitted;
+        return fitted == null || fitted.part().stat("up") <= 0.0F && !isBoth(fitted) ? null : fitted;
+    }
+
+    /** Whether {@code fitted}'s a shock with a knob for each way it goes: here they're turned both at once. (One at a time's what a {@link com.reiko.cars.springs.SpannerItem} is for.) */
+    private static boolean isBoth(Fitted fitted) {
+        return Clicks.has(fitted.part(), Clicks.Which.REBOUND);
     }
 
     public boolean isOn(Build build) {
@@ -56,23 +62,31 @@ public enum Knob {
 
     public int most(Build build) {
         Fitted fitted = on(build);
-        return fitted == null ? 0 : (int) fitted.part().stat("up");
+        return fitted == null ? 0 : isBoth(fitted) ? Clicks.most(fitted.part()) : (int) fitted.part().stat("up");
     }
 
     public int least(Build build) {
         Fitted fitted = on(build);
-        return fitted == null ? 0 : -(int) fitted.part().stat("down");
+        return fitted == null ? 0 : isBoth(fitted) ? -Clicks.most(fitted.part()) : -(int) fitted.part().stat("down");
     }
 
     public int get(Build build) {
         Fitted fitted = on(build);
-        return fitted == null ? 0 : fitted.setting();
+        return fitted == null ? 0 : isBoth(fitted) ? Clicks.of(fitted).rebound() : fitted.setting();
     }
 
     /** {@code build} with it turned to {@code to}, or as near as it goes. */
     public Build set(Build build, int to) {
         Fitted fitted = on(build);
-        return fitted == null ? build : build.with(slot, fitted.withSetting(Mth.clamp(to, least(build), most(build))));
+        if (fitted == null) {
+            return build;
+        }
+        int far = Mth.clamp(to, least(build), most(build));
+        if (isBoth(fitted)) {
+            Clicks is = Clicks.of(fitted);
+            return build.with(slot, Clicks.turned(Clicks.turned(fitted, Clicks.Which.SQUASH, is.squash() + far - is.rebound()), Clicks.Which.REBOUND, far));
+        }
+        return build.with(slot, fitted.withSetting(far));
     }
 
     /** Where it's turned to, in words: "3 cm higher", "2 clicks harder". */

@@ -291,6 +291,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.bikeparts.BikePartDesign>> BIKE_PART_DESIGN = COMPONENTS.registerComponentType("bike_part_design",
             builder -> builder.persistent(com.reiko.cars.bikeparts.BikePartDesign.CODEC).networkSynchronized(com.reiko.cars.bikeparts.BikePartDesign.STREAM_CODEC));
 
+    /** What somebody's drawn up for springs, shocks or a fork they've made; missing means plain ones. */
+    public static final Supplier<DataComponentType<com.reiko.cars.springs.SpringDesign>> SPRING_DESIGN = COMPONENTS.registerComponentType("spring_design",
+            builder -> builder.persistent(com.reiko.cars.springs.SpringDesign.CODEC).networkSynchronized(com.reiko.cars.springs.SpringDesign.STREAM_CODEC).cacheEncoding());
+
     private ModDataComponents() {
     }
 }

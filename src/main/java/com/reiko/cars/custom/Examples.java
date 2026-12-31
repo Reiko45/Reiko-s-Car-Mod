@@ -48,6 +48,11 @@ import java.util.List;
 import java.util.Map;
 import com.reiko.cars.sheet.PanelShape;
 import com.reiko.cars.sheet.SheetMetal;
+import com.reiko.cars.springs.Clicks;
+import com.reiko.cars.springs.Pick;
+import com.reiko.cars.springs.SpringDesign;
+import com.reiko.cars.springs.SpringPreset;
+import com.reiko.cars.springs.What;
 import com.reiko.cars.stripe.Stripes;
 import com.reiko.cars.cooling.CoolSizes;
 import com.reiko.cars.cooling.CoolSizes.Solder;
@@ -112,6 +117,7 @@ public final class Examples {
     private static final List<Wild> BRAKED = new ArrayList<>();
     private static final List<Wild> DASHED = new ArrayList<>();
     private static final List<Wild> HELD = new ArrayList<>();
+    private static final List<Wild> SPRUNG = new ArrayList<>();
     private static final List<Wild> KITTED = new ArrayList<>();
     private static final List<Wild> SHAPED = new ArrayList<>();
     private static final List<Wild> AXLED = new ArrayList<>();
@@ -537,6 +543,28 @@ public final class Examples {
                 com.reiko.cars.dashboard.DashPreset.TRAIL_BOSS.design.draft().named("Long Way Home").done(),
                 List.of(circuit(Source.HORN_BUTTON, 11, Device.HORN), circuit(Source.SWITCH_1, 1, Device.LIGHTS), circuit(Source.SWITCH_2, 4, Device.LIGHT_BAR), circuit(Source.SWITCH_3, 0, Device.SMOKE)),
                 "Rocks", "Roof", "Fog");
+        sprung("spring_break", CarType.ROADSTER_FRAME, 0x2FB7A8, "engine_flat4 intake_cold_air pump_high_flow exhaust_dual transmission_manual5 diff_limited suspension_arms sway_bar_steel brake_sport front_bug "
+                        + "lights_round bumper_front_chrome hood_flat fenders_pontoon door_retro windshield_low roof_open rear_fastback taillights_round bumper_rear_chrome mirror_chrome rim_wire#F2F0E6 "
+                        + "tire_whitewall seat_leather wheel_wood dash_wood shifter_short trim=leather/plain/F4EBD6/F4EBD6/2FB7A8",
+                Clicks.NONE, Clicks.NONE, SpringPreset.MAGIC_CARPET.design, SpringPreset.SUNDAY_BEST.design);
+        sprung("shock_value", CarType.SPORT_FRAME, 0x2456C8, "engine_v8 intake_cold_air pump_high_flow radiator_race exhaust_titanium transmission_sequential diff_limited suspension_multilink sway_bar_blade "
+                        + "steering_quick brake_ceramic front_shark grille_mesh lights_swept bumper_front_sport hood_vented fenders_wide door_sculpted windshield_tinted roof_hard rear_fastback taillights_round "
+                        + "bumper_rear_sport skirts_sport spoiler_gt mirror_race rim_forged#F2F0E6 tire_sport seat_race wheel_sport dash_race shifter_gated",
+                Clicks.NONE, Clicks.NONE, SpringPreset.CORNER_CARVER.design, SpringPreset.HOT_LAP.design);
+        sprung("bounce_house", CarType.PICKUP_FRAME, 0xF2A21B, "engine_v8 intake_cold_air pump_high_flow transmission_heavy radiator_large exhaust_dual drive_four diff_locking suspension_arms sway_bar_steel "
+                        + "steering_quick brake_sport front_boxy grille_punched lights_rally bumper_front_tube hood_scoop fenders_flared door_plain windshield_visor roof_hard rear_bed taillights_block "
+                        + "bumper_rear_tube skirts_rock mirror_race rim_beadlock#24272C tire_all_terrain seat_rally wheel_sport dash_digital",
+                Clicks.NONE, Clicks.NONE, SpringPreset.TIPTOE.design.with(Pick.WIRE, 11).with(Pick.COLOR, com.reiko.cars.dashboard.DashColor.ORANGE), SpringPreset.DUNE_TUNE.design);
+        sprung("fork_lift", CarType.ADVENTURE_FRAME, 0x2F6FB0, "swingarm_linkage bars_motocross clocks_digital lamp_twin mudguard_motocross tank_sport saddle_touring tail_loop brakelight_led engine_parallel_twin "
+                        + "gearbox_6 ignition_mapped pipes_scrambler chain_gold rim_bike_fat_spoke tire_bike_dual_sport brake_bike_twin pegs_serrated pump_bike fairing_beak radiator_bike_large guard_skid_plate "
+                        + "panel_mesh mirror_bike_round",
+                Clicks.NONE, Clicks.NONE, SpringPreset.HANG_TIME.design, SpringPreset.BIG_AIR.design);
+        sprung("fork_in_the_road", CarType.CHOPPER_FRAME, 0x5A1E7A, "clamps_chrome bars_ape clocks_single lamp_bates mudguard_blade tank_teardrop saddle_king_queen tail_bobbed brakelight_tombstone engine_big_vtwin "
+                        + "intake_teardrop ignition_points pipes_drag pump_bike rim_bike_wire tire_bike_whitewall pegs_forward sissy_tall mirror_bike_teardrop panel_oil_tank",
+                Clicks.NONE, Clicks.NONE, SpringPreset.LONG_SHOT.design);
+        sprung("spring_chicken", CarType.CAFE_FRAME, 0xF3C53C, "clamps_billet swingarm_dual bars_clubman clocks_twin lamp_round mudguard_blade tank_cafe saddle_cafe tail_cowl brakelight_round intake_trumpets "
+                        + "pipes_fishtail pegs_rearset panel_number mirror_bike_bar_end rim_bike_wire#C9A24B tire_bike_sport",
+                Clicks.NONE, Clicks.NONE, SpringPreset.GOLD_RUSH.design, SpringPreset.BANANA.design);
         held("old_flame", CarType.ROADSTER_FRAME, 0x8E1F2B, "engine_i6 transmission_manual4 radiator_large front_oval grille_waterfall lights_round bumper_front_chrome hood_louvered fenders_pontoon door_retro "
                         + "windshield_split roof_open rear_boat taillights_round bumper_rear_chrome skirts_boards mirror_chrome exhaust_dual tips_fishtail rim_wire tire_whitewall seat_leather dash_wood gauges_nixie "
                         + "trim=leather/pleats/7A4A2A/7A4A2A/F0E2C2",
@@ -1505,6 +1533,39 @@ public final class Examples {
     private static void held(String id, CarType type, int color, String parts, GripDesign wheel, GripDesign knob) {
         Build build = build(type, color, parts).with(PartSlot.STEERING_WHEEL, Fitted.tight(CustomParts.get(GripDesign.WHEEL).with(wheel))).with(PartSlot.SHIFTER, Fitted.tight(CustomParts.get(GripDesign.KNOB).with(knob)));
         HELD.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** One that sits on what somebody's wound and filled: springs, then shocks (or a fork, then what's behind), each for both ends or for front and back; and clicked round, front and back. */
+    private static void sprung(String id, CarType type, int color, String parts, Clicks front, Clicks back, SpringDesign... own) {
+        Build build = build(type, color, parts);
+        java.util.Set<What> had = java.util.EnumSet.noneOf(What.class);
+        for (SpringDesign each : own) {
+            List<PartSlot> slots = each.what == What.FORK ? List.of(PartSlot.FRONT_SUSPENSION) : each.what == What.COILOVER ? List.of(PartSlot.REAR_SHOCKS)
+                    : each.what == What.SHOCKS ? List.of(PartSlot.FRONT_SHOCKS, PartSlot.REAR_SHOCKS) : List.of(PartSlot.FRONT_SPRINGS, PartSlot.REAR_SPRINGS);
+            for (PartSlot slot : had.add(each.what) ? slots : slots.subList(1, 2)) { // (a second one of the same is for the back)
+                build = build.with(slot, Fitted.tight(CustomParts.get(each.part()).with(each)));
+            }
+        }
+        for (PartSlot slot : List.of(PartSlot.FRONT_SUSPENSION, PartSlot.FRONT_SHOCKS, PartSlot.REAR_SHOCKS)) {
+            Fitted fitted = build.get(slot);
+            if (fitted != null && Clicks.takes(fitted.part())) {
+                Clicks clicks = slot == PartSlot.REAR_SHOCKS ? back : front;
+                for (Clicks.Which which : Clicks.Which.values()) {
+                    fitted = Clicks.turned(fitted, which, clicks.get(which));
+                }
+                build = build.with(slot, fitted);
+            }
+        }
+        SPRUNG.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** On springs, shocks and forks of somebody's own: three cars, and three motorcycles. */
+    public static List<Wild> sprung() {
+        return List.copyOf(SPRUNG);
+    }
+
+    public static Wild sprung(String id) {
+        return SPRUNG.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Three to hold on to: one for a Sunday, one for a track, and one that takes both arms. */

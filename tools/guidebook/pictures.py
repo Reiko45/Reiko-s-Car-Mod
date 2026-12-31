@@ -363,6 +363,12 @@ CROPS = {
     'own_tank': ('ownbikes_11_02', 45, 20, 480, 345),
     'own_tank_making': ('ownbikes_13_tank_2seam', 45, 20, 600, 400),
     'own_bikes': ('ownbikes_41_all', 5, 90, 425, 350, 425, 90, 845, 350),
+    'own_springs': ('springs_screen_springs', 28, 58, 458, 388),  # -Pshowcase=springs -PwindowSize=854x480
+    'own_springs_winding': ('springs_make_springs_1wind', 40, 36, 520, 426),
+    'own_springs_cars': ('springs_under_bounce_house', 190, 60, 610, 420),
+    'bike_shocks': ('springs_back_spring_chicken', 330, 110, 700, 480),
+    'bike_clicks': ('springs_clicks_spring_chicken_0', 428, 70, 748, 400),
+    'bike_forks': ('springs_bike_fork_lift', 190, 10, 620, 390),
     'advancement_toast': ('395_advancement_toast', 374, 0, 854, 400),
     'advancements': ('396_advancements', 180, 100, 520, 370),
 }

@@ -80,6 +80,7 @@
     "reikocars:nitrous_bench",
     "reikocars:cooling_bench",
     "reikocars:motorcycle_bench",
-    "reikocars:muffler_bench"
+    "reikocars:muffler_bench",
+    "reikocars:spring_bench"
   ]
 }

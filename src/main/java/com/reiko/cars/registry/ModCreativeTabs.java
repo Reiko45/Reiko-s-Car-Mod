@@ -235,6 +235,11 @@ public final class ModCreativeTabs {
                 for (com.reiko.cars.grips.GripPreset preset : com.reiko.cars.grips.GripPreset.values()) {
                     output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(preset.design.part()).with(preset.design)));
                 }
+                output.accept(ModItems.SPRING_BENCH.get());
+                for (com.reiko.cars.springs.SpringPreset preset : com.reiko.cars.springs.SpringPreset.values()) {
+                    output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(preset.design.part()).with(preset.design)));
+                }
+                output.accept(ModItems.SHOCK_SPANNER.get());
                 output.accept(ModItems.ENGINE_FOUNDRY.get());
                 for (com.reiko.cars.casting.BlockPreset preset : com.reiko.cars.casting.BlockPreset.values()) {
                     output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.casting.BlockDesign.PART).with(preset.design)));
@@ -329,6 +334,7 @@ public final class ModCreativeTabs {
                 Examples.braked().forEach(each -> output.accept(each.stack()));
                 Examples.dashed().forEach(each -> output.accept(each.stack()));
                 Examples.held().forEach(each -> output.accept(each.stack()));
+                Examples.sprung().forEach(each -> output.accept(each.stack()));
                 Examples.kitted().forEach(each -> output.accept(each.stack()));
                 Examples.shaped().forEach(each -> output.accept(each.stack()));
                 Examples.axled().forEach(each -> output.accept(each.stack()));

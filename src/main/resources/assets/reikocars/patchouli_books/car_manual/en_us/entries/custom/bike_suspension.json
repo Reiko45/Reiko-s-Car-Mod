@@ -1,0 +1,48 @@
+{
+  "name": "Forks and Bike Shocks",
+  "icon": "reikocars:bikeshocks_reservoir",
+  "category": "reikocars:custom",
+  "sortnum": 13,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A motorcycle rides on its $(l)fork$() in front and its $(l)shocks$() behind. Some forks have knobs. For shocks you can pick, start with a $(item)Dual-Shock Swingarm$() or a $(item)Linkage Swingarm$(), and bolt on a pair, or one.$(br2)Or make either yourself, at a $(item)Spring Bench$(), as in $(l:custom/own_springs)Springs of Your Own$(/l)."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bike_shocks.png"
+      ],
+      "border": true,
+      "text": "Yellow, and proud of it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Clicking them round:$() hold a $(item)Shock Spanner$() and click $(k:key.use) on the motorcycle.$(li)$(l)Preload$() sets how high it sits$(li)$(l)Going in$() is how hard it is to push down$(li)$(l)Coming out$() is how slowly it comes back$(br2)The mouse wheel turns them too. It works on cars with adjustable shocks as well."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bike_clicks.png"
+      ],
+      "border": true,
+      "text": "Too low. Wind it up a bit."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Sag$() is how far it sinks with you on it. About a third is right. Sits too low? Wind up the preload. Too high? Let it out. If the knob runs out first, it wants another spring.$(br2)Set up right at both ends, a motorcycle holds on better in corners, and nothing is left to luck."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Watch it move:$() the fork $(l)dives$() when you brake, and the back $(l)squats$() when you pull away. Soft ones do it more. In the air, both come out all the way.$(br2)A $(l)long fork$() lifts the front: fine on a chopper, but slower to turn. $(l)Long shocks$() give the back wheel more room over rough ground. $(l)Low ones$() bring the seat down."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bike_forks.png"
+      ],
+      "border": true,
+      "text": "A long way up, and a long way out."
+    }
+  ]
+}

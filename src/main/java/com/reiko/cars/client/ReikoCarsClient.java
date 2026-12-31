@@ -203,6 +203,7 @@ public final class ReikoCarsClient {
         com.reiko.cars.blower.BlowerBenchBlock.openScreen = com.reiko.cars.client.blower.BlowerBenchScreen::open;
         com.reiko.cars.cooling.CoolingBenchBlock.openScreen = com.reiko.cars.client.cooling.CoolingBenchScreen::open;
         com.reiko.cars.fuel.FuelBenchBlock.openScreen = com.reiko.cars.client.fuel.FuelBenchScreen::open;
+        com.reiko.cars.springs.SpannerItem.openScreen = com.reiko.cars.client.springs.ClicksScreen::open;
         com.reiko.cars.fuel.JetKitItem.openScreen = com.reiko.cars.client.nitrous.NitrousKitScreen::openKit;
         com.reiko.cars.nitrous.NitrousBenchBlock.openScreen = com.reiko.cars.client.nitrous.NitrousBenchScreen::open;
         com.reiko.cars.network.CrashPayload.felt = com.reiko.cars.client.crash.Jolt::felt;
@@ -345,6 +346,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.MUFFLER_BENCH.get(), com.reiko.cars.client.mufflers.MufflerScreen::new);
         event.register(ModMenus.HEADER_BENCH.get(), com.reiko.cars.client.headers.HeaderScreen::new);
         event.register(ModMenus.CARVING_BENCH.get(), com.reiko.cars.client.grips.GripScreen::new);
+        event.register(ModMenus.SPRING_BENCH.get(), com.reiko.cars.client.springs.SpringScreen::new);
         event.register(ModMenus.ENGINE_FOUNDRY.get(), com.reiko.cars.client.casting.CastingScreen::new);
         event.register(ModMenus.MOTORCYCLE_BENCH.get(), com.reiko.cars.client.bikeparts.BikeBenchScreen::new);
         event.<com.reiko.cars.glass.GlassMenu, com.reiko.cars.client.glass.GlassScreen<?>>register(ModMenus.GLASS_SHOP.get(), com.reiko.cars.client.glass.GlassScreen::of);
