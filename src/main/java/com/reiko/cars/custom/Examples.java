@@ -1014,6 +1014,7 @@ public final class Examples {
         ownTwoHands();
         nothingStoreBought();
         quietHands();
+        wholeNineYards();
     }
 
     private Examples() {
@@ -1126,6 +1127,12 @@ public final class Examples {
 
     /** A big rig or a bus somebody might have drawn: {@code sizes} may have lines among them. */
     private static void longHaul(String id, String name, String lines, String sizes, com.reiko.cars.chassis.FrameTemplate template, com.reiko.cars.chassis.FrameDesign.Metal metal, int finish, int color, String parts) {
+        com.reiko.cars.chassis.FrameDesign design = lined(name, lines, sizes, template, metal, finish);
+        LONG.add(new Wild(id, design.type(), color, over(design, color, parts), Wiring.NONE));
+    }
+
+    /** A big rig's or a bus's frame off three of them, with its sizes and its lines as {@code sizes} says. */
+    private static com.reiko.cars.chassis.FrameDesign lined(String name, String lines, String sizes, com.reiko.cars.chassis.FrameTemplate template, com.reiko.cars.chassis.FrameDesign.Metal metal, int finish) {
         CarType[] types = java.util.Arrays.stream(lines.split(" ")).map(each -> CarType.valueOf(each.toUpperCase(java.util.Locale.ROOT) + "_FRAME")).toArray(CarType[]::new);
         com.reiko.cars.chassis.FrameDesign design = com.reiko.cars.chassis.FrameDesign.of(name, metal, finish, types[0], types[1], types[2], false, new int[0], List.of(), List.of());
         Map<String, Integer> all = new java.util.HashMap<>();
@@ -1137,10 +1144,9 @@ public final class Examples {
             design = size == null ? design : design.with(measure, size);
         }
         if (!all.isEmpty()) {
-            throw new IllegalArgumentException(id + " has no " + all.keySet());
+            throw new IllegalArgumentException(name + " has no " + all.keySet());
         }
-        design = template.on(design);
-        LONG.add(new Wild(id, design.type(), color, over(design, color, parts), Wiring.NONE));
+        return template.on(design);
     }
 
     /** Big rigs and buses on frames of their own. */
@@ -1329,6 +1335,38 @@ public final class Examples {
         }
         build = build.with(PartSlot.MUFFLER, Fitted.tight(CustomParts.get(com.reiko.cars.mufflers.MufflerDesign.PART).with(MufflerPipes.ready(com.reiko.cars.mufflers.MufflerPreset.TWO_FACED, build))));
         TOGETHER.add(new Wild("nothing_store_bought", type, color, build, Wiring.NONE));
+    }
+
+    /** The biggest thing there is to make by hand: a rig that's drawn from its bumper to its fifth wheel, with twelve cylinders of diesel somebody cast, and bars round whoever drives it that follow its roof. */
+    private static void wholeNineYards() {
+        int color = 0x1B4F72;
+        int gold = 0xC9A24B;
+        Fitted engine = poured(new BlockDesign(BlockLayout.V12, true, 100, 100, BlockDesign.Metal.IRON, BlockDesign.Walls.THICK), Grade.SPORT, gold,
+                "crank_forged rods_forged pistons_forged gasket_copper heads_aluminum cam_sport timing_gears covers_finned oil_pan_deep flywheel_heavy");
+        com.reiko.cars.chassis.FrameDesign design = lined("Whole Nine Yards", "long_nose day_cab long_nose", "dash=14 back=40 width=2 front_wheel=3 rear_wheel=2 hood_tip=-5 hood_middle=2 roof_front=-5 roof_middle=2 roof_cabin=9 roof_behind=11 roof_tail=2 side_tip=-5 side_front=-1 "
+                + "lean_front=3", LADDER, CHROMOLY, 0);
+        Build build = over(design, color, "intake_triple radiator_race pump_high_flow battery_heavy alternator_high exhaust_mitre_stacks transmission_13_speed diff_locking hood_cleaners fenders_sweep windshield_bowtie cab_markers sleeper_show tank_saddle "
+                + "trim=leather/buttons/1B4F72/12202E/E8D0A0").with(PartSlot.ENGINE, engine);
+        for (KitDesign each : List.of(KitPreset.EGG_CRATE.design, KitPreset.BIG_CHROME.design, KitPreset.WORK_STEP.design)) {
+            build = build.with(each.what.slot, Fitted.tight(CustomParts.get(each.part()).with(each)).withColor(color));
+        }
+        com.reiko.cars.cage.CageDesign cage = CagePreset.SHOW.design(com.reiko.cars.cage.CageRoom.of(FrameKind.of(design)));
+        for (Fitted each : List.of(
+                Fitted.tight(CustomParts.get("lights_handmade").with(com.reiko.cars.glass.LampPreset.HALOS.design)),
+                Fitted.tight(CustomParts.get("taillights_handmade").with(com.reiko.cars.glass.LampPreset.THREE_BARS.design)),
+                Fitted.tight(CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART).with(com.reiko.cars.dashboard.DashPreset.COMMAND.design)).withColor(color),
+                Fitted.tight(CustomParts.get(GripDesign.WHEEL).with(GripPreset.LONG_HAUL.design)), Fitted.tight(CustomParts.get(GripDesign.KNOB).with(GripPreset.HEAVYWEIGHT.design)),
+                Fitted.tight(CustomParts.get(SeatDesign.PART).with(SeatPreset.MILLION_MILES.design)), Fitted.tight(CustomParts.get(com.reiko.cars.cage.CageDesign.PART).with(cage)))) {
+            build = build.with(PartSlot.of(each.part().kind()).getFirst(), each);
+        }
+        com.reiko.cars.wheels.RimDesign rim = com.reiko.cars.wheels.RimDesign.PLAIN.withSpokes(com.reiko.cars.wheels.RimDesign.Spokes.SPLIT).withCount(8).withLip(com.reiko.cars.wheels.RimDesign.Lip.POLISHED);
+        com.reiko.cars.wheels.TireDesign tire = com.reiko.cars.wheels.TireDesign.PLAIN.withWall(com.reiko.cars.wheels.TireDesign.Wall.GOLD).withName("NINE YARDS");
+        for (int i = 0; i < 4; i++) {
+            PartSlot at = PartSlot.RIMS.get(i);
+            build = build.with(PartSlot.BRAKES.get(i), Fitted.tight(CustomParts.get("brake_handmade").with(BrakeDesign.Preset.CERAMICS.design.withHat(DyeColor.YELLOW))).withColor(gold))
+                    .with(at, Fitted.tight(CustomParts.get(rim.part()).with(rim)).withColor(gold)).with(at.wheelmate(), Fitted.tight(CustomParts.get(tire.part()).with(tire)));
+        }
+        TOGETHER.add(new Wild("whole_nine_yards", design.type(), color, build, Wiring.NONE));
     }
 
     /** The same on two wheels: its frame, its gas tank and its handlebars are drawn, and its engine's cast. */
