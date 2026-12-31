@@ -4337,7 +4337,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 362 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 367 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -4369,6 +4369,11 @@ before it (or the one before that) is done.
 | Running on Empty | Run out of fuel (or a flat battery) while driving | Fill 'Er Up |
 | Off the Lot | Buy a car from a dealership or from its owner | Reiko's Cars |
 | Fleet Owner (goal) | Own five cars at once | Off the Lot |
+| Key Player | Cut a key of your own at a Key Bench | Off the Lot |
+| It Turns Like Butter (goal) | Cut a key so well that it's precision work; 50 experience | Key Player |
+| Push My Buttons (goal) | Cut a key with eight buttons on its fob; 25 experience | Key Player |
+| Under Lock and Key | Give a car locks with a pattern you made up yourself | Key Player |
+| Not a Scratch, Please | Cut a valet key, to lend a car to a friend | Key Player |
 | For the Record | Read a car's Logbook | Off the Lot |
 | High Mileage (challenge) | Be at the wheel as a car gets to 100 miles; 100 experience | For the Record |
 | Top Shelf | Put a car up on a Storage Lift | Off the Lot |
@@ -4439,6 +4444,9 @@ before it (or the one before that) is done.
 | Heavy Lifting | Pick something up with a crane | Breaking Ground |
 | Some Assembly Required | Fit a part to a custom car's frame | Reiko's Cars |
 | Built, Not Bought (goal) | Build a custom car from the frame up, and tighten its last bolt | Some Assembly Required |
+| Go Play Outside (goal) | Build a quad, a go-kart or a dune buggy from the frame up | Built, Not Bought |
+| Fresh Powder (goal) | Build a snowmobile from the frame up | Built, Not Bought |
+| Skipping Stone (challenge) | Cross 12 blocks of open water on a snowmobile without going down; 50 experience | Fresh Powder |
 | Fenders Optional (goal) | Build a hot rod or a lowrider: a custom car on a Highboy, Hot Rod or Lowrider Frame | Built, Not Bought |
 | On Two Wheels (goal) | Build a custom motorcycle from the frame up | Built, Not Bought |
 | Front Wheel Optional | Pull away so hard on a custom motorcycle that its front wheel leaves the ground | On Two Wheels |

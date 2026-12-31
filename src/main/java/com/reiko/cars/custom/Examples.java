@@ -52,7 +52,6 @@ import java.util.Map;
 import com.reiko.cars.sheet.PanelShape;
 import com.reiko.cars.sheet.SheetMetal;
 import com.reiko.cars.springs.Clicks;
-import com.reiko.cars.springs.Pick;
 import com.reiko.cars.springs.SpringDesign;
 import com.reiko.cars.springs.SpringPreset;
 import com.reiko.cars.springs.What;
@@ -558,7 +557,7 @@ public final class Examples {
         sprung("bounce_house", CarType.PICKUP_FRAME, 0xF2A21B, "engine_v8 intake_cold_air pump_high_flow transmission_heavy radiator_large exhaust_dual drive_four diff_locking suspension_arms sway_bar_steel "
                         + "steering_quick brake_sport front_boxy grille_punched lights_rally bumper_front_tube hood_scoop fenders_flared door_plain windshield_visor roof_hard rear_bed taillights_block "
                         + "bumper_rear_tube skirts_rock mirror_race rim_beadlock#24272C tire_all_terrain seat_rally wheel_sport dash_digital",
-                Clicks.NONE, Clicks.NONE, SpringPreset.TIPTOE.design.with(Pick.WIRE, 11).with(Pick.COLOR, com.reiko.cars.dashboard.DashColor.ORANGE), SpringPreset.DUNE_TUNE.design);
+                Clicks.NONE, Clicks.NONE, SpringPreset.TIPTOE.design.with(com.reiko.cars.springs.Pick.WIRE, 11).with(com.reiko.cars.springs.Pick.COLOR, com.reiko.cars.dashboard.DashColor.ORANGE), SpringPreset.DUNE_TUNE.design);
         sprung("fork_lift", CarType.ADVENTURE_FRAME, 0x2F6FB0, "swingarm_linkage bars_motocross clocks_digital lamp_twin mudguard_motocross tank_sport saddle_touring tail_loop brakelight_led engine_parallel_twin "
                         + "gearbox_6 ignition_mapped pipes_scrambler chain_gold rim_bike_fat_spoke tire_bike_dual_sport brake_bike_twin pegs_serrated pump_bike fairing_beak radiator_bike_large guard_skid_plate "
                         + "panel_mesh mirror_bike_round",
