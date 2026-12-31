@@ -212,7 +212,7 @@ final class BikeShowcase {
         return t + 27;
     }
 
-    private static void open(int t) {
+    static void open(int t) {
         at(t, mc -> {
             mc.options.hideGui = false;
             server(mc, player -> {

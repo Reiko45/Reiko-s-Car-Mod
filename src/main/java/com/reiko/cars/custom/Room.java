@@ -1,5 +1,7 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.bikeparts.Fit;
+import com.reiko.cars.bikeparts.SaddleDesign;
 import com.reiko.cars.custom.FrameKind.Place;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -136,6 +138,14 @@ public final class Room {
      * whatever there is to sit on in there takes their place. One of those that faces the back has 1 for its fifth number.
      */
     static List<float[]> seats(FrameKind frame, Build build, List<float[]> all) {
+        if (frame.type.isBike() && build.has(PartSlot.SEATS) && build.part(PartSlot.SEATS).design() instanceof SaddleDesign saddle) {
+            BikeStance stance = BikeStance.of(frame);
+            return all.stream().map(hips -> { // (a fat saddle's a high one)
+                float[] up = hips.clone();
+                up[1] += Fit.lift(saddle, stance, hips[2]);
+                return up;
+            }).toList();
+        }
         if (!isLivedIn(build)) {
             return all;
         }

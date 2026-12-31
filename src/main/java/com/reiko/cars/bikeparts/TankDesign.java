@@ -278,7 +278,7 @@ public record TankDesign(Form form, Cap cap, Top top, Sides sides, Metal metal, 
 
         /** What it weighs, against steel; how much deeper a blow makes it; and how quickly it melts. */
         final float heavy;
-        final float gives;
+        public final float gives;
         final float melts;
         public final int color;
         final float worth;

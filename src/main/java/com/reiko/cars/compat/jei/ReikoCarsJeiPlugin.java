@@ -78,7 +78,7 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         for (CustomPart part : CustomParts.ALL) {
-            if (part.id().equals(com.reiko.cars.bikeparts.TankDesign.PART) || part.id().equals(com.reiko.cars.bikeparts.BarsDesign.PART)) {
+            if (part.design() instanceof com.reiko.cars.bikeparts.BikePartDesign) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.BIKE_PART_DESIGN.get()));
             } else if (part.id().equals(com.reiko.cars.mufflers.MufflerDesign.PART)) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.MUFFLER_DESIGN.get()));
@@ -176,6 +176,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModBlocks.WINDING_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.electric.hand.StatorDesign.PART)), ModItems.customPart(CustomParts.get(com.reiko.cars.electric.hand.RotorDesign.PART)),
                 ModBlocks.CELL_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.electric.hand.CellDesign.PART)),
                 ModBlocks.MOTORCYCLE_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.bikeparts.TankDesign.PART)), ModItems.customPart(CustomParts.get(com.reiko.cars.bikeparts.BarsDesign.PART)),
+                ModItems.customPart(CustomParts.get(com.reiko.cars.bikeparts.FairingDesign.PART)), ModItems.customPart(CustomParts.get(com.reiko.cars.bikeparts.TailDesign.PART)),
+                ModItems.customPart(CustomParts.get(com.reiko.cars.bikeparts.SaddleDesign.PART)),
                 ModBlocks.SPRING_BENCH, ModItems.SHOCK_SPANNER, ModItems.customPart(CustomParts.get("springs_handmade")), ModItems.customPart(CustomParts.get("shocks_handmade")),
                 ModItems.customPart(CustomParts.get("fork_handmade")), ModItems.customPart(CustomParts.get("bikeshocks_handmade")),
                 ModBlocks.LAMP_BENCH, ModBlocks.GLASS_BENCH, ModItems.WINDOW_GLASS, ModItems.SUCTION_CUPS,

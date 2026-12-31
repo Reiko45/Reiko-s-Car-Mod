@@ -224,6 +224,8 @@ public final class ModCreativeTabs {
                         com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.bikeparts.TankDesign.PART).with(design))));
                 com.reiko.cars.bikeparts.BarsDesign.samples().forEach(design -> output.accept(
                         com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.bikeparts.BarsDesign.PART).with(design))));
+                java.util.stream.Stream.of(com.reiko.cars.bikeparts.FairingDesign.samples(), com.reiko.cars.bikeparts.TailDesign.samples(), com.reiko.cars.bikeparts.SaddleDesign.samples())
+                        .flatMap(java.util.List::stream).forEach(design -> output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(design.part()).with(design))));
                 output.accept(ModItems.HEADER_BENCH.get());
                 com.reiko.cars.headers.HeaderDesign.samples().forEach(design -> output.accept(
                         com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.headers.HeaderDesign.PART).with(design))));
@@ -328,6 +330,7 @@ public final class ModCreativeTabs {
                 Examples.wild().forEach(each -> output.accept(each.stack()));
                 Examples.own().forEach(each -> output.accept(each.stack()));
                 Examples.drawn().forEach(each -> output.accept(each.stack()));
+                Examples.bodied().forEach(each -> output.accept(each.stack()));
                 Examples.weathered().forEach(each -> output.accept(each.stack()));
                 Examples.wired().forEach(each -> output.accept(each.stack()));
                 Examples.assisted().forEach(each -> output.accept(each.stack()));

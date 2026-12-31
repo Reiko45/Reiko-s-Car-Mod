@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:saddle_up",
+  "display": {
+    "icon": {
+      "id": "minecraft:string"
+    },
+    "title": {
+      "translate": "advancements.reikocars.not_a_stitch_wrong.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.not_a_stitch_wrong.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "straight_seam": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "straight_seam"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "straight_seam"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

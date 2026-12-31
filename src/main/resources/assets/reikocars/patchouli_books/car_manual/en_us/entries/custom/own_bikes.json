@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Eight frames not enough? Draw $(l)your own$(): how far the fork leans, how long and low it is, and where every tube goes. Then make a $(l)gas tank$() and $(l)handlebars$() to go on it.$(br2)Frames are drawn at a $(item)Frame Table$(), as in $(l:custom/own_frame)A Frame of Your Own$(/l). Tanks and handlebars come off a $(item)Motorcycle Bench$()."
+      "text": "Eight frames not enough? Draw $(l)your own$(): how far the fork leans, how long and low it is, and where every tube goes. Then make a $(l)gas tank$() and $(l)handlebars$() to go on it, and $(l:custom/own_bodywork)everything over them$(/l).$(br2)Frames are drawn at a $(item)Frame Table$(), as in $(l:custom/own_frame)A Frame of Your Own$(/l). Tanks and handlebars come off a $(item)Motorcycle Bench$()."
     },
     {
       "type": "patchouli:crafting",

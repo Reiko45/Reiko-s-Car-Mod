@@ -302,6 +302,8 @@ public final class DevShowcase {
             CrashShowcase.script();
         } else if (MODE.startsWith("ownbikes")) {
             BikeShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("screens", "hero"));
+        } else if (MODE.startsWith("skins")) {
+            SkinShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("looks"));
         } else if (MODE.startsWith("owntrailers")) {
             TrailerShowcase.script(MODE.contains(":") ? List.of(MODE.substring(MODE.indexOf(':') + 1).split(",")) : List.of("screens", "hero"));
         } else if (MODE.startsWith("frames")) {

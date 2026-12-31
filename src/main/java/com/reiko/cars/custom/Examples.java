@@ -17,6 +17,11 @@ import com.reiko.cars.bodykit.Dial;
 import com.reiko.cars.bodykit.KitDesign;
 import com.reiko.cars.bodykit.KitPreset;
 import com.reiko.cars.bikeparts.BarsDesign;
+import com.reiko.cars.bikeparts.FairingDesign;
+import com.reiko.cars.bikeparts.SaddleDesign;
+import com.reiko.cars.bikeparts.Said;
+import com.reiko.cars.bikeparts.ShapedDesign;
+import com.reiko.cars.bikeparts.TailDesign;
 import com.reiko.cars.bikeparts.TankDesign;
 import com.reiko.cars.blower.Blowers;
 import com.reiko.cars.blower.RotorCut;
@@ -140,6 +145,7 @@ public final class Examples {
     private static final List<Wild> ASSISTED = new ArrayList<>();
     private static final List<Wild> OWN = new ArrayList<>();
     private static final List<Wild> DRAWN = new ArrayList<>();
+    private static final List<Wild> BODIED = new ArrayList<>();
     private static final List<Wild> LIGHT = new ArrayList<>();
     private static final List<Wild> BY_HAND = new ArrayList<>();
 
@@ -979,6 +985,7 @@ public final class Examples {
                 BarsDesign.Preset.DRAG.design.withGauge(3).withGrips(BarsDesign.Grips.FOAM), 0, "fork_telescopic engine_big_vtwin tail_ducktail saddle_solo rim_bike_solid tire_bike_whitewall pipes_drag belt_drive pegs_forward clamps_chrome");
         drawn("mule", "Mule", CarType.ADVENTURE_FRAME, "rake=3 head=4 seat=2 bench=4 swing=5", DOUBLE, CHROMOLY, 15, 0xB9915A, TankDesign.Preset.FAT.design.withSides(TankDesign.Sides.RUBBER).withTop(TankDesign.Top.STRAP).withCap(TankDesign.Cap.FLUSH), 0,
                 BarsDesign.Preset.TRACKER.design.withFinish(BarsDesign.Finish.BLACK).withEnds(BarsDesign.Ends.WEIGHTS), 0, "bags_leather fairing_windshield lamp_round clocks_twin");
+        bodies();
         byHand();
         allHands();
         sumOfItsParts();
@@ -1093,6 +1100,52 @@ public final class Examples {
 
     public static Wild drawn(String id) {
         return DRAWN.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** Motorcycles in bodywork that somebody's made for them: each has a fairing, a tail and a saddle that aren't like anybody else's. */
+    private static void bodies() {
+        // One to go fast on, with nothing on it that came out of a box but what makes it go.
+        bodied("tailwind", CarType.CAFE_FRAME, motorcycle("Tailwind", CarType.CAFE_FRAME, "rake=-2 reach=1 head=1 swing=3 room=1", DOUBLE, CHROMOLY, 16, 0x1C4FA0, TankDesign.Preset.CAFE.design.withFinish(TankDesign.Finish.PAINT), 0,
+                        BarsDesign.Preset.CLUBMAN.design.withFinish(BarsDesign.Finish.BLACK), 0, "fork_upside_down clamps_billet clocks_twin lamp_led mudguard_sport brakelight_led engine_inline_four gearbox_6 intake_trumpets "
+                                + "pipes_race rim_bike_wire tire_bike_sport brake_bike_radial pegs_rearset chain_gold pump_bike radiator_bike"), 0x1C4FA0,
+                Said.with(FairingDesign.Preset.RACE.design, "stripe=BELOW stripe_color=WHITE number=28"), Said.with(TailDesign.Preset.BEE_STING.design, "stripe=BELOW stripe_color=WHITE number=28"), SaddleDesign.Preset.CAFE.design);
+        bodied("paper_cut", CarType.SUPERBIKE_FRAME, build(CarType.SUPERBIKE_FRAME, 0x2A2D34, "fork_upside_down clamps_billet swingarm_race bars_clip_on clocks_digital lamp_led mudguard_sport tank_sport brakelight_led engine_inline_four "
+                        + "gearbox_race intake_ram_air ignition_mapped pipes_underseat chain_gold sprocket_short rim_bike_race#DC2C26 tire_bike_slick brake_bike_radial pegs_rearset battery_bike_lithium pump_bike radiator_bike_large mirror_bike_bar_end"), 0x2A2D34,
+                FairingDesign.Preset.STEALTH.design, TailDesign.Preset.WASP.design, SaddleDesign.Preset.RACE.design);
+        bodied("dust_devil", CarType.ADVENTURE_FRAME, build(CarType.ADVENTURE_FRAME, 0xDCCBA4, "fork_long_travel swingarm_long_travel bars_motocross clocks_digital lamp_twin mudguard_motocross tank_sport brakelight_led engine_triple gearbox_6 "
+                        + "ignition_mapped stator_high pipes_scrambler chain_gold rim_bike_fat_spoke tire_bike_knobby brake_bike_twin pegs_serrated kickstand_center pump_bike radiator_bike_large guard_skid_plate panel_mesh mirror_bike_round"), 0xDCCBA4,
+                FairingDesign.Preset.RALLY.design, TailDesign.Preset.SPORT.design, SaddleDesign.Preset.ENDURO.design);
+        // (It's a duck.)
+        bodied("sitting_duck", CarType.BOBBER_FRAME, build(CarType.BOBBER_FRAME, 0xF4C61E, "fork_springer bars_pullback clocks_single lamp_bates mudguard_bobbed tank_peanut brakelight_round engine_vtwin gearbox_4 intake_teardrop ignition_points "
+                        + "pipes_shorty rim_bike_solid#F07C1E tire_bike_whitewall brake_bike_drum mirror_bike_round"), 0xF4C61E,
+                Said.with(FairingDesign.Preset.BIKINI.design, "nose=BEAK screen=AMBER stripe=NOSE stripe_color=ORANGE"),
+                TailDesign.Preset.DUCKTAIL.design, SaddleDesign.Preset.SPRUNG.design);
+        bodied("bat_out_of_town", CarType.CHOPPER_FRAME, build(CarType.CHOPPER_FRAME, 0x32174A, "fork_telescopic clamps_chrome bars_mini_ape clocks_single lamp_round mudguard_classic tank_teardrop brakelight_cat_eye engine_big_vtwin "
+                        + "intake_teardrop pipes_fishtail pump_bike rim_bike_mag tire_bike_vintage pegs_forward mirror_bike_teardrop panel_oval"), 0x32174A,
+                FairingDesign.Preset.BATWING.design, Said.with(TailDesign.Preset.SKIRTED.design, "stripe=NONE"), SaddleDesign.Preset.OUTLAW.design);
+        bodied("easy_chair", CarType.TOURER_FRAME, build(CarType.TOURER_FRAME, 0x5C1A1B, "clamps_chrome bars_pullback clocks_twin lamp_round mudguard_classic tank_fat brakelight_cat_eye engine_big_vtwin gearbox_6 stator_high pipes_dual "
+                        + "belt_drive sprocket_tall rim_bike_mag tire_bike_whitewall brake_bike_twin pegs_floorboards pump_bike guard_highway panel_oval mirror_bike_teardrop"), 0x5C1A1B,
+                Said.with(FairingDesign.Preset.TOURER.design, "stripe=FLASH stripe_color=CREAM"),
+                Said.with(TailDesign.Preset.VALANCED.design, "stripe=FLASH stripe_color=CREAM"), SaddleDesign.Preset.ARMCHAIR.design);
+        bodied("bubble_trouble", CarType.MINI_BIKE_FRAME, build(CarType.MINI_BIKE_FRAME, 0x27A7A0, "bars_clubman lamp_bates mudguard_bobbed tank_cafe brakelight_round engine_two_stroke intake_pods pipes_chamber rim_bike_split tire_bike_slick "
+                        + "brake_bike_disc mirror_bike_bar_end"), 0x27A7A0,
+                FairingDesign.Preset.BUBBLE.design, TailDesign.Preset.BUM_STOP.design, SaddleDesign.Preset.BANANA.design);
+    }
+
+    private static void bodied(String id, CarType type, Build build, int color, ShapedDesign... designs) {
+        for (ShapedDesign design : designs) {
+            PartSlot slot = design instanceof FairingDesign ? PartSlot.FRONT_END : design instanceof TailDesign ? PartSlot.REAR_BODY : PartSlot.SEATS;
+            build = build.with(slot, Fitted.tight(CustomParts.get(design.part()).with(design)).withColor(color));
+        }
+        BODIED.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    public static List<Wild> bodied() {
+        return List.copyOf(BODIED);
+    }
+
+    public static Wild bodied(String id) {
+        return BODIED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Cars on frames of their own, no two of them the same shape. */

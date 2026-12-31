@@ -195,7 +195,7 @@ public final class BikeStance {
     }
 
     /** The back of its headlight, between the clamps. */
-    float[] face() {
+    public float[] face() {
         return onFork(neck + CLAMP * 0.5F, -0.6F);
     }
 

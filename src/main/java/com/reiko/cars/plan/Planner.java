@@ -32,6 +32,10 @@ import com.reiko.cars.nitrous.NitrousSystems;
 import com.reiko.cars.seats.SeatDesign;
 import com.reiko.cars.seats.SeatPreset;
 import com.reiko.cars.bikeparts.BarsDesign;
+import com.reiko.cars.bikeparts.FairingDesign;
+import com.reiko.cars.bikeparts.SaddleDesign;
+import com.reiko.cars.bikeparts.ShapedDesign;
+import com.reiko.cars.bikeparts.TailDesign;
 import com.reiko.cars.bikeparts.TankDesign;
 import com.reiko.cars.tune.EngineTune;
 import com.reiko.cars.tune.Harness;
@@ -379,7 +383,10 @@ public final class Planner {
                     java.util.Arrays.stream(BarsDesign.Preset.values()).map(preset -> CustomParts.get(BarsDesign.PART).with(preset.design))).toList();
         }
         if (kind == PartKind.SEATS) {
-            return SeatPreset.ALL.stream().map(preset -> CustomParts.get(SeatDesign.PART).with(preset.design)).toList();
+            return java.util.stream.Stream.concat(SeatPreset.ALL.stream().map(preset -> CustomParts.get(SeatDesign.PART).with(preset.design)), shaped(SaddleDesign.samples())).toList();
+        }
+        if (kind == PartKind.FRONT || kind == PartKind.REAR) { // (these are only for motorcycles)
+            return shaped(kind == PartKind.FRONT ? FairingDesign.samples() : TailDesign.samples()).toList();
         }
         if (kind == PartKind.SUBWOOFER) { // (whichever there's room for is up to the trunk)
             return com.reiko.cars.speaker.BoxPreset.ALL.stream().map(preset -> CustomParts.get(com.reiko.cars.speaker.BoxDesign.PART).with(preset.design)).toList();
@@ -407,7 +414,11 @@ public final class Planner {
                 .map(preset -> CustomParts.get(DashDesign.PART).with(preset.design)).toList();
     }
 
-    /** What {@code part} is called: and if it's a set of headers, a muffler, an engine block, a gas tank, handlebars or something electric that was drawn up already, which. */
+    private static java.util.stream.Stream<CustomPart> shaped(List<? extends ShapedDesign> designs) {
+        return designs.stream().map(design -> CustomParts.get(design.part()).with(design));
+    }
+
+    /** What {@code part} is called: and if it's a set of headers, a muffler, an engine block, a gas tank, handlebars, a fairing, a tail, a saddle or something electric that was drawn up already, which. */
     public static Component name(Build build, CustomPart part) {
         if (part.design() instanceof BlockDesign design && BlockPreset.of(design) != null) {
             return Component.translatable("plan.reikocars.ready", BlockPreset.of(design).displayName(), part.displayName());
@@ -426,6 +437,13 @@ public final class Planner {
         for (BarsDesign.Preset each : part.design() instanceof BarsDesign ? BarsDesign.Preset.values() : new BarsDesign.Preset[0]) {
             if (each.design.equals(part.design())) {
                 return Component.translatable("plan.reikocars.ready", each.displayName(), part.displayName());
+            }
+        }
+        if (part.design() instanceof ShapedDesign design) {
+            for (ShapedDesign.Ready each : design.ready()) {
+                if (each.design().equals(design)) {
+                    return Component.translatable("plan.reikocars.ready", each.displayName(), part.displayName());
+                }
             }
         }
         com.reiko.cars.mufflers.MufflerPreset can = part.design() instanceof com.reiko.cars.mufflers.MufflerDesign design ? com.reiko.cars.custom.MufflerPipes.preset(design) : null;

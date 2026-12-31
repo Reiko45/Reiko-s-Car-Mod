@@ -308,6 +308,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SEAT_STRETCH = register("seats.stretch");
     public static final Supplier<SoundEvent> SEAT_CLIP = register("seats.clip");
     public static final Supplier<SoundEvent> SEAT_TEAR = register("seats.tear");
+    // Making a motorcycle's fairing, or a saddle for one.
+    public static final Supplier<SoundEvent> SKIN_WHEEL = register("bikeparts.wheel");
+    public static final Supplier<SoundEvent> SKIN_HEAT = register("bikeparts.heat");
+    public static final Supplier<SoundEvent> SADDLE_SEW = register("bikeparts.sew");
     // Building speaker boxes: a jigsaw, glue, a drill, a screw that's home and one that's stripped; a port being cut, and blown over; air getting out, and stopped.
     public static final Supplier<SoundEvent> SPEAKER_SAW = register("speaker.saw");
     public static final Supplier<SoundEvent> SPEAKER_GLUE = register("speaker.glue");

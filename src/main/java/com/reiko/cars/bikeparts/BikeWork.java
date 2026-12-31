@@ -6,7 +6,7 @@ import net.minecraft.util.Mth;
  * Making something at a Motorcycle Bench out of what it's drawn up as, twenty steps to a second. What whoever's at it does is sent on, a byte for every step, and
  * the server does the same over again, so both have it come out the same.
  */
-public abstract sealed class BikeWork permits TankWork, BarsWork {
+public abstract sealed class BikeWork permits TankWork, BarsWork, SkinWork, SaddleWork {
     /** More steps than anybody needs: two minutes. */
     public static final int LONGEST = 2400;
     /** What there's no doing worse than. */

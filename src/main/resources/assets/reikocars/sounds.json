@@ -2463,5 +2463,32 @@
       }
     ],
     "subtitle": "subtitles.reikocars.hand.weld"
+  },
+  "bikeparts.wheel": {
+    "sounds": [
+      {
+        "name": "reikocars:bike_wheel",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.bikeparts.wheel"
+  },
+  "bikeparts.heat": {
+    "sounds": [
+      {
+        "name": "reikocars:bike_heat",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.bikeparts.heat"
+  },
+  "bikeparts.sew": {
+    "sounds": [
+      {
+        "name": "reikocars:bike_sew",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.bikeparts.sew"
   }
 }

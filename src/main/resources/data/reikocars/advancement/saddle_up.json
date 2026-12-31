@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:on_two_wheels",
+  "display": {
+    "icon": {
+      "id": "reikocars:saddle_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.saddle_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.saddle_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_saddle": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_saddle"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_saddle"
+    ]
+  ]
+}

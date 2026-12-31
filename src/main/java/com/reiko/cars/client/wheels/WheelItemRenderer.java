@@ -85,6 +85,13 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
             pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
             pose.scale(scale, scale, scale);
             pose.translate(-(mesh.min[0] + mesh.max[0]) / 2.0F, -(mesh.min[1] + mesh.max[1]) / 2.0F, -(mesh.min[2] + mesh.max[2]) / 2.0F);
+        } else if (part.design() instanceof com.reiko.cars.bikeparts.ShapedDesign) { // (seen from a corner, and all of it's in the slot)
+            PartMesh mesh = PartMesh.of(part.shape(), MODEL_OF.apply(part));
+            float[] size = {mesh.max[0] - mesh.min[0], mesh.max[1] - mesh.min[1], mesh.max[2] - mesh.min[2]};
+            scale = 1.1F / Math.max(size[0] * 0.5F + size[2] * 0.87F, size[1] * 0.94F + size[0] * 0.3F + size[2] * 0.17F);
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
+            pose.scale(scale, scale, scale);
+            pose.translate(-(mesh.min[0] + mesh.max[0]) / 2.0F, -(mesh.min[1] + mesh.max[1]) / 2.0F, -(mesh.min[2] + mesh.max[2]) / 2.0F);
         } else if (part.design() instanceof com.reiko.cars.electric.hand.HandDesign made) { // (from in front and a bit above, whatever it is)
             boolean cells = made.bench() == com.reiko.cars.electric.hand.HandBench.CELL;
             pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(cells ? 0.0F : 150.0F));
@@ -114,7 +121,7 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
     public static void draw(CustomPart part, String model, int paint, int tint, @Nullable Fitted plated, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         PartMesh mesh = PartMesh.of(part.shape(), model);
         java.util.BitSet done = plated == null ? new java.util.BitSet() : com.reiko.cars.client.plating.PlateSkins.draw(mesh, plated, pose, buffers, light, overlay);
-        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(Dressed.texture(mesh, null)));
+        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(Dressed.texture(mesh, plated == null || !mesh.isUpholstered() ? null : plated.cover())));
         PoseStack.Pose last = pose.last();
         int painted = FastColor.ARGB32.multiply(0xFF000000 | paint, tint);
         for (int face = done.nextClearBit(0); face < mesh.faces; face = done.nextClearBit(face + 1)) {

@@ -3,6 +3,18 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.108.0
+
+- **Make your own motorcycle fairings, tails and saddles.** The **Motorcycle Bench** has five tabs now. Drag the dots right on the motorcycle, and everything bends to fit it, ready-made or drawn.
+  - **Fairings:** from a little one on the handlebars to one that covers the whole engine. Seven colors of windscreen, a beak or air ducts, five sorts of vents, stripes and race numbers.
+    They keep the wind off, so the bike's faster. A closed one keeps the heat in, too.
+  - **Tails:** a pointed cowl behind the seat, or a fender around the wheel.
+  - **Saddles:** six foams, eight fabrics and eight patterns, with a hump, a step, a backrest, coil springs, studs or fringe. Slim and firm is for corners, thick and soft is for rough roads, and you sit as high as it is.
+  - **By hand:** roll the sheet between the wheels of an English wheel, cut it out, warm the windscreen till it drops over its mold, and fasten it on. For a saddle, grind the foam, sew the cover, and pull it tight and tack it down.
+  - Twenty-five to start from, and codes to share your own (`RKA1-...`).
+- **Seven finished motorcycles** in the creative menu and the planner's Ideas: Tailwind, Paper Cut, Dust Devil, Sitting Duck, Bat Out of Town, Easy Chair and Bubble Trouble.
+- Six advancements (from Wind Breaker to Dressed Head to Tail) and an entry in the Car Manual.
+
 ## 1.107.0
 
 - **Draw your own trailer.** The Frame Table does trailers now: set **Kind** to Trailer, and draw its **edge** from above and its **floor** and **roof** from the side, as straight or as round as you like.

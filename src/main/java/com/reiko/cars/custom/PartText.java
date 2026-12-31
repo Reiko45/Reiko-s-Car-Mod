@@ -359,6 +359,14 @@ public final class PartText {
             line(out, "bars_size", bars.wide(), bars.high());
             line(out, "bars_sits." + bars.sits());
         }
+        if (part.design() instanceof com.reiko.cars.bikeparts.FairingDesign fairing && fairing.screen().isThere()) {
+            line(out, "fairing_screen", com.reiko.cars.bikeparts.FairingDesign.SCREEN.says(fairing.get(com.reiko.cars.bikeparts.FairingDesign.SCREEN)),
+                    com.reiko.cars.bikeparts.FairingDesign.TALL.says(fairing.get(com.reiko.cars.bikeparts.FairingDesign.TALL)));
+        }
+        if (part.design() instanceof com.reiko.cars.bikeparts.SaddleDesign saddle) {
+            line(out, "saddle_made_of", com.reiko.cars.bikeparts.SaddleDesign.FABRIC.says(saddle.get(com.reiko.cars.bikeparts.SaddleDesign.FABRIC)), saddle.foam().displayName());
+            line(out, "saddle_sits." + com.reiko.cars.bikeparts.BikePartText.comfort(saddle));
+        }
         if (part.design() instanceof com.reiko.cars.headers.HeaderDesign headers) {
             com.reiko.cars.headers.HeaderRoute route = headers.route();
             line(out, "header_pipes", com.reiko.cars.headers.HeaderText.tube(headers.plan()), com.reiko.cars.headers.HeaderText.inches(route.length()));
