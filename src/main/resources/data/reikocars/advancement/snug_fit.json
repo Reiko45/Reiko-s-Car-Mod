@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:take_a_seat",
+  "display": {
+    "icon": {
+      "id": "reikocars:seat_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.snug_fit.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.snug_fit.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "snug_fit": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "snug_fit"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "snug_fit"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

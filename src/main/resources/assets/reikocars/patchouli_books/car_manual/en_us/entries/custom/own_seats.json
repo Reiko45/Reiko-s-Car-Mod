@@ -1,0 +1,64 @@
+{
+  "name": "Seats by Hand",
+  "icon": "reikocars:seat_bench",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Seat Bench$() you make seats of your own: $(l)buckets$(), or a $(l)bench$() all the way across. Start from one of thirteen, and $(l)drag the dots$() to change its shape.$(br2)Weld the frame from steel, aluminum, copper or brass, or glue it from wood, bamboo or carbon fiber. Pick what goes behind you, what it stands on, and the foam."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:seat_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_seats.png"
+      ],
+      "border": true,
+      "text": "Drag it round to see all of it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "On the $(l)Cover$() page, pick a fabric, a pattern, three colors and piping. Or carry a roll from a $(l:custom/interiors)Sewing Machine$(/l) and click $(l)Use My Roll$(): the seats take that, and no leather or wool.$(br2)$(l)Extras:$() holes, a harness, and a badge or up to four letters."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/seat_weld.png"
+      ],
+      "border": true,
+      "text": "Watch the bars under it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Making them:$()$(li)$(l)Weld$() each joint: hold, and move along the seam till every bar is green$(li)$(l)Carve$() the foam: follow the line. Soft foam wanders$(li)$(l)Cover$() them: hold a clip, pull it away, and let go in the green. Do opposite sides in turn, or it sits crooked"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/seat_cover.png"
+      ],
+      "border": true,
+      "text": "Pull too hard, and it tears."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Deep sides$(), firm foam and suede hold you in place, so the car turns quicker. $(l)Soft, thick$() seats are comfortable, and quicker off the road. A $(l)harness$() is as good as any racing belt.$(br2)A steady hand makes better ones, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/seat_love.png"
+      ],
+      "border": true,
+      "text": "Love Seat, from the creative menu."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "They go where any other seats would, in custom cars, trucks and buses. A bench leaves a gap for a shifter on the floor.$(br2)Karts, buggies, motorcycles and tractors keep their own.$(br2)$(l)Copy$() and $(l)Paste$() share designs."
+    }
+  ]
+}

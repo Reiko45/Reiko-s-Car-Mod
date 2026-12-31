@@ -3,6 +3,20 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.101.0
+
+- **Seats by hand.** At the new **Seat Bench** you draw seats for a custom car, truck or bus, then weld the frame, carve the foam and pull on a cover. Buckets, or a bench all the way across.
+  - **Shape:** drag the dots to make the back wide or narrow at six heights, and to bring the sides out where you want to be held. Pick the lean, the padding, a headrest and armrests.
+  - **Frame:** nine sorts of tube, from chrome to bamboo, six ways to brace it, and six foams, from firm to springs. Leave the frame open behind you to show it off, or put a shell over it.
+  - **Cover:** any fabric, pattern and colors, with piping. Or sew a roll at the **Sewing Machine** and click **Use My Roll**.
+  - **Extras:** holes, a harness, and an emblem or up to four letters.
+  - **Making them:** weld each joint evenly, follow the line round the foam with a knife, then stretch the cover from clip to clip. Pull too hard and it tears; do one side only and it sits crooked.
+  - **Deep sides** hold you, and the car turns quicker. **Soft, thick** ones are comfortable, and quicker off the road. A **harness** holds on in a crash.
+  - Thirteen to start from, and codes to share them (`RKS1-...`). The Build Planner has them to try on.
+- **Three finished cars** in the creative menu and the planner's Ideas: Hot Seat, Love Seat and Seat of Power, a limo with a throne for everybody.
+- Five advancements (from Take a Seat to Couch Potato) and an entry in the Car Manual.
+- Fixed: Air-Ride Seats made a truck slower off the road, instead of quicker.
+
 ## 1.100.0
 
 - **Draw your own motorcycle.** The Frame Table does motorcycles now: set **Kind** to Bike on its Body page, and pick one of eight styles to start from.

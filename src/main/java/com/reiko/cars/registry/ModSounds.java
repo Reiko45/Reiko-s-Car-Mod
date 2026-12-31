@@ -286,6 +286,13 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> GRIP_RUB = register("grips.rub");
     public static final Supplier<SoundEvent> GRIP_WRAP = register("grips.wrap");
     public static final Supplier<SoundEvent> GRIP_STITCH = register("grips.stitch");
+    // Somebody making seats of their own.
+    public static final Supplier<SoundEvent> SEAT_WELD = register("seats.weld");
+    public static final Supplier<SoundEvent> SEAT_GLUE = register("seats.glue");
+    public static final Supplier<SoundEvent> SEAT_CARVE = register("seats.carve");
+    public static final Supplier<SoundEvent> SEAT_STRETCH = register("seats.stretch");
+    public static final Supplier<SoundEvent> SEAT_CLIP = register("seats.clip");
+    public static final Supplier<SoundEvent> SEAT_TEAR = register("seats.tear");
     // Casting engine blocks: a block knocked out of its sand; the boring bar, cutting and chattering.
     public static final Supplier<SoundEvent> CASTING_SHAKEOUT = register("casting.shakeout");
     public static final Supplier<SoundEvent> CASTING_BORE = register("casting.bore");

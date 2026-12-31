@@ -22,7 +22,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Putting it on:$() hold a roll, look at a seat, a door, the dashboard, the wheel or the roof, and click $(k:key.use). Hold $(k:key.sneak) to do the whole inside at once. It takes one roll a part. Motorcycles' saddles can be covered too.$(br2)A dye on a covered seat changes its main color."
+      "text": "$(l)Putting it on:$() hold a roll, look at a seat, a door, the dashboard, the wheel or the roof, and click $(k:key.use). Hold $(k:key.sneak) to do the whole inside at once. It takes one roll a part. Motorcycles' saddles can be covered too.$(br2)A dye on a covered seat changes its main color. You can also $(l:custom/own_seats)make the seats yourself$(/l)."
     },
     {
       "type": "patchouli:image",

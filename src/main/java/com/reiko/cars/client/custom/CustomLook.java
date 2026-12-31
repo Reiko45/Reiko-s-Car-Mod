@@ -24,6 +24,7 @@ import com.reiko.cars.custom.PartMesh;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.custom.Rust;
 import com.reiko.cars.custom.TrailerFrame;
+import com.reiko.cars.interior.Sewn;
 import com.reiko.cars.interior.Upholstery;
 import com.reiko.cars.trailer.TrailerType;
 import com.reiko.cars.tuning.Livery;
@@ -516,7 +517,7 @@ public final class CustomLook {
             picture = new Picture(mesh.sheetWidth, mesh.sheetHeight, texels);
             PICTURES.put(name, new SoftReference<>(picture));
         }
-        int[] painted = picture != null ? null : mesh.painted();
+        int[] painted = picture != null ? null : mesh.painted(fitted == null ? null : fitted.covering());
         if (painted != null) {
             picture = new Picture(mesh.sheetWidth, mesh.sheetHeight, painted);
             PICTURES.put(name, new SoftReference<>(picture));
@@ -531,7 +532,7 @@ public final class CustomLook {
             }
             int[] map = fitted == null || fitted.covering() == null ? null : Tailor.map(mesh.picture());
             if (map != null) {
-                picture = new Picture(picture.width, picture.height, Tailor.dress(picture.texels, map, fitted.covering()));
+                picture = new Picture(picture.width, picture.height, Sewn.dress(picture.texels, map, fitted.covering()));
             }
             if (mesh.shape() != null) {
                 picture = new Picture(picture.width, picture.height, com.reiko.cars.client.sheet.PanelPaint.on(mesh, picture.width, picture.height, picture.texels));

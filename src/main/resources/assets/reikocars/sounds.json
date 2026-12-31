@@ -2166,5 +2166,59 @@
       }
     ],
     "subtitle": "subtitles.reikocars.cooling.burst"
+  },
+  "seats.weld": {
+    "sounds": [
+      {
+        "name": "reikocars:seat_weld",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.seats.weld"
+  },
+  "seats.glue": {
+    "sounds": [
+      {
+        "name": "reikocars:seat_glue",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.seats.glue"
+  },
+  "seats.carve": {
+    "sounds": [
+      {
+        "name": "reikocars:seat_carve",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.seats.carve"
+  },
+  "seats.stretch": {
+    "sounds": [
+      {
+        "name": "reikocars:seat_stretch",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.seats.stretch"
+  },
+  "seats.clip": {
+    "sounds": [
+      {
+        "name": "reikocars:seat_clip",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.seats.clip"
+  },
+  "seats.tear": {
+    "sounds": [
+      {
+        "name": "reikocars:seat_tear",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.seats.tear"
   }
 }

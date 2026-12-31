@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:take_a_seat",
+  "display": {
+    "icon": {
+      "id": "minecraft:baked_potato"
+    },
+    "title": {
+      "translate": "advancements.reikocars.couch_potato.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.couch_potato.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "couch_potato": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "couch_potato"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "couch_potato"
+    ]
+  ]
+}

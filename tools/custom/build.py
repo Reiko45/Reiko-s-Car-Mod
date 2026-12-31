@@ -89,7 +89,7 @@ def main():
         names["entity.reikocars." + id] = P.CAR_NAMES[id]
         names["item.reikocars." + id + ".about"] = line
     for id, (name, mass, cost, stats, line) in P.PARTS.items():
-        table.append({"id": id, "kind": P.kind(id), "mass": mass, "value": value(cost), "stats": stats} | ({"cover": P.cover(id)} if covered(id) else {}))
+        table.append({"id": id, "kind": P.kind(id), "mass": mass, "value": value(cost), "stats": stats} | ({"cover": P.cover(id)} if covered(id) or id == "seat_handmade" else {}))
         if id not in P.ELSEWHERE and id not in P.BY_HAND:
             write("data/reikocars/recipe/parts/%s.json" % id, {"type": "reikocars:part_fabrication", "materials": materials(cost), "result": {"id": "reikocars:" + id}})
         model = item_model(id)

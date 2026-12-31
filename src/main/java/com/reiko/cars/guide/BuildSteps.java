@@ -318,6 +318,7 @@ public final class BuildSteps {
             case com.reiko.cars.bikeparts.TankDesign.PART, com.reiko.cars.bikeparts.BarsDesign.PART -> ModBlocks.MOTORCYCLE_BENCH.get();
             case DashDesign.PART -> ModBlocks.DASH_BENCH.get();
             case GripDesign.WHEEL, GripDesign.KNOB -> ModBlocks.CARVING_BENCH.get();
+            case com.reiko.cars.seats.SeatDesign.PART -> ModBlocks.SEAT_BENCH.get();
             case "grille_handmade", "bumper_front_handmade", "bumper_rear_handmade", "spoiler_handmade" -> ModBlocks.BODY_KIT_BENCH.get();
             case LampDesign.HEADLIGHTS, LampDesign.TAILLIGHTS -> ModBlocks.LAMP_BENCH.get();
             case "hood_handmade", "fenders_handmade" -> ModBlocks.SHEET_BENCH.get();

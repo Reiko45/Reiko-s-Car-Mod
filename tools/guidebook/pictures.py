@@ -311,6 +311,10 @@ CROPS = {
     'own_grips': ('grips_screen_wheel_shape', 40, 38, 440, 322),  # -Pshowcase=grips:screens,make,seats -PwindowSize=854x480
     'grip_wrap': ('grips_make_wheel_3wrap', 290, 60, 806, 424),
     'grip_seat': ('grips_seat_white_knuckles', 200, 60, 760, 480),
+    'own_seats': ('seats_screen_shape', 40, 38, 440, 322),  # -Pshowcase=seats:screens,make,cars -PwindowSize=854x480
+    'seat_weld': ('seats_make_welded_1weld', 60, 68, 660, 350),
+    'seat_cover': ('seats_make_welded_5cover', 270, 84, 806, 346),
+    'seat_love': ('seats_in_love_seat', 90, 0, 730, 480),
     'kit_draw': ('bodykit_screen_2front_shape', 14, 36, 434, 396),  # -Pshowcase=bodykit:screen,make,hero -PwindowSize=854x480
     'kit_rivet': ('bodykit_make_2rivet', 170, 60, 690, 420),
     'kit_smile': ('bodykit_hero_all_smiles_1front', 248, 125, 568, 405),

@@ -37,6 +37,9 @@ import com.reiko.cars.paint.Paint;
 import com.reiko.cars.paint.PaintFinish;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.seats.Pick;
+import com.reiko.cars.seats.SeatDesign;
+import com.reiko.cars.seats.SeatPreset;
 import com.reiko.cars.interior.Fabric;
 import com.reiko.cars.interior.Stitch;
 import com.reiko.cars.interior.Upholstery;
@@ -110,6 +113,7 @@ public final class Examples {
     private static final List<Wild> BRAKED = new ArrayList<>();
     private static final List<Wild> DASHED = new ArrayList<>();
     private static final List<Wild> HELD = new ArrayList<>();
+    private static final List<Wild> SEATED = new ArrayList<>();
     private static final List<Wild> KITTED = new ArrayList<>();
     private static final List<Wild> AXLED = new ArrayList<>();
     private static final List<Wild> TOGETHER = new ArrayList<>();
@@ -549,6 +553,18 @@ public final class Examples {
                 GripPreset.LONG_HAUL.design.with(Choice.STUFF, Stuff.CHERRY).with(Choice.BUTTONS, 2).with(Choice.JOB_0, com.reiko.cars.dashboard.Job.HORN).with(Choice.JOB_1, com.reiko.cars.dashboard.Job.HAZARDS)
                         .with(Choice.JOB_2, com.reiko.cars.dashboard.Job.CRUISE).with(Choice.JOB_3, com.reiko.cars.dashboard.Job.WIPERS).named("Hands Full"),
                 GripPreset.HEAVYWEIGHT.design.with(Choice.LEVER, 7).with(Choice.LEAN, 2).with(Choice.BOOT, Choice.BELLOWS).with(Choice.BASE, Choice.PLATE).named("Hands Full"));
+        // Three with seats of their own: one to be strapped into, one to share, and one for whoever's in charge.
+        seated("hot_seat", CarType.HOT_ROD_FRAME, 0xE2571E, "engine_big_v8 supercharger_roots intake_stacks pump_high_flow radiator_race ignition_race battery_heavy exhaust_zoomies transmission_sequential diff_limited "
+                        + "suspension_coilover brake_sport front_retro grille_mesh lights_round bumper_front_tube hood_cutout fenders_cycle door_tube windshield_low roof_open rear_tube taillights_round bumper_rear_tube "
+                        + "skirts_plain mirror_race rim_mesh#2A2C31 tire_slick cage_half#2A2C31 wheel_sport dash_race shifter_gated",
+                SeatPreset.LAP_RECORD.design.with(Pick.INSERT, 0xE2571E).with(Pick.THREAD, 0xE2571E));
+        seated("love_seat", CarType.CRUISER_FRAME, 0xF3EDE4, "engine_v8 pump_high_flow radiator_large battery_heavy exhaust_dual tips_chrome transmission_auto3 suspension_lowered front_retro grille_waterfall lights_quad "
+                        + "bumper_front_chrome hood_flat fenders_smooth door_two_tone windshield_clear roof_open rear_notchback taillights_fin bumper_rear_chrome skirts_plain mirror_chrome rim_wire tire_whitewall "
+                        + "wheel_banjo dash_wood shifter_column charm_dice trim=leather/pleats/C2274A/C2274A/F6D9D0",
+                SeatPreset.BOULEVARD.design.with(Pick.MAIN, 0xC2274A).with(Pick.INSERT, 0xD43A5C).with(Pick.THREAD, 0xF6D9D0).with(Pick.PIPING_COLOR, 0xF6D9D0).stamped("heart", Pick.BEHIND, 0xF6D9D0));
+        seated("seat_of_power", CarType.LIMO_FRAME, 0x2B1140, "stretch=24 engine_v8 intake_carburetors pump_high_flow radiator_large battery_heavy transmission_auto8 suspension_air front_boxy grille_waterfall lights_quad bumper_front_chrome "
+                        + "hood_flat fenders_smooth door_plain windshield_tinted roof_hard rear_notchback taillights_fin bumper_rear_chrome skirts_boards mirror_chrome rim_forged#D2A548 tire_sport wheel_wood dash_wood "
+                        + "shifter_column charm_disco underglow_neon#8A3FD0 tank_long_range trim=velvet/buttons/4A1A6E/5E2688/E8C050", SeatPreset.THRONE.design);
         // Three with faces of their own: one that grins, one that's stuck to the road, and one that's been in a few fights.
         kitted("all_smiles", CarType.CRUISER_FRAME, 0xE58FA6, "engine_big_v8 intake_carburetors pump_high_flow radiator_large battery_heavy exhaust_dual tips_chrome transmission_auto3 suspension_lowered brake_sport front_retro "
                         + "lights_quad hood_scoop fenders_smooth door_two_tone windshield_clear roof_hard rear_notchback taillights_fin skirts_plain mirror_chrome rim_muscle#E9E4D4 tire_whitewall seat_tuck "
@@ -1442,6 +1458,20 @@ public final class Examples {
 
     public static Wild held(String id) {
         return HELD.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** One with seats somebody made. */
+    private static void seated(String id, CarType type, int color, String parts, SeatDesign seats) {
+        SEATED.add(new Wild(id, type, color, build(type, color, parts).with(PartSlot.SEATS, Fitted.tight(CustomParts.get(SeatDesign.PART).with(seats))), Wiring.NONE));
+    }
+
+    /** Three with seats somebody made: one that holds on to whoever's in it, one for two, and one for a king. */
+    public static List<Wild> seated() {
+        return List.copyOf(SEATED);
+    }
+
+    public static Wild seated(String id) {
+        return SEATED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Three to sit in: one for going to dinner in, one for after that, and one for getting home the other way. */

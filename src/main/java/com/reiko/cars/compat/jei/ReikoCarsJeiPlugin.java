@@ -92,6 +92,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.GRIP_DESIGN.get()));
             } else if (part.design() instanceof com.reiko.cars.bodykit.KitDesign) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.KIT_DESIGN.get()));
+            } else if (part.design() instanceof com.reiko.cars.seats.SeatDesign) {
+                registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.SEAT_DESIGN.get()));
             } else if (part.kind().graded) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.GRADE.get()));
             } else if (part.isHandmade()) {
@@ -158,6 +160,7 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModBlocks.HEADER_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.headers.HeaderDesign.PART)),
                 ModBlocks.KEY_BENCH, ModItems.CAR_KEY,
                 ModBlocks.CARVING_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.grips.GripDesign.WHEEL)), ModItems.customPart(CustomParts.get(com.reiko.cars.grips.GripDesign.KNOB)),
+                ModBlocks.SEAT_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.seats.SeatDesign.PART)),
                 ModBlocks.ENGINE_FOUNDRY, ModItems.customPart(CustomParts.get(com.reiko.cars.casting.BlockDesign.PART)),
                 ModBlocks.MOTORCYCLE_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.bikeparts.TankDesign.PART)), ModItems.customPart(CustomParts.get(com.reiko.cars.bikeparts.BarsDesign.PART)),
                 ModBlocks.LAMP_BENCH, ModBlocks.GLASS_BENCH, ModItems.WINDOW_GLASS, ModItems.SUCTION_CUPS,

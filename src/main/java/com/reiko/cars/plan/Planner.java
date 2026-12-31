@@ -26,6 +26,8 @@ import com.reiko.cars.grips.GripDesign;
 import com.reiko.cars.grips.GripPreset;
 import com.reiko.cars.headers.HeaderDesign;
 import com.reiko.cars.nitrous.NitrousSystems;
+import com.reiko.cars.seats.SeatDesign;
+import com.reiko.cars.seats.SeatPreset;
 import com.reiko.cars.bikeparts.BarsDesign;
 import com.reiko.cars.bikeparts.TankDesign;
 import com.reiko.cars.tune.EngineTune;
@@ -355,7 +357,7 @@ public final class Planner {
 
     // ---- what's drawn up already ----
 
-    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, dashboards, steering wheels, shift knobs, grilles, bumpers and spoilers, and gas tanks and handlebars for motorcycles. */
+    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, dashboards, seats, steering wheels, shift knobs, grilles, bumpers and spoilers, and gas tanks and handlebars for motorcycles. */
     public static List<CustomPart> ready(Build build, PartKind kind) {
         CustomPart engine = build.part(PartSlot.ENGINE);
         if (kind == PartKind.HEADERS && engine != null && HeaderPipes.layout(engine) != null) {
@@ -369,6 +371,9 @@ public final class Planner {
             // (cars have no place for handlebars, and motorcycles none for steering wheels: that's up to the frame)
             return kind == PartKind.SHIFTER ? grips : java.util.stream.Stream.concat(grips.stream(),
                     java.util.Arrays.stream(BarsDesign.Preset.values()).map(preset -> CustomParts.get(BarsDesign.PART).with(preset.design))).toList();
+        }
+        if (kind == PartKind.SEATS) {
+            return SeatPreset.ALL.stream().map(preset -> CustomParts.get(SeatDesign.PART).with(preset.design)).toList();
         }
         if (kind == PartKind.ENGINE) {
             return java.util.Arrays.stream(BlockPreset.values()).map(preset -> CustomParts.get(BlockDesign.PART).with(preset.design)).toList();
@@ -388,6 +393,9 @@ public final class Planner {
     public static Component name(Build build, CustomPart part) {
         if (part.design() instanceof BlockDesign design && BlockPreset.of(design) != null) {
             return Component.translatable("plan.reikocars.ready", BlockPreset.of(design).displayName(), part.displayName());
+        }
+        if (part.design() instanceof SeatDesign design && SeatPreset.of(design) != null) {
+            return Component.translatable("plan.reikocars.ready", SeatPreset.of(design).displayName(), part.displayName());
         }
         for (TankDesign.Preset each : part.design() instanceof TankDesign ? TankDesign.Preset.values() : new TankDesign.Preset[0]) {
             if (each.design.equals(part.design())) {

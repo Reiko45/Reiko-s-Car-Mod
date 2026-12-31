@@ -88,6 +88,11 @@ public final class PartMesh {
     /** What paints its picture, for one that isn't among the mod's own: a rim or a tire somebody's made. */
     @Nullable
     private java.util.function.Supplier<int[]> painter;
+    /** Where on that there's upholstery, for one that has any, as {@link com.reiko.cars.interior.Sewn} has it; and what it came in. */
+    @Nullable
+    private java.util.function.Supplier<int[]> hides;
+    @Nullable
+    private com.reiko.cars.interior.Upholstery cover;
     /** For one with other glass in it, or windows cut in it (see {@link GlassMesh}): what it was before, whose picture's at the top of its own; and what paints the rest of that. */
     @Nullable
     public final PartMesh before;
@@ -174,6 +179,8 @@ public final class PartMesh {
         this.painted = like.painted;
         this.shape = like.shape;
         this.painter = like.painter;
+        this.hides = like.hides;
+        this.cover = like.cover;
         this.plate = plate;
         for (int i = 0; i < corners.length; i++) {
             min[i % 3] = Math.min(min[i % 3], corners[i]);
@@ -249,7 +256,28 @@ public final class PartMesh {
     /** Its picture, as ABGR texels, if it's one that somebody's made; or null, if it's a file among the mod's assets. */
     @Nullable
     public int[] painted() {
-        return painter == null ? null : painter.get();
+        return painted(null);
+    }
+
+    /** The same, upholstered in {@code cover}; or in what it came in, if that's null. */
+    @Nullable
+    public int[] painted(@Nullable com.reiko.cars.interior.Upholstery cover) {
+        if (painter == null) {
+            return null;
+        }
+        return hides == null ? painter.get() : com.reiko.cars.interior.Sewn.dress(painter.get(), hides.get(), cover == null ? this.cover : cover);
+    }
+
+    /** Whether it's one somebody's made that can be covered again, and so looks like what it's covered in. */
+    public boolean isUpholstered() {
+        return hides != null;
+    }
+
+    /** This one, upholstered in {@code cover} wherever {@code hides} says. (Its picture's plain grey there.) */
+    public PartMesh upholstered(java.util.function.Supplier<int[]> hides, com.reiko.cars.interior.Upholstery cover) {
+        this.hides = hides;
+        this.cover = cover;
+        return this;
     }
 
     /** Makes a part another shape, a face at a time: its four corners, and then what's the same all over it. */
@@ -375,6 +403,9 @@ public final class PartMesh {
             }
             if (part.startsWith(com.reiko.cars.grips.GripDesign.LETTER, part.indexOf('#') + 1)) {
                 return com.reiko.cars.grips.GripShapes.of(part, model);
+            }
+            if (part.startsWith(com.reiko.cars.seats.SeatDesign.LETTER, part.indexOf('#') + 1)) {
+                return com.reiko.cars.seats.SeatShapes.of(part, model);
             }
             if (part.startsWith(com.reiko.cars.casting.BlockDesign.LETTER, part.indexOf('#') + 1)) {
                 com.reiko.cars.casting.BlockDesign block = com.reiko.cars.casting.BlockDesign.of(part.substring(part.indexOf('#') + 1));
