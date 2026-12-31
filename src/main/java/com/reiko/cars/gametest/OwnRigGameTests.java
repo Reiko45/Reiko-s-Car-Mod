@@ -405,6 +405,65 @@ public final class OwnRigGameTests {
         helper.succeed();
     }
 
+    /** A drawn one can be chopped, stretched, halved and joined to half of another, and what's on it still goes together. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void drawnRigsCanBeCutUp(GameTestHelper helper) {
+        List<String> wrong = new ArrayList<>();
+        FrameDesign other = design(Examples.rig("night_owl"));
+        for (Examples.Wild each : Examples.rigs()) {
+            FrameDesign design = design(each);
+            int low = FrameKind.of(design).mostChop();
+            check(helper, low >= 2 && low <= 8, each.id() + "'s roof comes down " + low);
+            Metalwork.Form form = each.build().work().form();
+            for (Metalwork.Form cut : List.of(form.chopped(low), form.stretched(Metalwork.LONGEST), new Metalwork.Form(0, 0, 0, Metalwork.Half.WHOLE, CarType.PICKUP_FRAME, design, null),
+                    new Metalwork.Form(2, 2, 6, Metalwork.Half.WHOLE, other.type(), design, other))) {
+                Metalwork work = each.build().work().withForm(cut);
+                FrameKind frame = FrameKind.of(design).shaped(work);
+                Layout layout = Layout.of(frame, each.build().withWork(work));
+                for (PartSlot slot : each.build().slots()) {
+                    CustomPart part = each.build().part(slot);
+                    if (!slot.isInside() && frame.takes(slot, part) && layout.pieces(slot, part).isEmpty()) {
+                        wrong.add(each.id() + " " + cut + " " + slot.id() + " " + part.id());
+                    }
+                }
+                BuildStats stats = new BuildStats(frame, each.build().withWork(work));
+                check(helper, Double.isFinite(stats.score) && Double.isFinite(stats.topSpeed) && frame.length() > 2.0F, each.id() + " " + cut + " is " + frame.length() + " long");
+            }
+        }
+        check(helper, wrong.isEmpty(), wrong.size() + " without a shape: " + wrong.subList(0, Math.min(8, wrong.size())));
+        helper.succeed();
+    }
+
+    /** Cut in half with the grinder, each half is still of the same drawing; and welded up, it's what it was. */
+    @GameTest(template = YARD)
+    public static void drawnRigsComeApart(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        run(helper, () -> leave(helper, player), () -> {
+            player.setGameMode(GameType.SURVIVAL);
+            for (String id : List.of("mile_eater", "recess", "moving_day")) {
+                Examples.Wild each = Examples.rig(id);
+                FrameDesign design = design(each);
+                FrameKind frame = FrameKind.of(design);
+                Build build = each.build().withWork(each.build().work().with(Seam.MIDDLE, Seams.indexes(frame, each.build(), Seam.MIDDLE), Metalwork.CUT));
+                CustomCar rig = car(helper, each.type(), build, 4.5, 14.0);
+                rig.setOwner(player);
+                WeldingGameTests.aim(player, rig, Seam.MIDDLE, 0, 2.4);
+                check(helper, WeldingGameTests.use(player, ModItems.ANGLE_GRINDER.get().getDefaultInstance()), id + " comes apart: " + job(player));
+                CustomCar rear = com.reiko.cars.welding.Welding.otherHalf(rig);
+                check(helper, rear != null && rig.frame().form.half() == Metalwork.Half.FRONT && design.equals(rear.frame().form.design()) && design.equals(rig.frame().form.design()), "both halves of " + id + " are of it");
+                check(helper, rig.frame().length() < frame.length() && rear.frame().length() < frame.length() && Double.isFinite(rear.stats().score), rig.frame().length() + " and " + rear.frame().length() + " of " + frame.length());
+                player.getInventory().clearContent();
+                Vec3 at = rig.position().add(0.0, 0.7, 0.0).add(rig.forward().scale(-frame.cut() / 16.0 + 0.3));
+                WeldingGameTests.stand(player, at.add(3.0, 0.4, 0.0), at);
+                check(helper, WeldingGameTests.use(player, ModItems.WELDER.get().getDefaultInstance()), id + " goes together: " + job(player));
+                check(helper, rear.isRemoved() && rig.build().equals(build), id + " is what it was: " + rig.build().work());
+                rig.discard();
+            }
+            leave(helper, player);
+            helper.succeed();
+        });
+    }
+
     // ---- on the road ----
 
     /** Semi-trailers hitch to a drawn rig, whoever's cab it has, and follow its fifth wheel; one with a bus's cabin is no bus. */

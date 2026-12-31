@@ -814,7 +814,7 @@ entry('custom', 'own_rigs', 'Big Rigs of Your Own', 'reikocars:coach_frame', [
     image('own_rig_draw', 'Every dot bends a line.'),
     text('$(l)Lines$() is a page that only these have. The dots on the drawing are the lines of the body: the hood, the roof and the sides. $(l)Drag one$(), and the body bends to it. There are sliders for them, too.$(br2)Lay the windshield back, drop the nose, or run the roof up '
          'to the top of a trailer. $(l)Corners$() makes the bends sharp ones.'),
-    text('$(l)Sizes$() has the 13 sliders cars have. On a bus, $(l)Rows$() puts in more rows of seats, or takes some out, each with its own window. On a rig, a long $(l)Back$() leaves room for a sleeper behind the cab.'),
+    text('$(l)Sizes$() has the 13 sliders cars have. On a bus, $(l)Rows of seats$() puts more in, or takes some out, each with its own window. On a rig, plenty $(l)Behind the cabin$() leaves room for a sleeper behind the cab.'),
     image('own_rig_lines', 'Streamliner, from above.'),
     text('$(l)Test$() has more to say about these. The tubes are thicker, and there\'s a trailer\'s weight on the fifth wheel, or a bus full of people.$(li)$(l)In the wind$(): how well it slips through the air. The slipperier it is, the faster it goes$(br2)The five sorts of '
          'frame at $(l)Start$() are laid out for whatever you\'ve drawn. A $(l)Ladder$() is what most trucks have. A $(l)Full Cage$() suits a bus.'),
