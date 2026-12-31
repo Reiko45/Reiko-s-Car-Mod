@@ -1673,7 +1673,7 @@ entry('custom', 'planner', 'The Build Planner', 'minecraft:spyglass', [
     image('planner', 'A turbo: more power, a little more weight, and a shorter range.'),
     text('Pick a place on the car, then point at a part: it\'s on the car, with what it changes in green or red. Click to keep it. A part brings along what it needs, takes off what\'s in its way, or says why it won\'t '
          'go.$(br2)$(l)Finish it$() fills in what the car still needs to drive.'),
-    text('Headers that suit your engine and ten dashboards are there to try as well, before you make your own.$(br2)$(l)The frame:$() $(l)+$() and $(l)-$() make it longer or shorter. An ' + L('custom/more_axles', 'extra axle') + ' finds a place clear '
+    text('Headers that suit your engine, dashboards, engine blocks, steering wheels, grilles, bumpers, spoilers, gas tanks and handlebars are there to try as well, before you make your own.$(br2)$(l)The frame:$() $(l)+$() and $(l)-$() make it longer or shorter. An ' + L('custom/more_axles', 'extra axle') + ' finds a place clear '
          'of the rest by itself, and makes the frame as long as that takes.'),
     text('$(l)Shopping List$() counts what\'s still to make, and what that takes.$(li)$(l)Draw it$(): on a blank ' + L('custom/blueprints', 'blueprint') + '$(li)$(l)Copy code$(): for a friend$(li)$(l)Build it$(): be '
          'walked through building it, as with ' + L('custom/first_build', 'your first') + '$(br2)Drag to turn the car, scroll to zoom. Your last 60 plans are kept.'),

@@ -21,6 +21,10 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
 - **Six finished motorcycles** in the creative menu, drawn from the frame up: Long Goodbye, Street Sweeper, Board Walk, Pocket Rocket, Fat Chance and Mule. They're in the planner's Ideas too, and it has all the ready
   tanks and handlebars to try on.
 - Five advancements (from Tank You Very Much to Straight Out of Your Head) and an entry in the Car Manual.
+- **Everything of 1.94 to 1.100 goes together.** Two more in the creative menu and the planner's Ideas have the lot on them, all by hand:
+  - **Sum of Its Parts**, a roadster with a V12 somebody cast, two stages of nitrous, a radiator soldered up to match, a face, a tail and a spoiler of its own, and a steering wheel and a shifter to go with them. 879 hp.
+  - **Own Two Hands**, a motorcycle with a V-twin somebody cast, in a frame that's drawn, with a gas tank and handlebars that are too.
+- **Your First Build** sends you to the right bench for all of it, whatever you've planned.
 
 ## 1.99.0
 

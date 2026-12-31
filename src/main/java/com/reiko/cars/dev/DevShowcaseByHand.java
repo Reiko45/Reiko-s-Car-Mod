@@ -28,11 +28,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 
 /**
- * DEV ONLY: where keys, steering wheels, engine blocks, grilles, bumpers and spoilers, nitrous and cooling meet, all made by hand:
- * {@code ./gradlew runClient -Pshowcase=byhand:hero}, or seat, plan, guide, lineup.
+ * DEV ONLY: where keys, steering wheels, engine blocks, grilles, bumpers and spoilers, nitrous, cooling and motorcycles meet, all made by hand:
+ * {@code ./gradlew runClient -Pshowcase=byhand:hero}, or bike, seat, plan, guide, lineup.
  */
 final class DevShowcaseByHand {
     private static final Examples.Wild CAR = Examples.together().get(1);
+    private static final Examples.Wild BIKE = Examples.together().get(2);
 
     private DevShowcaseByHand() {
     }
@@ -48,9 +49,10 @@ final class DevShowcaseByHand {
         });
         PlannerScreen.held = null;
         int t = 24;
-        for (String one : only.isEmpty() ? List.of("hero", "seat", "plan", "guide", "lineup") : only) {
+        for (String one : only.isEmpty() ? List.of("hero", "bike", "seat", "plan", "guide", "lineup") : only) {
             t = switch (one) {
                 case "hero" -> hero(t);
+                case "bike" -> bike(t);
                 case "seat" -> seat(t);
                 case "plan" -> plan(t);
                 case "lineup" -> lineup(t);
@@ -78,13 +80,13 @@ final class DevShowcaseByHand {
                 mine[0].setColor(CAR.color());
                 mine[0].setOwner(player);
             });
-            aim(mc, 40.0, -59.45, 0.2, 4.2, 1.3, 5.2);
+            aim(mc, 40.0, -59.45, 0.2, 3.5, 1.1, 4.3);
         });
         t += 50; // (the land's still coming in)
         snap(t + 16, "hero_front");
-        at(t + 17, mc -> aim(mc, 40.0, -59.45, 0.0, 6.6, 0.9, 0.3));
+        at(t + 17, mc -> aim(mc, 40.0, -59.45, 0.0, 5.6, 0.8, 0.3));
         snap(t + 26, "hero_side");
-        at(t + 27, mc -> aim(mc, 40.0, -59.45, -0.2, -4.0, 1.7, -5.2));
+        at(t + 27, mc -> aim(mc, 40.0, -59.45, -0.2, -3.4, 1.5, -4.4));
         snap(t + 36, "hero_rear");
         at(t + 37, mc -> {
             server(mc, player -> mine[0].openings().hood(true));
@@ -100,6 +102,50 @@ final class DevShowcaseByHand {
             server(mc, player -> mine[0].discard());
         });
         return t + 86;
+    }
+
+    /** The motorcycle with all of it: from either side, close by, and with somebody on it. */
+    private static int bike(int t) {
+        CustomCar[] mine = new CustomCar[1];
+        at(t, mc -> {
+            mc.options.fov().set(38);
+            mc.options.hideGui = true;
+            server(mc, player -> {
+                mine[0] = custom(player.serverLevel(), BIKE.type(), BIKE.build(), 80.0, 0.0, 0.0F);
+                mine[0].setColor(BIKE.color());
+                mine[0].setOwner(player);
+                mine[0].setFuel(1.0E9);
+                mine[0].setCharge(1.0F);
+            });
+            aim(mc, 80.0, -59.5, 0.0, 2.6, 0.7, 2.2);
+        });
+        t += 50;
+        snap(t + 10, "bike_front");
+        at(t + 11, mc -> aim(mc, 80.0, -59.5, 0.0, 3.6, 0.5, 0.0));
+        snap(t + 20, "bike_side");
+        at(t + 21, mc -> aim(mc, 80.0, -59.55, 0.1, -1.5, 0.5, 0.6));
+        snap(t + 30, "bike_engine");
+        at(t + 31, mc -> aim(mc, 80.0, -59.0, 0.1, 0.9, 1.3, -1.3));
+        snap(t + 40, "bike_bars");
+        at(t + 41, mc -> {
+            mc.options.fov().set(60);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            server(mc, player -> player.startRiding(mine[0], true));
+        });
+        at(t + 44, mc -> {
+            mc.player.setYRot(35.0F);
+            mc.player.setXRot(8.0F);
+        });
+        snap(t + 60, "bike_ridden");
+        at(t + 62, mc -> {
+            mc.options.fov().set(70);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, player -> {
+                player.stopRiding();
+                mine[0].discard();
+            });
+        });
+        return t + 66;
     }
 
     /** At the wheel, with a key of its own in the ignition: standing still, and going. */
@@ -120,7 +166,7 @@ final class DevShowcaseByHand {
             });
         });
         at(t + 8, mc -> {
-            mc.player.setXRot(26.0F);
+            mc.player.setXRot(34.0F);
             mc.player.setYRot(4.0F);
         });
         snap(t + 30, "seat_still");
@@ -161,6 +207,14 @@ final class DevShowcaseByHand {
             t = screen(t, slot.name().toLowerCase(java.util.Locale.ROOT), screen -> {
                 screen.show(slot, null);
                 PlannerScreen.held = Planner.ready(CAR.build(), slot.kind).stream().filter(part -> FrameKind.of(CAR.type()).takes(slot, part)).reduce((a, b) -> b).orElse(null);
+            });
+        }
+        at(t, mc -> PlannerScreen.open(null, new Blueprint("Own Two Hands", "", BIKE.type(), BIKE.build(), BIKE.color(), Livery.PLAIN), null));
+        t++;
+        for (PartSlot slot : List.of(PartSlot.ENGINE, PartSlot.FUEL_TANK, PartSlot.STEERING_WHEEL)) {
+            t = screen(t, "bike_" + slot.name().toLowerCase(java.util.Locale.ROOT), screen -> {
+                screen.show(slot, null);
+                PlannerScreen.held = Planner.ready(BIKE.build(), slot.kind).stream().filter(part -> Planner.frame(BIKE.type(), BIKE.build()).takes(slot, part)).reduce((a, b) -> b).orElse(null);
             });
         }
         at(t, mc -> {
@@ -215,19 +269,19 @@ final class DevShowcaseByHand {
 
     /** One of each, side by side, with the one that's got all of it in the middle. */
     private static int lineup(int t) {
-        List<Examples.Wild> all = List.of(Examples.held("old_flame"), Examples.kitted("all_smiles"), Examples.cast("sweet_sixteen"), CAR, Examples.sprayed("last_laugh"), Examples.kitted("stuck_to_it"), Examples.held("white_knuckles"));
+        List<Examples.Wild> all = List.of(Examples.drawn("long_goodbye"), Examples.held("old_flame"), Examples.kitted("all_smiles"), Examples.cast("sweet_sixteen"), CAR, Examples.sprayed("last_laugh"), Examples.cooled("copper_top"), Examples.kitted("stuck_to_it"), BIKE);
         at(t, mc -> {
             mc.options.hideGui = true;
             mc.options.fov().set(30);
             server(mc, player -> {
                 for (int i = 0; i < all.size(); i++) {
                     Examples.Wild one = all.get(i);
-                    CustomCar car = custom(player.serverLevel(), one.type(), one.build(), 40.0 + (i - 3) * 3.2, 160.0 - Math.abs(i - 3) * 0.9, 0.0F);
+                    CustomCar car = custom(player.serverLevel(), one.type(), one.build(), 40.0 + (i - 4) * 3.2, 160.0 - Math.abs(i - 4) * 0.9, 0.0F);
                     car.setColor(one.color());
                     car.setOwner(player);
                 }
             });
-            aim(mc, 40.0, -59.2, 159.2, 3.0, 4.6, 25.0);
+            aim(mc, 40.0, -59.0, 158.8, 2.0, 4.0, 25.0);
         });
         snap(t + 70, "lineup");
         at(t + 72, mc -> mc.options.fov().set(70));
