@@ -154,9 +154,19 @@ public enum Pick {
         };
     }
 
+    /** What's to be said about {@code value} of it, for one that has more to it than its name. */
+    public Component about(int value) {
+        return Component.translatable("springs.reikocars." + (this == STEEL ? "steel." + Steel.values()[value].name().toLowerCase(Locale.ROOT) : key() + "." + value) + ".hint");
+    }
+
     /** So many half pixels, in centimeters: there are sixteen of those pixels to a meter. */
     private static Component away(int halves) {
         return halves == 0 ? Component.translatable("springs.reikocars.usual") : unit("cm", (halves > 0 ? "+" : "\u2212") + tenths(Math.abs(halves) * 3.125F));
+    }
+
+    /** How much longer or shorter than usual a fork is that's so many of those out, without saying which. */
+    public static Component longer(int halves) {
+        return unit("cm", tenths(Math.abs(halves) * 3.125F));
     }
 
     private static Component unit(String unit, String much) {

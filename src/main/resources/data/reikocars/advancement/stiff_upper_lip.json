@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:boing",
+  "display": {
+    "icon": {
+      "id": "reikocars:springs_load"
+    },
+    "title": {
+      "translate": "advancements.reikocars.stiff_upper_lip.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.stiff_upper_lip.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "stiff_upper_lip": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "stiff_upper_lip"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stiff_upper_lip"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

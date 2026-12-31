@@ -299,6 +299,7 @@ public final class SpringDesign implements PartDesign {
             put(stats, "rough", (pipes ? 0.1F : 0.0F) + 0.0006F * sums.further() - 0.05F * sums.harsh() - 0.03F * Math.max(0.0F, sums.squash - 1.6F));
             put(stats, "travel", Math.max(0.0F, sums.further() / 1200.0F));
         } else {
+            stats.put("bike", 1.0F);
             put(stats, "stiff", sums.stiff());
             boolean fork = what == What.FORK;
             float higher = fork ? sums.further() / 90.0F : (get(Pick.HIGH) - Pick.USUAL_HIGH) / 2.0F;

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:boing",
+  "display": {
+    "icon": {
+      "id": "reikocars:shocks_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.shock_therapy.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.shock_therapy.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_shocks": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_shocks"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_shocks"
+    ]
+  ]
+}

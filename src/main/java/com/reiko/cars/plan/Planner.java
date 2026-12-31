@@ -355,7 +355,7 @@ public final class Planner {
 
     // ---- what's drawn up already ----
 
-    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, dashboards, steering wheels, shift knobs, grilles, bumpers and spoilers, and gas tanks and handlebars for motorcycles. */
+    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, dashboards, steering wheels, shift knobs, grilles, bumpers and spoilers, springs, shocks and forks, and gas tanks and handlebars for motorcycles. */
     public static List<CustomPart> ready(Build build, PartKind kind) {
         CustomPart engine = build.part(PartSlot.ENGINE);
         if (kind == PartKind.HEADERS && engine != null && HeaderPipes.layout(engine) != null) {
@@ -376,6 +376,9 @@ public final class Planner {
         List<CustomPart> kit = java.util.Arrays.stream(com.reiko.cars.bodykit.KitPreset.values()).map(preset -> CustomParts.get(preset.what.part).with(preset.design)).filter(part -> part.kind() == kind).toList();
         if (!kit.isEmpty()) {
             return kit;
+        }
+        if (kind == PartKind.SPRINGS || kind == PartKind.SHOCKS || kind == PartKind.SUSPENSION) { // (nor have they for a fork)
+            return java.util.Arrays.stream(com.reiko.cars.springs.SpringPreset.values()).map(preset -> CustomParts.get(preset.design.part()).with(preset.design)).filter(part -> part.kind() == kind).toList();
         }
         if (kind == PartKind.TANK) { // (cars have no place for one of these, either)
             return java.util.Arrays.stream(TankDesign.Preset.values()).map(preset -> CustomParts.get(TankDesign.PART).with(preset.design)).toList();

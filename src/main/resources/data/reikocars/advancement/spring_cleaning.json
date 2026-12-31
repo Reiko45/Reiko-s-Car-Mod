@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:boing",
+  "display": {
+    "icon": {
+      "id": "minecraft:magma_cream"
+    },
+    "title": {
+      "translate": "advancements.reikocars.spring_cleaning.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.spring_cleaning.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "spring_cleaning": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "spring_cleaning"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "spring_cleaning"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:spring_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.boing.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.boing.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_springs": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_springs"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_springs"
+    ]
+  ]
+}

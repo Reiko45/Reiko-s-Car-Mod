@@ -8,6 +8,8 @@ import com.reiko.cars.fuel.FuelText;
 import com.reiko.cars.nitrous.NitrousText;
 import com.reiko.cars.gears.GearTrain;
 import com.reiko.cars.gears.Teeth;
+import com.reiko.cars.springs.Pick;
+import com.reiko.cars.springs.SpringDesign;
 import com.reiko.cars.tune.EngineTune;
 import com.reiko.cars.tune.Harness;
 import com.reiko.cars.turbo.Sizes;
@@ -392,7 +394,7 @@ public final class PartText {
         if (part.stat("lift") != 0) {
             out.add(Component.translatable(part.stat("lift") > 0 ? part.isToyOnly() ? "part_stat.reikocars.lift_toy" : part.isBike() ? "part_stat.reikocars.lift_bike" : "part_stat.reikocars.lift" : "part_stat.reikocars.lowers"));
         }
-        if (part.stat("long") > 0) {
+        if (part.stat("long") > 0 && !part.isHandmade()) {
             line(out, "long");
         }
         if (part.stat("ratio") != 0) {
@@ -483,6 +485,12 @@ public final class PartText {
         axles(out, part);
         if (part.kind() == PartKind.SHOCKS && part.stat("up") > 0) {
             line(out, "clicks", (int) (part.stat("up") + part.stat("down")));
+            line(out, "spanner");
+        } else if (com.reiko.cars.springs.Clicks.takes(part)) {
+            line(out, "clicks", 2 * com.reiko.cars.springs.Clicks.most(part));
+            line(out, "spanner");
+        } else if (com.reiko.cars.springs.Tired.canTire(part)) {
+            // (its setting's how far it's sagged, and nobody turns that)
         } else if ((part.kind() == PartKind.SWAY_BAR || part.kind() == PartKind.STEERING) && part.stat("up") > 0) {
             line(out, "adjusts_rack");
         } else if (part.stat("up") > 0 && part.kind() != PartKind.EXTRA_AXLE && part.group() != PartKind.Group.GEARS && part.group() != PartKind.Group.BLOWER && part.kind() != PartKind.BRAKE && part.kind() != PartKind.BRAKE_BALANCE && Sizes.of(part) == null && !FuelText.isMeasured(part) && !NitrousText.isMeasured(part) && !CoolingText.isMeasured(part)) {
@@ -541,6 +549,24 @@ public final class PartText {
         return all;
     }
 
+    /** What somebody's chosen for a pair of springs or shocks, or a fork. */
+    private static void made(List<Component> out, SpringDesign design) {
+        switch (design.what) {
+            case SPRINGS -> {
+                line(out, "spring_wire", Pick.WIRE.says(design.what, design.get(Pick.WIRE)), design.steel().displayName());
+                line(out, "spring_shape", Pick.LENGTH.says(design.what, design.get(Pick.LENGTH)), Pick.WIDTH.says(design.what, design.get(Pick.WIDTH)));
+            }
+            case SHOCKS, COILOVER -> line(out, "shock_make", Pick.MAKE.says(design.what, design.get(Pick.MAKE)), Pick.GAS.says(design.what, design.get(Pick.GAS)));
+            case FORK -> {
+                line(out, "fork_make", Pick.TUBE.says(design.what, design.get(Pick.TUBE)), Pick.OIL.says(design.what, design.get(Pick.OIL)));
+                int longer = design.get(Pick.LONG) - Pick.USUAL_LONG;
+                if (longer != 0) {
+                    line(out, longer > 0 ? "fork_longer" : "fork_shorter", Pick.longer(longer));
+                }
+            }
+        }
+    }
+
     /** What it does for the way a car leans and steers: see {@code com.reiko.cars.setup}. */
     private static void setup(List<Component> out, CustomPart part, float good) {
         if (part.stat("mounts") > 0) {
@@ -549,10 +575,15 @@ public final class PartText {
         if (part.stat("camber") >= 1.0F) {
             line(out, "camber", String.format(Locale.ROOT, "%.1f", part.stat("camber")).replace(".0", ""));
         }
-        if (part.kind() == PartKind.SPRINGS) {
+        if (part.design() instanceof SpringDesign design) {
+            made(out, design);
+        }
+        if (part.stat("stiff") > 0) {
             line(out, "stiff", Math.round(part.stat("stiff") * 100));
         }
-        if (part.stat("damps") > 0) {
+        if (part.stat("squash") > 0) {
+            line(out, "shock_ways", Math.round(part.stat("squash") * good * 100), Math.round(part.stat("rebound") * good * 100));
+        } else if (part.stat("damps") > 0) {
             line(out, "damps", Math.round(part.stat("damps") * good * 100));
         }
         if (part.stat("antiroll") > 0) {

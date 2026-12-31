@@ -65,7 +65,7 @@ public final class BikeSprings {
         return switch (part.id()) {
             case "fork_springer" -> z > -1.0F ? at < 1.0F ? 0.0F : 1.0F : clamp((at - was - 2.7F) / 2.4F);
             case "fork_girder" -> Math.abs(x) < 1.2F && z < 0.9F && at > was - 0.6F && Math.abs(at - was + 0.5F) > 0.01F ? clamp((at - was + 0.4F) / 4.6F) : at < was - 1.0F ? 0.0F : clamp((z + 0.6F) / (BikeStance.OFF + 1.0F));
-            case "fork_upside_down" -> at < (was + more) * SPLIT_FLIPPED - 0.5F ? 0.0F : 1.0F;
+            case "fork_upside_down", "fork_cartridge" -> at < (was + more) * SPLIT_FLIPPED - 0.5F ? 0.0F : 1.0F;
             case "fork_long_travel", "fork_adventure" -> {
                 float cut = (was + more) * SPLIT;
                 boolean guard = z < -0.84F || Math.abs(x) > BikeStance.LEGS + 0.76F;

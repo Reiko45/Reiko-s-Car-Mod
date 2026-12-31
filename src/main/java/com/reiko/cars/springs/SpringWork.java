@@ -328,6 +328,23 @@ public final class SpringWork {
         return stage;
     }
 
+    /** What somebody who's good at it would do next; or who does everything {@code off} by a bit, -1 to 1. (For game tests, and for showing how it's done.) */
+    public int steady(float off) {
+        float by = off * 0.12F;
+        if (isPaused()) {
+            return input(false, stage == Stage.BLEED ? rod : line(0.0F));
+        }
+        return switch (stage) {
+            case WIND -> input(wasDown ? heat > COLD + 0.05F : heat > 0.97F, Mth.clamp(line(Math.min(1.0F, (wound + 2.5F) / WHOLE)) + by, 0.0F, 1.0F));
+            case QUENCH -> input(dunked ? soaked < 1.0F - Math.abs(off) * 0.4F : glow - 0.0075F <= dips() + by, 0.0F);
+            case TEMPER -> input(warm + 0.012F >= wantsWarm() + by, 0.0F);
+            case FILL -> input(!(level <= 0.0F && wasDown) && level + 0.012F < wants(Math.min(filled, SIDES - 1)) + by, 0.0F);
+            case BLEED -> input(true, Mth.clamp(rod + (isUp() ? 1.0F : -1.0F) * (0.13F + Math.abs(off) * 0.2F), 0.0F, 1.0F));
+            case GAS -> input(!(gas <= 0.0F && wasDown) && gas + 5.0F * rush < wantsGas() + by, 0.0F);
+            case OVER -> 0;
+        };
+    }
+
     /** Whether it's between two things. */
     public boolean isPaused() {
         return pause > 0;
