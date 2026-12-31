@@ -277,8 +277,9 @@ public final class ByHandGameTests {
     public static void plansOfferWhatPeopleMake(GameTestHelper helper) {
         for (Examples.Wild each : Examples.together()) {
             FrameKind frame = Planner.frame(each.type(), each.build());
-            for (PartKind kind : each.id().equals("quiet_hands") ? List.of(PartKind.PACK_MODULE, PartKind.STEERING_WHEEL) : frame.bike ? List.of(PartKind.ENGINE, PartKind.TANK, PartKind.STEERING_WHEEL) : List.of(PartKind.MUFFLER, PartKind.SEATS, PartKind.SUBWOOFER, PartKind.ENGINE, PartKind.HEADERS, PartKind.DASHBOARD, PartKind.STEERING_WHEEL, PartKind.SHIFTER, PartKind.GRILLE, PartKind.FRONT_BUMPER, PartKind.REAR_BUMPER, PartKind.SPOILER)) {
-                List<CustomPart> ready = Planner.ready(each.build(), kind);
+            for (PartKind kind : each.id().equals("whole_nine_yards") ? List.of(PartKind.ENGINE, PartKind.SEATS, PartKind.STEERING_WHEEL, PartKind.SHIFTER, PartKind.CAGE) : each.id().equals("nose_to_tail") ? List.of(PartKind.ENGINE, PartKind.TANK, PartKind.STEERING_WHEEL, PartKind.FRONT, PartKind.REAR, PartKind.SEATS)
+                    : each.id().equals("quiet_hands") ? List.of(PartKind.PACK_MODULE, PartKind.STEERING_WHEEL) : frame.bike ? List.of(PartKind.ENGINE, PartKind.TANK, PartKind.STEERING_WHEEL) : List.of(PartKind.MUFFLER, PartKind.SEATS, PartKind.SUBWOOFER, PartKind.ENGINE, PartKind.HEADERS, PartKind.DASHBOARD, PartKind.STEERING_WHEEL, PartKind.SHIFTER, PartKind.GRILLE, PartKind.FRONT_BUMPER, PartKind.REAR_BUMPER, PartKind.SPOILER)) {
+                List<CustomPart> ready = Planner.ready(frame, each.build(), kind);
                 long names = ready.stream().map(part -> Planner.name(each.build(), part).getString()).distinct().count();
                 check(helper, ready.size() >= 4 && names == ready.size(), each.id() + " has " + names + " names for " + ready.size() + " of " + kind + ": " + ready.stream().map(part -> Planner.name(each.build(), part).getString()).toList());
                 check(helper, ready.stream().allMatch(part -> part.kind() == kind && part.design() != null && com.reiko.cars.guide.BuildSteps.madeAt(com.reiko.cars.custom.CustomPartItem.stack(Fitted.tight(part))) != null), "each made at a bench: " + kind);

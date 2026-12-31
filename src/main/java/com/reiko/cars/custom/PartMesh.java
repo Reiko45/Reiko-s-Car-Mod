@@ -398,7 +398,8 @@ public final class PartMesh {
             if (part.startsWith(com.reiko.cars.dashboard.DashDesign.LETTER, part.indexOf('#') + 1)) {
                 return com.reiko.cars.dashboard.DashShapes.of(part, model);
             }
-            if (part.startsWith(com.reiko.cars.bikeparts.TankDesign.LETTER, part.indexOf('#') + 1) || part.startsWith(com.reiko.cars.bikeparts.BarsDesign.LETTER, part.indexOf('#') + 1)) {
+            if (part.startsWith(com.reiko.cars.bikeparts.TankDesign.LETTER, part.indexOf('#') + 1) || part.startsWith(com.reiko.cars.bikeparts.BarsDesign.LETTER, part.indexOf('#') + 1)
+                    || com.reiko.cars.bikeparts.ShapedDesign.isOne(part.substring(part.indexOf('#') + 1))) {
                 return com.reiko.cars.bikeparts.BikePartShapes.of(part, model);
             }
             if (part.startsWith(com.reiko.cars.headers.HeaderDesign.LETTER, part.indexOf('#') + 1)) {

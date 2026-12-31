@@ -90,14 +90,14 @@ def main():
         names["entity.reikocars." + id] = P.CAR_NAMES[id]
         names["item.reikocars." + id + ".about"] = line
     for id, (name, mass, cost, stats, line) in P.PARTS.items():
-        table.append({"id": id, "kind": P.kind(id), "mass": mass, "value": value(cost), "stats": stats} | ({"cover": P.cover(id)} if covered(id) or id == "seat_handmade" else {}))
+        table.append({"id": id, "kind": P.kind(id), "mass": mass, "value": value(cost), "stats": stats} | ({"cover": P.cover(id)} if covered(id) or id in ("seat_handmade", "saddle_handmade") else {}))
         if id not in P.ELSEWHERE and id not in P.BY_HAND:
             write("data/reikocars/recipe/parts/%s.json" % id, {"type": "reikocars:part_fabrication", "materials": materials(cost), "result": {"id": "reikocars:" + id}})
         model = item_model(id)
         if P.kind(id) == "rim":  # with a tire on it, it's drawn as it is
             model["overrides"] = [{"predicate": {"reikocars:mounted": 1}, "model": "reikocars:item/mounted_wheel"}]
         if id in P.BY_HAND:
-            model = {"parent": "reikocars:item/" + ("cast_engine" if id == "block_handmade" else "mounted_wheel" if P.kind(id) in ("rim", "tire", "brake", "headers", "tank", "muffler", "springs", "shocks", "suspension") or id in ("bars_handmade", "windings_handmade", "rotor_handmade", "module_handmade") else "own_glass")}
+            model = {"parent": "reikocars:item/" + ("cast_engine" if id == "block_handmade" else "mounted_wheel" if P.kind(id) in ("rim", "tire", "brake", "headers", "tank", "muffler", "springs", "shocks", "suspension") or id in ("bars_handmade", "fairing_handmade", "tail_handmade", "saddle_handmade", "windings_handmade", "rotor_handmade", "module_handmade") else "own_glass")}
         if id.startswith("block_"):  # with all its parts in it, it looks like an engine, and it's called one
             if id not in P.BY_HAND:  # (one that somebody's cast is drawn as it is)
                 write("assets/reikocars/models/item/%s_built.json" % id, item_model(id + "_built"))
@@ -113,7 +113,7 @@ def main():
     for k, name in P.KIND_NAMES.items():
         names["part_kind.reikocars." + k] = name
     names |= {"part_kind.reikocars.battery_pack": "Battery Packs", "part_kind.reikocars.electric_motor": "Electric Motors"}  # (kinds of tank and engine: see CustomPart)
-    write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id) or id in ("rim_handmade", "brake_handmade", "headers_handmade", "tank_handmade", "bars_handmade", "lights_handmade", "taillights_handmade", "dash_handmade", "block_handmade", "muffler_handmade", "cage_handmade", *bodykitlist.PARTS, *springlist.BY_HAND)]})
+    write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id) or id in ("rim_handmade", "brake_handmade", "headers_handmade", "tank_handmade", "bars_handmade", "fairing_handmade", "tail_handmade", "saddle_handmade", "lights_handmade", "taillights_handmade", "dash_handmade", "block_handmade", "muffler_handmade", "cage_handmade", *bodykitlist.PARTS, *springlist.BY_HAND)]})
     write("data/reikocars/tags/item/scrappable.json", {"values": ["reikocars:" + id for id, part in P.PARTS.items() if scrappable(id, part[2])]})
     # All of a kind together, whatever order the table has them in: that's how the bench lists them.
     kinds = list(dict.fromkeys(part["kind"] for part in table))

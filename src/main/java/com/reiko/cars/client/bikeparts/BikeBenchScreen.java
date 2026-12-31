@@ -9,6 +9,12 @@ import com.reiko.cars.bikeparts.BikePartDesign;
 import com.reiko.cars.bikeparts.BikePartShapes;
 import com.reiko.cars.bikeparts.BikePartText;
 import com.reiko.cars.bikeparts.BikeWork;
+import com.reiko.cars.bikeparts.Dial;
+import com.reiko.cars.bikeparts.FairingDesign;
+import com.reiko.cars.bikeparts.Fit;
+import com.reiko.cars.bikeparts.SaddleDesign;
+import com.reiko.cars.bikeparts.ShapedDesign;
+import com.reiko.cars.bikeparts.TailDesign;
 import com.reiko.cars.bikeparts.TankDesign;
 import com.reiko.cars.bikeparts.TankDesign.Form;
 import com.reiko.cars.bikeparts.TankDesign.Line;
@@ -16,6 +22,7 @@ import com.reiko.cars.bikeparts.TankWork;
 import com.reiko.cars.bikeparts.Way;
 import com.reiko.cars.client.machining.Ink;
 import com.reiko.cars.client.wheels.WheelSound;
+import com.reiko.cars.custom.BikeStance;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
@@ -33,6 +40,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -61,8 +69,9 @@ import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The Motorcycle Bench's screen. First there's a gas tank or a set of handlebars to draw up, on a motorcycle that can be turned round: there are dots on it to take hold
- * of and pull about. Then it's made, as {@link BikeWork} has it: a tank's beaten out, welded and held under water, and handlebars are bent and wired.
+ * The Motorcycle Bench's screen. First there's something to draw up, on a motorcycle that can be turned round: a gas tank, handlebars, a fairing, a tail or a saddle. There are
+ * dots on it to take hold of and pull about. Then it's made, as {@link BikeWork} has it: a tank's beaten out, welded and held under water, and handlebars are bent and wired.
+ * What the rest of them take is drawn by {@link Handwork}.
  */
 public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     private static final int WIDTH = 384;
@@ -78,6 +87,7 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     private static final int ROWS_X = 220;
     private static final int ROWS_WIDTH = WIDTH - 8 - ROWS_X;
     private static final int ROWS_Y = TOP + 17;
+    private static final int TAB = ROWS_WIDTH / 5;
     /** How many changes back can be undone, and how far on the screen from a dot to take hold of the mouse can be. */
     private static final int BACK = 40;
     private static final float NEAR = 6.0F;
@@ -85,11 +95,11 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     private static final int DIM = 0xFF5B6470;
     private static final int BAD = 0xFFB3261E;
     private static final int GOOD = 0xFF1F6B35;
-    private static final int PALE = 0xFFE8EBEF;
+    static final int PALE = 0xFFE8EBEF;
     private static final int MUTED_ON_DARK = 0xFF98A1AD;
-    private static final int GREEN = 0xFF7BD88F;
-    private static final int AMBER = 0xFFFFC83D;
-    private static final int RED = 0xFFFF7A6B;
+    static final int GREEN = 0xFF7BD88F;
+    static final int AMBER = 0xFFFFC83D;
+    static final int RED = 0xFFFF7A6B;
     private static final int BLUE = 0xFF6EC6FF;
     /** What each line of a tank's dots is colored, and what handlebars' are, to tell them apart. */
     private static final int[] LINES = {AMBER, BLUE, 0xFF9BE07A};
@@ -99,10 +109,30 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     private static final int GRIP = 3;
     private static final int TIP = 4;
 
+    /** What there is to make here, and where on a motorcycle each goes. */
+    enum Kind {
+        TANK(PartSlot.FUEL_TANK), BARS(PartSlot.STEERING_WHEEL), FAIRING(PartSlot.FRONT_END), TAIL(PartSlot.REAR_BODY), SADDLE(PartSlot.SEATS);
+
+        final PartSlot slot;
+
+        Kind(PartSlot slot) {
+            this.slot = slot;
+        }
+
+        static Kind of(BikePartDesign design) {
+            return design instanceof TankDesign ? TANK : design instanceof BarsDesign ? BARS : design instanceof FairingDesign ? FAIRING : design instanceof TailDesign ? TAIL : SADDLE;
+        }
+
+        String key() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
     /** The last of each that was drawn up, which it was, and what they were tried on, for the next time; and whether what's made is signed. */
     private static TankDesign lastTank = TankDesign.plain();
     private static BarsDesign lastBars = BarsDesign.plain();
-    private static boolean barsLast;
+    private static final Map<Kind, ShapedDesign> LAST = new EnumMap<>(Map.of(Kind.FAIRING, FairingDesign.plain(), Kind.TAIL, TailDesign.plain(), Kind.SADDLE, SaddleDesign.plain()));
+    private static Kind kindLast = Kind.TANK;
     private static int bikeLast = 4;
     private static boolean signed = true;
 
@@ -121,10 +151,15 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
 
     private TankDesign tank;
     private BarsDesign bars;
-    private boolean onBars;
+    /** The rest there is to draw up: a fairing, a tail and a saddle. */
+    private final Map<Kind, ShapedDesign> shaped = new EnumMap<>(LAST);
+    private Kind kind;
+    /** Which page of what there is to pick for each is showing. */
+    private final Map<Kind, Integer> pages = new EnumMap<>(Kind.class);
     private final List<Bike> bikes = new ArrayList<>();
     private int bike;
     private final Map<Integer, BikePartView.Seat> seats = new HashMap<>();
+    private final Map<Integer, BikeStance> stances = new HashMap<>();
     private final Deque<BikePartDesign> before = new ArrayDeque<>();
 
     private Phase phase = Phase.DRAWING;
@@ -136,10 +171,12 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     private int seen;
     private long waiting;
     private String verdict = "good";
+    private final Row onBike = new Row("bike", () -> bikes().get(bike).name, by -> bike = Math.floorMod(bike + by, bikes().size()), () -> say(bikes().get(bike).near ? "row.bike.near" : "row.bike.about"));
     private final List<Row> tankRows = new ArrayList<>();
     private final List<Row> barsRows = new ArrayList<>();
 
     private final BikePartView view = new BikePartView();
+    private final Handwork handwork = new Handwork(this);
     private boolean turning;
     /** The dot that's being pulled about, or -1; which side of the motorcycle that's on; and where it was, and all of it was, before that. */
     private int dragged = -1;
@@ -171,22 +208,17 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     private Button enough;
     private Button sign;
     private Button undo;
-    private Button tankTab;
-    private Button barsTab;
+    private final List<Button> tabs = new ArrayList<>();
     private final List<Button> tools = new ArrayList<>();
 
     public BikeBenchScreen(BikeBenchMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
         tank = lastTank;
         bars = lastBars;
-        onBars = barsLast;
+        kind = kindLast;
         CustomPart held = CustomPartItem.of(inventory.player.getMainHandItem());
-        if (held != null && held.design() instanceof TankDesign design) {
-            tank = design;
-            onBars = false;
-        } else if (held != null && held.design() instanceof BarsDesign design) {
-            bars = design;
-            onBars = true;
+        if (held != null && held.design() instanceof BikePartDesign design) {
+            put(design);
         }
         // Whatever motorcycles are standing about by the bench first, and then one of every sort there is.
         for (CustomCar car : inventory.player.level().getEntitiesOfClass(CustomCar.class, new AABB(menu.pos()).inflate(7.0), car -> car.frame().isMotorcycle())) {
@@ -204,9 +236,12 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
         fillRows();
     }
 
+    private List<Bike> bikes() {
+        return bikes;
+    }
+
     private void fillRows() {
-        Row on = new Row("bike", () -> bikes.get(bike).name, by -> bike = Math.floorMod(bike + by, bikes.size()), () -> say(bikes.get(bike).near ? "row.bike.near" : "row.bike.about"));
-        tankRows.add(on);
+        tankRows.add(onBike);
         tankRows.add(new Row("round", () -> say("round." + (tank.form().round() + 1) / 2), by -> change(tank.withForm(tank.form().withRound(tank.form().round() + by * 2))), () -> say("row.round.about")));
         tankRows.add(new Row("dents", () -> say("dents." + (tank.form().dents() + 1) / 2), by -> change(tank.withForm(tank.form().withDents(tank.form().dents() + by * 2))), () -> say("row.dents.about")));
         tankRows.add(new Row("cap", () -> tank.cap().displayName(), by -> change(tank.withCap(next(TankDesign.Cap.values(), tank.cap(), by))), () -> BikePartDesign.about("cap", tank.cap())));
@@ -214,7 +249,7 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
         tankRows.add(new Row("sides", () -> tank.sides().displayName(), by -> change(tank.withSides(next(TankDesign.Sides.values(), tank.sides(), by))), () -> BikePartDesign.about("sides", tank.sides())));
         tankRows.add(new Row("metal", () -> tank.metal().displayName(), by -> change(tank.withMetal(next(TankDesign.Metal.values(), tank.metal(), by))), () -> BikePartDesign.about("metal", tank.metal())));
         tankRows.add(new Row("finish", () -> tank.finish().displayName(), by -> change(tank.withFinish(next(TankDesign.Finish.values(), tank.finish(), by))), () -> BikePartDesign.about("finish", tank.finish())));
-        barsRows.add(on);
+        barsRows.add(onBike);
         barsRows.add(new Row("gauge", () -> say("gauge." + bars.gauge()), by -> change(bars.withGauge(bars.gauge() + by)), () -> say("row.gauge.about")));
         barsRows.add(new Row("brace", () -> bars.brace().displayName(), by -> change(bars.withBrace(next(BarsDesign.Brace.values(), bars.brace(), by))), () -> BikePartDesign.about("brace", bars.brace())));
         barsRows.add(new Row("grips", () -> bars.grips().displayName(), by -> change(bars.withGrips(next(BarsDesign.Grips.values(), bars.grips(), by))), () -> BikePartDesign.about("grips", bars.grips())));
@@ -224,10 +259,23 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     }
 
     private List<Row> rows() {
-        return onBars ? barsRows : tankRows;
+        return kind == Kind.TANK ? tankRows : kind == Kind.BARS ? barsRows : shapedRows(shape());
     }
 
-    private static Component say(String key, Object... with) {
+    /** What there is to pick about one of the others: the motorcycle, which page of it, and what's on that. */
+    private List<Row> shapedRows(ShapedDesign design) {
+        List<Row> out = new ArrayList<>();
+        out.add(onBike);
+        int all = design.pages().size();
+        int page = Math.min(pages.getOrDefault(kind, 0), all - 1);
+        out.add(new Row("page", () -> say("page." + design.pageNames().get(page), page + 1, all), by -> pages.put(kind, Math.floorMod(page + by, all)), () -> say("row.page.hint")));
+        for (Dial dial : design.pages().get(page)) {
+            out.add(new Row(dial.key, () -> dial.says(design.get(dial)), by -> change(design.with(dial, dial.next(design.get(dial), by))), () -> dial.about(design.get(dial))));
+        }
+        return out;
+    }
+
+    static Component say(String key, Object... with) {
         return Component.translatable("gui.reikocars.bikeparts." + key, with);
     }
 
@@ -239,15 +287,29 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     // ---- drawing it up ----
 
     public BikePartDesign design() {
-        return onBars ? bars : tank;
+        return design(kind);
+    }
+
+    private BikePartDesign design(Kind of) {
+        return of == Kind.TANK ? tank : of == Kind.BARS ? bars : shaped.get(of);
+    }
+
+    private boolean onBars() {
+        return kind == Kind.BARS;
+    }
+
+    /** The fairing, tail or saddle that's being drawn up. */
+    private ShapedDesign shape() {
+        return shaped.get(kind);
     }
 
     /** Something else is drawn up now, and what was is kept to go back to. */
     private void change(BikePartDesign to) {
-        if (to.equals(to instanceof BarsDesign ? bars : tank)) {
+        BikePartDesign was = design(Kind.of(to));
+        if (to.equals(was)) {
             return;
         }
-        before.push(to instanceof BarsDesign ? bars : tank);
+        before.push(was);
         while (before.size() > BACK) {
             before.removeLast();
         }
@@ -255,20 +317,26 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     }
 
     private void set(BikePartDesign to) {
-        if (to instanceof BarsDesign design) {
-            bars = design;
-            onBars = true;
-        } else if (to instanceof TankDesign design) {
-            tank = design;
-            onBars = false;
-        }
+        put(to);
         if (make != null) {
             refresh();
         }
     }
 
-    private void tab(boolean bars) {
-        onBars = bars;
+    private void put(BikePartDesign to) {
+        if (to instanceof BarsDesign design) {
+            bars = design;
+        } else if (to instanceof TankDesign design) {
+            tank = design;
+        } else if (to instanceof ShapedDesign design) {
+            shaped.put(Kind.of(to), design);
+        }
+        kind = Kind.of(to);
+    }
+
+    private void tab(Kind to) {
+        kind = to;
+        seen(null);
         refresh();
     }
 
@@ -279,7 +347,14 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     }
 
     private void preset(int by) {
-        if (onBars) {
+        if (kind != Kind.TANK && kind != Kind.BARS) {
+            List<? extends ShapedDesign.Ready> all = shape().ready();
+            int now = -1;
+            for (int i = 0; i < all.size(); i++) {
+                now = all.get(i).design().isLike(shape()) ? i : now;
+            }
+            change(all.get(now < 0 ? by > 0 ? 0 : all.size() - 1 : Math.floorMod(now + by, all.size())).design());
+        } else if (onBars()) {
             BarsDesign.Preset now = null;
             for (BarsDesign.Preset preset : BarsDesign.Preset.values()) {
                 now = preset.design.bend().equals(bars.bend()) ? preset : now;
@@ -298,7 +373,13 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
 
     /** What the one it's shaped like is called, or that it's somebody's own. */
     private Component named() {
-        if (onBars) {
+        if (kind != Kind.TANK && kind != Kind.BARS) {
+            for (ShapedDesign.Ready each : shape().ready()) {
+                if (each.design().isLike(shape())) {
+                    return each.displayName();
+                }
+            }
+        } else if (onBars()) {
             for (BarsDesign.Preset preset : BarsDesign.Preset.values()) {
                 if (preset.design.bend().equals(bars.bend())) {
                     return preset.displayName();
@@ -327,12 +408,16 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     // ---- the dots ----
 
     private int dots() {
-        return onBars ? SPOTS.length : LINES.length * Form.STATIONS;
+        return kind == Kind.TANK ? LINES.length * Form.STATIONS : onBars() ? SPOTS.length : shape().lines().size() * shape().stations();
     }
 
     /** Where the dot numbered {@code dot} is, on the part as it's made for the motorcycle that's here. */
     private float[] dot(int dot, BikePartView.Seat seat) {
-        if (onBars) {
+        if (kind != Kind.TANK && kind != Kind.BARS) {
+            Dial.Line line = shape().lines().get(dot / shape().stations());
+            return fit().dot(shape(), line, dot % shape().stations(), shape().get(line.at(dot % shape().stations())), side);
+        }
+        if (onBars()) {
             Bend bend = bars.bend();
             float[] at = switch (dot) {
                 case LIFT -> new float[] {0.0F, bend.high(), bend.corners()[0][2]};
@@ -355,11 +440,18 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     /** Where it goes on the motorcycle that's here. (That's the same whatever's drawn.) */
     private BikePartView.Seat seat() {
         Bike on = bikes.get(bike);
-        return seats.computeIfAbsent(bike * 2 + (onBars ? 1 : 0), key -> BikePartView.Seat.of(onBars ? BarsDesign.plain() : TankDesign.plain(), on.frame, on.build));
+        boolean turns = design() instanceof FairingDesign fairing && fairing.turns();
+        return seats.computeIfAbsent((bike * Kind.values().length + kind.ordinal()) * 2 + (turns ? 1 : 0),
+                key -> BikePartView.Seat.of(onBars() ? BarsDesign.plain() : kind == Kind.TANK ? TankDesign.plain() : design(), on.frame, on.build));
+    }
+
+    /** What it has to be made to fit there. */
+    private Fit fit() {
+        return Fit.on(shape(), stances.computeIfAbsent(bike, key -> BikeStance.of(bikes.get(key).frame))).fit();
     }
 
     private int color(int dot) {
-        return onBars ? SPOTS[dot] : LINES[dot / Form.STATIONS];
+        return kind == Kind.TANK ? LINES[dot / Form.STATIONS] : onBars() ? SPOTS[dot] : shape().lines().get(dot / shape().stations()).color();
     }
 
     /** The dot under the mouse, the nearest to it or to whoever's looking; or -1. */
@@ -432,6 +524,17 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
             } else {
                 bars = was.withBend(was.bend().with(Spot.values()[dragged - 1], to));
             }
+        } else if (untouched instanceof ShapedDesign was) {
+            BikePartView.Seat seat = seat();
+            shaped.put(kind, was);
+            Dial.Line line = was.lines().get(dragged / was.stations());
+            Dial dial = line.at(dragged % was.stations());
+            int now = was.get(dial);
+            int pixel = Math.round(1.0F / ShapedDesign.EIGHTH);
+            float[] from = fit().dot(was, line, dragged % was.stations(), now, side);
+            float[] to = fit().dot(was, line, dragged % was.stations(), now + pixel, side);
+            int steps = Math.round(along(seat.on(from), seat.on(to), dx, dy) * pixel);
+            shaped.put(kind, hasShiftDown() ? was.moved(line, steps) : was.with(dial, now + steps));
         }
     }
 
@@ -492,8 +595,12 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
         leave = button(say("leave"), this::leave, WIDTH - 98, BUTTONS_Y, 90, 18);
         enough = button(say("enough"), this::finish, WIDTH - 128, BUTTONS_Y, 120, 18);
         enough.setTooltip(Tooltip.create(say("enough.hint")));
-        tankTab = button(say("tab.tank"), () -> tab(false), ROWS_X, TOP - 1, ROWS_WIDTH / 2 - 1, 15);
-        barsTab = button(say("tab.bars"), () -> tab(true), ROWS_X + ROWS_WIDTH / 2 + 1, TOP - 1, ROWS_WIDTH - ROWS_WIDTH / 2 - 1, 15);
+        tabs.clear();
+        for (Kind each : Kind.values()) {
+            Button tab = button(Component.empty(), () -> tab(each), ROWS_X + each.ordinal() * TAB, TOP - 3, TAB - 1, 18);
+            tab.setTooltip(Tooltip.create(say("tab." + each.key())));
+            tabs.add(tab);
+        }
         tools.clear();
         tool(Component.literal("<"), "preset.hint", () -> preset(-1), VIEW_X, 13);
         tool(Component.literal(">"), "preset.hint", () -> preset(1), VIEW_X + 95, 13);
@@ -516,10 +623,12 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
 
     private void refresh() {
         boolean drawing = phase == Phase.DRAWING;
-        make.visible = sign.visible = copy.visible = paste.visible = tankTab.visible = barsTab.visible = drawing;
+        make.visible = sign.visible = copy.visible = paste.visible = drawing;
         tools.forEach(button -> button.visible = drawing);
-        tankTab.active = onBars;
-        barsTab.active = !onBars;
+        for (int i = 0; i < tabs.size(); i++) {
+            tabs.get(i).visible = drawing;
+            tabs.get(i).active = i != kind.ordinal();
+        }
         make.active = dragged < 0 && menu.canMake(design());
         undo.active = dragged < 0 && !before.isEmpty();
         again.visible = back.visible = phase == Phase.DONE;
@@ -532,7 +641,7 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
         net.minecraft.client.Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
-    private void play(SoundEvent sound, float high, float loud) {
+    void play(SoundEvent sound, float high, float loud) {
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, high, loud));
     }
 
@@ -554,6 +663,7 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
         sinceBent = 99;
         mouseWas = Double.NaN;
         aim = work instanceof TankWork ? 0.0F : 0.5F;
+        handwork.start(work);
         clearFeedback();
         send(BikePartMakingPayload.START, new byte[0]);
         phase(Phase.MAKING);
@@ -563,7 +673,7 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     }
 
     /** A noise that goes on for as long as {@code goes} says, {@code loud} and {@code high}. */
-    private void hum(SoundEvent sound, java.util.function.BooleanSupplier goes, java.util.function.DoubleSupplier loud, java.util.function.DoubleSupplier high) {
+    void hum(SoundEvent sound, java.util.function.BooleanSupplier goes, java.util.function.DoubleSupplier loud, java.util.function.DoubleSupplier high) {
         BikeWork on = work;
         minecraft.getSoundManager().play(new WheelSound(sound, Vec3.atCenterOf(menu.pos()), () -> !isGoing() || work != on || !goes.getAsBoolean() ? -1.0 : loud.getAsDouble(), high, () -> { }));
     }
@@ -632,6 +742,11 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
                     }
                 }
             }
+        } else {
+            handwork.step(work, input);
+        }
+        if (work.stage() != stage) {
+            holding = false;
         }
         if (work.isUsed() && !told) {
             told = true;
@@ -682,7 +797,8 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
         super.removed();
         lastTank = tank;
         lastBars = bars;
-        barsLast = onBars;
+        LAST.putAll(shaped);
+        kindLast = kind;
         int near = (int) bikes.stream().filter(Bike::near).count();
         bikeLast = bike >= near ? bike - near : bikeLast;
         phase = phase == Phase.MAKING ? Phase.DRAWING : phase; // (so its noises stop)
@@ -703,6 +819,7 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     public void show(BikePartDesign design, int bike) {
         this.bike = Math.floorMod(bike, bikes.size());
         tall = -1.0F;
+        seen(null);
         set(design);
         before.clear();
     }
@@ -722,6 +839,30 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     public void hand(boolean down, float at) {
         holding = down;
         aim = at;
+    }
+
+    /** Which page of what there is to pick is showing, from 0. */
+    public void page(int page) {
+        pages.put(kind, page);
+    }
+
+    // For Handwork.
+
+    boolean isHolding() {
+        return holding;
+    }
+
+    boolean isMaking() {
+        return phase == Phase.MAKING;
+    }
+
+    /** Nothing's held down any more till it's pressed again. */
+    void letUp() {
+        holding = false;
+    }
+
+    float aim() {
+        return aim;
     }
 
     // ---- the mouse and the keys ----
@@ -754,9 +895,47 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     private record Box(float[] middle, float[] half) {
     }
 
+    /** What's to be seen of a fairing, a tail or a saddle: it's slow to change its mind about that. Null to start again. */
+    @Nullable
+    private Box shown;
+
+    private void seen(@Nullable Box box) {
+        shown = box;
+    }
+
+    private static float[] mix(float[] a, float[] b, float t) {
+        return new float[] {Mth.lerp(t, a[0], b[0]), Mth.lerp(t, a[1], b[1]), Mth.lerp(t, a[2], b[2])};
+    }
+
+    /** Everything with a dot on it, and a bit round that. */
+    private Box around(BikePartView.Seat seat) {
+        float[] least = {0.0F, Float.MAX_VALUE, Float.MAX_VALUE};
+        float[] most = {0.0F, -Float.MAX_VALUE, -Float.MAX_VALUE};
+        for (int i = 0; i < dots(); i++) {
+            float[] at = seat.on(dot(i, seat));
+            for (int n = 1; n < 3; n++) {
+                least[n] = Math.min(least[n], at[n]);
+                most[n] = Math.max(most[n], at[n]);
+            }
+        }
+        // (A screen's over the top of it, and a tail has a lamp behind.)
+        most[1] += design() instanceof FairingDesign fairing && fairing.screen().isThere() ? 1.0F + fairing.screenTall() * 0.8F : 1.5F;
+        least[1] -= 1.5F;
+        least[2] -= kind == Kind.FAIRING ? 2.5F : 1.5F;
+        most[2] += kind == Kind.TAIL ? 3.0F : 1.5F;
+        return new Box(new float[] {0.0F, (least[1] + most[1]) / 2.0F, (least[2] + most[2]) / 2.0F}, new float[] {5.5F, Math.max(4.6F, (most[1] - least[1]) / 2.0F), Math.max(6.0F, (most[2] - least[2]) / 2.0F)});
+    }
+
     private Box box() {
         BikePartView.Seat seat = seat();
-        if (onBars) {
+        if (kind != Kind.TANK && kind != Kind.BARS) {
+            if (shown == null || dragged < 0) {
+                Box wants = around(seat);
+                seen(shown == null ? wants : new Box(mix(shown.middle, wants.middle, 0.15F), mix(shown.half, wants.half, 0.15F)));
+            }
+            return shown;
+        }
+        if (onBars()) {
             // From under the clamp to over their highest bit; and it's slow to change its mind about that, and never does while a dot's held.
             if (dragged < 0) {
                 float high = Math.max(4.0F, bars.bend().high() + 2.0F);
@@ -876,6 +1055,10 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        for (int i = 0; i < tabs.size() && phase == Phase.DRAWING; i++) { // (what's on each tab is what'd come out)
+            Kind each = Kind.values()[i];
+            graphics.renderFakeItem(CustomPartItem.fresh(CustomParts.get(design(each).part()).with(design(each))), tabs.get(i).getX() + (TAB - 1 - 16) / 2, tabs.get(i).getY() + 1);
+        }
         int row = rowAt(mouseX, mouseY);
         if (row >= 0) {
             Row of = rows().get(row);
@@ -891,12 +1074,15 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
             SizedIngredient wants = design().materials().get(material);
             graphics.renderComponentTooltip(font, List.of(example(wants).getHoverName(), say("carried", menu.carried(wants), wants.count()).copy().withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
         } else if (dot >= 0) {
-            graphics.renderComponentTooltip(font, List.of(dotName(dot), say(dot == TIP && onBars ? "dot.tip.hint" : dot > 0 && onBars ? "dot.bend.hint" : "dot.hint").copy().withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+            graphics.renderComponentTooltip(font, List.of(dotName(dot), say(dot == TIP && onBars() ? "dot.tip.hint" : dot > 0 && onBars() ? "dot.bend.hint" : "dot.hint").copy().withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
         }
     }
 
     private Component dotName(int dot) {
-        if (onBars) {
+        if (kind != Kind.TANK && kind != Kind.BARS) {
+            return say("line." + shape().lines().get(dot / shape().stations()).key());
+        }
+        if (onBars()) {
             return say("dot." + switch (dot) {
                 case LIFT -> "lift";
                 case GRIP -> "grip";
@@ -942,6 +1128,8 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
             } else {
                 drawWire(graphics, bending, partialTick, mouseY, x0, y0, x1, y1);
             }
+        } else if (making instanceof ShapedDesign shaped) {
+            handwork.draw(graphics, work, shaped, partialTick, mouseX, mouseY, x0, y0, x1, y1);
         }
         graphics.disableScissor();
         if (phase == Phase.DONE) {
@@ -964,8 +1152,8 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     /** What the motorcycle's painted, for what's drawn on it. */
     private int paint() {
         Bike on = bikes.get(bike);
-        Fitted now = on.build.get(onBars ? PartSlot.STEERING_WHEEL : PartSlot.FUEL_TANK);
-        return !onBars && now != null && now.part().design() == null ? now.color() : on.color;
+        Fitted now = on.build.get(kind.slot);
+        return !onBars() && now != null && now.part().design() == null ? now.color() : on.color;
     }
 
     private void drawView(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -979,28 +1167,32 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
         int dot = dotAt(mouseX, mouseY);
         side = dragged >= 0 ? side : view.near();
         Bike on = bikes.get(bike);
-        PartSlot slot = onBars ? PartSlot.STEERING_WHEEL : PartSlot.FUEL_TANK;
+        PartSlot slot = kind.slot;
         CustomPart part = CustomParts.get(design().part()).with(design());
         BikePartView.Seat seat = seat();
-        BarsDesign.Trouble trouble = onBars ? bars.trouble() : null;
+        BarsDesign.Trouble trouble = onBars() ? bars.trouble() : null;
         boolean sketched = dragged >= 0 || trouble != null;
         graphics.enableScissor(x0, y0, x1, y1);
+        // (Without whatever's fixed to it, as long as it's only a sketch.)
         Build without = on.build.without(slot);
-        view.bike(graphics, on.frame, sketched ? onBars ? without.without(PartSlot.MIRRORS) : without : on.build.with(slot, Fitted.tight(part).withColor(paint())), on.color);
+        PartSlot also = onBars() ? PartSlot.MIRRORS : kind == Kind.FAIRING ? PartSlot.HEADLIGHTS : kind == Kind.TAIL ? PartSlot.TAILLIGHTS : null;
+        view.bike(graphics, on.frame, sketched ? also != null ? without.without(also) : without : on.build.with(slot, Fitted.tight(part).withColor(paint())), on.color);
         if (sketched) {
-            view.sketch(graphics, part, onBars ? BikePartShapes.BARS : BikePartShapes.tank(seat.length()), seat, trouble != null ? 0xE0503F : onBars ? 0xC9CFD8 : paint(), 0xAAB0BA);
+            view.sketch(graphics, part, kind == Kind.TANK ? BikePartShapes.tank(seat.length()) : onBars() ? BikePartShapes.BARS : fit().model(), seat,
+                    trouble != null ? 0xE0503F : onBars() ? 0xC9CFD8 : kind == Kind.SADDLE ? shape().color(SaddleDesign.MAIN) : paint(), kind == Kind.SADDLE ? shape().color(SaddleDesign.MAIN) : 0xAAB0BA);
         }
         graphics.pose().pushPose();
         graphics.pose().translate(0.0F, 0.0F, 290.0F);
         graphics.drawManaged(() -> {
-            if (!onBars) { // (a line through each row of dots, to see which belong together)
-                for (Line line : Line.values()) {
-                    boolean held = dot >= 0 && dot / Form.STATIONS == line.ordinal();
+            if (!onBars()) { // (a line through each row of dots, to see which belong together)
+                int stations = kind == Kind.TANK ? Form.STATIONS : shape().stations();
+                for (int line = 0; line < dots() / stations; line++) {
+                    boolean held = dot >= 0 && dot / stations == line;
                     Vector3f was = null;
-                    for (int i = 0; i < Form.STATIONS; i++) {
-                        Vector3f at = view.onScreen(seat.on(dot(line.ordinal() * Form.STATIONS + i, seat)));
+                    for (int i = 0; i < stations; i++) {
+                        Vector3f at = view.onScreen(seat.on(dot(line * stations + i, seat)));
                         if (was != null) {
-                            Ink.line(graphics, was.x, was.y, at.x, at.y, held ? 0.9F : 0.5F, (held ? 0xE0000000 : 0x80000000) | LINES[line.ordinal()] & 0xFFFFFF);
+                            Ink.line(graphics, was.x, was.y, at.x, at.y, held ? 0.9F : 0.5F, (held ? 0xE0000000 : 0x80000000) | color(line * stations) & 0xFFFFFF);
                         }
                         was = at;
                     }
@@ -1012,7 +1204,7 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
             }
             for (int i = 0; i < dots(); i++) {
                 Vector3f at = view.onScreen(seat.on(dot(i, seat)));
-                float big = i == dot ? 4.0F : onBars ? 2.8F : 2.3F;
+                float big = i == dot ? 4.0F : onBars() ? 2.8F : 2.3F;
                 Ink.disc(graphics, at.x, at.y, big + 1.0F, 0xFF15181C);
                 Ink.disc(graphics, at.x, at.y, big, trouble != null ? RED : color(i));
                 if (i == dot) {
@@ -1021,7 +1213,7 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
             }
         });
         if (dragged >= 0) {
-            Component now = trouble != null ? trouble(trouble) : onBars ? say("size.bars", bars.wide(), bars.high()) : holds();
+            Component now = trouble != null ? trouble(trouble) : onBars() ? say("size.bars", bars.wide(), bars.high()) : kind == Kind.TANK ? holds() : comesTo(shape());
             graphics.fill(x0, y1 - 13, x1, y1, 0xC8101418);
             graphics.drawString(font, fit(now, VIEW_WIDTH - 8), x0 + 4, y1 - 10, trouble != null ? RED : PALE, false);
         }
@@ -1061,7 +1253,17 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     private void drawFigures(GuiGraphics graphics) {
         int x = leftPos + ROWS_X;
         int y = topPos + ROWS_Y + rows().size() * ROW + 4;
-        if (onBars) {
+        if (kind != Kind.TANK && kind != Kind.BARS) {
+            ShapedDesign shape = shape();
+            graphics.drawString(font, fit(is(shape), ROWS_WIDTH), x, y, DIM, false);
+            rides(graphics, x, y + 10, shape.turn(), shape.drag(), shape.mass());
+            Component more = more(shape);
+            if (more != null) {
+                graphics.drawString(font, fit(more, ROWS_WIDTH), x, y + 30, shape.rough() > 0.0F || shape.cool() > 0.0F ? GOOD : BAD, false);
+            }
+            return;
+        }
+        if (onBars()) {
             graphics.drawString(font, fit(say("size.bars", bars.wide(), bars.high()), ROWS_WIDTH), x, y, LABEL_COLOR, false);
             BarsDesign.Trouble trouble = bars.trouble();
             if (trouble != null) {
@@ -1083,6 +1285,23 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
             return;
         }
         rides(graphics, x, y + 10, tank.turn(), tank.drag(), tank.mass());
+    }
+
+    /** What sort of fairing, tail or saddle it is, in a few words. */
+    private static Component is(ShapedDesign shape) {
+        return shape instanceof FairingDesign fairing ? say("is.fairing." + fairing.sort()) : shape instanceof TailDesign tail ? say("is.tail." + (tail.isCowl() ? "cowl" : "fender"))
+                : say("is.saddle." + BikePartText.comfort((SaddleDesign) shape) + (((SaddleDesign) shape).isSolo() ? ".solo" : ""));
+    }
+
+    /** What it does besides: for rough ground, or for keeping an engine cool. */
+    @Nullable
+    private static Component more(ShapedDesign shape) {
+        return Math.round(shape.rough() * 100.0F) != 0 ? say("rides.rough", BikePartText.percent(shape.rough())) : Math.round(shape.cool() * 100.0F) != 0 ? say("rides.cool", BikePartText.percent(shape.cool())) : null;
+    }
+
+    /** All of that on one line, for while it's being pulled about. */
+    private static Component comesTo(ShapedDesign shape) {
+        return say("size.shaped", BikePartText.percent(shape.turn()), BikePartText.percent(shape.drag()), BikePartText.kilos(shape.mass()));
     }
 
     private void rides(GuiGraphics graphics, int x, int y, float turn, float drag, float mass) {
@@ -1129,7 +1348,7 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
     // ---- making it ----
 
     /** A line or two of help along the bottom of the view. */
-    private void caption(GuiGraphics graphics, Component text, int x0, int x1, int y1, int color) {
+    void caption(GuiGraphics graphics, Component text, int x0, int x1, int y1, int color) {
         List<FormattedCharSequence> lines = font.split(text, x1 - x0 - 12);
         int top = y1 - lines.size() * 10 - 4;
         graphics.pose().pushPose();
@@ -1141,18 +1360,18 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
         graphics.pose().popPose();
     }
 
-    private void heading(GuiGraphics graphics, Component text, Component done, int x0, int y0, int x1) {
+    void heading(GuiGraphics graphics, Component text, Component done, int x0, int y0, int x1) {
         graphics.drawString(font, text, x0 + 8, y0 + 6, PALE, false);
         graphics.drawString(font, done, x1 - 8 - font.width(done), y0 + 6, MUTED_ON_DARK, false);
     }
 
-    private int metal(float by) {
-        int color = making instanceof TankDesign of ? of.metal().color : ((BarsDesign) making).metal().color;
+    int metal(float by) {
+        int color = making instanceof TankDesign of ? of.metal().color : making instanceof FairingDesign of ? of.metal().color : making instanceof TailDesign of ? of.metal().color : ((BarsDesign) making).metal().color;
         return 0xFF000000 | Ink.shade(0xFF000000 | color, by);
     }
 
     /** The hand goes where the mouse does, when that moves: whoever'd rather use the arrow keys can. */
-    private void follow(double mouse, float to) {
+    void follow(double mouse, float to) {
         if (phase == Phase.MAKING && mouse != mouseWas) {
             if (!Double.isNaN(mouseWas)) {
                 aim = Mth.clamp(to, 0.0F, 1.0F);
@@ -1583,7 +1802,7 @@ public final class BikeBenchScreen extends ShopScreenBase<BikeBenchMenu> {
         int score = menu.result();
         Component head = Component.translatable("gui.reikocars.machine.score", score);
         int half = 124;
-        List<FormattedCharSequence> lines = new ArrayList<>(font.split(say((making instanceof TankDesign ? "verdict.tank." : "verdict.bars.") + verdict), half * 2 - 20));
+        List<FormattedCharSequence> lines = new ArrayList<>(font.split(say("verdict." + Kind.of(making).key() + "." + verdict), half * 2 - 20));
         int split = lines.size();
         lines.addAll(font.split(say("then"), half * 2 - 20));
         int height = 30 + lines.size() * 10;

@@ -389,6 +389,10 @@ CROPS = {
     'own_tank': ('ownbikes_11_02', 45, 20, 480, 345),
     'own_tank_making': ('ownbikes_13_tank_2seam', 45, 20, 600, 400),
     'own_bikes': ('ownbikes_41_all', 5, 90, 425, 350, 425, 90, 845, 350),
+    'own_fairing': ('skins_10_00', 45, 20, 480, 345),  # -Pshowcase=skins:bench,make -PwindowSize=854x480, and then skins:bikes
+    'own_fairing_making': ('skins_12_0_1roll', 45, 20, 600, 400),
+    'own_saddle_making': ('skins_12_1_2sew', 45, 20, 600, 400),
+    'own_bodywork_bikes': ('skins_20_sitting_duck_a', 255, 0, 715, 430),
     'own_springs': ('springs_screen_springs', 28, 58, 458, 388),  # -Pshowcase=springs -PwindowSize=854x480
     'own_springs_winding': ('springs_make_springs_1wind', 40, 36, 520, 426),
     'own_springs_cars': ('springs_under_bounce_house', 190, 60, 610, 420),

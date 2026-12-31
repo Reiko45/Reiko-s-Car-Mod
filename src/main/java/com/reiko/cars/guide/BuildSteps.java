@@ -316,7 +316,8 @@ public final class BuildSteps {
             case HeaderDesign.PART -> ModBlocks.HEADER_BENCH.get();
             case com.reiko.cars.mufflers.MufflerDesign.PART -> ModBlocks.MUFFLER_BENCH.get();
             case com.reiko.cars.casting.BlockDesign.PART -> ModBlocks.ENGINE_FOUNDRY.get();
-            case com.reiko.cars.bikeparts.TankDesign.PART, com.reiko.cars.bikeparts.BarsDesign.PART -> ModBlocks.MOTORCYCLE_BENCH.get();
+            case com.reiko.cars.bikeparts.TankDesign.PART, com.reiko.cars.bikeparts.BarsDesign.PART, com.reiko.cars.bikeparts.FairingDesign.PART, com.reiko.cars.bikeparts.TailDesign.PART,
+                    com.reiko.cars.bikeparts.SaddleDesign.PART -> ModBlocks.MOTORCYCLE_BENCH.get();
             case com.reiko.cars.electric.hand.StatorDesign.PART, com.reiko.cars.electric.hand.RotorDesign.PART -> ModBlocks.WINDING_BENCH.get();
             case com.reiko.cars.electric.hand.CellDesign.PART -> ModBlocks.CELL_BENCH.get();
             case DashDesign.PART -> ModBlocks.DASH_BENCH.get();

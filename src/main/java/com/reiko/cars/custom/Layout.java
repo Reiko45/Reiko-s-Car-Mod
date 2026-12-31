@@ -1,6 +1,7 @@
 package com.reiko.cars.custom;
 
 import com.reiko.cars.gears.Cases;
+import com.reiko.cars.bikeparts.Fit;
 import com.reiko.cars.cooling.CoolingSystem;
 import com.reiko.cars.custom.FrameKind.Place;
 import com.reiko.cars.springs.Clicks;
@@ -1253,7 +1254,11 @@ public final class Layout {
                 }
             }
             case TAILLIGHTS -> {
-                if (build.has(PartSlot.REAR_BODY)) {
+                if (build.has(PartSlot.REAR_BODY) && build.part(PartSlot.REAR_BODY).design() instanceof com.reiko.cars.bikeparts.TailDesign tail) {
+                    Fit.Spot spot = Fit.on(tail, BikeStance.of(frame));
+                    float[] at = ((Fit.Tail) spot.fit()).lamp(tail);
+                    out.add(piece(slot, fitted, part.id(), new Place("one", 0.0F, spot.y() + at[1], spot.z() + at[2], false, false), Rides.BODY, 0, 0, 0));
+                } else if (build.has(PartSlot.REAR_BODY)) {
                     all(out, slot, fitted, part.id(), "taillights_" + build.part(PartSlot.REAR_BODY).id(), Rides.BODY);
                 }
             }
@@ -1292,10 +1297,26 @@ public final class Layout {
             }
             case HEADLIGHTS -> {
                 CustomPart fairing = build.part(PartSlot.FRONT_END);
+                if (fairing != null && fairing.design() instanceof com.reiko.cars.bikeparts.FairingDesign own) { // (in the middle of its nose)
+                    Fit.Spot spot = Fit.on(own, BikeStance.of(frame));
+                    float[] at = ((Fit.Nose) spot.fit()).lamp(own);
+                    out.add(piece(slot, fitted, part.id(), new Place("one", 0.0F, spot.y() + at[1], spot.z() + at[2], false, false), spot.turns() ? Rides.FORK : Rides.BODY, 0, 0, 0));
+                    return;
+                }
                 boolean fixed = fairing != null && fairing.isFixed();
                 all(out, slot, fitted, part.id(), fixed ? "headlights_" + fairing.id() : slot.id(), fixed ? Rides.BODY : Rides.FORK);
             }
-            case FRONT -> all(out, slot, fitted, part.id(), part.isFixed() ? "front_end_fixed" : slot.id(), part.isFixed() ? Rides.BODY : Rides.FORK);
+            case FRONT, REAR, SEATS -> {
+                if (part.design() instanceof com.reiko.cars.bikeparts.ShapedDesign own) {
+                    // One of somebody's own is made to fit whatever it's on.
+                    Fit.Spot spot = Fit.on(own, BikeStance.of(frame));
+                    out.add(piece(slot, fitted, part.shape(), new Place(spot.fit().model(), 0.0F, spot.y(), spot.z(), false, false), spot.turns() ? Rides.FORK : Rides.BODY, 0, 0, 0));
+                } else if (part.kind() == PartKind.FRONT) {
+                    all(out, slot, fitted, part.id(), part.isFixed() ? "front_end_fixed" : slot.id(), part.isFixed() ? Rides.BODY : Rides.FORK);
+                } else {
+                    all(out, slot, fitted, part.id(), slot.id(), Rides.BODY);
+                }
+            }
             case STEERING, STEERING_WHEEL, DASHBOARD -> all(out, slot, fitted, part.shape(), slot.id(), Rides.FORK);
             case SUSPENSION -> all(out, slot, fitted, part.shape(), slot.id(), part.isFork() ? Rides.FRONT_AXLE : Rides.SWINGARM);
             case SHOCKS -> {

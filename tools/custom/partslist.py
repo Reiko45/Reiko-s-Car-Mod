@@ -1346,7 +1346,7 @@ KINDS = {
 
 # What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
 BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade",
-           "wheel_handmade", "shifter_handmade", "sub_handmade", "block_handmade", *bodykitlist.PARTS, "tank_handmade", "bars_handmade", *mufflerlist.PARTS, *springlist.BY_HAND, "seat_handmade", "cage_handmade", "windings_handmade", "rotor_handmade", "module_handmade")
+           "wheel_handmade", "shifter_handmade", "sub_handmade", "block_handmade", *bodykitlist.PARTS, "tank_handmade", "bars_handmade", "fairing_handmade", "tail_handmade", "saddle_handmade", *mufflerlist.PARTS, *springlist.BY_HAND, "seat_handmade", "cage_handmade", "windings_handmade", "rotor_handmade", "module_handmade")
 
 
 def kind(id):

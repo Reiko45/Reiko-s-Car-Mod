@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.reiko.cars.ReikoCars;
 import com.reiko.cars.bikeparts.BikePartDesign;
-import com.reiko.cars.bikeparts.TankDesign;
 import com.reiko.cars.client.custom.CustomLook;
 import com.reiko.cars.custom.BikeStance;
 import com.reiko.cars.custom.Build;
@@ -47,7 +46,7 @@ final class BikePartView {
      */
     record Seat(float y, float z, float lean, float length) {
         static Seat of(BikePartDesign design, FrameKind frame, Build build) {
-            PartSlot slot = design instanceof TankDesign ? PartSlot.FUEL_TANK : PartSlot.STEERING_WHEEL;
+            PartSlot slot = BikeBenchScreen.Kind.of(design).slot;
             Layout layout = Layout.of(frame, build.with(slot, Fitted.tight(CustomParts.get(design.part()).with(design))));
             Layout.Piece piece = layout.pieces.stream().filter(each -> each.slot == slot).findFirst().orElseThrow();
             float[] at = layout.point(piece, 0.0F, 0.0F, 0.0F);

@@ -24,6 +24,12 @@ public final class BikePartText {
         return number == Math.round(number) ? Integer.toString(Math.round(number)) : String.format(Locale.ROOT, "%.1f", number);
     }
 
+    /** How comfortable a saddle is, as the end of a language key. */
+    public static String comfort(SaddleDesign saddle) {
+        float is = saddle.comfort();
+        return is > 0.8F ? "armchair" : is > 0.62F ? "soft" : is > 0.42F ? "fine" : is > 0.25F ? "firm" : "plank";
+    }
+
     /** "+4%". */
     public static String percent(float share) {
         int all = Math.round(share * 100.0F);

@@ -18,13 +18,13 @@ public enum Foam {
 
     /** How much of the road it soaks up, 0 to 1; how well its bolsters stand up to being leaned on; what it weighs next to most; and what it's worth. */
     public final float soft;
-    final float holds;
-    final float weighs;
-    final float worth;
+    public final float holds;
+    public final float weighs;
+    public final float worth;
     /** How far a knife goes in it in a step, and how much that wanders, both out of how high what's being carved is. */
     public final float cuts;
     public final float wanders;
-    final String tag;
+    public final String tag;
     public final int rgb;
 
     Foam(float soft, float holds, float weighs, float worth, float cuts, float wanders, String tag, int rgb) {

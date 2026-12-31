@@ -1787,7 +1787,7 @@ The Parts Bench has 22 frames for cars. At a **Frame Table** you draw your own. 
 
 ### Motorcycles of your own
 
-You can draw a whole motorcycle: its frame at the [Frame Table](#frames-of-your-own), and its gas tank and handlebars at a **Motorcycle Bench**. Everything else off the [motorcycle pages](#custom-motorcycles) of the
+You can draw a whole motorcycle: its frame at the [Frame Table](#frames-of-your-own), and its gas tank, handlebars, [fairing, tail and saddle](#fairings-tails-and-saddles) at a **Motorcycle Bench**. Everything else off the [motorcycle pages](#custom-motorcycles) of the
 Parts Bench goes on it, bent to fit.
 
 **The frame.** On the table's **Body** page, set **Kind** to Bike and pick one of eight styles to start from. The same page has the room for the engine (size 1 to 4), how big each wheel is, and whether the back end is
@@ -1836,6 +1836,34 @@ others. **Drag the dots** to shape it, drag the motorcycle to turn it, scroll to
 - **Copy** gives a code to share (`RKM1-...` for a tank, `RKZ1-...` for handlebars). The [Build Planner](#the-build-planner) has all sixteen ready ones to try on.
 
 **Six finished motorcycles** in the creative menu are drawn from the frame up: Long Goodbye, Street Sweeper, Board Walk, Pocket Rocket, Fat Chance and Mule.
+
+### Fairings, tails and saddles
+
+The other three tabs of the **Motorcycle Bench** are for what goes over a motorcycle. They work like the first two: pick one to start from, **drag the dots** (hold Shift to move a whole row), and turn the pages for everything else.
+
+| | Fairing | Tail | Saddle |
+| --- | --- | --- | --- |
+| Shape | Its top, its side and its low edge, at up to five places along it; how long its nose is, how far back it goes beside the engine, how round it is | A **cowl** behind the seat or a **fender** around the wheel; its top, sides and skirt, and how long and how round | How thick and how wide at five places; how much of the frame it covers, and how far it goes up the tank |
+| To start from | Half, Race, Dustbin, Bubble, Tourer, Bikini, Batwing, Rally, Stealth | Sport, Bee Sting, Wasp, Bum Stop, Bobbed, Deep, Ducktail, Skirted | Street, Café, Race, Enduro, Sprung, Armchair, Outlaw, Banana |
+| And | Seven colors of **windscreen**, up to 24 inches tall and at any lean; a beak or air ducts; five sorts of **vents** | Vents, bars to hold it up or a hoop to lean on, and where the license plate goes | A passenger's step, a hump or a backrest; coil springs or hairpins; six foams, eight fabrics, eight patterns; piping, studs or **fringe** |
+| Made of | Steel, aluminum, stainless or copper, painted, polished or brushed; six sorts of stripes in 32 colors, and a **race number** | The same | Any colors you like |
+
+They're bent to fit whichever motorcycle they go on, ready-made or drawn: a fairing's sides reach back past the engine that's there, and a fender goes around the back wheel wherever that is. The headlight, the taillight and the license plate
+go where your bodywork has them.
+
+- **Fairings** hide you and the engine from the wind: up to about a quarter less of it, if they're long and narrow. A screen helps up to a point. A closed one keeps the engine's **heat** in, so give it vents or ducts. One that's bolted to the handlebars
+  **turns with them**, and a heavy one of those slows you down in corners. A beak helps off the road.
+- **Tails:** a cowl is a bit easier on the wind. A fender is heavier, and looks it.
+- **Saddles:** a slim, firm one that grips turns better, and a thick, soft one is quicker over rough ground, but heavier. **You sit as high as it is.** Short ones, and ones with a hump, have no room for a passenger. A roll from the
+  [Sewing Machine](#inside-a-custom-car) puts another cover on it.
+- **Making a fairing or a tail:** **roll** the sheet back and forth between two wheels up to the green line (it's stopping with the wheels shut that leaves a ridge), **cut** it out along the line, a bite with every click, **warm** the windscreen all over
+  until it drops onto its mold, but not till it bubbles, and **fasten** it on: let go after a quarter of a turn.
+- **Making a saddle:** **grind** the foam down to the line, **sew** the cover, steering while the machine gets faster, and **pull** it tight and tack it down, ten times.
+- A steady hand makes better ones, as far as your rank in [the machine shop](#the-machine-shop) allows, and you can sign them. Painted ones take dyes, stripes, [wraps](#your-own-wrap) and badges, and metal ones can be
+  [plated and engraved](#chrome-gold-and-engraving).
+- **Copy** gives a code to share (`RKA1-...`). The [Build Planner](#the-build-planner) has all 25 ready ones to try on.
+
+**Seven finished motorcycles** in the creative menu and the planner's Ideas have all three: Tailwind, Paper Cut, Dust Devil, Sitting Duck, Bat Out of Town, Easy Chair and Bubble Trouble.
 
 ### Big rigs and buses of your own
 
@@ -3446,7 +3474,7 @@ A steady hand makes a better one, as far as your rank in [the machine shop](#the
 ### Seats of your own
 
 At a **Seat Bench** you draw seats for a custom car, truck or bus, and make them by hand: a **bucket** for each person, or a **bench** all the way across. There are thirteen to start from. They go wherever ready-made ones would. Karts,
-buggies, motorcycles and tractors keep their own kind.
+buggies and tractors keep their own kind, and motorcycles have [saddles](#fairings-tails-and-saddles).
 
 | Page | What you do there |
 | --- | --- |
@@ -3676,9 +3704,9 @@ Try any part on any car before you make it. Press **Planner** at a Parts Bench, 
 - **It knows what goes with what.** A part that needs another brings it along, and one that's in the way comes off; it says so
   both before and after. A part that can't go on says why.
 - **What you make by hand** can be tried first as well: [headers](#headers-of-your-own) that are drawn up for the engine you've planned (another engine, or a turbo, and they change along with it), ten mufflers, ten
-  [dashboards](#a-dashboard-of-your-own), engine blocks to cast, steering wheels and shifters, seats, speaker boxes, grilles, bumpers and spoilers, gas tanks and handlebars for motorcycles, and whatever you've made yourself and have on you.
-- **Four ideas to take apart:** **Sum of Its Parts** (a roadster, 879 hp), **Own Two Hands** (a motorcycle), **Nothing Store-Bought** (a sedan) and **Quiet Hands** (an electric motorcycle) have hardly a thing on them you could buy. Cast engines, nitrous, cooling, a face
-  and a tail, what's held on to, the motorcycles' frames, a motor and its battery, and the sedan's body, springs, muffler, seats and speaker box: it's all made by hand.
+  [dashboards](#a-dashboard-of-your-own), engine blocks to cast, steering wheels and shifters, seats, speaker boxes, grilles, bumpers and spoilers, roll cages bent for the cabin you've planned, gas tanks, handlebars, fairings, tails and saddles for motorcycles, and whatever you've made yourself and have on you.
+- **Six ideas to take apart:** **Sum of Its Parts** (a roadster, 879 hp), **Own Two Hands** (a motorcycle), **Nothing Store-Bought** (a sedan), **Quiet Hands** (an electric motorcycle), **Whole Nine Yards** (a big rig, 955 hp) and **Nose to Tail** (a motorcycle in full dress) have hardly a thing on them you could buy. Cast engines, nitrous, cooling, a face
+  and a tail, what's held on to, the motorcycles' frames and the rig's, a motor and its battery, a roll cage, a fairing, and the sedan's body, springs, muffler, seats and speaker box: it's all made by hand.
 - **Finish it** fills in whatever the car still needs to drive, and **Add the rest** the brakes, body, lights and interior.
 - **The frame** changes too: what fits the new one moves over. **+** and **-** make it a Body Section longer or shorter. An [extra axle](#more-axles-and-steering-with-all-of-them) finds a place clear of everything
   else by itself, and makes the frame as long as that takes. **Paint** the whole car, or just one part of it.
@@ -4505,7 +4533,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 390 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 396 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -4623,6 +4651,12 @@ before it (or the one before that) is done.
 | Behind Bars | Make handlebars of your own at a Motorcycle Bench | On Two Wheels |
 | Reach for the Sky | Make handlebars 20 inches high or higher | Behind Bars |
 | Straight Out of Your Head (challenge) | Finish a motorcycle with a frame, a gas tank and handlebars all of your own; 100 experience | On Two Wheels |
+| Wind Breaker | Make a fairing of your own at a Motorcycle Bench | On Two Wheels |
+| Slippery Customer (goal) | Make a fairing that leaves a quarter less wind to push against; 25 experience | Wind Breaker |
+| A Tail to Tell | Make a tail cowl or a rear fender of your own | On Two Wheels |
+| Saddle Up | Make a saddle of your own | On Two Wheels |
+| Not a Stitch Out of Place (goal) | Sew a saddle without leaving the line, and pull it tight without tearing it; 25 experience | Saddle Up |
+| Dressed Head to Tail (challenge) | Finish a motorcycle whose fairing, handlebars, gas tank, saddle and tail were all made by hand; 100 experience | Wind Breaker |
 | Rust Bucket | Finish a class F custom car | Built, Not Bought |
 | Masterpiece (challenge) | Finish a class S custom car; 100 experience | Built, Not Bought |
 | Look Out Below | Raise a car on a Car Lift | Some Assembly Required |
@@ -5464,7 +5498,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, superchargers built by hand, fuel systems built by hand, cooling systems built by hand, exhaust headers made by hand, mufflers made by hand, steering wheels and shifters made by hand, seats made by hand, speaker boxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, motorcycles of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, superchargers built by hand, fuel systems built by hand, cooling systems built by hand, exhaust headers made by hand, mufflers made by hand, steering wheels and shifters made by hand, seats made by hand, speaker boxes built by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, motorcycles of your own, fairings, tails and saddles made by hand, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -5543,6 +5577,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=bodykit    # the Body Kit Bench and its screens, cutting one out and riveting it, all thirty to start from, on a wagon, a sports car and a hauler, and three cars that have them (or bodykit:bench,screen,make,wall,slots,cars,hero)
 ./gradlew runClient -Pshowcase=ownbikes   # motorcycles of your own: the Frame Table's and the Motorcycle Bench's screens, welding a frame, making a tank and handlebars, the finished ones standing and being ridden (or ownbikes:screens,ordinary,mixes,bare,bench,parts,make,drawn,ride,looks,weld,hero,guide)
 ./gradlew runClient -Pshowcase=ownrigs      # big rigs and buses of your own: ownrigs:screens (the Frame Table), weld, hero, tow, stop, guide, lineup, bare, templates, or any one's id (and + for its bare frame)
+./gradlew runClient -Pshowcase=skins      # fairings, tails and saddles of your own: all there are to start from on every kind of motorcycle, the bench's screen, pulling at dots, making one of each, the finished motorcycles and riding them (or skins:looks,bench,drag,make,bikes,ride,over,drawn,guide; or skins:f0,g1,k2 for one up close)
 ./gradlew runClient -Pshowcase=owntrailers  # trailers of your own: the Frame Table's screen, welding a frame, the finished ones standing, towed and loaded, one on a blueprint (or owntrailers:screens,table,weld,hero,lineup,bare,templates,towed,loaded,paper,guide)
 ./gradlew runClient -Pshowcase=glass      # lights of your own on eight cars, by day and at night (or glass:wall, windows, hero, benches, lampbench, glassbench, hands, open)
 ./gradlew runClient -Pshowcase=five       # frames of your own with everything else that goes on them: plated, lined up and coated, bare from below, with sensors, and with lights and glass of your own (or five:mixes,under,assists,glass,hero)
@@ -5550,6 +5585,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=four       # the car that's handmade all through, turbo cars and brake cars in carbon fiber, turbos on frames of your own, a service truck in carbon fiber with that car on its crane, and all of it from the driver's seat (or four:hero,mixes,shop,seat,bench)
 ./gradlew runClient -Pshowcase=seven      # All Hands, a car with one of everything of 1.88 to 1.93 on it, from outside and at the wheel; what the planner makes of that; the first build at the stand, the welder and other benches (or seven:hero,seat,plan,guide)
 ./gradlew runClient -Pshowcase=eight      # Nothing Store-Bought and Quiet Hands, with everything of 1.101 to 1.107 on them, from outside, with its trunk up, ridden, and one behind the other on a trailer; the tallest seats under hand-shaped roofs; what the planner makes of it (or eight:hero,bike,tow,tall,plan,lineup)
+./gradlew runClient -Pshowcase=three      # Whole Nine Yards and Nose to Tail, with everything of 1.108 to 1.110 on them, from outside, driven and ridden, the rig's cage with its roof off, and the motorcycle on a trailer behind it (or three:rig,bike,tow,plan,lineup)
 ./gradlew runClient -Pshowcase=byhand     # Sum of Its Parts and Own Two Hands, with everything of 1.94 to 1.100 on them, from outside, under the hood and at the wheel; what the planner makes of that; the first build at the new benches (or byhand:hero,bike,seat,plan,guide,lineup)
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
@@ -5766,7 +5802,7 @@ src/main/java/com/reiko/cars/
 ├── service/              custom cars' servicing: what's kept of it (Service, Plug), what can go wrong (Fault), what that does to a car (Symptoms) and what its computer says of it (Code, Reading), where it all is on an engine and a car (EngineSpots, Places), wear and faults on the server (Servicing), and doing the jobs (ServiceWork, ServiceHands). CarServicedEvent is posted for each job done
 ├── machining/            the machine shop: a part's steps (Operation), how each is judged (Cutting), blanks (Blank), the machines, and how practiced everyone is (Rank, Machinists). What it does for a part is custom/Workmanship, and whose it is custom/Craft
 ├── chassis/              frames of players' own: what's drawn (FrameDesign), changing it (Drafting), ways to start (FrameTemplate), what has to be held up (Mount), how strong it is (FrameTest), its tubes' shapes (FrameShape), and the Frame Table. The same for trailers (TrailerDesign, TrailerTemplate, TrailerTest, TrailerShape); how parts bend to fit one is custom/TrailerShell. The body over one is custom/Shell; a motorcycle's is custom/BikeShell, and how it stands custom/BikeStance; client/chassis has the screen
-├── bikeparts/            gas tanks and handlebars of players' own: what's drawn (TankDesign, BarsDesign, and what they share, BikePartDesign), their shapes (BikePartShapes, made as they're needed; Way is a line bent through points), making them (TankWork and BarsWork: run on the client, and again on the server from what was done), and the Motorcycle Bench; client/bikeparts has the screen, and client/custom/RiderPose has riders reach for the bars
+├── bikeparts/            gas tanks, handlebars, fairings, tails and saddles of players' own: what's drawn (TankDesign, BarsDesign, FairingDesign, TailDesign, SaddleDesign, and what they share, BikePartDesign and, for the last three, ShapedDesign with its Dials), how they're bent to fit (Fit), their shapes (BikePartShapes, SkinShapes, SaddleShapes, made as they're needed; Way is a line bent through points), making them (TankWork and BarsWork: run on the client, and again on the server from what was done), and the Motorcycle Bench; client/bikeparts has the screen, and client/custom/RiderPose has riders reach for the bars
 ├── sheet/                panels shaped by hand: one thing done to the metal (Stroke) with one tool (SheetTool), a panel's worth of them and what they come to (PanelShape), judging the hand (Handwork), and the Sheet Metal Bench. client/sheet has its screen, and client/custom/PartMesh lays the shape on a frame
 ├── drift/                drifting: how a car slides (Slide), what it scores (DriftScore), and keeping score on the server (Drifting)
 ├── wheels/               rims and tires of players' own: what's drawn (WheelDesign, RimDesign, TireDesign, TreadPattern) and its shape (WheelShapes, made as it's needed), casting and curing (Forming, Pouring, Curing: run on the client, and again on the server from what was done), putting them together (Mounting, the Tire Machine and the Wheel Balancer), how well they're balanced (Balance) and what that does on the road (Wobble)
@@ -5859,7 +5895,7 @@ tools/cooling/            writes the cooling systems' names and texts, and the C
 tools/dash/               draws the dash screen's icons and the Lock Pick Set (assets.py)
 tools/dashboard/          writes the Dashboard Bench's names, texts, recipe and block states (assets.py) and draws the little pictures on switches and warning lights (icons.py); the bench is tools/models/dashbench.py, its sounds tools/sounds/dash.py
 tools/bodykit/            writes the Body Kit Bench's names, texts, recipe, loot table and block states (assets.py); the parts are in tools/custom/bodykitlist.py, the bench is tools/models/kitbench.py, its sounds tools/sounds/kit.py
-tools/bikeparts/          writes the Motorcycle Bench's names, texts, recipe and block states, and the names of the finished motorcycles (assets.py); the parts are in tools/custom/bikeslist.py, the bench is tools/models/motorcyclebench.py
+tools/bikeparts/          writes the Motorcycle Bench's names, texts, recipe and block states, and the names of the finished motorcycles (assets.py); the parts are in tools/custom/bikeslist.py, the bench is tools/models/motorcyclebench.py, and some of its sounds tools/sounds/skins.py
 tools/sounds/             makes the gearbox's, the suspension's and the tires' sounds (driving.py), the sirens' (emergency.py), those of gears breaking and being cut, and of knock (gears.py), the alarms', the locks' and the phone's (security.py), and the driver assists' (assist.py); they need numpy and ffmpeg
 tools/drift/              draws tire smoke and skid marks (assets.py)
 tools/offroad/            draws the tire gauge, the foot pump, the locking differentials and the deep mud, and writes their files, their recipes and the mud holes' (assets.py)

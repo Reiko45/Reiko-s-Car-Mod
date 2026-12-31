@@ -1,6 +1,10 @@
 package com.reiko.cars.custom;
 
 import com.reiko.cars.bikeparts.BarsDesign;
+import com.reiko.cars.bikeparts.FairingDesign;
+import com.reiko.cars.bikeparts.SaddleDesign;
+import com.reiko.cars.bikeparts.ShapedDesign;
+import com.reiko.cars.bikeparts.TailDesign;
 import com.reiko.cars.bikeparts.TankDesign;
 import com.reiko.cars.bodykit.KitDesign;
 import com.reiko.cars.brakes.BrakeDesign;
@@ -70,6 +74,7 @@ public interface PartDesign {
                 : code.startsWith(DashDesign.LETTER) ? DashDesign.of(code)
                 : code.startsWith(TankDesign.LETTER) ? TankDesign.of(code)
                 : code.startsWith(BarsDesign.LETTER) ? BarsDesign.of(code)
+                : ShapedDesign.isOne(code) ? ShapedDesign.read(code)
                 : code.startsWith(HeaderDesign.LETTER) ? HeaderDesign.of(code)
                 : code.startsWith(GripDesign.LETTER) ? GripDesign.of(code)
                 : code.startsWith(BoxDesign.LETTER) ? BoxDesign.of(code)
@@ -110,6 +115,9 @@ public interface PartDesign {
             case CageDesign.PART -> CageDesign.plain();
             case TankDesign.PART -> TankDesign.plain();
             case BarsDesign.PART -> BarsDesign.plain();
+            case FairingDesign.PART -> FairingDesign.plain();
+            case TailDesign.PART -> TailDesign.plain();
+            case SaddleDesign.PART -> SaddleDesign.plain();
             case StatorDesign.PART -> StatorDesign.PLAIN;
             case RotorDesign.PART -> RotorDesign.PLAIN;
             case CellDesign.PART -> CellDesign.PLAIN;

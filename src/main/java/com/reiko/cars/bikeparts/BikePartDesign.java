@@ -9,9 +9,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import org.jetbrains.annotations.Nullable;
 
-/** Something for a motorcycle that's drawn up and made at a Motorcycle Bench: a gas tank ({@link TankDesign}) or a set of handlebars ({@link BarsDesign}). */
+/** Something for a motorcycle that's drawn up and made at a Motorcycle Bench: a gas tank ({@link TankDesign}) or a set of handlebars ({@link BarsDesign}); or a fairing, a tail or a saddle ({@link ShapedDesign}). */
 public interface BikePartDesign extends PartDesign {
-    Codec<BikePartDesign> CODEC = Codec.STRING.comapFlatMap(code -> PartDesign.of(code) instanceof BikePartDesign design ? DataResult.success(design) : DataResult.error(() -> "Not a tank or handlebars: " + code),
+    Codec<BikePartDesign> CODEC = Codec.STRING.comapFlatMap(code -> PartDesign.of(code) instanceof BikePartDesign design ? DataResult.success(design) : DataResult.error(() -> "Not for a motorcycle: " + code),
             BikePartDesign::code);
 
     StreamCodec<ByteBuf, BikePartDesign> STREAM_CODEC = PartDesign.STREAM_CODEC.map(design -> design instanceof BikePartDesign part ? part : TankDesign.plain(), design -> design);
@@ -29,7 +29,8 @@ public interface BikePartDesign extends PartDesign {
     @Nullable
     static BikePartDesign shared(String text) {
         TankDesign tank = TankDesign.shared(text);
-        return tank != null ? tank : BarsDesign.shared(text);
+        BarsDesign bars = tank != null ? null : BarsDesign.shared(text);
+        return tank != null ? tank : bars != null ? bars : ShapedDesign.shared(text);
     }
 
     /** What {@code which} is called: {@code what} says what sort of thing it is. */

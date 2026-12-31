@@ -604,6 +604,10 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
                     && build().has(PartSlot.STEERING_WHEEL, com.reiko.cars.bikeparts.BarsDesign.PART)) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "own_motorcycle");
             }
+            if (carType().isBike() && java.util.stream.Stream.of(PartSlot.FUEL_TANK, PartSlot.STEERING_WHEEL, PartSlot.FRONT_END, PartSlot.REAR_BODY, PartSlot.SEATS)
+                    .allMatch(slot -> build().has(slot) && build().part(slot).design() instanceof com.reiko.cars.bikeparts.BikePartDesign)) {
+                com.reiko.cars.advancement.CarAdvancements.award(builder, "head_to_tail");
+            }
             player.displayClientMessage(Component.translatable("custom.reikocars.ready"), true);
         }
     }

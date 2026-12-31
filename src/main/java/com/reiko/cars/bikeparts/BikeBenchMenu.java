@@ -40,6 +40,8 @@ import org.jetbrains.annotations.Nullable;
 public final class BikeBenchMenu extends AbstractContainerMenu {
     /** How high the grips are above the clamp, in inches, when somebody's got to reach for the sky. */
     public static final int SKY = 20;
+    /** How much less wind there has to be to push against, for a fairing to be a slippery one. */
+    public static final float SLIPPERY = -0.25F;
     /** How many more steps than there's been time for somebody can have done: the word to start may have been slow to come. */
     private static final int SLACK = 40;
 
@@ -209,12 +211,18 @@ public final class BikeBenchMenu extends AbstractContainerMenu {
         CustomPart part = CustomParts.get(design.part()).with(design);
         Workmanship level = WheelMenu.best(score, machinists.rank(viewer.getUUID()));
         ItemStack out = CustomPartItem.withCraft(CustomPartItem.fresh(part), signed ? new Craft(level, viewer.getGameProfile().getName(), machinists.shop(viewer.getUUID())) : new Craft(level, "", ""));
-        CarAdvancements.award(viewer, design instanceof TankDesign ? "own_tank" : "own_bars");
+        CarAdvancements.award(viewer, design instanceof TankDesign ? "own_tank" : design instanceof BarsDesign ? "own_bars" : design instanceof FairingDesign ? "own_fairing" : design instanceof TailDesign ? "own_tail" : "own_saddle");
         if (work instanceof TankWork tank && tank.isTightAtOnce()) {
             CarAdvancements.award(viewer, "holds_water");
         }
         if (design instanceof BarsDesign bars && bars.high() >= SKY) {
             CarAdvancements.award(viewer, "reach_for_the_sky");
+        }
+        if (design instanceof FairingDesign fairing && fairing.drag() <= SLIPPERY) {
+            CarAdvancements.award(viewer, "slips_through");
+        }
+        if (work instanceof SaddleWork saddle && saddle.isStraight()) {
+            CarAdvancements.award(viewer, "straight_seam");
         }
         machinists.practice(viewer.getUUID(), score / 15.0);
         out.onCraftedBy(viewer.level(), viewer, 1);

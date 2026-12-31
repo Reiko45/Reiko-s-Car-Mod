@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:wind_breaker",
+  "display": {
+    "icon": {
+      "id": "reikocars:motorcycle_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.head_to_tail.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.head_to_tail.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "head_to_tail": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "head_to_tail"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "head_to_tail"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

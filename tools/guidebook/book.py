@@ -2556,7 +2556,7 @@ entry('custom', 'bike_frames', 'Motorcycle Frames', 'reikocars:superbike_frame',
 ], sort=13)
 
 entry('custom', 'own_bikes', 'Bikes of Your Own', 'reikocars:motorcycle_bench', [
-    text(f'Eight frames not enough? Draw $(l)your own$(): how far the fork leans, how long and low it is, and where every tube goes. Then make a $(l)gas tank$() and $(l)handlebars$() to go on it.$(br2)Frames are drawn at a {I("frame_table")}, '
+    text(f'Eight frames not enough? Draw $(l)your own$(): how far the fork leans, how long and low it is, and where every tube goes. Then make a $(l)gas tank$() and $(l)handlebars$() to go on it, and ' + L('custom/own_bodywork', 'everything over them') + f'.$(br2)Frames are drawn at a {I("frame_table")}, '
          f'as in ' + L('custom/own_frame', 'A Frame of Your Own') + f'. Tanks and handlebars come off a {I("motorcycle_bench")}.'),
     craft('motorcycle_bench'),
     image('own_bike_draw', 'A bobber, before it\'s a bobber.'),
@@ -2579,6 +2579,24 @@ entry('custom', 'own_bikes', 'Bikes of Your Own', 'reikocars:motorcycle_bench', 
     text('Tanks and handlebars fit any custom motorcycle, yours or not. Painted ones take dyes, stripes, ' + L('custom/wraps', 'wraps') + ' and badges, and either can be ' + L('custom/plating', 'plated') + '.$(br2)$(l)Copy$() and $(l)Paste$() share designs, as they do at '
          'the Frame Table.'),
     image('own_bikes', 'Somebody\'s, all of them.'),
+], sort=13)
+
+entry('custom', 'own_bodywork', 'Fairings and Saddles', 'reikocars:fairing_handmade', [
+    text(f'The {I("motorcycle_bench")} has five tabs. Two of them are for ' + L('custom/own_bikes', 'tanks and handlebars') + ', and with the rest you make what goes over a motorcycle: a $(l)fairing$() in front, a $(l)tail$() or a rear fender behind, and a $(l)saddle$() '
+         'to sit on.$(br2)They bend to fit any custom motorcycle, yours or not.'),
+    image('own_fairing', 'Drag it till the wind likes it.'),
+    text('$(l)Drag the dots:$() yellow is its top, blue its side and green how far down it goes. Hold Shift to move a whole row. $(l)Page$() has the rest of what there is to pick: vents, windscreens, stripes, race numbers, fabrics, studs, fringe and more.$(br2)There are 25 to start from.'),
+    text('$(l)Fairings$() hide you and the engine from the $(l)wind$(), so the bike goes faster. Long, narrow ones do that best.$(li)A closed one keeps the engine\'s $(l)heat$() in. Give it vents$(li)Bolted to the $(l)handlebars$(), it turns with them, and a heavy one slows you down in corners$(li)A $(l)beak$() '
+         'helps off the road'),
+    image('own_bodywork_bikes', 'Quack.'),
+    text('$(l)Tails$() are either a pointed $(l)cowl$() behind the seat, which the wind likes, or a $(l)fender$() around the wheel, with bars to hold it up, or a hoop to lean on. The taillight and the license plate move with them.'
+         '$(br2)$(l)Saddles$() that are slim and firm and don\'t slip help you in $(l)corners$(). Thick soft ones are quicker over $(l)rough ground$(), and heavier. On coil springs you sit high up. Short ones and ones with a hump have no room for a passenger.'),
+    text(f'$(l)Making a fairing or a tail:$()$(li)$(l)Roll$() the sheet between two wheels: hold {ATTACK} and keep moving, up to the green line$(li)$(l)Cut$() it out, one click a bite$(li)$(l)Warm$() the screen, all of it at once, till it drops over the mold$(li)$(l)Fasten$() it: let go after a quarter of a turn$(br2)'
+         'Stop while the wheels are shut and there\'s a ridge in it.'),
+    image('own_fairing_making', 'Back and forth.'),
+    text(f'$(l)Making a saddle:$()$(li)$(l)Grind$() the foam down to the green line$(li)$(l)Sew$() the cover: hold {ATTACK} and steer. It gets faster the longer you hold$(li)$(l)Pull$() it tight and click in the green to tack it down$(br2)Tired of the cover? A roll from the {I("sewing_machine")} goes over it, as on any seat.'),
+    image('own_saddle_making', 'Steady...'),
+    text('A steady hand makes better ones, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' lets you.$(br2)Painted ones take dyes, stripes, ' + L('custom/wraps', 'wraps') + ' and badges, and metal ones can be ' + L('custom/plating', 'plated') + '. Lights ' + L('custom/own_lights', 'you\'ve made') + ' go on them too. $(l)Copy$() and $(l)Paste$() share designs.'),
 ], sort=13)
 
 entry('custom', 'bike_suspension', 'Forks and Bike Shocks', 'reikocars:bikeshocks_reservoir', [

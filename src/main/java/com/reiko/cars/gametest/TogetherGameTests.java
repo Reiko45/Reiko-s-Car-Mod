@@ -926,19 +926,26 @@ public final class TogetherGameTests {
             PlannerGameTests.checkOrder(helper, each.type(), build);
             BuildStats stats = new BuildStats(frame, build);
             check(helper, stats.canRun() && stats.problems.isEmpty(), each.id() + " runs: " + stats.problems);
-            // (Each has what was new when it was made.)
-            boolean bike = frame.bike;
-            check(helper, bike ? frame.bikeShell != null && build.part(PartSlot.STEERING_WHEEL).design() != null && (each.id().equals("own_two_hands") ? build.part(PartSlot.ENGINE).design() != null && build.part(PartSlot.FUEL_TANK).design() != null
-                    : build.part(PartSlot.FRONT_SUSPENSION).design() != null && build.part(PartSlot.REAR_SHOCKS).design() != null && build.part(PartSlot.MODULE_1).design() != null && build.get(PartSlot.ENGINE).inside().part(PartSlot.STATOR).design() != null
-                    && build.get(PartSlot.ENGINE).inside().part(PartSlot.ROTOR).design() != null && ride(build, stats).front.verdict().equals("good") && ride(build, stats).back.verdict().equals("good"))
-                    : com.reiko.cars.custom.HeaderPipes.of(build) != null && com.reiko.cars.dashboard.DashDesign.on(build) != null && switch (each.id()) {
-                        case "all_hands" -> stats.engine.supercharger != null && stats.engine.fuel != null && build.has(PartSlot.EXTRA_AXLE_1);
-                        case "sum_of_its_parts" -> build.part(PartSlot.ENGINE).design() != null && stats.spray != null && com.reiko.cars.cooling.CoolingSystem.isAll(build) && com.reiko.cars.bodykit.KitDesign.isWholeKit(build)
-                                && com.reiko.cars.grips.GripDesign.on(build, true) != null && com.reiko.cars.grips.GripDesign.on(build, false) != null;
-                        // Everything on it that anybody can make is something somebody did.
-                        default -> build.slots().stream().allMatch(slot -> build.get(slot).part().design() != null || build.get(slot).shape() != null || CustomParts.ALL.stream().noneMatch(part -> part.isHandmade() && frame.takes(slot, part)))
-                                && java.util.Arrays.stream(com.reiko.cars.sheet.Panel.values()).allMatch(panel -> panel.slots().stream().anyMatch(slot -> build.has(slot) && build.get(slot).shape() != null)) && com.reiko.cars.custom.Trunk.isSnug(frame, build) && stats.towBall;
-                    }, each.id() + " has some of everything");
+            // Each has what was new when it was made.
+            java.util.function.Predicate<PartSlot> own = slot -> build.has(slot) && build.part(slot).design() != null;
+            com.reiko.cars.springs.BikeRide ride = frame.bike ? ride(build, stats) : null;
+            boolean springs = frame.bike && own.test(PartSlot.FRONT_SUSPENSION) && own.test(PartSlot.REAR_SHOCKS) && ride.front.verdict().equals("good") && ride.back.verdict().equals("good");
+            boolean drives = !frame.bike && com.reiko.cars.custom.HeaderPipes.of(build) != null && com.reiko.cars.dashboard.DashDesign.on(build) != null;
+            // Everything on it that anybody can make is something somebody did.
+            List<PartSlot> bought = build.slots().stream().filter(slot -> build.get(slot).part().design() == null && build.get(slot).shape() == null && CustomParts.ALL.stream().anyMatch(part -> part.isHandmade() && frame.takes(slot, part))).toList();
+            check(helper, !frame.bike || frame.bikeShell != null && own.test(PartSlot.STEERING_WHEEL), each.id() + " is drawn");
+            check(helper, switch (each.id()) {
+                case "own_two_hands" -> own.test(PartSlot.ENGINE) && own.test(PartSlot.FUEL_TANK);
+                case "quiet_hands" -> springs && own.test(PartSlot.MODULE_1) && build.get(PartSlot.ENGINE).inside().part(PartSlot.STATOR).design() != null && build.get(PartSlot.ENGINE).inside().part(PartSlot.ROTOR).design() != null;
+                case "nose_to_tail" -> springs && bought.isEmpty() && own.test(PartSlot.ENGINE) && own.test(PartSlot.FUEL_TANK) && own.test(PartSlot.FRONT_END) && own.test(PartSlot.REAR_BODY) && own.test(PartSlot.SEATS);
+                case "whole_nine_yards" -> bought.isEmpty() && frame.design() != null && frame.design().isHeavy() && build.part(PartSlot.TOW_GEAR).is("tow_fifth") && stats.cage != null && stats.cage.measured();
+                case "all_hands" -> drives && stats.engine.supercharger != null && stats.engine.fuel != null && build.has(PartSlot.EXTRA_AXLE_1);
+                case "sum_of_its_parts" -> drives && own.test(PartSlot.ENGINE) && stats.spray != null && com.reiko.cars.cooling.CoolingSystem.isAll(build) && com.reiko.cars.bodykit.KitDesign.isWholeKit(build)
+                        && com.reiko.cars.grips.GripDesign.on(build, true) != null && com.reiko.cars.grips.GripDesign.on(build, false) != null;
+                case "nothing_store_bought" -> drives && bought.isEmpty()
+                        && java.util.Arrays.stream(com.reiko.cars.sheet.Panel.values()).allMatch(panel -> panel.slots().stream().anyMatch(slot -> build.has(slot) && build.get(slot).shape() != null)) && com.reiko.cars.custom.Trunk.isSnug(frame, build) && stats.towBall;
+                default -> false;
+            }, each.id() + " has some of everything, and bought " + bought);
             check(helper, stats.engine.risk() == null && stats.engine.knock < 1.0, each.id() + " is in no danger: " + stats.engine.risk() + ", " + stats.engine.knock);
             ReikoCars.LOGGER.info("{}: {} hp, {} kg, {} boost, {} parts, {}, {}", each.id(), Math.round(stats.horsepower), Math.round(stats.mass), stats.engine.boost, build.slots().size(), stats.lines().stream().map(net.minecraft.network.chat.Component::getString).toList(), stats.engine.weakest);
             Blueprint plan = new Blueprint("", "", each.type(), build, each.color(), com.reiko.cars.tuning.Livery.PLAIN);

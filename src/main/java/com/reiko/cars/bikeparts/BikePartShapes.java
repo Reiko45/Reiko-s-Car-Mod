@@ -29,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * What gas tanks and handlebars of people's own look like. A tank's made along the backbone it goes on: y up from the middle of that, and z back from where it leaves
  * the steering head. A longer backbone has a longer tank. Handlebars are made about the middle of the top clamp, as the fork leans, and fit any motorcycle as they are.
+ * Fairings and tails are made by {@link SkinShapes}, and saddles by {@link SaddleShapes}.
  */
 public final class BikePartShapes {
     /** What handlebars are asked for by, as there's only one size of them; and an ordinary tank. */
@@ -36,7 +37,7 @@ public final class BikePartShapes {
     public static final String TANK = tank(8.0F);
     /** How far behind the steering head a tank starts. */
     public static final float START = 0.8F;
-    private static final int KEPT = 90;
+    private static final int KEPT = 160;
     private static final Map<String, PartMesh> MADE = new LinkedHashMap<>(64, 0.75F, true);
     /** Texels to each of the model's pixels. */
     private static final float FINE = 5.0F;
@@ -70,15 +71,20 @@ public final class BikePartShapes {
             PartMesh mesh = MADE.get(shape + "/" + model);
             if (mesh == null) {
                 String code = shape.substring(shape.indexOf('#') + 1);
-                Maker maker = new Maker();
-                if (code.startsWith(BarsDesign.LETTER)) {
-                    BarsDesign design = BarsDesign.of(code);
-                    maker.bars(design == null ? BarsDesign.plain() : design);
+                if (ShapedDesign.isOne(code)) {
+                    ShapedDesign design = ShapedDesign.read(code);
+                    mesh = design instanceof SaddleDesign saddle ? SaddleShapes.make(saddle, shape, model) : SkinShapes.make(design == null ? FairingDesign.plain() : design, shape, model);
                 } else {
-                    TankDesign design = TankDesign.of(code);
-                    maker.tank(design == null ? TankDesign.plain() : design, length(model));
+                    Maker maker = new Maker();
+                    if (code.startsWith(BarsDesign.LETTER)) {
+                        BarsDesign design = BarsDesign.of(code);
+                        maker.bars(design == null ? BarsDesign.plain() : design);
+                    } else {
+                        TankDesign design = TankDesign.of(code);
+                        maker.tank(design == null ? TankDesign.plain() : design, length(model));
+                    }
+                    mesh = maker.m.make(shape, model);
                 }
-                mesh = maker.m.make(shape, model);
                 MADE.put(shape + "/" + model, mesh);
                 if (MADE.size() > KEPT) {
                     MADE.remove(MADE.keySet().iterator().next());

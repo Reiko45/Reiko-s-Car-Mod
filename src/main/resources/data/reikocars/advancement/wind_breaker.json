@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:on_two_wheels",
+  "display": {
+    "icon": {
+      "id": "reikocars:fairing_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.wind_breaker.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.wind_breaker.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_fairing": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_fairing"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_fairing"
+    ]
+  ]
+}
