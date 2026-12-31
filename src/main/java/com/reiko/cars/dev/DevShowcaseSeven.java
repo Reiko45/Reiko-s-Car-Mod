@@ -110,19 +110,20 @@ final class DevShowcaseSeven {
     private static int lineup(int t) {
         List<Examples.Wild> all = List.of(Examples.axled("eight_legs"), Examples.piped().getFirst(), Examples.fed().getFirst(), CAR, Examples.driven("blowhard"), Examples.dashed().getFirst(), Examples.axled("six_shooter"));
         at(t, mc -> {
-            mc.options.fov().set(40);
+            mc.options.hideGui = true;
+            mc.options.fov().set(30);
             server(mc, player -> {
                 for (int i = 0; i < all.size(); i++) {
                     Examples.Wild one = all.get(i);
-                    CustomCar car = custom(player.serverLevel(), one.type(), one.build(), 40.0 + (i - 3) * 3.6, Math.abs(i - 3) * -0.9, 0.0F);
+                    CustomCar car = custom(player.serverLevel(), one.type(), one.build(), 40.0 + (i - 3) * 3.4, 160.0 - Math.abs(i - 3) * 0.9, 0.0F);
                     car.setColor(one.color());
                     car.setOwner(player);
                 }
             });
-            aim(mc, 40.0, -59.2, -0.8, 2.5, 5.6, 21.0);
+            aim(mc, 40.0, -59.2, 159.2, 3.0, 4.6, 25.0);
         });
         snap(t + 70, "lineup");
-        at(t + 71, mc -> aim(mc, 40.0, -59.2, 0.0, -11.0, 3.6, 13.0));
+        at(t + 71, mc -> aim(mc, 40.0, -59.2, 160.0, -13.0, 4.6, 15.0));
         snap(t + 90, "lineup_left");
         at(t + 92, mc -> mc.options.fov().set(70));
         return t + 94;
