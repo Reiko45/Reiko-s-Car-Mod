@@ -328,6 +328,7 @@ public final class ModCreativeTabs {
                 Examples.wild().forEach(each -> output.accept(each.stack()));
                 Examples.own().forEach(each -> output.accept(each.stack()));
                 Examples.drawn().forEach(each -> output.accept(each.stack()));
+                Examples.rigs().forEach(each -> output.accept(each.stack()));
                 Examples.weathered().forEach(each -> output.accept(each.stack()));
                 Examples.wired().forEach(each -> output.accept(each.stack()));
                 Examples.assisted().forEach(each -> output.accept(each.stack()));

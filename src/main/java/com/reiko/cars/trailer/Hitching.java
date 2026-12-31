@@ -103,7 +103,7 @@ public final class Hitching {
                 return Action.GARAGE;
             }
         }
-        if (car.carType().runsRoutes()) {
+        if (car.runsRoutes()) {
             return com.reiko.cars.bus.BusService.stopNear(car) != null ? Action.DOORS : null;
         }
         if (car.carType().isTowTruck()) {
@@ -225,7 +225,7 @@ public final class Hitching {
 
     /** The hitch key, on the server. */
     public static void use(ServerPlayer player) {
-        if (player.getVehicle() instanceof CarEntity bus && bus.carType().runsRoutes() && bus.getControllingPassenger() != player) {
+        if (player.getVehicle() instanceof CarEntity bus && bus.runsRoutes() && bus.getControllingPassenger() != player) {
             com.reiko.cars.bus.BusService.ringBell(player, bus); // a passenger rings for the next stop
             return;
         }
@@ -250,7 +250,7 @@ public final class Hitching {
         if (com.reiko.cars.garage.ParkingService.use(player, car)) {
             return;
         }
-        if (car.carType().runsRoutes()) {
+        if (car.runsRoutes()) {
             if (!com.reiko.cars.bus.BusService.openDoors(player, car)) {
                 player.displayClientMessage(Component.translatable("bus.reikocars.no_stop"), true);
             }
@@ -317,10 +317,13 @@ public final class Hitching {
             clank(car, 1.1F);
             player.displayClientMessage(Component.translatable("trailer.reikocars.hitched", trailer.getDisplayName()), true);
             com.reiko.cars.advancement.CarAdvancements.award(player, "hitch");
-            if (car.carType().isTractor() && trailer.trailerType().isSemiTrailer()) {
+            if (car.isTractor() && trailer.trailerType().isSemiTrailer()) {
                 com.reiko.cars.advancement.CarAdvancements.award(player, "semi");
-                if (car.carType().isRigFrame()) {
+                if (car instanceof CustomCar rig && rig.frame().rearType.isRigFrame()) {
                     com.reiko.cars.advancement.CarAdvancements.award(player, "own_rig");
+                    if (rig.isDrawnHeavy()) {
+                        com.reiko.cars.advancement.CarAdvancements.award(player, "drawn_rig");
+                    }
                 }
             }
             return;

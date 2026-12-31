@@ -18,7 +18,7 @@ final class RigDraft {
     final List<Joint> joints = new ArrayList<>();
     final List<Tube> tubes = new ArrayList<>();
     /** How far out its rails are, by the engine if that's in front; how far they are past it, to go between its back wheels; and how far out its sides are. */
-    private static final float RAIL = 5.4F;
+    private static final float RAIL = 6.0F;
     private final float between;
     private final float pastEngine;
     private final float side;

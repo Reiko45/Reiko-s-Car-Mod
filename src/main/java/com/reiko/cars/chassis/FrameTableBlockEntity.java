@@ -208,6 +208,9 @@ public final class FrameTableBlockEntity extends BlockEntity {
         frame.onCraftedBy(player.level(), player, 1);
         player.getInventory().placeItemBackInInventory(frame);
         CarAdvancements.award(player, towed != null ? "trailer_drawn" : "frame_drawn");
+        if (towed == null && design.isHeavy()) {
+            CarAdvancements.award(player, "heavy_drawn");
+        }
         sound(ModSounds.GRIND.get(), 0.7F, 1.0F);
         if (level instanceof ServerLevel server) {
             Vec3 at = Vec3.atBottomCenterOf(worldPosition).add(0.0, 0.95, 0.0);

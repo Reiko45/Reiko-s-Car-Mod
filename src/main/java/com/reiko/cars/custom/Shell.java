@@ -426,10 +426,10 @@ public final class Shell {
             if (ahead) {
                 z.add(new float[] {kind.frontAxle - arch, frontAxle - frontArch});
                 z.add(new float[] {kind.frontAxle, frontAxle});
-                z.add(new float[] {kind.frontAxle + arch, frontAxle + frontArch});
-                if (kind.frontAxle + arch < kind.cowl - SEAM - 0.1F) {
-                    z.add(new float[] {kind.cowl - SEAM, Math.max(frontAxle + frontArch + 0.05F, cowl - SEAM)});
-                }
+                // (Where the wheel's right up to the cowl, it's what's just past the wheel that gets longer.)
+                float over = Math.max(0.0F, kind.frontAxle + arch - (kind.cowl - SEAM - 0.35F));
+                z.add(new float[] {kind.frontAxle + arch - over, frontAxle + frontArch - over});
+                z.add(new float[] {kind.cowl - SEAM, Math.max(frontAxle + frontArch - over + 0.05F, cowl - SEAM)});
             } else {
                 z.add(new float[] {kind.frontAxle, frontAxle});
             }
@@ -899,7 +899,7 @@ public final class Shell {
     }
 
     /** How far ahead of the back of the cabin the last row of seats has to be, if that's where the body ends. */
-    private static final float BEHIND = 5.0F;
+    private static final float BEHIND = 4.75F;
 
     /** How far back something on an axle is now, and how far out. */
     private Place onAxle(Warp warp, Place was, String model, float x) {

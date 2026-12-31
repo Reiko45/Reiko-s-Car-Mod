@@ -166,6 +166,12 @@ ADVANCEMENTS = [
     ('back_of_a_napkin', 'some_assembly', 'reikocars:frame_table', 'Back of a Napkin', 'Draw a frame of your own at a Frame Table and cut the tubes for it', 'frame_drawn', 0,
      'task', 0),
     ('good_bones', 'back_of_a_napkin', 'reikocars:chromoly_tube', 'Good Bones', 'Weld every joint of a frame of your own', 'own_frame', 0, 'goal', 25),
+    # Big rigs and buses of people's own.
+    ('thinking_big', 'back_of_a_napkin', 'reikocars:day_cab_frame', 'Thinking Big', 'Draw a big rig or a bus at a Frame Table and cut the tubes for it', 'heavy_drawn', 0, 'task', 0),
+    ('bigger_bones', 'thinking_big', 'reikocars:steel_tube', 'Bigger Bones', 'Weld every joint of a big rig or a bus you drew', 'own_heavy', 0, 'goal', 50),
+    ('pulling_its_weight', 'bigger_bones', 'reikocars:tow_fifth', 'Pulling Its Weight', 'Hitch a semi-trailer to a big rig you drew', 'drawn_rig', 0, 'goal', 50),
+    ('room_for_two_more', 'bigger_bones', 'reikocars:school_bus_frame', 'Room for Two More', 'Open the doors at a bus stop, in a bus you drew with more rows of seats than it came with', 'long_bus', 0, 'goal', 50),
+    ('cheating_the_wind', 'bigger_bones', 'minecraft:feather', 'Cheating the Wind', 'Drive a big rig or a bus you drew at 35 mph, with lines the wind slips round', 'slippery_heavy', 0, 'challenge', 100),
     # Motorcycles of people's own.
     ('tank_you', 'on_two_wheels', 'reikocars:motorcycle_bench', 'Tank You Very Much', 'Beat and weld a gas tank of your own at a Motorcycle Bench', 'own_tank', 0, 'task', 0),
     ('holds_water', 'tank_you', 'minecraft:water_bucket', 'Holds Water', 'Weld a gas tank so well that not one bubble comes out of it the first time under water', 'holds_water', 0, 'goal', 25),

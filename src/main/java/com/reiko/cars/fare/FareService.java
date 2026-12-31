@@ -69,7 +69,7 @@ public final class FareService {
             return ShopActionResult.fail("fare.reikocars.bad_price");
         }
         int route = 0;
-        if (car.carType().runsRoutes()) {
+        if (car.runsRoutes()) {
             String text = per100Text.trim();
             try {
                 route = text.isEmpty() ? 0 : Integer.parseInt(text);
@@ -82,7 +82,7 @@ public final class FareService {
         }
         car.fares().setPrices(start.getAsLong(), per100.getAsLong());
         car.fares().tick(); // the meter shows the new rate straight away
-        if (car.carType().runsRoutes()) {
+        if (car.runsRoutes()) {
             car.busLine().setRoute(route);
             return ShopActionResult.ok(route > 0 ? Component.translatable("bus.reikocars.fare_and_route", car.fares().priceLine(), route)
                     : car.fares().priceLine());

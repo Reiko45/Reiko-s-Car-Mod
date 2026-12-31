@@ -16861,5 +16861,15 @@
   "custom.reikocars.weld.name.long_nose_frame": "Long Nose",
   "custom.reikocars.weld.name.cabover_frame": "Cabover",
   "custom.reikocars.weld.name.school_bus_frame": "School Bus",
-  "custom.reikocars.weld.name.coach_frame": "Coach"
+  "custom.reikocars.weld.name.coach_frame": "Coach",
+  "advancements.reikocars.thinking_big.title": "Thinking Big",
+  "advancements.reikocars.thinking_big.description": "Draw a big rig or a bus at a Frame Table and cut the tubes for it",
+  "advancements.reikocars.bigger_bones.title": "Bigger Bones",
+  "advancements.reikocars.bigger_bones.description": "Weld every joint of a big rig or a bus you drew",
+  "advancements.reikocars.pulling_its_weight.title": "Pulling Its Weight",
+  "advancements.reikocars.pulling_its_weight.description": "Hitch a semi-trailer to a big rig you drew",
+  "advancements.reikocars.room_for_two_more.title": "Room for Two More",
+  "advancements.reikocars.room_for_two_more.description": "Open the doors at a bus stop, in a bus you drew with more rows of seats than it came with",
+  "advancements.reikocars.cheating_the_wind.title": "Cheating the Wind",
+  "advancements.reikocars.cheating_the_wind.description": "Drive a big rig or a bus you drew at 35 mph, with lines the wind slips round"
 }

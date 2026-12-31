@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:bigger_bones",
+  "display": {
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "translate": "advancements.reikocars.cheating_the_wind.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.cheating_the_wind.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "slippery_heavy": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "slippery_heavy"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "slippery_heavy"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

@@ -966,7 +966,7 @@ public final class Examples {
         own("tall_order", "Tall Order", "highboy off_road off_road", "front_wheel=8 rear_wheel=8 ride=12 width=8 glass=5 front_track=6 rear_track=6", CAGED, CHROMOLY, 2, 0x3F7D4E, "engine_diesel_i6 suspension_lift bumper_front_tube drive_four tire_mud");
         own("workhorse", "Workhorse", "van pickup hauler", "cabin=14 back=10 tail=16 belt=4 front_wheel=7 rear_wheel=8 width=8", LADDER, STEEL, 0, 0x2F63A6, "engine_diesel_i4 transmission_heavy drive_four suspension_heavy");
         own("featherweight", "Featherweight", "hot_rod roadster sport", "dash=10 cabin=-3 tail=-8 front_track=4 rear_wheel=7 belt=-1", SPACE, ALLOY, 0, 0xD8DDE3, "engine_i4 rim_wire seat_race");
-        longHaul("long_way_home", "Long Way Home", "long_nose day_cab long_nose", "dash=16 back=44 width=2 hood_tip=-7 hood_middle=3 roof_front=-6 roof_middle=-3 roof_cabin=6 roof_behind=12 roof_tail=5 side_tip=-5", LADDER, STEEL, 0,
+        longHaul("mile_eater", "Mile Eater", "long_nose day_cab long_nose", "dash=16 back=44 width=2 hood_tip=-7 hood_middle=3 roof_front=-6 roof_middle=-3 roof_cabin=6 roof_behind=12 roof_tail=5 side_tip=-5", LADDER, CHROMOLY, 0,
                 Paint.of(0x7A1230, PaintFinish.CANDY, null), "engine_long_v8 exhaust_mitre_stacks grille_rig bumper_front_texas hood_cleaners fenders_sweep windshield_bowtie cab_markers sleeper_show tank_saddle rim_ten_hole#D4D8DE "
                         + "trim=leather/buttons/7A1230/2A0A14/E8D0A0");
         longHaul("streamliner", "Streamliner", "coach coach coach", "cabin=1 lean_front=9 roof_front=-9 roof_middle=5 roof_cabin=3 roof_tail=-14 side_tip=-7 side_front=0 side_middle=3 side_cabin=1 side_tail=-9 lean_back=8 belt=2 glass=-3", CAGED, ALLOY, 1,
@@ -977,7 +977,7 @@ public final class Examples {
                 0x27506B, "engine_screamer exhaust_single_stack sleeper_flat tank_saddle_square rim_ten_hole#D4D8DE");
         longHaul("moving_day", "Moving Day", "long_nose school_bus day_cab", "cabin=-3 back=10 hood_tip=-4 roof_front=-4 roof_middle=0 roof_tail=-5 width=2", CAGED, CHROMOLY, 0,
                 0x3B5B3A, "engine_big_six exhaust_turnout_stacks door_school");
-        longHaul("low_profile", "Low Profile", "day_cab day_cab day_cab", "dash=10 ride=-2 glass=-8 belt=-4 hood_tip=-8 roof_front=-4 roof_cabin=-6 side_tip=-7 sharp=1", SPACE, CHROMOLY, 16,
+        longHaul("low_profile", "Low Profile", "day_cab day_cab day_cab", "dash=10 ride=-2 glass=-8 belt=-4 hood_tip=-8 roof_front=-4 roof_cabin=-6 side_tip=-7 sharp=1", CAGED, CHROMOLY, 16,
                 Paint.of(0x24262B, PaintFinish.MATTE, null), "engine_long_v8 exhaust_quad_stacks tank_saddle_square");
 
         drawn("long_goodbye", "Long Goodbye", CarType.CHOPPER_FRAME, "rake=13 reach=8 head=3 swing=3 perch=1", SINGLE, STEEL, 1, 0x4B1E6E, TankDesign.Preset.COFFIN.design.withCap(TankDesign.Cap.MONZA), 0,

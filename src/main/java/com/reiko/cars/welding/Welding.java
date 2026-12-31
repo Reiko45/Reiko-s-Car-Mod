@@ -479,6 +479,9 @@ public final class Welding {
         }
         if (seam == Seam.JOINTS) {
             CarAdvancements.award(player, "own_frame");
+            if (car.isDrawnHeavy()) {
+                CarAdvancements.award(player, "own_heavy");
+            }
         }
         if (seam == Seam.MIDDLE && form.rear() != null) {
             CarAdvancements.award(player, "two_halves");

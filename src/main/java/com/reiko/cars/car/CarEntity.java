@@ -792,6 +792,21 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         return type.isTractor() || hasTowBall();
     }
 
+    /** Whether it's made for semi-trailers, whose fronts rest on its back. */
+    public boolean isTractor() {
+        return type.isTractor();
+    }
+
+    /** Whether it's a bus, that stops at bus stops. */
+    public boolean runsRoutes() {
+        return type.runsRoutes();
+    }
+
+    /** Whether whoever rides along pays for it. */
+    public boolean takesFares() {
+        return type.takesFares();
+    }
+
     public boolean canTow(com.reiko.cars.trailer.TrailerType trailer) {
         return trailer.isImplement() ? type == CarType.FARM_TRACTOR : trailer.isSemiTrailer() ? type.isTractor() : hasTowBall();
     }
@@ -2422,7 +2437,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
             }
         }
         if (player.isSecondaryUseActive()) {
-            if (type.takesFares() && held.isEmpty()) {
+            if (takesFares() && held.isEmpty()) {
                 // The owner sets the fares; anyone else is told them.
                 if (player instanceof ServerPlayer serverPlayer) {
                     if (canManage(player) && owner() != null) {
@@ -3838,7 +3853,7 @@ public class CarEntity extends VehicleEntity implements Repairable, Keyed {
         com.reiko.cars.care.Detailing.tick(this);
         com.reiko.cars.weather.CarWeather.tick(this, moved);
         climate.tick(moved);
-        if (type.runsRoutes()) {
+        if (runsRoutes()) {
             busLine.tick(moved);
         }
         tireHeat.tick(this, moved);

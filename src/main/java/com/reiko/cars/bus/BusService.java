@@ -145,7 +145,7 @@ public final class BusService {
     /** The stop a bus is at: the nearest within {@code busStops.stopReach} of it. Works on either side. */
     @Nullable
     public static BusStopBlockEntity stopNear(CarEntity bus) {
-        if (!bus.carType().runsRoutes()) {
+        if (!bus.runsRoutes()) {
             return null;
         }
         double reach = CarsConfig.get(CarsConfig.STOP_REACH);
@@ -212,6 +212,9 @@ public final class BusService {
         bus.openForRiders();
         if (bus.carType().isBusFrame()) {
             com.reiko.cars.advancement.CarAdvancements.award(driver, "own_bus");
+            if (bus instanceof com.reiko.cars.custom.CustomCar own && own.isDrawnHeavy() && own.frame().form.design().size(com.reiko.cars.chassis.FrameDesign.Size.CABIN) > 0) {
+                com.reiko.cars.advancement.CarAdvancements.award(driver, "long_bus");
+            }
         }
         int off = letOff(level, bus, here, now, driver);
         int on = letOn(level, bus, stop);

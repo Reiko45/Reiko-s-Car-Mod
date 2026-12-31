@@ -111,7 +111,7 @@ public final class CarFares {
 
     /** Each server tick (while the vehicle isn't itself being carried). */
     public void tick() {
-        if (!car.carType().takesFares()) {
+        if (!car.takesFares()) {
             return;
         }
         Player driver = car.getControllingPassenger() instanceof Player p ? p : null;
@@ -264,7 +264,7 @@ public final class CarFares {
     // ---- saving ----
 
     public void save(CompoundTag tag) {
-        if (!car.carType().takesFares()) {
+        if (!car.takesFares()) {
             return;
         }
         CompoundTag fares = new CompoundTag();

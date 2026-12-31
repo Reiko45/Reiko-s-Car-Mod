@@ -1176,7 +1176,7 @@ public class TrailerEntity extends VehicleEntity implements Repairable, Keyed, B
         if (trailer.getRootVehicle() == car.getRootVehicle()) {
             return false;
         }
-        if (trailer.trailerType().isSemiTrailer() && car.carType().isTractor() && trailer.tractor() == null) {
+        if (trailer.trailerType().isSemiTrailer() && car.isTractor() && trailer.tractor() == null) {
             return piece instanceof TrailerPart part && !part.front();
         }
         return true;

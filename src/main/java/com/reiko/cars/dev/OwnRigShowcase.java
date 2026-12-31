@@ -92,8 +92,8 @@ final class OwnRigShowcase {
             FrameTableMenu.open(player, (FrameTableBlockEntity) player.serverLevel().getBlockEntity(table));
         }));
         t += 14;
-        Object[][] shown = {{"tubes", "long_way_home", 3, 0, 0, 0}, {"lines_side", "long_way_home", 0, 4, 0, 0}, {"lines_top", "streamliner", 1, 4, 0, 0}, {"lines_3d", "night_owl", 3, 4, 0, 0},
-                {"sizes", "streamliner", 3, 2, 0, 0}, {"body", "moving_day", 3, 1, 0, 0}, {"twist", "streamliner", 3, 3, 1, 1}, {"load", "long_way_home", 0, 3, 1, 2}};
+        Object[][] shown = {{"tubes", "mile_eater", 3, 0, 0, 0}, {"lines_side", "long_way_home", 0, 4, 0, 0}, {"lines_top", "streamliner", 1, 4, 0, 0}, {"lines_3d", "night_owl", 3, 4, 0, 0},
+                {"sizes", "streamliner", 3, 2, 0, 0}, {"body", "moving_day", 3, 1, 0, 0}, {"twist", "streamliner", 3, 3, 1, 1}, {"load", "mile_eater", 0, 3, 1, 2}};
         for (Object[] one : shown) {
             FrameDesign design = Examples.rig((String) one[1]).build().work().form().design();
             at(t, mc -> screen(mc).demo(design, (int) one[2], (int) one[3], (int) one[4], (int) one[5]));

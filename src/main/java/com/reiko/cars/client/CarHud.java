@@ -481,7 +481,7 @@ public final class CarHud implements LayeredDraw.Layer {
                     minecraft.level.getGameTime() / 10 % 2 == 0 ? 0xFFFF8A80 : 0xFFFFCDD2));
         }
         weather(minecraft, car, driving, hints);
-        if (car.carType().runsRoutes()) {
+        if (car.runsRoutes()) {
             int route = car.busRoute();
             if (route > 0) {
                 String next = car.nextStopName();

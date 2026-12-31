@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:bigger_bones",
+  "display": {
+    "icon": {
+      "id": "reikocars:tow_fifth"
+    },
+    "title": {
+      "translate": "advancements.reikocars.pulling_its_weight.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.pulling_its_weight.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "drawn_rig": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "drawn_rig"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "drawn_rig"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

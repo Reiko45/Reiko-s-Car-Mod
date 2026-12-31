@@ -1408,6 +1408,27 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         return hasTowBall() || hasGear("fifth");
     }
 
+    @Override
+    public boolean isTractor() {
+        return hasGear("fifth") && (frame().rearType.isHaulerFrame() || frame().rearType.isRigFrame());
+    }
+
+    /** (A rig with a bus's cabin is for a crew, and pulls trailers.) */
+    @Override
+    public boolean runsRoutes() {
+        return super.runsRoutes() && !frame().rearType.isRigFrame();
+    }
+
+    @Override
+    public boolean takesFares() {
+        return super.takesFares() && !frame().rearType.isRigFrame();
+    }
+
+    /** Whether it's a big rig or a bus that somebody's drawn. */
+    public boolean isDrawnHeavy() {
+        return frame().form.design() != null && carType().isHeavyFrame();
+    }
+
     /** With a fifth wheel, a pickup pulls a gooseneck, and a heavy hauler or a rig anything there is. */
     @Override
     public boolean canTow(TrailerType trailer) {
@@ -3531,6 +3552,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         supply.tick(blocks, running && !electricDrive.isSilent());
         if (running && blocks > 0.08 && tickCount % 20 == 0 && build().part(PartSlot.ENGINE) != null && build().part(PartSlot.ENGINE).design() != null) {
             com.reiko.cars.advancement.CarAdvancements.award(driver(), "drove_own_block");
+        }
+        if (blocks > 0.78 && tickCount % 20 == 5 && isDrawnHeavy() && frame().shell.lines.slips() > 0.6) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver(), "slippery_heavy");
         }
         if (running && blocks > 0.08 && tickCount % 20 == 10 && isElectric() && com.reiko.cars.electric.hand.HandDesign.isAllOf(build())) {
             com.reiko.cars.advancement.CarAdvancements.award(driver(), "drove_own_electric");
