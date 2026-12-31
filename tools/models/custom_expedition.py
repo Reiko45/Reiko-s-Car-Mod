@@ -532,7 +532,7 @@ def snorkel_drainpipe(m, c):
 # ---------------------------------------------------------------- racks for cans, on the back: about the rear's zero
 
 CAN = (5.4, 7.4, 2.6)  # how wide, high and deep a can is
-SQUARE = {k: D.REARS[k] for k in ("n11", "n15", "m16", "m21", "s16", "s26", "l16", "l22", "l31", "l38")}  # the backs that are flat enough to hang one on
+SQUARE = {k: D.REARS[k] for k in ("n11", "n15", "m16", "m21", "s16", "s26", "l16", "l22", "l31", "l38", "l49")}  # the backs that are flat enough to hang one on
 
 
 def rack(r):

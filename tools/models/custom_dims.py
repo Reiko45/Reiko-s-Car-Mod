@@ -236,6 +236,7 @@ REARS = {r.id: r for r in (
     Rear("l22", "l", 22.4, 10.4, 17.6, 1.2),
     Rear("l31", "l", 31.0, 14.0, 17.6, 1.2),
     Rear("l38", "l", 38.0, 20.0, 17.8, 1.2, box=True),
+    Rear("l49", "l", 49.0, 39.6, 17.6, 1.2),
     Rear("c16", "c", 16.6, 5.6, 11.8, 6.4, bend=roadster(18.8)),
     Rear("t19", "n", 19.0, 11.0, 13.4, 6.8, bend=boat_tail, single=True),
     Rear("k16", "k", 16.4, 7.0, 14.0, 6.6, R=8.3, open=True),
@@ -285,14 +286,15 @@ ROOMS = {r.id: r for r in (
     Room("l38", "l", 38.0, 7.8, 30.0, 18.9, 29.2, (1.0, 20.0), (1.6, 20.4), (22.6, 36.6, 16.4), 24.6, (23.4, 34.4, 19.8, 28.8)),
     Room("l38x", "l", 38.0, 7.8, 37.4, 18.9, 31.4, (1.4, 20.4), (2.0, 20.8), (22.8, 37.0, 16.4), 27.6, (23.6, 35.2, 20.2, 31.0), box=38.0),
     Room("l31x", "l", 31.0, 7.8, 37.4, 18.9, 31.4, (1.4, 15.4), (2.0, 15.6), (16.4, 30.2, 16.4), 27.6, (17.4, 28.6, 20.2, 31.0), box=38.0),
+    Room("l49x", "l", 49.0, 7.8, 37.4, 18.9, 31.4, (1.4, 20.4), (2.0, 20.8), (33.8, 48.0, 16.4), 27.6, (23.6, 35.2, 20.2, 31.0), box=38.0),
     Room("l22x", "l", 22.4, 7.8, 37.4, 18.9, 28.0, (1.4, 20.6), (2.0, 13.8), (7.4, 21.6, 31.0), 0.0, (15.2, 21.0, 19.6, 27.6), box=38.0, loft=True),
     Room("h38x", "h", 38.0, 18.6, 50.4, 28.6, 42.0, (1.4, 20.4), (2.0, 20.8), (22.8, 37.0, 27.6), 39.6, (23.6, 35.2, 29.6, 41.0), box=51.0),
     Room("b61", "b", 61.0, 11.2, 44.0, 24.9, 39.4, (8.0, 27.0), (7.4, 27.6), (45.6, 59.6, 20.4), 32.6, (30.6, 43.0, 26.2, 39.4), nook=(29.4, 44.0), stand=6.4, awning=(6.0, 46.0)),
     Room("b78", "b", 84.0, 11.2, 44.0, 24.9, 39.4, (8.0, 27.0), (7.8, 30.4), (68.4, 82.6, 20.4), 32.6, (32.6, 43.0, 26.2, 39.4), nook=(29.4, 44.0), awning=(6.0, 46.0)),
 )}
-BOXED = ("l22", "l31", "l38", "h38")  # the back ends a box goes on
+BOXED = ("l22", "l31", "l38", "l49", "h38")  # the back ends a box goes on
 # The rooms there are for each back end: in the body's own shape, and with a box on it. And how far behind the bulkhead they start.
-ROOMS_OF = {"l22": {"_box": ("l22x", 0.0)}, "l31": {"_box": ("l31x", 0.0)}, "l38": {"": ("l38", 0.0), "_box": ("l38x", 0.0)}, "h38": {"_box": ("h38x", 0.0)},
+ROOMS_OF = {"l22": {"_box": ("l22x", 0.0)}, "l31": {"_box": ("l31x", 0.0)}, "l38": {"": ("l38", 0.0), "_box": ("l38x", 0.0)}, "l49": {"_box": ("l49x", 0.0)}, "h38": {"_box": ("h38x", 0.0)},
             "b30": {"": ("b61", -31.0)}, "b38": {"": ("b78", -46.0)}}
 # Where the hole for a counter goes through what's made for something else: (kind, variant) to its room, and how far back that starts. In
 # a bus that's the right one of its back doors, which are its whole sides (and are made as the left one is).
@@ -408,6 +410,7 @@ FRAMES = {f.id: f for f in (
     FrameSize("pickup_frame", "Pickup Frame", "l19", "l18", "l22", (6, 6), 4),
     FrameSize("off_road_frame", "Off-Road Frame", "l19", "l29", "l16", (7, 7), 4, lift=1.6),
     FrameSize("hauler_frame", "Heavy Hauler Frame", "l19", "l29", "l31", (7, 7), 4, lift=1.0),
+    FrameSize("multi_axle_frame", "Multi-Axle Truck Frame", "l19", "l18", "l49", (7, 7), 4, lift=1.0),
     FrameSize("van_frame", "Van Frame", "l15", "l18", "l38", (6, 6), 3),
     FrameSize("trike_frame", "Three-Wheeler Frame", "n14", "n19", "t19", (5, 6), 2),
     FrameSize("roadster_frame", "Classic Roadster Frame", "c23", "c19", "c16", (5, 5), 4),
@@ -425,7 +428,7 @@ TREAD = {5: 3.6, 6: 4.4, 7: 5.0, 8: 5.2, 14: 9.6}
 DUAL = 5.7  # how much further in the inner one of a pair of wheels is
 # How far the tunnel down the middle of each frame's floor comes up (custom_frames.py's pan), for what stands on it. None: a flat floor.
 TUNNEL = {"micro_frame": 1.8, "compact_frame": 2.0, "midsize_frame": 2.2, "cruiser_frame": 2.8, "sport_frame": 2.6, "hot_rod_frame": 2.6, "limo_frame": 2.2,
-          "pickup_frame": 2.0, "off_road_frame": 2.0, "hauler_frame": 2.0, "van_frame": 2.0, "trike_frame": 1.8, "roadster_frame": 1.8, "monster_frame": 2.0, "highboy_frame": 2.0, "lowrider_frame": 2.8,
+          "pickup_frame": 2.0, "off_road_frame": 2.0, "hauler_frame": 2.0, "multi_axle_frame": 2.0, "van_frame": 2.0, "trike_frame": 1.8, "roadster_frame": 1.8, "monster_frame": 2.0, "highboy_frame": 2.0, "lowrider_frame": 2.8,
           "day_cab_frame": 2.0, "long_nose_frame": 2.0, "school_bus_frame": 2.0}
 
 

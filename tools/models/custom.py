@@ -37,7 +37,7 @@ import parts as shapes  # noqa: E402
 import view  # noqa: E402
 from kit import DETAIL, ORDER, S, Face, face_uv  # noqa: E402
 
-BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "custom_assist", "custom_brakes", "custom_sheet", "custom_crash", "restomods", "custom_expedition", "custom_setup", "custom_turbo", "custom_workshop",
+BOOKS = ("custom_frames", "custom_mech", "custom_wheels", "custom_front", "custom_cabin", "custom_rear", "custom_bits", "custom_inside", "custom_seats", "custom_shifters", "custom_gauges", "custom_electric", "custom_charms", "custom_kits", "custom_extras", "custom_moving", "custom_sound", "custom_engine", "custom_trailers", "custom_addons", "custom_wild", "custom_rigs", "custom_wiring", "custom_rods", "custom_weather", "custom_emergency", "custom_campers", "custom_gears", "custom_security", "custom_assist", "custom_brakes", "custom_sheet", "custom_crash", "restomods", "custom_expedition", "custom_setup", "custom_axles", "custom_turbo", "custom_workshop",
          "bike_frames", "bike_wheels", "bike_engines", "bike_body", "bike_bits",
          "toy_frames", "toy_wheels", "toy_engines", "toy_body", "toy_bits",
          "farm_parts")

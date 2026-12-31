@@ -160,7 +160,7 @@ public final class FrameKind {
     public final Build stock;
     /** Whether it's only for drawing what's been changed on a ready-made car: the rest's in the car's own model. */
     final boolean drawn;
-    /** Every place it has for a part, each after what it needs. */
+    /** Every place it has for a part, each after what it needs; but for those of more axles than two, which come and go with how long it is ({@link AxleRoom}). */
     public final List<PartSlot> slots;
     private final Map<PartSlot, List<PartSlot>> needs = new EnumMap<>(PartSlot.class);
     private final Map<String, List<Place>> places = new HashMap<>();
@@ -432,7 +432,7 @@ public final class FrameKind {
     private List<PartSlot> order() {
         List<PartSlot> slots = new ArrayList<>();
         for (PartSlot slot : PartSlot.values()) {
-            if (has(slot)) {
+            if (!slot.isExtra() && has(slot)) {
                 needs.put(slot, (toy != null ? slot.toyNeeds(toy) : bike ? slot.bikeNeeds() : farm ? slot.farmNeeds() : slot.needs()).stream().filter(this::has).toList());
             }
         }
@@ -698,6 +698,9 @@ public final class FrameKind {
         if (slot.kind == PartKind.PEGS || slot.kind == PartKind.KICKSTAND) {
             return false;
         }
+        if (slot.isExtra()) { // (wherever there's room, on however long a frame)
+            return AxleRoom.suits(this) && AxleRoom.of(this).most > (slot.kind == PartKind.EXTRA_AXLE ? slot : slot.extraAxle()).ordinal() - PartSlot.EXTRA_AXLE_1.ordinal();
+        }
         if (bodywork != null) {
             return bodywork.has(slot);
         }
@@ -730,12 +733,13 @@ public final class FrameKind {
 
     /** What must be on it before anything can go in {@code slot}. */
     public List<PartSlot> needs(PartSlot slot) {
-        return needs.getOrDefault(slot, List.of());
+        return slot.isExtra() && !bare ? slot.needs() : needs.getOrDefault(slot, List.of());
     }
 
     /** What rests on what's in {@code slot}: it all has to come off first. (A tire comes off with its rim.) */
     public List<PartSlot> holds(PartSlot slot) {
-        return slots.stream().filter(other -> other.kind != PartKind.TIRE && needs(other).contains(slot)).toList();
+        return java.util.stream.Stream.concat(slots.stream(), java.util.Arrays.stream(PartSlot.values()).filter(other -> other.isExtra() && AxleRoom.suits(this)))
+                .filter(other -> other.kind != PartKind.TIRE && needs(other).contains(slot)).toList();
     }
 
     /**
@@ -829,7 +833,7 @@ public final class FrameKind {
 
     /** Whether there's something for it to stand on at {@code corner}, wheel or ski or track: not on the right at the back of a three-wheeler. */
     public boolean standsOn(int corner) {
-        return has(PartSlot.RIMS.get(corner)) || toy == Toy.SLED && corner == 2;
+        return has(PartSlot.ALL_RIMS.get(corner)) || toy == Toy.SLED && corner == 2;
     }
 
     /** What must come off before what's in {@code slot} can go on or come off here. (A kart's one brake is out in the open, on its axle.) */

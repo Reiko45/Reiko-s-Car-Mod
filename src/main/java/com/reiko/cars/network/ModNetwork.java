@@ -707,6 +707,15 @@ public final class ModNetwork {
             }
             case CarActionPayload.HITCH -> Hitching.use(player);
             case CarActionPayload.LET_GO -> Hitching.letGo(player);
+            case CarActionPayload.STEER_MODE, CarActionPayload.LIFT_AXLES -> {
+                if (car instanceof com.reiko.cars.custom.CustomCar custom && car.getControllingPassenger() == player) {
+                    if (payload.action() == CarActionPayload.STEER_MODE) {
+                        custom.nextSteerMode(player);
+                    } else {
+                        custom.liftAxles(player);
+                    }
+                }
+            }
             case CarActionPayload.FRONT_TOOL, CarActionPayload.TIP_OUT, CarActionPayload.DECK, CarActionPayload.UNLOAD, CarActionPayload.GUIDE -> {
                 if (car instanceof com.reiko.cars.custom.CustomCar tractor && tractor.gear().isFarm() && car.getControllingPassenger() == player) {
                     com.reiko.cars.farm.FarmGear gear = tractor.gear();

@@ -178,7 +178,7 @@ public final class Wrecks {
             case BUGGY_FRAME, TRIKE_FRAME -> 0.5;
             // (The long ones don't fit in a junkyard's bays, nor in a barn: they're left where they stopped.)
             case SCHOOL_BUS_FRAME -> kind == Kind.ROADSIDE ? 0.8 : 0.0;
-            case LONG_NOSE_FRAME, COACH_FRAME -> kind == Kind.ROADSIDE ? 0.3 : 0.0;
+            case LONG_NOSE_FRAME, COACH_FRAME, MULTI_AXLE_FRAME -> kind == Kind.ROADSIDE ? 0.3 : 0.0;
             case DAY_CAB_FRAME, CABOVER_FRAME -> kind == Kind.BARN ? 0.0 : 0.3;
             case MONSTER_FRAME -> 0.08; // somebody's old one
             // (A barn's where an old tractor ends up; and a combine's too big for anywhere but the edge of its last field.)

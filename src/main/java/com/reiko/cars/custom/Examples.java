@@ -120,6 +120,9 @@ public final class Examples {
                 + "front_boxy grille_billet lights_quad bumper_front_plow hood_louvered fenders_flared door_two_tone windshield_visor roof_hard rear_flatbed "
                 + "taillights_trailer bumper_rear_steel skirts_steps mirror_truck roofext_horns rim_steel tire_all_terrain tank_long_range seat_captain "
                 + "shifter_eight charm_beads trim=leather/biscuits/2A4F7A/C9CED6/F2F4F8");
+        add(CarType.MULTI_AXLE_FRAME, 0xC9572B, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical drive_four exhaust_stacks suspension_heavy "
+                + "front_boxy grille_bars lights_quad bumper_front_steel hood_louvered fenders_flared door_plain windshield_visor roof_hard cab_markers rear_flatbed "
+                + "taillights_trailer bumper_rear_steel skirts_steps mirror_truck roofext_horns rim_steel tire_all_terrain tank_long_range seat_captain shifter_truck xaxle_drive");
         add(CarType.TRIKE_FRAME, 0xD9480F, "engine_flat4 front_oval grille_closed lights_led bumper_front_sport hood_louvered fenders_cycle door_tube "
                 + "windshield_aero roof_open cage_bar rear_boat taillights_round bumper_rear_tube mirror_race exhaust_straight tips_megaphone rim_ten_spoke "
                 + "tire_sport seat_race wheel_sport drive_rear_carbon suspension_coilover underglow_chase#FF8A1E shifter_short gauges_tach");
@@ -901,12 +904,14 @@ public final class Examples {
     }
 
     private static Build build(FrameKind frame, int color, String parts) {
-        // (One with a color of its own has it after a #.)
+        // (One with a color of its own has it after a #; and an axle past the second how far it is behind the back one, after an @.)
         EnumMap<PartKind, Integer> colors = new EnumMap<>(PartKind.class);
         List<CustomPart> own = new ArrayList<>();
         List<CustomPart> front = new ArrayList<>(); // (what only the front wheels have, after a "front:")
         Upholstery cover = null;
+        List<Fitted> axles = new ArrayList<>();
         int chop = 0;
+        int stretch = 0;
         for (String name : parts.split(" ")) {
             if (name.startsWith("trim=")) { // everything inside it, covered: fabric, pattern, and its three colors
                 String[] trim = name.substring(5).split("/");
@@ -915,6 +920,17 @@ public final class Examples {
             }
             if (name.startsWith("chop=")) { // this much out of its roof, front and back
                 chop = Integer.parseInt(name.substring(5));
+                continue;
+            }
+            if (name.startsWith("stretch=")) { // this much let into its middle
+                stretch = Integer.parseInt(name.substring(8));
+                frame = frame.shaped(new Metalwork(Metalwork.Form.PLAIN.stretched(stretch), 0L, 0L));
+                continue;
+            }
+            if (name.startsWith("xaxle_")) {
+                String[] at = name.split("@");
+                CustomPart axle = CustomParts.get(at[0]);
+                axles.add(Fitted.tight(axle).withColor(axle.factoryColor()).withSetting(at.length > 1 ? Integer.parseInt(at[1]) : 0));
                 continue;
             }
             if (name.startsWith("front:")) {
@@ -928,6 +944,7 @@ public final class Examples {
             }
         }
         List<CustomPart> all = new ArrayList<>();
+        FrameKind on = frame;
         for (CustomPart part : parts(frame.toy != null ? ORDINARY_TOY : frame.bike ? ORDINARY_BIKE : frame.farm ? ORDINARY_TRACTOR : ORDINARY)) {
             if (own.stream().noneMatch(other -> other.kind() == part.kind() && other.isFork() == part.isFork() && isFrontAxle(other) == isFrontAxle(part))) {
                 all.add(part);
@@ -945,16 +962,19 @@ public final class Examples {
         }
         EnumMap<PartSlot, Fitted> build = new EnumMap<>(PartSlot.class);
         int room = all.stream().mapToInt(part -> (int) part.stat("modules")).max().orElse(0);
+        for (int i = 0; i < axles.size(); i++) {
+            build.put(PartSlot.EXTRA_AXLES.get(i), axles.get(i));
+        }
         for (CustomPart part : all) {
             for (PartSlot slot : PartSlot.of(part.kind())) {
-                if (frame.takes(slot, part) && !(PartSlot.MODULES.contains(slot) && PartSlot.MODULES.indexOf(slot) >= room)) {
+                if (on.takes(slot, part) && !(slot.isExtra() && !build.containsKey(slot.extraAxle())) && !(PartSlot.MODULES.contains(slot) && PartSlot.MODULES.indexOf(slot) >= room)) {
                     build.put(slot, Fitted.tight(part).withColor(colors.getOrDefault(part.kind(), Build.isOwnColor(slot, frame.bike) || CustomPartItem.isTwoColored(part) ? part.factoryColor() : color)).withCover(cover));
                 }
             }
         }
         for (CustomPart part : front) {
             for (PartSlot slot : PartSlot.of(part.kind())) {
-                if (slot.corner() < 2 && frame.takes(slot, part)) {
+                if (slot.corner() < 2 && on.takes(slot, part)) {
                     build.put(slot, Fitted.tight(part).withColor(colors.getOrDefault(part.kind(), CustomPartItem.isTwoColored(part) ? part.factoryColor() : color)));
                 }
             }
@@ -968,7 +988,7 @@ public final class Examples {
             }
         }
         Build made = Build.of(build);
-        return chop == 0 ? made : made.withWork(new Metalwork(Metalwork.Form.PLAIN.chopped(chop), 0L, 0L));
+        return chop == 0 && stretch == 0 ? made : made.withWork(new Metalwork(Metalwork.Form.PLAIN.chopped(chop).stretched(stretch), 0L, 0L));
     }
 
     private static boolean isFrontAxle(CustomPart part) {

@@ -206,6 +206,13 @@ And how it's held up and steered (com.reiko.cars.setup; the parts are in setupli
   antiroll how much a sway bar adds to them when it leans, as a share         ends    1 for one that's only at the front, 2 at the back
   lock     degrees more its front wheels turn        rears   the most its back ones do
 
+And with more axles than two, or with all of its wheels turning (com.reiko.cars.axles; the parts are in axlelist.py):
+
+  drives   1 for an axle that's driven               steers  how far its wheels turn, in degrees; and trails 1 if they only follow
+  lifts    1 for one that can be lifted off the road up, down  how far ahead of the back axle it goes on, and how far behind, in pixels
+  crab     how far the back wheels turn with the front ones, or against them, once they've been asked to
+  pivots   1 if every wheel turns as far as it likes: the car goes sideways, and spins on the spot
+
 And how it's blown (com.reiko.cars.turbo; the parts are in turbolist.py, and 4 is the "case" of a turbo's core):
 
   turbos   how many there are, all alike             small, large   the sizes of wheel there's room for, in millimeters
@@ -222,6 +229,7 @@ And how it's blown (com.reiko.cars.turbo; the parts are in turbolist.py, and 4 i
 """
 
 import assistlist
+import axlelist
 import brakelist
 import bikeslist
 import emergencylist
@@ -277,6 +285,7 @@ FRAMES = {
     "monster_frame": ("Monster Truck Frame", 640, "2 iron_block, 18 iron, 6 iron_gear", "A truck's frame hung in a cage of tubes, on axles made for tires as tall as you are."),
     "off_road_frame": ("Off-Road Frame", 360, "24 iron, 5 iron_gear", "Stands tall on big wheels, with four seats. Tows small trailers."),
     "hauler_frame": ("Heavy Hauler Frame", 520, "4 iron_block, 8 iron, 6 iron_gear", "Doubled rails and a tow hitch. Pulls any small trailer without slowing much."),
+    "multi_axle_frame": ("Multi-Axle Truck Frame", 610, "5 iron_block, 6 iron, 6 iron_gear", "A cab, and then rails and rails and rails. Room behind it for a third axle, and a fourth."),
     "van_frame": ("Van Frame", 380, "24 iron, 4 iron_gear", "Two seats up front and all the rest for cargo."),
     "highboy_frame": ("Highboy Frame", 235, "18 iron, 4 iron_gear, 1 gold", "Boxed rails off something from the thirties, with a narrow nose and all four wheels out in the open. Two seats, and room for any engine."),
     "lowrider_frame": ("Lowrider Frame", 385, "24 iron, 5 iron_gear, 1 gold", "Two long doors, four seats, and a trunk you could sleep in. Long, wide, and as low as you let it."),
@@ -305,7 +314,7 @@ CAR_NAMES = {
     "gooseneck_trailer_frame": "Custom Gooseneck", "semi_trailer_frame": "Custom Semi Trailer", "lowboy_trailer_frame": "Custom Lowboy",
     "micro_frame": "Custom Micro Car", "compact_frame": "Custom Compact", "midsize_frame": "Custom Midsize", "cruiser_frame": "Custom Cruiser",
     "sport_frame": "Custom Sport Car", "hot_rod_frame": "Custom Hot Rod", "buggy_frame": "Custom Buggy", "limo_frame": "Custom Limo",
-    "pickup_frame": "Custom Pickup", "off_road_frame": "Custom Off-Roader", "hauler_frame": "Custom Hauler", "van_frame": "Custom Van", "monster_frame": "Custom Monster Truck",
+    "pickup_frame": "Custom Pickup", "off_road_frame": "Custom Off-Roader", "hauler_frame": "Custom Hauler", "multi_axle_frame": "Custom Multi-Axle Truck", "van_frame": "Custom Van", "monster_frame": "Custom Monster Truck",
     "highboy_frame": "Custom Highboy", "lowrider_frame": "Custom Lowrider",
     "trike_frame": "Custom Three-Wheeler", "roadster_frame": "Custom Roadster",
     "day_cab_frame": "Custom Day Cab", "long_nose_frame": "Custom Long-Nose Rig", "cabover_frame": "Custom Cabover", "school_bus_frame": "Custom School Bus",
@@ -1299,6 +1308,8 @@ PARTS |= workshoplist.PARTS
 KINDS |= workshoplist.KINDS
 PARTS = setuplist.tuned(PARTS) | setuplist.PARTS
 KINDS |= setuplist.KINDS
+PARTS |= axlelist.PARTS
+KINDS |= axlelist.KINDS
 PARTS |= turbolist.PARTS
 KINDS |= turbolist.KINDS
 

@@ -134,6 +134,8 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private static final EntityDataAccessor<Integer> DATA_TRIP = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
     /** Whether it's driving itself: see {@link com.reiko.cars.assist.CarAssists#DRIVING}. */
     private static final EntityDataAccessor<Byte> DATA_ASSIST = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
+    /** How its wheels turn (a {@link com.reiko.cars.axles.SteerMode}, in the low three bits), and which of its axles are lifted off the road (above that). */
+    private static final EntityDataAccessor<Byte> DATA_AXLES = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.BYTE);
     /** How hot its brakes are: see {@link com.reiko.cars.brakes.CarBrakes#pack}. */
     private static final EntityDataAccessor<Integer> DATA_BRAKES = SynchedEntityData.defineId(CustomCar.class, EntityDataSerializers.INT);
 
@@ -287,6 +289,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         builder.define(DATA_TRIP, 0);
         builder.define(DATA_ASSIST, (byte) 0);
         builder.define(DATA_BRAKES, 0);
+        builder.define(DATA_AXLES, (byte) 0);
         builder.define(DATA_SHOP, 0);
         builder.define(DATA_RIGGING, com.reiko.cars.workshop.Rigging.STOWED);
     }
@@ -869,7 +872,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     public double topSpeed() {
-        return stats().topSpeed * cooked() * (electricDrive.isSilent() ? 1.0 : symptoms().speed(heat())) * (isBoosting() ? NITROUS_SPEED : 1.0) * electricDrive.pace();
+        return stats().topSpeed * (liftedAxles() == 0 ? 1.0 : 1.02) * cooked() * (electricDrive.isSilent() ? 1.0 : symptoms().speed(heat())) * (isBoosting() ? NITROUS_SPEED : 1.0) * electricDrive.pace();
     }
 
     @Override
@@ -886,12 +889,12 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     public double turnRate() {
         // (Raised or dropped at the wheel, it's as it would be set that high on a dyno.)
-        return stats().turnRate * (1.0 - 0.012 * stance.height() / Dial.HEIGHT_STEP);
+        return stats().turnRate * stats().axles.drags(liftedAxles()) * (1.0 - 0.012 * stance.height() / Dial.HEIGHT_STEP);
     }
 
     @Override
     public double fuelPerBlock() {
-        return stats().fuelPerBlock * (1.0 + gear.works()) * symptoms().fuel * electricDrive.thirst() * (isBoosting() ? 1.6 : 1.0) * (gearbox.byHand() ? 0.75 + 0.45 * Math.min(1.0, gearbox.revs()) : 1.0); // high gears save fuel
+        return stats().fuelPerBlock * (liftedAxles() == 0 ? 1.0 : 0.95) * (1.0 + gear.works()) * symptoms().fuel * electricDrive.thirst() * (isBoosting() ? 1.6 : 1.0) * (gearbox.byHand() ? 0.75 + 0.45 * Math.min(1.0, gearbox.revs()) : 1.0); // high gears save fuel
     }
 
     @Override
@@ -1177,17 +1180,121 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     @Override
     protected double towedSpeed() {
-        return 0.84 + 0.16 * stats().carry;
+        return 0.84 + 0.16 * carries();
     }
 
     @Override
     protected double towedAcceleration() {
-        return 0.6 + 0.4 * stats().carry;
+        return 0.6 + 0.4 * carries();
     }
 
     @Override
     public Vec3 hitchOffset() {
         return hitchOffset(trailer() != null ? trailer().trailerType() : TrailerType.CAMPER);
+    }
+
+    /** How well it carries and pulls, on the axles it has on the road. */
+    private double carries() {
+        int lifted = liftedAxles();
+        return lifted == 0 ? stats().carry : Math.max(0.0, stats().carry - stats().axles.lifted("carry", lifted));
+    }
+
+    // ---- axles past the second, and steering with all of them: see the axles package ----
+
+    /** On a client, how its wheels are turned and have rolled; null for a car that has no more than four, and steers with two. */
+    @Nullable
+    private com.reiko.cars.axles.Wheels wheels;
+
+    @Nullable
+    public com.reiko.cars.axles.Wheels wheels() {
+        return wheels;
+    }
+
+    /** Which of its axles past the second are up off the road, one bit each. */
+    public int liftedAxles() {
+        return entityData.get(DATA_AXLES) >> 3 & stats().axles.lifts();
+    }
+
+    @Override
+    public com.reiko.cars.axles.SteerMode steerMode() {
+        com.reiko.cars.axles.SteerMode mode = com.reiko.cars.axles.SteerMode.of(entityData.get(DATA_AXLES) & 7);
+        return mode == com.reiko.cars.axles.SteerMode.ROAD || hasWheel() || drivesItself() || whyNot(mode) != null ? com.reiko.cars.axles.SteerMode.ROAD : mode;
+    }
+
+    @Override
+    protected double allTurn() {
+        return stats().axles.crabs(liftedAxles());
+    }
+
+    @Override
+    protected double circles(double pace) {
+        return stats().axles.circles(pace, liftedAxles());
+    }
+
+    /** What keeps its wheels from turning as they do in {@code mode}, in words; or null if nothing does. */
+    @Nullable
+    private Component whyNot(com.reiko.cars.axles.SteerMode mode) {
+        com.reiko.cars.axles.Axles axles = stats().axles;
+        if (!axles.has(mode)) {
+            return Component.translatable("axles.reikocars.cannot");
+        }
+        if (mode.isOnTheSpot() && (trailer() != null || towed() != null)) {
+            return Component.translatable("axles.reikocars.towing", mode.displayName());
+        }
+        CustomPart stops = axles.stops(mode, liftedAxles());
+        return stops == null ? null : Component.translatable(stops.stat("lifts") > 0.0F ? "axles.reikocars.stops_lift" : "axles.reikocars.stops", stops.displayName(), mode.displayName());
+    }
+
+    /** Its driver wants its wheels to turn some other way: whichever's next that they can. */
+    public void nextSteerMode(net.minecraft.server.level.ServerPlayer driver) {
+        if (!stats().axles.hasModes()) {
+            driver.displayClientMessage(Component.translatable("axles.reikocars.cannot"), true);
+            return;
+        }
+        int count = com.reiko.cars.axles.SteerMode.values().length;
+        int now = entityData.get(DATA_AXLES) & 7;
+        Component why = null;
+        for (int i = 1; i <= count; i++) {
+            com.reiko.cars.axles.SteerMode mode = com.reiko.cars.axles.SteerMode.of((now + i) % count);
+            if (!stats().axles.has(mode)) {
+                continue;
+            }
+            Component not = mode.isOnTheSpot() && pace() > com.reiko.cars.axles.SteerMode.STILL ? Component.translatable("axles.reikocars.stop_first", mode.displayName()) : whyNot(mode);
+            if (not == null) {
+                setSteerMode(mode);
+                Component text = Component.translatable("axles.reikocars.mode." + mode.id() + ".on");
+                driver.displayClientMessage(why == null ? text : Component.translatable("axles.reikocars.skipped", text, why), true);
+                level().playSound(null, this, net.minecraft.sounds.SoundEvents.PISTON_EXTEND, net.minecraft.sounds.SoundSource.PLAYERS, 0.25F, mode.isOnTheSpot() ? 1.5F : 1.8F);
+                if (mode == com.reiko.cars.axles.SteerMode.CRAB) {
+                    com.reiko.cars.advancement.CarAdvancements.award(driver, "crab_walk");
+                } else if (mode == com.reiko.cars.axles.SteerMode.SIDEWAYS) {
+                    com.reiko.cars.advancement.CarAdvancements.award(driver, "sideways");
+                }
+                return;
+            }
+            why = why == null ? not : why;
+        }
+    }
+
+    public void setSteerMode(com.reiko.cars.axles.SteerMode mode) {
+        entityData.set(DATA_AXLES, (byte) (entityData.get(DATA_AXLES) & ~7 | mode.ordinal()));
+    }
+
+    /** Picks its lift axles up off the road, or puts them back down. */
+    public void liftAxles(@Nullable net.minecraft.server.level.ServerPlayer driver) {
+        int lifts = stats().axles.lifts();
+        if (lifts == 0) {
+            if (driver != null) {
+                driver.displayClientMessage(Component.translatable("axles.reikocars.no_lift"), true);
+            }
+            return;
+        }
+        boolean up = liftedAxles() == 0;
+        entityData.set(DATA_AXLES, (byte) (entityData.get(DATA_AXLES) & 7 | (up ? lifts << 3 : 0)));
+        level().playSound(null, this, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.PLAYERS, 0.35F, up ? 1.6F : 0.7F);
+        if (driver != null) {
+            driver.displayClientMessage(Component.translatable(up ? "axles.reikocars.lifted" : "axles.reikocars.lowered"), true);
+        }
     }
 
     /** (The long ones turn about their back wheels, so what's on a rig's fifth wheel follows it round instead of being flung out.) */
@@ -1219,7 +1326,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (trailer.isSemiTrailer() && hasGear("fifth")) {
             return new Vec3(0.0, trailer.couplerHeight(), -frame().places("fifth_wheel").getFirst().z() / 16.0);
         }
-        float back = frame().tail + (frame().rearType == CarType.HAULER_FRAME && !hasGear("ball") ? 2.8F : 4.0F);
+        float back = frame().tail + (frame().rearType.isHaulerFrame() && !hasGear("ball") ? 2.8F : 4.0F);
         return new Vec3(0.0, TrailerType.BALL_HEIGHT / 16.0, -back / 16.0);
     }
 
@@ -1246,7 +1353,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (trailer.isImplement()) {
             return false;
         }
-        return trailer.isSemiTrailer() ? hasGear("fifth") && (trailer == TrailerType.GOOSENECK_TRAILER_FRAME || frame().rearType == CarType.HAULER_FRAME || frame().rearType.isRigFrame()) : hasTowBall();
+        return trailer.isSemiTrailer() ? hasGear("fifth") && (trailer == TrailerType.GOOSENECK_TRAILER_FRAME || frame().rearType.isHaulerFrame() || frame().rearType.isRigFrame()) : hasTowBall();
     }
 
     /** Where its smoke comes out: the end of each exhaust pipe, whether it's a stack or under the bumper. */
@@ -1514,7 +1621,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             case SPORT_FRAME, ROADSTER_FRAME -> 1.12F;
             case CRUISER_FRAME, LIMO_FRAME, HOT_ROD_FRAME, HIGHBOY_FRAME, LOWRIDER_FRAME -> 0.9F;
             case PICKUP_FRAME, VAN_FRAME, OFF_ROAD_FRAME -> 0.85F;
-            case HAULER_FRAME -> 0.7F;
+            case HAULER_FRAME, MULTI_AXLE_FRAME -> 0.7F;
             case MONSTER_FRAME -> 0.62F;
             case SCHOOL_BUS_FRAME, COACH_FRAME -> 0.6F;
             case DAY_CAB_FRAME, LONG_NOSE_FRAME, CABOVER_FRAME -> 0.57F;
@@ -3467,6 +3574,13 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         plowUp = plowUp < 0.0F ? up : Mth.approach(plowUp, up, 0.08F);
         open.clientTick();
         gear.clientTick();
+        com.reiko.cars.axles.Axles axles = stats().axles;
+        if (axles.count > 0 || axles.hasModes()) {
+            wheels = wheels == null ? new com.reiko.cars.axles.Wheels(this) : wheels;
+            wheels.tick(rearWheelAngle(1.0F) - rearWheelAngle(0.0F), Mth.wrapDegrees(yRotO - getYRot()));
+        } else {
+            wheels = null;
+        }
         braking = Math.max(0, braking - 1);
         electricDrive.read();
         boolean own = isControlledByLocalInstance() && getControllingPassenger() instanceof Player;
@@ -3753,6 +3867,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         tag.putFloat("Antifreeze", antifreeze());
         tag.putFloat("Charge", charge);
         tag.putFloat("Nitrous", nitrous);
+        if (entityData.get(DATA_AXLES) != 0) {
+            tag.putByte("Axles", entityData.get(DATA_AXLES));
+        }
         if (frameRust() > Rust.CLEAN) {
             tag.putInt("FrameRust", frameRust());
         }
@@ -3822,6 +3939,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         entityData.set(DATA_HEAT, heat);
         setCharge(tag.getFloat("Charge"));
         setNitrous(tag.getFloat("Nitrous"));
+        entityData.set(DATA_AXLES, tag.getByte("Axles"));
         setFrameRust(tag.getInt("FrameRust"));
         setPast(Past.CODEC.byName(tag.getString("Past"), Past.NEW));
         setAddOn(PLOW_DOWN, tag.getBoolean("PlowDown"));

@@ -170,6 +170,9 @@ public enum CarType {
             seat(6, -2), seat(-6, -2), seat(6, 9), seat(-6, 9)),
     HAULER_FRAME(2.5f, 2.2f, 5.1f, 7, 0.90f, 0.012f, 0.040f, 0.20f, 3.0f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
             seat(6, -2), seat(-6, -2), seat(6, 9), seat(-6, 9)),
+    /** A cab and a very long bed, with room under it for two more axles. */
+    MULTI_AXLE_FRAME(2.5f, 2.2f, 5.55f, 7, 0.90f, 0.012f, 0.040f, 0.20f, 2.8f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
+            seat(6, -14), seat(-6, -14)),
     VAN_FRAME(2.4f, 2.05f, 4.65f, 6, 0.90f, 0.012f, 0.040f, 0.20f, 3.4f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
             seat(6, 0), seat(-6, 0)),
     MONSTER_FRAME(2.9f, 2.95f, 4.2f, 14, 0.90f, 0.012f, 0.040f, 0.20f, 3.7f, 6, 144, 0xA7ABB0, 7, false, 0, 4, GASOLINE, noFifthWheel(),
@@ -350,6 +353,11 @@ public enum CarType {
     /** A frame for something as big as a truck, with doubled back wheels and room for the biggest engines. */
     public boolean isHeavyFrame() {
         return isRigFrame() || isBusFrame();
+    }
+
+    /** Whether it's one of the heavy truck frames, that come with a hitch of their own and take a fifth wheel for anything. */
+    public boolean isHaulerFrame() {
+        return this == HAULER_FRAME || this == MULTI_AXLE_FRAME;
     }
 
     /** One of the frames for a tractor of the sort that works in a field, or for a combine harvester. */

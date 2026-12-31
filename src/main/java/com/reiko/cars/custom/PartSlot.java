@@ -268,12 +268,29 @@ public enum PartSlot {
     WORKBENCH(PartKind.WORKBENCH, false),
     SHOP_POWER(PartKind.SHOP_POWER, false),
     FLUIDS(PartKind.FLUIDS, false),
-    WORK_LIGHT(PartKind.WORK_LIGHT, false);
+    WORK_LIGHT(PartKind.WORK_LIGHT, false),
+    // More axles than two, wherever there's room for them: see AxleRoom. The first one's wheels go in the slots a trailer's third axle's do, and the
+    // other's here; and both have brakes of their own.
+    EXTRA_AXLE_1(PartKind.EXTRA_AXLE, false),
+    EXTRA_AXLE_2(PartKind.EXTRA_AXLE, false),
+    RIM_4L(PartKind.RIM, false),
+    RIM_4R(PartKind.RIM, false),
+    TIRE_4L(PartKind.TIRE, false),
+    TIRE_4R(PartKind.TIRE, false),
+    BRAKES_3L(PartKind.BRAKE, false),
+    BRAKES_3R(PartKind.BRAKE, false),
+    BRAKES_4L(PartKind.BRAKE, false),
+    BRAKES_4R(PartKind.BRAKE, false);
 
     /** Front left, front right, rear left, rear right, as the slots with four of a thing go. */
     public static final List<PartSlot> BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR);
     public static final List<PartSlot> RIMS = List.of(RIM_FL, RIM_FR, RIM_RL, RIM_RR);
     public static final List<PartSlot> TIRES = List.of(TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR);
+    /** The same, with those of any more axles after them: which one's which is their {@link #corner}. */
+    public static final List<PartSlot> ALL_BRAKES = List.of(BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR, BRAKES_3L, BRAKES_3R, BRAKES_4L, BRAKES_4R);
+    public static final List<PartSlot> ALL_RIMS = List.of(RIM_FL, RIM_FR, RIM_RL, RIM_RR, RIM_3L, RIM_3R, RIM_4L, RIM_4R);
+    public static final List<PartSlot> ALL_TIRES = List.of(TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR, TIRE_3L, TIRE_3R, TIRE_4L, TIRE_4R);
+    public static final List<PartSlot> EXTRA_AXLES = List.of(EXTRA_AXLE_1, EXTRA_AXLE_2);
     public static final List<PartSlot> DOORS = List.of(DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR);
     public static final List<PartSlot> MODULES = List.of(MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5, MODULE_6, MODULE_7, MODULE_8, MODULE_9, MODULE_10,
             MODULE_11, MODULE_12);
@@ -304,26 +321,41 @@ public enum PartSlot {
     }
 
     /**
-     * Which corner it's at (0 front left, 1 front right, 2 rear left, 3 rear right, and 4 and 5 on a trailer's third axle), for
-     * brakes, rims and tires; -1 for the rest.
+     * Which corner it's at (0 front left, 1 front right, 2 rear left, 3 rear right, 4 and 5 on a third axle, and 6 and 7 on a fourth),
+     * for brakes, rims and tires; -1 for the rest.
      */
     public int corner() {
         return switch (kind) {
-            case BRAKE -> ordinal() - BRAKES_FL.ordinal();
-            case RIM -> ordinal() >= RIM_3L.ordinal() ? 4 + ordinal() - RIM_3L.ordinal() : ordinal() - RIM_FL.ordinal();
-            case TIRE -> ordinal() >= TIRE_3L.ordinal() ? 4 + ordinal() - TIRE_3L.ordinal() : ordinal() - TIRE_FL.ordinal();
+            case BRAKE -> corner(BRAKES_FL, BRAKES_3L, BRAKES_4L);
+            case RIM -> corner(RIM_FL, RIM_3L, RIM_4L);
+            case TIRE -> corner(TIRE_FL, TIRE_3L, TIRE_4L);
             default -> -1;
         };
+    }
+
+    private int corner(PartSlot first, PartSlot third, PartSlot fourth) {
+        return ordinal() >= fourth.ordinal() ? 6 + ordinal() - fourth.ordinal() : ordinal() >= third.ordinal() ? 4 + ordinal() - third.ordinal() : ordinal() - first.ordinal();
     }
 
     /** The rim that tire goes on, or the tire that goes on that rim, or null. */
     @Nullable
     public PartSlot wheelmate() {
         return switch (kind) {
-            case RIM -> corner() >= 4 ? values()[TIRE_3L.ordinal() + corner() - 4] : TIRES.get(corner());
-            case TIRE -> corner() >= 4 ? values()[RIM_3L.ordinal() + corner() - 4] : RIMS.get(corner());
+            case RIM -> ALL_TIRES.get(corner());
+            case TIRE -> ALL_RIMS.get(corner());
             default -> null;
         };
+    }
+
+    /** For a wheel or a brake that's on neither the front axle nor the back one, the axle it's on; or null. */
+    @Nullable
+    public PartSlot extraAxle() {
+        return corner() < 4 ? null : EXTRA_AXLES.get(corner() / 2 - 2);
+    }
+
+    /** Whether it's one of the axles past the second, or something on one. */
+    public boolean isExtra() {
+        return kind == PartKind.EXTRA_AXLE || corner() >= 4;
     }
 
     /** For springs and shocks, the suspension at their end of the car; or null. */
@@ -394,7 +426,9 @@ public enum PartSlot {
             case FRONT_SPRINGS, REAR_SPRINGS, FRONT_SHOCKS, REAR_SHOCKS -> List.of(suspension());
             case BRAKES_FL, BRAKES_FR, RIM_FL, RIM_FR -> List.of(FRONT_SUSPENSION);
             case BRAKES_RL, BRAKES_RR, RIM_RL, RIM_RR -> List.of(REAR_SUSPENSION);
-            case TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR -> List.of(RIMS.get(corner()));
+            case TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR, TIRE_3L, TIRE_3R, TIRE_4L, TIRE_4R -> List.of(wheelmate());
+            case EXTRA_AXLE_1, EXTRA_AXLE_2 -> List.of(REAR_SUSPENSION);
+            case RIM_3L, RIM_3R, RIM_4L, RIM_4R, BRAKES_3L, BRAKES_3R, BRAKES_4L, BRAKES_4R -> List.of(extraAxle());
             case INTAKE, BOOST, IGNITION, ALTERNATOR, EXHAUST, TRANSMISSION -> List.of(ENGINE);
             case CHARGE_PIPES -> List.of(BOOST);
             case INTERCOOLER, BLOW_OFF -> List.of(CHARGE_PIPES);
@@ -449,7 +483,7 @@ public enum PartSlot {
     public List<PartSlot> blockedBy() {
         return switch (this) {
             case ENGINE, INTAKE, BOOST, IGNITION, ALTERNATOR, TRANSMISSION, CHARGE_PIPES, BLOW_OFF -> List.of(HOOD);
-            case BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR -> List.of(RIMS.get(corner()));
+            case BRAKES_FL, BRAKES_FR, BRAKES_RL, BRAKES_RR, BRAKES_3L, BRAKES_3R, BRAKES_4L, BRAKES_4R -> List.of(ALL_RIMS.get(corner()));
             default -> List.of();
         };
     }
@@ -461,7 +495,7 @@ public enum PartSlot {
                     FIRE_PUMP, RESCUE, RADAR, GRAPHICS,
                     PACK_MODULE, PACK_MANAGER, PACK_COOLER, HYBRID_PACK,
                  BED, KITCHEN, CUPBOARDS, NOOK, THRESHER, GRAIN_TANK, TOOL, WATER_TANK, DRAWERS, ENGINE_COMPUTER, ALARM, IMMOBILIZER, REMOTE_START, DOOR_LOCKS, DASHCAM, DASH_SCREEN, BELTS, AIRBAGS,
-                 SPRINGS, SHOCKS, CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE,
+                 SPRINGS, SHOCKS, EXTRA_AXLE, CRUISE_CONTROL, LANE_CAMERA, PARK_ASSIST, SUMMON, BRAKE_BALANCE,
                  CHARGE_PIPES -> false; // (it's their hoses that come off)
             default -> true;
         };

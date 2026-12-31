@@ -218,7 +218,9 @@ public enum PartKind {
     WORKBENCH(Group.WORKSHOP, 4, false),
     SHOP_POWER(Group.WORKSHOP, 4, false),
     FLUIDS(Group.WORKSHOP, 4, false),
-    WORK_LIGHT(Group.WORKSHOP, 2, false);
+    WORK_LIGHT(Group.WORKSHOP, 2, false),
+    /** An axle more than the two a car comes with: see the axles package. */
+    EXTRA_AXLE(Group.MECHANICAL, 4, true);
 
     /** The Parts Bench's pages. */
     public enum Group {

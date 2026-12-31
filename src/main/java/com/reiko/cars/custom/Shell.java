@@ -59,7 +59,7 @@ public final class Shell {
     final float rearWheel;
     /** The radius of its arches, and how much bigger than their own that is. */
     private final float frontArch;
-    private final float rearArch;
+    final float rearArch;
     private final float frontGrown;
     private final float rearGrown;
     /** The body's outline at the cowl and at the bulkhead: {height, half the width} from the bottom up, as {@link FrameKind#section}. */
