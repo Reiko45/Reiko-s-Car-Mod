@@ -3,7 +3,7 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
-## 1.101.0
+## 1.107.0
 
 - **Draw your own trailer.** The Frame Table does trailers now: set **Kind** to Trailer, and draw its **edge** from above and its **floor** and **roof** from the side, as straight or as round as you like.
   - Start with one of nine: a teardrop, a V-nose, a drop center, a step deck, a wedge and more. Or press Surprise.
@@ -15,6 +15,82 @@ JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons 
 - **Blueprints of trailers.** Right-click any custom trailer or field tool with a blank blueprint, drawn frame or not. Its shopping list, its codes and the Parts Bench's Blueprint page all work as they do for cars.
 - **Six finished trailers** in the creative menu, drawn from the frame up: Raindrop, Arrowhead, Slipper, Downhill, Low Tide and Big Ask.
 - Five advancements (from Bring It Along to The Tail Wags the Dog) and an entry in the Car Manual.
+- **Everything of 1.101 to 1.107 goes together.** **Nothing Store-Bought**, a green Cruiser in the creative menu and the planner's Ideas, has it all on: every panel beaten into shape, its own springs, shocks, muffler and seats, and a walnut speaker box
+  that fills the trunk to the last inch. The engine, headers, wheels, brakes, lights, bumpers, dashboard and steering wheel are made by hand too, and there's a tow ball for a trailer you've drawn.
+- **Your First Build** sends you to the right bench for all of it, whatever you've planned.
+
+## 1.105.0
+
+- **Build your own speaker box.** At the new **Speaker Bench** you draw a subwoofer box to fit your trunk, tune it, and build it by hand.
+  - **Make it fit.** The Trunk tab cuts your trunk open, from the side and from behind. Drag the box's corners, or press **Fit It** for the biggest one that goes in with an amplifier next to it. Cars parked near the bench
+    come first, and every frame with every back is in there too.
+  - **Pick everything about it:** one to eight speakers from 8 to 18 inches, sealed, ported or bandpass, eleven things to build it of from pressed board to clear acrylic, and carpet, quilting, tread plate, studs, letters and
+    lights. Drag the speakers and ports to where you want them.
+  - **Tune it.** The Sound tab draws how loud it plays every note. Pull the blue line for a port that sings lower or higher, and press **Hear It** for a few bars of bass before you cut anything.
+  - **Build it:** cut the holes on the line, run a bead of glue, stop every screw when it's flush, then trim the port until its note is right. A sealed box has no port, so you look for leaks with a smoking stick.
+  - **It sounds like what you built.** Your car's radio plays through it: long and low, loud at one note, or tight and dry. A small port whistles, and thin sides rattle.
+  - Ten to start from, and codes to share them (`RKO1-...`).
+- **Four finished cars** in the creative menu and the planner's Ideas have one: Trunk Show, Sub Urban, Parlor Music and Mind the Windows.
+- Five advancements (from Box Office Hit to A Tight Squeeze) and an entry in the Car Manual.
+
+## 1.104.0
+
+- **Seats by hand.** At the new **Seat Bench** you draw seats for a custom car, truck or bus, then weld the frame, carve the foam and pull on a cover. Buckets, or a bench all the way across.
+  - **Shape:** drag the dots to make the back wide or narrow at six heights, and to bring the sides out where you want to be held. Pick the lean, the padding, a headrest and armrests.
+  - **Frame:** nine sorts of tube, from chrome to bamboo, six ways to brace it, and six foams, from firm to springs. Leave the frame open behind you to show it off, or put a shell over it.
+  - **Cover:** any fabric, pattern and colors, with piping. Or sew a roll at the **Sewing Machine** and click **Use My Roll**.
+  - **Extras:** holes, a harness, and an emblem or up to four letters.
+  - **Making them:** weld each joint evenly, follow the line round the foam with a knife, then stretch the cover from clip to clip. Pull too hard and it tears; do one side only and it sits crooked.
+  - **Deep sides** hold you, and the car turns quicker. **Soft, thick** ones are comfortable, and quicker off the road. A **harness** holds on in a crash.
+  - Thirteen to start from, and codes to share them (`RKS1-...`). The Build Planner has them to try on.
+- **Three finished cars** in the creative menu and the planner's Ideas: Hot Seat, Love Seat and Seat of Power, a limo with a throne for everybody.
+- Five advancements (from Take a Seat to Couch Potato) and an entry in the Car Manual.
+- Fixed: Air-Ride Seats made a truck slower off the road, instead of quicker.
+
+## 1.103.0
+
+- **Springs and shocks by hand.** The new **Spring Bench** makes them to your own design, and your own hand.
+  - **Springs:** pick the wire, how wide and how long they are, how many turns, five steels, even, progressive or dual rate, four shapes and any color. **Shocks:** how they're built, the oil, a stack of shims for going in and one for
+    coming out, the gas, and which knobs they have.
+  - Park a car beside the bench, and it says how that'll sit and ride on them before you've made anything.
+  - **Wind** hot wire along with the mark, drop it in the oil at the right glow, and warm it again till it's the right blue. Or **fill** a pair of shocks to the line, **bleed** the air out slowly, and let the **gas** in.
+  - Ask too much of thin wire, and it **sags** or snaps on a big landing. The bench can harden sagged ones again. A setting turns that off, and ready-made springs never do.
+  - Twenty to start from, codes to share them (`RKJ1-...` and `RKN1-...`), and all the ready ones in the Build Planner.
+- **Forks and shocks for motorcycles that can be set.** Eight new parts: a Cartridge and an Adventure Fork, a Dual-Shock and a Linkage Swingarm that take shocks of their own, and four sorts of shocks to put on them. Or make a fork or
+  shocks yourself, at the Spring Bench.
+  - Click them round with a **Shock Spanner**: preload, going in and coming out, at either end. The screen shows how far it sinks with you on it. Get both ends in the green, and it holds on better in corners.
+  - It works on cars with adjustable shocks too, without an Alignment Rack.
+- **Motorcycles move on their suspension.** The fork dives when you brake, the back squats when you pull away, and both come out in the air. Every custom motorcycle does.
+- Three finished cars (Spring Break, Shock Value and Bounce House) and three motorcycles (Fork Lift, Fork in the Road and Spring Chicken) in the creative menu and the planner's Ideas.
+- Seven advancements (from Boing to Goldilocks) and two entries in the Car Manual.
+
+## 1.102.0
+
+- **Mufflers of your own.** At a **Muffler Bench** you build one from the inside out, and set your own exhaust sound. It's drawn cut open: drag its walls, and choose what each of its one to five rooms does.
+  - **Empty** rooms keep in low notes and give it a chopped-up beat. **Packed** ones soak up high notes. A **resonator** swallows one note and leaves the rest. A **turnaround** sends the gas there, back, and there again, for the quietest of all.
+  - Three shapes, any size that fits, nine widths of pipe, four metals, four finishes, four kinds of packing (one's off a sheep), and a valve or a whistle on the end if you want it.
+  - A curve shows how much stays inside, from low notes to high ones, with the notes your engine makes on the road marked on it. Put a resonator right on the drone and it's gone.
+  - **Hear It** plays your engine through it, and changes as you change it. The sound in the car is worked out from the same rooms, so no two are quite alike.
+  - A wide pipe lets a big engine breathe; a narrow one is quieter and costs a bit of power.
+  - **Making it** is done by hand: punch the pipe on its marks, knock the walls and the packing in, and roll the end shut.
+  - Ten to start from, from Library (you'd hardly know the engine was on) to Teakettle, and codes to share them (`RKU1-...`).
+- **Packing burns out** as you drive, and the car gets louder. Hold **Muffler Packing** on the muffler, under the car, to pack it again.
+- **Four finished cars** in the creative menu and the planner's Ideas: Quiet, Please; Sheep in Wolf's Clothing; Kettle's On; and Dawn and Midnight. The planner has all ten mufflers to try on, and Your First Build sends you to the bench.
+- Six advancements (from Pipe Down to Drone, Gone) and two entries in the Car Manual.
+- Mufflers that come in one piece sound and drive just as they did.
+
+## 1.101.0
+
+- **Shape doors, roofs and trunk lids by hand.** The Sheet Metal Bench made hoods and fenders. Now it makes the rest of a car's skin, with the same nine tools.
+  - **Doors:** three sheets each. Clamp down up to four on top of each other and they come out alike, or make every one different. One fits any doorway, left or right, front or back, and on a bus it's the whole side.
+    Fold a crease along it, rivet it like an old van, or weld on a scoop.
+  - **Roofs:** five sheets. Bulge it up for headroom, press ribs in it, or cut a hole and see the sky. What's on the roof goes up with it, and so does a tent.
+  - **Trunk lids:** four sheets, for any car with a Notchback, Coupe or Turtle-Deck Rear. They open like the old one did. Trunk lids are a new place for a part, and a car without one of these keeps its plain one.
+  - **They do something, too.** Folds and ridges stiffen a door or a roof for a crash, and holes weaken it. Scoops and louvers cool the engine. A trunk lid with its back edge turned up, or with fins, grips up to 6% better at speed.
+  - In steel, copper or alloy, bare, painted, plated or engraved, and they make molds for carbon fiber like a hood does. They fit all 45 frames that have a place for them, stretched, chopped and drawn ones too.
+- **Three finished cars** in the creative menu and the planner's Ideas, shaped by hand all over: Second Skin, a dark red Cruiser with a ducktail; Pretty Penny, a Lowrider in bare copper; and Rough Draft, somebody's shaky first try.
+- Five advancements (from Knock, Knock to Skin Deep), and more in the Car Manual's Shaping Panels.
+- Fixed: hand-shaped fenders had no metal over the back wheels of cars with a long multi-axle back end.
 
 ## 1.100.0
 

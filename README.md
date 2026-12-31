@@ -3553,8 +3553,8 @@ Try any part on any car before you make it. Press **Planner** at a Parts Bench, 
   both before and after. A part that can't go on says why.
 - **What you make by hand** can be tried first as well: [headers](#headers-of-your-own) that are drawn up for the engine you've planned (another engine, or a turbo, and they change along with it), ten mufflers, ten
   [dashboards](#a-dashboard-of-your-own), engine blocks to cast, steering wheels and shifters, seats, speaker boxes, grilles, bumpers and spoilers, gas tanks and handlebars for motorcycles, and whatever you've made yourself and have on you.
-- **Two ideas to take apart:** **Sum of Its Parts** (a roadster, 879 hp) and **Own Two Hands** (a motorcycle) have hardly a thing on them you could buy. Cast engines, nitrous, cooling, a face and a tail, what's held on to, and
-  the motorcycle's frame: it's all made by hand.
+- **Three ideas to take apart:** **Sum of Its Parts** (a roadster, 879 hp), **Own Two Hands** (a motorcycle) and **Nothing Store-Bought** (a sedan) have hardly a thing on them you could buy. Cast engines, nitrous, cooling, a face
+  and a tail, what's held on to, the motorcycle's frame, and the sedan's body, springs, muffler, seats and speaker box: it's all made by hand.
 - **Finish it** fills in whatever the car still needs to drive, and **Add the rest** the brakes, body, lights and interior.
 - **The frame** changes too: what fits the new one moves over. **+** and **-** make it a Body Section longer or shorter. An [extra axle](#more-axles-and-steering-with-all-of-them) finds a place clear of everything
   else by itself, and makes the frame as long as that takes. **Paint** the whole car, or just one part of it.
@@ -5406,6 +5406,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=plan       # the Build Planner's pages, and a first build at a few places along the way (or plan:start,parts,list,pick,steps)
 ./gradlew runClient -Pshowcase=four       # the car that's handmade all through, turbo cars and brake cars in carbon fiber, turbos on frames of your own, a service truck in carbon fiber with that car on its crane, and all of it from the driver's seat (or four:hero,mixes,shop,seat,bench)
 ./gradlew runClient -Pshowcase=seven      # All Hands, a car with one of everything of 1.88 to 1.93 on it, from outside and at the wheel; what the planner makes of that; the first build at the stand, the welder and other benches (or seven:hero,seat,plan,guide)
+./gradlew runClient -Pshowcase=eight      # Nothing Store-Bought, with everything of 1.101 to 1.107 on it, from outside, with its trunk up, and with a trailer behind it; the tallest seats under hand-shaped roofs; what the planner makes of it (or eight:hero,tow,tall,plan,lineup)
 ./gradlew runClient -Pshowcase=byhand     # Sum of Its Parts and Own Two Hands, with everything of 1.94 to 1.100 on them, from outside, under the hood and at the wheel; what the planner makes of that; the first build at the new benches (or byhand:hero,bike,seat,plan,guide,lineup)
 ./gradlew runClient -Pshowcase=paint      # a car in every finish, from two sides, in the open and under a roof (or paint:booth for the Paint Booth and the Spray Gun, paint:lineup, paint:colors)
 ./gradlew runClient -Pshowcase=wrecks     # wrecks as each place has them, a car at every level of rust, brushing one, rusty parts' icons
