@@ -58,6 +58,10 @@ public record Showing(PartSlot slot, Layout layout) {
             under = Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_i4"))).with(PartSlot.BOOST, Engines.stock(CustomParts.get("turbocore_single"), Grade.STOCK))
                     .with(PartSlot.CHARGE_PIPES, Fitted.tight(CustomParts.get("chargepipe_aluminum"))).with(PartSlot.INTERCOOLER, Fitted.tight(CustomParts.get("intercooler_front")));
         }
+        if (slot == PartSlot.FUEL_LINES) { // (they go from a tank to a pump, and on to a carburetor)
+            under = Build.EMPTY.with(PartSlot.ENGINE, Fitted.tight(CustomParts.get("engine_i4"))).with(PartSlot.INTAKE, Engines.stock(CustomParts.get("carb_four"), Grade.STOCK))
+                    .with(PartSlot.FUEL_PUMP, Fitted.tight(CustomParts.get("pump_electric"))).with(PartSlot.FUEL_TANK, Fitted.tight(CustomParts.get("fueltank_aluminum")));
+        }
         if (slot == PartSlot.DOOR_HINGES) {
             for (PartSlot door : PartSlot.of(PartKind.DOOR)) { // (they're on the doors)
                 under = frame.has(door) ? under.with(door, Fitted.tight(CustomParts.get("door_plain"))) : under;

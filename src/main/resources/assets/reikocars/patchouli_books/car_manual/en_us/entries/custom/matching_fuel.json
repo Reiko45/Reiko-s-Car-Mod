@@ -1,0 +1,56 @@
+{
+  "name": "Jets and Injectors",
+  "icon": "reikocars:jet_kit",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Throats:$() too small, and they choke the engine at the top. Too big, and the air dawdles through them: it's lazy low down, and stumbles when you stamp on the pedal.$(br2)The bench says how much power each size has air for. The car's panel says what's wrong, and from what revs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Long horns$() help low down and $(l)short ones$() at the top. $(l)Ring boosters$() pull fuel better when there isn't much air. $(l)Knife edges$() let more by.$(br2)A better $(l)squirter$() cures stumbling. A better $(l)float bowl$() doesn't run dry in a long hard corner."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Jets$() decide how much fuel goes with the air, and every sort of engine wants its own. Read the $(l)spark plugs$():$(li)White or pale: too little. It runs hot, knocks and is weak.$(li)Tan: just right.$(li)Dark or sooty: too much. It's thirsty and weak."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:jet_kit"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Open the hood and click $(k:key.use) on the car with a $(item)Jet Kit$().$(li)The $(l)idle jet$() sees to low revs.$(li)The $(l)main jet$() sees to the middle, and to the top as well.$(li)The $(l)air jet$() trims the top. That one's the other way round: bigger is leaner."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/fuel_jets.png"
+      ],
+      "border": true,
+      "text": "More at the bottom, less air at the top."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Injectors$() want to be big enough at full power and no bigger, or it idles badly. $(l)Multi-hole$() and $(l)piezo$() ones can be bigger and still idle well.$(br2)More $(l)pressure$() gets more out of them, if the pump and the lines can take it. With a turbo, get a regulator that $(l)follows the boost$()."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Pumps:$() a wide rotor moves more, and any pump moves less the harder it has to push. Mechanical ones only have enough push for carburetors.$(br2)$(l)Lines:$() 3/8 inch feeds 490 hp and 1/2 inch 880. Rubber holds 4 bar, braided 26.$(br2)Whatever runs out first makes it run lean, and the panel says which."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/fuel_dyno.png"
+      ],
+      "border": true,
+      "text": "The bar on top is the plugs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "On $(l:custom/dyno)the Dyno$(/l), the bar along the top is the color of the plugs, all the way up.$(br2)$(l:custom/computers)An engine computer$(/l) does the mixture for injection. It has no say in what carburetors do.$(br2)Built intakes don't go on motorcycles, off-road toys or tractors."
+    }
+  ]
+}

@@ -63,7 +63,7 @@ public final class Drawers {
                 case BRAKE, BRAKE_BALANCE, RIM, TIRE, AXLE, TRAILER_BRAKES -> WHEELS;
                 case BATTERY -> WIRING;
                 default -> switch (kind.group) {
-                    case MECHANICAL, ENGINE, TURBO, GEARS, WILD, BIKE, FARM -> ENGINE;
+                    case MECHANICAL, ENGINE, TURBO, FUEL, GEARS, WILD, BIKE, FARM -> ENGINE;
                     case WHEELS, TOY_WHEELS -> WHEELS;
                     case INTERIOR, CAMPER -> INTERIOR;
                     case WIRING, ELECTRIC, SECURITY, ASSISTS, EMERGENCY -> WIRING;

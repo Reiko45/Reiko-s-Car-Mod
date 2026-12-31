@@ -1,6 +1,7 @@
 package com.reiko.cars.client.dyno;
 
 import com.reiko.cars.dyno.DynoRun;
+import com.reiko.cars.fuel.Plug;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -9,7 +10,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A dyno's graph on a screen: horsepower and torque up the side, on one scale of numbers, over the revs along the bottom. The run
- * before is drawn behind in the same two colors, dimmed. With something blowing into it, there's how hard as well: along the bottom, on a scale of its own.
+ * before is drawn behind in the same two colors, dimmed. With something blowing into it, there's how hard as well: along the bottom, on a scale of its own;
+ * and with a carburetor that somebody's built, what color its plugs are, along the top.
  */
 final class DynoGraph {
     static final int SURFACE = 0xFF14171C;
@@ -81,6 +83,7 @@ final class DynoGraph {
             curve(graphics, before, true, 1.0, most, revs, POWER_BEFORE, 1);
         }
         boost(graphics, run, progress, revs);
+        mixture(graphics, run, progress, revs);
         curve(graphics, run, false, progress, most, revs, TORQUE, 2);
         curve(graphics, run, true, progress, most, revs, POWER, 2);
         knock(graphics, run, progress, revs);
@@ -144,6 +147,18 @@ final class DynoGraph {
         return Mth.lerp(Mth.clamp(point - i, 0.0F, 1.0F), run.boost()[i], run.boost()[i + 1]);
     }
 
+    /** A strip along the top in the color the plugs came out at those revs, for what's been built by hand to feed it. */
+    private void mixture(GuiGraphics graphics, DynoRun run, double progress, float revs) {
+        for (int x = x(run.rpm(run.first()), revs); x <= x(last(run, progress), revs); x++) {
+            Plug plug = run.plug((x - x0) * revs / (x1 - x0));
+            if (plug == null) {
+                return;
+            }
+            graphics.fill(x, y0 - 1, x + 1, y0 + 3, 0xFF000000 | plug.color);
+            graphics.fill(x, y0 + 3, x + 1, y0 + 4, 0xFF000000 | plug.ink);
+        }
+    }
+
     /** A red bar along the bottom, wherever it knocked. */
     private void knock(GuiGraphics graphics, DynoRun run, double progress, float revs) {
         for (int x = x(run.rpm(run.first()), revs); x <= x(last(run, progress), revs); x++) {
@@ -172,6 +187,10 @@ final class DynoGraph {
                 net.minecraft.network.chat.Component.literal(Math.round(torque) + " Nm").withColor(0xF08E63)));
         if (run.mostBoost() >= 0.5F) {
             lines.add(net.minecraft.network.chat.Component.literal(String.format(java.util.Locale.ROOT, "%.1f psi", boost(run, rpm))).withColor(0x6FD3C2));
+        }
+        Plug plug = run.plug(rpm);
+        if (plug != null) {
+            lines.add(net.minecraft.network.chat.Component.translatable("gui.reikocars.dyno.mixture_at", plug.displayName()).withColor(plug.ink));
         }
         float knock = knock(run, rpm);
         if (knock > 0.0F) {

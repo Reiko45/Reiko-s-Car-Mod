@@ -1,0 +1,16 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 5
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "reikocars:fueltank_aluminum"
+  }
+}

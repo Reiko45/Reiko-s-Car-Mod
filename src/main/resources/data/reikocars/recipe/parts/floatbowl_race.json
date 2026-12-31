@@ -1,0 +1,24 @@
+{
+  "type": "reikocars:part_fabrication",
+  "materials": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 3
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 1
+    },
+    {
+      "tag": "c:slime_balls",
+      "count": 1
+    },
+    {
+      "tag": "c:ingots/gold",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "reikocars:floatbowl_race"
+  }
+}

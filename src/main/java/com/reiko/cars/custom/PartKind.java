@@ -218,7 +218,22 @@ public enum PartKind {
     WORKBENCH(Group.WORKSHOP, 4, false),
     SHOP_POWER(Group.WORKSHOP, 4, false),
     FLUIDS(Group.WORKSHOP, 4, false),
-    WORK_LIGHT(Group.WORKSHOP, 2, false);
+    WORK_LIGHT(Group.WORKSHOP, 2, false),
+    // What a carburetor, a fuel injection or a fuel pump's built up from, on the same stand an engine is; and what there is between the tank and the engine, on the
+    // car. See the fuel package. (Their bodies are an INTAKE and a PUMP, like the ones that come in one piece, and tanks made to size are a TANK.)
+    THROATS(Group.FUEL, 2, true),
+    FLOAT_BOWL(Group.FUEL, 2, true),
+    JETS(Group.FUEL, 1, true),
+    SQUIRTER(Group.FUEL, 1, true),
+    AIR_HORNS(Group.FUEL, 2, false),
+    THROTTLE(Group.FUEL, 4, true),
+    INJECTORS(Group.FUEL, 1, true),
+    FUEL_RAIL(Group.FUEL, 2, true),
+    REGULATOR(Group.FUEL, 2, true),
+    PUMP_ROTOR(Group.FUEL, 1, true),
+    PUMP_MOTOR(Group.FUEL, 2, true),
+    STRAINER(Group.FUEL, 1, true),
+    FUEL_LINES(Group.FUEL, 4, false);
 
     /** The Parts Bench's pages. */
     public enum Group {
@@ -240,7 +255,9 @@ public enum PartKind {
         /** Turbos that are built up by hand, and the way from one to the engine. */
         TURBO,
         /** What makes a truck a workshop on wheels: the bodies it's built on, and all that goes on those. */
-        WORKSHOP;
+        WORKSHOP,
+        /** Carburetors, fuel injection, pumps and tanks that are built by hand, and the lines between them. */
+        FUEL;
 
         public Component displayName() {
             return Component.translatable("part_group.reikocars." + name().toLowerCase(Locale.ROOT));
@@ -283,9 +300,9 @@ public enum PartKind {
         return Component.translatable("part_kind.reikocars." + (group == Group.FARM_TOOLS || group == Group.IMPLEMENT ? "" : "farm_") + id());
     }
 
-    /** Whether it goes inside something that's built up by hand on an Engine Stand, but isn't an engine: a gearbox, a driveline, an axle or a turbo. */
+    /** Whether it goes inside something that's built up by hand on an Engine Stand, but isn't an engine: a gearbox, a driveline, an axle, a turbo, a carburetor or a pump. */
     public boolean goesInCase() {
-        return group == Group.GEARS || group == Group.TURBO && this != CHARGE_PIPES && this != INTERCOOLER && this != BLOW_OFF;
+        return group == Group.GEARS || group == Group.FUEL && this != FUEL_LINES || group == Group.TURBO && this != CHARGE_PIPES && this != INTERCOOLER && this != BLOW_OFF;
     }
 
     /** Whether it's made of metal, and rusts; the rest only gets grimy. */

@@ -188,8 +188,14 @@ public final class DynoScreen extends ShopScreenBase<DynoMenu> {
         if (blown) {
             key(graphics, x0 + 76, y0 + 5, DynoGraph.BOOST, "psi");
         }
+        int next = x0 + (blown ? 106 : 76);
+        if (run.rich().length > 0) {
+            String mixture = Component.translatable("gui.reikocars.dyno.mixture").getString();
+            key(graphics, next, y0 + 5, 0xFF000000 | com.reiko.cars.fuel.Plug.TAN.color, mixture);
+            next += 17 + font.width(mixture);
+        }
         if (dyno.before() != null) {
-            int at = x0 + (blown ? 108 : 78);
+            int at = next + 2;
             graphics.fill(at, y0 + 7, at + 8, y0 + 8, DynoGraph.POWER_BEFORE);
             graphics.fill(at, y0 + 10, at + 8, y0 + 11, DynoGraph.TORQUE_BEFORE);
             graphics.drawString(font, Component.translatable("gui.reikocars.dyno.before"), at + 11, y0 + 5, DynoGraph.MUTED, false);

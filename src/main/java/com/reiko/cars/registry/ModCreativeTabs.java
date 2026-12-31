@@ -175,6 +175,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.MILLING_MACHINE.get());
                 output.accept(ModItems.GEAR_CUTTER.get());
                 output.accept(ModItems.TURBO_BENCH.get());
+                output.accept(ModItems.FUEL_BENCH.get());
+                output.accept(ModItems.JET_KIT.get());
                 output.accept(ModItems.TUNING_LAPTOP.get());
                 output.accept(ModItems.PLUG_IN_HARNESS.get());
                 output.accept(ModItems.FRAME_TABLE.get());
@@ -277,6 +279,7 @@ public final class ModCreativeTabs {
                 Examples.homes().forEach(each -> output.accept(each.stack()));
                 Examples.geared().forEach(each -> output.accept(each.stack()));
                 Examples.blown().forEach(each -> output.accept(each.stack()));
+                Examples.fed().forEach(each -> output.accept(each.stack()));
                 Examples.trips().forEach(each -> output.accept(each.stack()));
                 Examples.service().forEach(each -> output.accept(each.stack()));
                 Examples.setUp().forEach(each -> output.accept(each.stack()));

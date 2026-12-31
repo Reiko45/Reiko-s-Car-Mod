@@ -5,6 +5,8 @@ import com.reiko.cars.client.CarsClientConfig;
 import com.reiko.cars.config.CarsConfig;
 import com.reiko.cars.electric.HybridStats;
 import com.reiko.cars.electric.PowerPack;
+import com.reiko.cars.fuel.FuelSystems;
+import com.reiko.cars.fuel.FuelText;
 import com.reiko.cars.gears.GearTrain;
 import com.reiko.cars.setup.Handling;
 import com.reiko.cars.tune.Harness;
@@ -65,7 +67,7 @@ public final class BuildStats {
     /** The part that's holding the power back, if one is: the fuel pump or the transmission. */
     @Nullable
     public final PartSlot limitedBy;
-    /** What there is to say about its turbo, if somebody's built that or what's round it. */
+    /** What there is to say about its turbo, if somebody's built that or what's round it; and about how it's fed, if they've built that. */
     private final List<Component> blown;
     /** The most horsepower the pump and the transmission let through. */
     public final double passes;
@@ -178,7 +180,7 @@ public final class BuildStats {
         boolean electric = fuel.isElectric();
         this.pack = electric ? PowerPack.of(build) : null;
         this.hybrid = HybridStats.of(build, electric);
-        this.tank = tankPart == null || tankPart.isPack() != electric ? 0.0 : electric ? pack.holds : (tankPart.stat("tank") + stat(build, PartSlot.ROOF_EXTRA, "spare")) * fuel.bucketEnergy;
+        this.tank = tankPart == null || tankPart.isPack() != electric ? 0.0 : electric ? pack.holds : (FuelSystems.holds(build.get(PartSlot.FUEL_TANK)) + stat(build, PartSlot.ROOF_EXTRA, "spare")) * fuel.bucketEnergy;
 
         // ---- power ----
         this.engine = new EnginePower(engine, build);
@@ -186,9 +188,13 @@ public final class BuildStats {
         double power = horsepower;
         PartSlot limit = null;
         double pump = good(build, PartSlot.FUEL_PUMP, "rating");
-        if (!electric && pump > 0.0 && power > pump) {
+        if (!electric && pump > 0.0 && power > pump && this.engine.fuel == null) { // (what doesn't get to one that's fed by something built by hand is in its curve already)
             power = pump;
             limit = PartSlot.FUEL_PUMP;
+        }
+        if (!electric && this.engine.fuel == null && FuelSystems.isAny(build) && power > FuelSystems.passes(build)) {
+            power = FuelSystems.passes(build);
+            limit = build.has(PartSlot.FUEL_LINES) && FuelSystems.lines(build) <= power ? PartSlot.FUEL_LINES : PartSlot.FUEL_PUMP;
         }
         if (pack != null && pack.modules > 0 && power > pack.push) {
             power = pack.push;
@@ -343,7 +349,8 @@ public final class BuildStats {
         this.turnRate = frame.turnRate * stiffness * Math.min(1.2, steering) * (1.0 + sums.turn - 0.012 * height) * Math.sqrt(Math.max(0.4, grip))
                 * Math.pow((bike ? 260.0 : 1300.0) / mass, 0.12) * handling.cornering;
 
-        this.blown = TurboText.onCar(build, this.engine);
+        this.blown = new ArrayList<>(TurboText.onCar(build, this.engine));
+        this.blown.addAll(FuelText.onCar(build, this.engine));
 
         // ---- fuel, heat and electrics ----
         boolean lit = this.engine.turbo != null && this.engine.plumbing.valve() == Plumbing.Valve.ANTI_LAG; // (fuel that burns in the exhaust isn't going anywhere)
@@ -365,7 +372,7 @@ public final class BuildStats {
         double draw = 1.0 + (build.has(PartSlot.FUEL_PUMP, "pump_electric") || build.has(PartSlot.FUEL_PUMP, "pump_high_flow") ? 0.2 : 0.0)
                 + (build.has(PartSlot.ROOF_EXTRA, "roofext_lightbar") ? 0.4 : 0.0) + (build.has(PartSlot.HEADLIGHTS, "lights_rally") ? 0.2 : 0.0)
                 + (build.has(PartSlot.UNDERGLOW) ? 0.2 : 0.0) + (build.has(PartSlot.CAB_LIGHTS) ? 0.1 : 0.0) + (build.has(PartSlot.ROOF_EXTRA, "roofext_ac") ? 0.4 : 0.0)
-                + stat(build, PartSlot.CLIMATE, "current") + stat(build, PartSlot.RADIATOR, "current") + stat(build, PartSlot.INTERCOOLER, "current");
+                + stat(build, PartSlot.CLIMATE, "current") + stat(build, PartSlot.RADIATOR, "current") + stat(build, PartSlot.INTERCOOLER, "current") + FuelSystems.draws(build);
         this.alternator = good(build, PartSlot.ALTERNATOR, "charge") * 2.2;
         this.charging = alternator - draw;
         this.airOnBoard = stat(build, PartSlot.DIFFERENTIAL, "compressor") + stat(build, PartSlot.FRONT_SUSPENSION, "compressor") + stat(build, PartSlot.REAR_SUSPENSION, "compressor") > 0.0;

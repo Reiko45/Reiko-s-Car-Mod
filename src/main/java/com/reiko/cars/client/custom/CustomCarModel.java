@@ -644,6 +644,7 @@ final class CustomCarModel extends CarModel {
                     && !layout.build.has(PartSlot.HOOD, "hood_cutout") && layout.build.has(PartSlot.FRONT_END);
             case TRANSMISSION, DRIVETRAIN, DIFFERENTIAL, FUEL_PUMP, STEERING, SWAY_BARS -> layout.build.has(PartSlot.DOOR_FL)
                     && layout.build.has(PartSlot.SEATS);
+            case FUEL_LINES -> isBuried(layout, PartSlot.INTAKE) && isBuried(layout, PartSlot.FUEL_PUMP);
             default -> false;
         };
     }

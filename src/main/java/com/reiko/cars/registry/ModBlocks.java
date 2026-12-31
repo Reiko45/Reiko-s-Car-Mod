@@ -252,6 +252,13 @@ public final class ModBlocks {
                     .strength(2.5F, 6.0F)
                     .sound(SoundType.METAL)
                     .noOcclusion()));
+    /** Makes what goes in a fuel system to the size somebody wants, matches injectors, and dunks tanks to see if they leak. */
+    public static final DeferredBlock<com.reiko.cars.fuel.FuelBenchBlock> FUEL_BENCH = BLOCKS.register("fuel_bench",
+            () -> new com.reiko.cars.fuel.FuelBenchBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(2.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
     /** Makes a turbo's wheels, the pipes from it and what cools the air on the way to the size somebody wants. */
     public static final DeferredBlock<com.reiko.cars.turbo.TurboBenchBlock> TURBO_BENCH = BLOCKS.register("turbo_bench",
             () -> new com.reiko.cars.turbo.TurboBenchBlock(BlockBehaviour.Properties.of()

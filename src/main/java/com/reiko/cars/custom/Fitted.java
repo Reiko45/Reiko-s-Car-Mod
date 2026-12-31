@@ -6,6 +6,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reiko.cars.composite.Composite;
 import com.reiko.cars.composite.Moldable;
+import com.reiko.cars.fuel.TankShape;
 import com.reiko.cars.glass.Glazing;
 import com.reiko.cars.interior.Upholstery;
 import com.reiko.cars.paint.Paint;
@@ -95,21 +96,26 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
                     composite.orElse(null))));
 
     static final StreamCodec<ByteBuf, Fitted> INNER_STREAM_CODEC = StreamCodec.of((buffer, fitted) -> {
-        buffer.writeByte(fitted.setting);
+        VarInt.write(buffer, fitted.setting << 1 ^ fitted.setting >> 31); // (small ones are one byte, up or down; a tank's three sizes in one are three)
         write(buffer, fitted);
     }, buffer -> {
-        int setting = buffer.readByte();
+        int setting = setting(buffer);
         return read(buffer, Build.EMPTY, setting);
     });
 
     public static final StreamCodec<ByteBuf, Fitted> STREAM_CODEC = StreamCodec.of((buffer, fitted) -> {
-        buffer.writeByte(fitted.setting);
+        VarInt.write(buffer, fitted.setting << 1 ^ fitted.setting >> 31);
         Build.INNER_STREAM_CODEC.encode(buffer, fitted.inside);
         write(buffer, fitted);
     }, buffer -> {
-        int setting = buffer.readByte();
+        int setting = setting(buffer);
         return read(buffer, Build.INNER_STREAM_CODEC.decode(buffer), setting);
     });
+
+    private static int setting(ByteBuf buffer) {
+        int zigzag = VarInt.read(buffer);
+        return zigzag >>> 1 ^ -(zigzag & 1);
+    }
 
     private static void write(ByteBuf buffer, Fitted fitted) {
         PART_STREAM.encode(buffer, fitted.part);
@@ -396,6 +402,9 @@ public record Fitted(CustomPart part, Grade grade, int bolts, int color, int rus
         float mass = part.mass() * grade.mass;
         if (composite != null) { // (it goes by what one in steel weighs, whatever the one was hammered out of that its mold's from)
             mass = mass / (shape == null ? 1.0F : shape.metal.mass) * composite.weight(part);
+        }
+        if (part.isOwnTank()) { // (as heavy as there is of it)
+            mass = (float) TankShape.of(part, setting).mass(part) * grade.mass;
         }
         for (Fitted in : inside.fitted()) {
             mass += in.part.mass() * in.grade.mass * part.stat("scale", 1.0F);

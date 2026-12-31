@@ -576,6 +576,7 @@ public final class TogetherGameTests {
     public static void lightCarsBlowAndStop(GameTestHelper helper) {
         List<Examples.Wild> all = new ArrayList<>(Examples.blown());
         all.addAll(Examples.braked());
+        all.addAll(Examples.fed());
         for (Examples.Wild each : all) {
             FrameKind frame = FrameKind.of(each.type());
             BuildStats steel = new BuildStats(frame, each.build());

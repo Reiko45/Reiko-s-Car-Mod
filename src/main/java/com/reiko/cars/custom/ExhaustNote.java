@@ -78,13 +78,13 @@ public final class ExhaustNote {
             loud *= 1.0F + (gate == null ? 0.0F : gate.stat("loud"));
         }
         this.loudness = loud;
-        CustomPart intake = build.part(PartSlot.INTAKE);
+        Fitted intake = build.get(PartSlot.INTAKE);
         boolean diesel = Engines.isDiesel(engine.part());
         Firing firing = firing(engine.part());
         double each = litres / Math.max(1.0, engine.part().stat("cylinders", firing.beats()));
         this.voice = new EngineVoice(firing, each, power.idle, power.redline, power.lope, free, exhaust == null ? 0.3 : exhaust.stat("pipe", 2.0F),
                 exhaust == null ? 0.8 : exhaust.stat("split"), deep, rasp, chop, whistle, blows, power.boost,
-                (intake == null ? 0.9 : intake.stat("roar", 0.2F)) * (diesel ? 0.4 : 1.0), diesel ? 1.0 : engine.part().stat("air") > 0.0F ? 0.4 : 0.15);
+                (intake == null ? 0.9 : intake.part().isFuelCase() ? com.reiko.cars.fuel.FuelSystems.roars(intake) : intake.part().stat("roar", 0.2F)) * (diesel ? 0.4 : 1.0), diesel ? 1.0 : engine.part().stat("air") > 0.0F ? 0.4 : 0.15);
     }
 
     /** How {@code engine}'s cylinders fire. */

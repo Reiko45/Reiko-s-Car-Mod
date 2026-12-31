@@ -92,6 +92,9 @@ public record EngineSwap(Build load, float condition, com.reiko.cars.service.Ser
         if (build.has(PartSlot.CHARGE_PIPES)) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.CHARGE_PIPES));
         }
+        if (build.has(PartSlot.FUEL_LINES)) {
+            return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.FUEL_LINES));
+        }
         if (build.has(PartSlot.TRANSMISSION) && build.has(PartSlot.DRIVETRAIN)) {
             return Component.translatable("custom.reikocars.take_off_first", frame.slotName(PartSlot.DRIVETRAIN));
         }

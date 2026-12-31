@@ -74,7 +74,7 @@ public record PaintScope(int code) {
             return group == Group.WHOLE || group == Group.FRAME;
         }
         boolean wheels = slot.kind.group == PartKind.Group.WHEELS;
-        boolean mechanical = slot.kind.group == PartKind.Group.MECHANICAL && !(bike && slot == PartSlot.FUEL_TANK); // (that's most of a motorcycle's body)
+        boolean mechanical = (slot.kind.group == PartKind.Group.MECHANICAL || slot.kind.group == PartKind.Group.FUEL) && !(bike && slot == PartSlot.FUEL_TANK); // (that's most of a motorcycle's body)
         return slot != PartSlot.UNDERGLOW && slot != PartSlot.SPEAKERS && slot != PartSlot.SUBWOOFER && slot != PartSlot.AMPLIFIER
                 && slot != PartSlot.PUMPS && slot != PartSlot.ORNAMENT
                 && slot.kind.group != PartKind.Group.WIRING

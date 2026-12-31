@@ -66,7 +66,7 @@ public record Operation(String id, Machine machine, Look look) {
             case ENGINE -> part.isBlock() && Engines.isMotor(part) ? List.of(lathe("can", Look.TURN), mill("bearings", Look.BORE), mill("fins", Look.TEETH))
                     : part.isBlock() ? List.of(mill("deck", Look.FACE), mill("cylinders", Look.BORE), mill("galleries", Look.SLOT))
                     : List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH), lathe("balance", Look.FACE));
-            case INTAKE -> List.of(lathe("flange", Look.TURN), mill("runners", Look.PORT));
+            case INTAKE -> part.isCase() ? List.of(lathe("flange", Look.TURN), mill("bores", Look.BORE), mill("runners", Look.PORT)) : List.of(lathe("flange", Look.TURN), mill("runners", Look.PORT));
             case BOOST -> part.isCase() ? List.of(lathe("journals", Look.TURN), mill("galleries", Look.SLOT), lathe("face", Look.FACE)) : List.of(lathe("shaft", Look.TURN), mill("volute", Look.CURVE), lathe("wheel", Look.PORT));
             case IGNITION -> List.of(lathe("shaft", Look.TURN), mill("housing", Look.CURVE));
             case ALTERNATOR -> List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH));
@@ -131,6 +131,16 @@ public record Operation(String id, Machine machine, Look look) {
             case TURBINE_HOUSING -> List.of(mill("rail", Look.FACE), mill("volute", Look.CURVE), mill("ports", Look.PORT));
             case WASTEGATE -> List.of(lathe("valves", Look.TURN), mill("housing", Look.CURVE));
             case INTERCOOLER -> List.of(mill("fins", Look.TEETH), mill("tanks", Look.FACE));
+            case THROATS -> List.of(lathe("barrel", Look.TURN), mill("bores", Look.BORE), mill("ports", Look.PORT));
+            case FLOAT_BOWL -> List.of(mill("case", Look.CURVE), mill("rail", Look.FACE));
+            case JETS -> List.of(lathe("stem", Look.TURN), mill("bores", Look.BORE));
+            case SQUIRTER, REGULATOR -> List.of(lathe("valves", Look.TURN), mill("housing", Look.CURVE));
+            case THROTTLE -> List.of(lathe("barrel", Look.TURN), mill("bores", Look.BORE));
+            case INJECTORS -> List.of(lathe("pins", Look.TURN), mill("valving", Look.PORT));
+            case FUEL_RAIL -> List.of(mill("rail", Look.FACE), mill("bores", Look.BORE));
+            case PUMP_ROTOR -> List.of(lathe("rotor", Look.TURN), mill("gears", Look.TEETH), lathe("balance", Look.FACE));
+            case PUMP_MOTOR -> part.stat("drive") > 1.0F ? List.of(mill("beams", Look.CURVE), lathe("pins", Look.TURN)) : List.of(lathe("rotor", Look.TURN), mill("windings", Look.TEETH));
+            case STRAINER -> List.of(lathe("can", Look.TURN), mill("ports", Look.PORT));
             // Whatever else comes in grades some day: once on each machine.
             default -> List.of(lathe("shaft", Look.TURN), mill("housing", Look.CURVE));
         };

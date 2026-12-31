@@ -81,7 +81,7 @@ public final class TurboShapes {
     }
 
     /** Whether it has cylinders on both sides. */
-    private static boolean isWide(CustomPart engine) {
+    static boolean isWide(CustomPart engine) {
         String family = Engines.family(engine);
         return family.startsWith("v") || family.startsWith("flat") || family.equals("big_v8") || family.equals("long_v8") || family.equals("screamer");
     }
@@ -309,11 +309,16 @@ public final class TurboShapes {
         float[] a = last.get(from);
         float[] b = last.get(from + 1);
         float[] valve = {a[0] + (b[0] - a[0]) * 0.55F, a[1] + (b[1] - a[1]) * 0.55F + r * 0.8F, a[2] + (b[2] - a[2]) * 0.55F};
-        Run run = new Run(pipes.part().id(), r, ways.stream().map(way -> way.stream().flatMap(p -> java.util.stream.Stream.of(tidy(p[0]), tidy(p[1]), tidy(p[2]))).toList()).toList());
+        return new Piped(swept(pipes.part().id(), r, ways), valve);
+    }
+
+    /** Pipe, or line, with the skin of {@code part}, {@code r} thick from its middle, that goes by every corner of each of {@code ways}. */
+    static PartMesh swept(String part, float r, List<List<float[]>> ways) {
+        Run run = new Run(part, r, ways.stream().map(way -> way.stream().flatMap(p -> java.util.stream.Stream.of(tidy(p[0]), tidy(p[1]), tidy(p[2]))).toList()).toList());
         if (RUNS.size() > KEPT) {
             RUNS.clear();
         }
-        return new Piped(RUNS.computeIfAbsent(run, TurboShapes::bent), valve);
+        return RUNS.computeIfAbsent(run, TurboShapes::bent);
     }
 
     private static float tidy(float at) {
@@ -438,14 +443,14 @@ public final class TurboShapes {
                 continue;
             }
             // A hose over the joint, with a clamp at each end of it, and a seam where the pipe comes out of it.
-            float half = 0.65F + r * 0.5F;
+            float half = r < 0.3F ? 0.35F + r * 1.5F : 0.65F + r * 0.5F;
             float from = i == 0 ? 0.0F : i == ways.length - 1 ? -2.0F * half : -half;
             if (whole < 3.0F * half) {
                 continue;
             }
             float[] way = ways[i == 0 ? 0 : i];
             float[] at = rings.get(i).at;
-            float fat = r + 0.12F;
+            float fat = r + Math.min(0.12F, r * 0.5F);
             sleeve(out, skin, HOSE, at, way, ups[i], from, from + 2.0F * half, fat);
             sleeve(out, skin, CLAMP, at, way, ups[i], from + 0.18F, from + 0.40F, fat + 0.05F);
             sleeve(out, skin, CLAMP, at, way, ups[i], from + 2.0F * half - 0.40F, from + 2.0F * half - 0.18F, fat + 0.05F);

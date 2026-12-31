@@ -72,6 +72,8 @@ VIEWS = {"front": (-38, 12), "grille": (-24, 8), "lights": (-34, 10), "bumper_fr
          "driveline": (-58, 20), "propshaft": (-52, 24), "joints": (-140, 24), "transfer": (-48, 22), "axlehousing": (146, 24), "carrier": (146, 24), "ringpinion": (-52, 18), "axleshafts": (-128, 22),
          "diffcover": (150, 16), "turbocore": (-58, 20), "turbobearings": (-44, 22), "turbinewheel": (-128, 22), "compwheel": (-42, 22), "turbinehousing": (-116, 16), "compcover": (-46, 16),
          "wastegate": (-120, 20), "chargepipe": (-40, 28), "intercooler": (-34, 16), "blowoff": (-40, 20), "ecu": (152, 14),
+         "carb": (-38, 26), "throats": (-36, 34), "floatbowl": (-34, 24), "jets": (-34, 18), "squirter": (-34, 22), "airhorn": (-36, 24), "injection": (38, 28), "throttle": (-36, 32), "injector": (-28, 14),
+         "fuelrail": (-52, 24), "regulator": (-150, 22), "pumpbody": (-48, 20), "pumprotor": (-34, 16), "pumpmotor": (-146, 20), "strainer": (-42, 18), "fuelline": (-38, 34), "fueltank": (-40, 24),
          "springs": (-28, 16), "shocks": (-28, 14), "sway_bar_blade": (-40, 30), "snorkel": (-40, 10), "cans": (-146, 22), "water_tank": (-146, 24), "water_tank_shower": (52, 18), "water_tank_under": (-52, 14), "drawers": (-140, 24), "roofext_wedge": (-128, 16),
          "roofext_tent": (-24, 18), "roofext_family": (-24, 18), "roofext_hardshell": (-132, 16), "roofext_tarp": (-34, 18)}
 BIKE_VIEWS = {"fork": (-34, 8), "swingarm": (-136, 24), "clamps": (-36, 26), "bars": (-150, 24), "clocks": (-156, 30), "saddle": (-128, 24), "tail": (-130, 18),
@@ -100,6 +102,35 @@ BUILT_CASES = {"gearcase": ("gearcover_stamped", "clutch_organic", "pressureplat
                "axlehousing": ("axleshafts_forged", "diffcover_stamped")}
 
 
+def fed(id):
+    """A carburetor, a fuel injection or a pump with what comes in one, where com.reiko.cars.custom.FuelShapes puts that on a stand."""
+    kind, sort = id.split("_", 1)
+    rows = [(0, z) for z in (-2.42, -0.81, 0.81, 2.42)]
+    out = [(id, "one", (0, 0, 0))]
+    if kind == "pumpbody":
+        ends = {"mechanical": (-0.62, 0.72), "inline": (-0.95, 1.15), "twin": (-0.95, 1.05), "heavy": (-1.05, 1.25)}[sort]
+        for x in (-0.74, 0.74) if sort == "twin" else (0,):
+            out += [("pumpmotor_" + ("lever" if sort == "mechanical" else "brushed"), "one", (x, 0, ends[1])), ("strainer_sock", "one", (x, 0, ends[0]))]
+        return out
+    if kind == "carb":
+        import custom_fuel
+        if sort == "each":
+            return out + [("floatbowl_brass", "side", (-0.58, 0.70, z), 0.62) for _, z in rows] + [("squirter_diaphragm", "side", (0.58, 0.83, z), 0.62, True) for _, z in rows] + [("airhorn_cleaner", "sock", (0, 1.6, z), 0.92) for _, z in rows]
+        c = custom_fuel.CARBS[sort]
+        middles = (-2.35, 0, 2.35) if sort == "sixpack" else (0,)
+        out += [("floatbowl_brass", "one", (0, 0.62, z - c["z"])) for z in middles] + [("squirter_diaphragm", "side", (c["x"], 0.75, z), 1, True) for z in middles]
+        wide = {"single": (0.62, 1, 0.62), "double": (0.75, 1, 0.75), "four": (0.95, 1, 1.0), "sixpack": (0.75, 1, 1.4)}[sort]
+        return out + [("airhorn_cleaner", "one", (0, c["high"], 0), wide)]
+    if sort == "throttle_body":
+        return out + [("throttle_cable", "one", (x, 1.6, 0)) for x in (-0.72, 0.72)] + [("injector_pintle", "one", (x, 0.55, -1.07), 0.85) for x in (-0.72, 0.72)] + [("regulator_fixed", "one", (0.9, 1.0, 0.9)), ("airhorn_cleaner", "one", (0, 1.94, 0), (0.75, 1, 0.75))]
+    injector = "injector_pressure" if sort in ("direct", "diesel") else "injector_pintle"
+    x, y = (0.70, 0.36) if sort == "throttles" else (1.80, 0.68) if sort == "port" else (2.10, 0.16)
+    out += [(injector, "one", (x, y, z), 0.85) for _, z in rows] + [("fuelrail_pressed", "one", (x, y + 0.83, 0), (0.9, 0.9, 1)), ("regulator_fixed", "one", (x, y + 0.83, 3.3))]
+    if sort == "throttles":
+        return out + [("throttle_cable", "one", (0, 1.42, z)) for _, z in rows] + [("airhorn_cleaner", "sock", (0, 1.76, z), 0.92) for _, z in rows]
+    return out + [("throttle_cable", "front", (0, 1.02, -3.46), (1.16, 1.16, 1)), ("airhorn_cleaner", "front", (0, 1.02, -4.01), (1.16, 1.16, 1))]
+
+
 def built(id):
     """A block with an engine's worth of parts on it; or a case, with what shows of what's in it."""
     import custom
@@ -114,6 +145,13 @@ def built(id):
             turbo.append((m, (0, 0, 0)))
         one = custom.together(turbo)
         return custom.together([(one, (0, 0, -2.2)), (one, (0, 0, 2.2))]) if twin else one
+    if kind in ("carb", "injection", "pumpbody"):
+        pieces = []
+        for part, variant, at, *how in fed(id):
+            m = load(part, variant)
+            m.pos = m.pos * np.array(how[0] if how else 1.0)
+            pieces.append((m, at, bool(how[1:] and how[1])))
+        return custom.together(pieces)
     if kind in BUILT_CASES:
         size = "x%d" % P.PARTS[id][3].get("speeds", 0)
         parts = BUILT_CASES[kind] + (("transfer_chain" if id == "driveline_all" else "transfer_gear",) if P.PARTS[id][3].get("both") else ())

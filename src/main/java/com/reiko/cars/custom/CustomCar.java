@@ -218,6 +218,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     private final EngineRock rock = new EngineRock();
     /** What its turbo's doing, if somebody built that or the pipes to it. */
     private final com.reiko.cars.turbo.Blown turbo = new com.reiko.cars.turbo.Blown(this);
+    private final com.reiko.cars.fuel.Supply supply = new com.reiko.cars.fuel.Supply(this);
     /** On the server: the tick its gearbox last did something, and how many gears its driver's gone up through without missing one. */
     private int gearNews;
     private int cleanGears;
@@ -875,7 +876,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
     @Override
     public double acceleration() {
         return stats().acceleration * cooked() * (electricDrive.isSilent() ? 1.0 : symptoms().power(heat())) * (isBoosting() ? NITROUS_PULL : 1.0) * electricDrive.pull()
-                * (level().isClientSide && !gearbox.byHand() && !electricDrive.isSilent() ? stats().engine.surges(revs.rpm(), turbo.spool()) : 1.0);
+                * (level().isClientSide && !gearbox.byHand() && !electricDrive.isSilent() ? stats().engine.surges(revs.rpm(), turbo.spool()) * supply.gives() : 1.0);
     }
 
     @Override
@@ -1370,6 +1371,14 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         if (turbo.turn(revs.rpm(), down, isEngineRunning() && !electricDrive.isSilent())) {
             spit(ParticleTypes.FLAME, 0.16);
         }
+        if (own) {
+            supply.turn(down, isEngineRunning() && !electricDrive.isSilent());
+        }
+    }
+
+    /** How it's getting on for fuel. */
+    public com.reiko.cars.fuel.Supply supply() {
+        return supply;
     }
 
     /** What its turbo's doing. */
@@ -2398,7 +2407,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         double most = Math.max(1.0, makes.horsepower);
         double after = gearbox().drive(speed, new Gearbox.Feet(gas, brake, handbrake, clutchDown),
                 new Gearbox.Car(accel, brakes, Math.max(top, 0.02), grip, topGear(), stats().spare, idle(), 1.0,
-                        revs -> Math.min(1.0, makes.power(revs * makes.redline) / most) * makes.spooled(revs * makes.redline, turbo.spool())), engine);
+                        revs -> Math.min(1.0, makes.power(revs * makes.redline) / most) * makes.spooled(revs * makes.redline, turbo.spool()) * supply.gives()), engine);
         return onGround() ? after : speed * 0.995;
     }
 
@@ -3258,6 +3267,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         electricDrive.tick(blocks, running);
         driveline.tick(blocks, running && !electricDrive.isSilent());
         turbo.tick(blocks, running && !electricDrive.isSilent());
+        supply.tick(blocks, running && !electricDrive.isSilent());
         warmUp(stats, running && !electricDrive.isSilent(), boosting, blocks);
         gear.serverTick(blocks);
         if (isPlowDown() && driver() != null && build().part(PartSlot.PLOW).stat("clear") > 0.0F) {

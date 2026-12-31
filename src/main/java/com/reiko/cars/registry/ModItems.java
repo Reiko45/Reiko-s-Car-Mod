@@ -236,6 +236,9 @@ public final class ModItems {
             () -> new com.reiko.cars.setup.PyrometerItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> GEAR_CUTTER = ITEMS.registerSimpleBlockItem(ModBlocks.GEAR_CUTTER);
     public static final DeferredItem<BlockItem> TURBO_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.TURBO_BENCH);
+    public static final DeferredItem<BlockItem> FUEL_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.FUEL_BENCH);
+    /** Every jet there is, for getting an engine to like its carburetors. */
+    public static final DeferredItem<com.reiko.cars.fuel.JetKitItem> JET_KIT = ITEMS.register("jet_kit", () -> new com.reiko.cars.fuel.JetKitItem(new Item.Properties().stacksTo(1)));
     /** What an engine computer's set from, and what saves wiring one up by hand. */
     public static final DeferredItem<com.reiko.cars.tune.LaptopItem> TUNING_LAPTOP = ITEMS.register("tuning_laptop",
             () -> new com.reiko.cars.tune.LaptopItem(false, new Item.Properties().stacksTo(1)));

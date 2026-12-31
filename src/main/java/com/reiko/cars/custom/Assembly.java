@@ -3,6 +3,8 @@ package com.reiko.cars.custom;
 import com.reiko.cars.car.CarCondition;
 import com.reiko.cars.car.CarCondition.Part;
 import com.reiko.cars.car.CarDamage;
+import com.reiko.cars.fuel.FuelSystems;
+import com.reiko.cars.fuel.TankShape;
 import com.reiko.cars.network.CustomCarActionPayload;
 import com.reiko.cars.paint.Paint;
 import com.reiko.cars.paint.SprayGunItem;
@@ -43,7 +45,8 @@ public final class Assembly {
     public static Component refusal(FrameKind frame, Build build, PartSlot slot, Fitted fitted) {
         CustomPart part = fitted.part();
         if (slot.isInside() || PartSlot.of(part.kind()).getFirst().isInside()) {
-            return Component.translatable(part.kind().goesInCase() ? part.group() == PartKind.Group.TURBO ? "custom.reikocars.goes_in_turbo" : "custom.reikocars.goes_in_case" : "custom.reikocars.goes_in_engine", part.displayName());
+            return Component.translatable(part.kind().goesInCase() ? part.group() == PartKind.Group.TURBO ? "custom.reikocars.goes_in_turbo"
+                    : part.group() == PartKind.Group.FUEL ? "custom.reikocars.goes_in_fuel." + FuelSystems.goesIn(part) : "custom.reikocars.goes_in_case" : "custom.reikocars.goes_in_engine", part.displayName());
         }
         if (frame.isHalf()) {
             return Component.translatable("custom.reikocars.weld.no_parts");
@@ -148,9 +151,28 @@ public final class Assembly {
                 if (build.part(PartSlot.ENGINE).stat("fuel") == 2.0F) {
                     return Component.translatable("custom.reikocars.not_electric", part.displayName());
                 }
-                List<BuildStats.Problem> left = slot == PartSlot.BOOST ? Engines.problems(fitted) : List.of();
+                List<BuildStats.Problem> left = slot == PartSlot.BOOST || slot == PartSlot.INTAKE ? Engines.problems(fitted) : List.of();
                 if (!left.isEmpty()) {
                     return Component.translatable("custom.reikocars.case_unfinished", left.getFirst().text());
+                }
+                if (slot == PartSlot.INTAKE && FuelSystems.refusal(build.part(PartSlot.ENGINE), part) != null) {
+                    return FuelSystems.refusal(build.part(PartSlot.ENGINE), part);
+                }
+            }
+            case FUEL_PUMP -> {
+                List<BuildStats.Problem> left = Engines.problems(fitted);
+                if (!left.isEmpty()) {
+                    return Component.translatable("custom.reikocars.case_unfinished", left.getFirst().text());
+                }
+            }
+            case FUEL_LINES -> {
+                if (Engines.isMotor(build.part(PartSlot.ENGINE)) || build.part(PartSlot.FUEL_TANK).isPack()) {
+                    return Component.translatable("custom.reikocars.not_electric", part.displayName());
+                }
+            }
+            case FUEL_TANK -> {
+                if (part.isOwnTank() && TankShape.refusal(frame, fitted) != null) {
+                    return TankShape.refusal(frame, fitted);
                 }
             }
             case CHARGE_PIPES -> {
@@ -642,9 +664,9 @@ public final class Assembly {
             return 0.0F;
         }
         FrameKind.Place at = frame.places("engine").getFirst();
-        CustomPart intake = build.part(PartSlot.INTAKE);
+        Fitted intake = build.get(PartSlot.INTAKE);
         float top = at.y() + FrameKind.engine(engine).top() + (build.has(PartSlot.BOOST, "supercharger_roots") ? 3.2F : 0.0F)
-                + (intake == null ? 0.0F : intake.stat("high"));
+                + (intake == null ? 0.0F : FuelSystems.height(intake));
         return top - (frame.hoodAt(at.z()) - 0.4F + hood.stat("room"));
     }
 

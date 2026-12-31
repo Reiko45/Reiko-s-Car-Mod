@@ -32,9 +32,9 @@ public enum PlugLook implements StringRepresentable {
         return Component.translatable("service.reikocars.look." + getSerializedName());
     }
 
-    /** What the one in {@code cylinder} looks like, on a car that's running as {@code symptoms} has it and has {@code engine} left of its engine. */
-    static PlugLook of(Service is, int cylinder, Symptoms symptoms, float engine) {
+    /** What the one in {@code cylinder} looks like, on a car that's running as {@code symptoms} has it and has {@code engine} left of its engine. Carburetors that somebody's built up may be jetted so many steps too rich, or too lean, for {@code mixture}. */
+    static PlugLook of(Service is, int cylinder, Symptoms symptoms, float engine, double mixture) {
         Plug plug = is.plug(cylinder);
-        return plug.life() < Plug.WEAK ? WORN : is.isCoilDead(cylinder) ? WET : symptoms.rich ? SOOTY : symptoms.lean ? WHITE : engine < 0.3F ? OILY : TAN;
+        return plug.life() < Plug.WEAK ? WORN : is.isCoilDead(cylinder) ? WET : symptoms.rich || mixture > 1.8 ? SOOTY : symptoms.lean || mixture < -1.5 ? WHITE : engine < 0.3F ? OILY : TAN;
     }
 }

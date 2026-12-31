@@ -1,5 +1,7 @@
 package com.reiko.cars.custom;
 
+import com.reiko.cars.fuel.FuelCurve;
+import com.reiko.cars.fuel.FuelSystems;
 import com.reiko.cars.tune.Managed;
 import com.reiko.cars.tune.Table;
 import com.reiko.cars.turbo.Plumbing;
@@ -25,6 +27,9 @@ import org.jetbrains.annotations.Nullable;
  * at ({@link Managed}), and not one setting for all of them. Then where it knocks and how hard it's pressed are what they are at the worst of its revs.
  *
  * <p>A turbo that's been built by hand has a curve of its own, for how big its wheels are ({@link TurboCurve}), and takes a while to spin up on the road.
+ *
+ * <p>So has a carburetor, or a fuel injection ({@link FuelCurve}): how much of the air gets by, and how rich it is, at every speed it turns at. What's true of an engine
+ * with a computer is true of one with those: it's judged by the worst of its revs.
  */
 public final class EnginePower {
     /** Torque in Nm is this much horsepower, over the revs a minute. */
@@ -61,6 +66,9 @@ public final class EnginePower {
     @Nullable
     public final TurboCurve turbo;
     public final Plumbing plumbing;
+    /** What a carburetor or a fuel injection that's been built by hand does for it, or null for any other sort. */
+    @Nullable
+    public final FuelCurve fuel;
     /** What it's squeezed to, against 1: "9.5". 0 for an electric motor. */
     public final double compression;
     /** The pressure in it against what its weakest part takes: over 1, it wears out fast, and past {@link #BREAKS}, something breaks. */
@@ -100,6 +108,9 @@ public final class EnginePower {
     }
 
     private final boolean electric;
+    /** What the dials on its ignition and its fuel pump are set to, for as long as there's no computer that sees to that. */
+    private final int spark;
+    private final int mixture;
     private final double squeezed;
     private final double coolSpark;
     @Nullable
@@ -133,7 +144,9 @@ public final class EnginePower {
         Fitted blower = electric ? null : build.get(PartSlot.BOOST);
         this.managed = Managed.of(engine, build);
         int spark = electric || diesel || managed != null ? 0 : Dial.TIMING.get(build);
-        int mixture = electric || managed != null ? 0 : Dial.MIXTURE.get(build);
+        int mixture = electric || managed != null && !FuelSystems.isCarbureted(build) ? 0 : Dial.MIXTURE.get(build);
+        this.spark = spark;
+        this.mixture = mixture;
         this.plumbing = blower == null ? Plumbing.NONE : Turbos.plumbing(build);
         double blown = blower == null || Turbos.isBuilt(blower) || Turbos.leaks(build) ? 0.0 : blower.good("power") * turnedUp(blower, managed);
         this.blows = blower == null ? 0 : blower.part().is("supercharger_roots") ? 1 : blower.part().is("supercharger_centrifugal") ? 2 : 3;
@@ -251,8 +264,6 @@ public final class EnginePower {
         this.redline = safeRevs * (managed == null ? 1.0 : managed.limit());
         this.corner = corner;
         this.regen = electric ? Math.max(0.2, brakes) : 0.0;
-        this.lope = managed == null ? lumps : Math.max(lumps, managed.lope());
-        this.idle = part == null || electric ? 0.0 : (diesel ? 650.0 : 800.0) + 250.0 * lope;
         this.weakest = weak;
         this.flies = fast;
         this.burnsThrough = thin;
@@ -262,7 +273,8 @@ public final class EnginePower {
         this.squeezed = squeeze;
         this.coolSpark = part == null || electric || diesel ? Double.NaN : 0.45 + 0.09 * squeeze - (build.has(PartSlot.IGNITION, "ignition_race") ? 0.08 : 0.0);
         double whole = part == null ? 0.0 : part.stat("hp") * quality * makes;
-        double alone = whole * (managed == null ? tuned : 1.0);
+        boolean fed = FuelSystems.isWhole(build.get(PartSlot.INTAKE));
+        double alone = whole * (managed == null && !fed ? tuned : 1.0);
         this.turbo = blower == null ? null : Turbos.curve(engine, build, managed, turning -> alone * plain(turning / peak, this.flat, fall) * (1.0 + extra), redline, PSI);
         if (turbo != null) {
             this.boost = turbo.boost;
@@ -277,7 +289,10 @@ public final class EnginePower {
             this.hot = !plumbing.isCooled() ? 1.0 : 0.35 + 0.65 * plumbing.warm(pushed, Plumbing.ORDINARY, alone * (1.0 + blown));
             this.backs = 0.0;
         }
-        if (managed == null) {
+        this.fuel = !fed ? null : FuelCurve.of(engine, build, turning -> whole * shape(turning / peak, this.flat, fall), turning -> boost * blown(turning / peak), this::psiAt, blows == 1, redline);
+        this.lope = Math.max(managed == null ? lumps : Math.max(lumps, managed.lope()), fuel == null ? 0.0 : fuel.lope);
+        this.idle = part == null || electric ? 0.0 : (diesel ? 650.0 : 800.0) + 250.0 * lope;
+        if (managed == null && fuel == null) {
             this.knock = Double.isNaN(coolSpark) ? 0.0 : Math.max(0.0, coolSpark + 0.8 * boost * hot + backs + 0.035 * spark - 0.05 * mixture);
             double knocking = Math.max(0.0, knock - 1.0);
             double pressure = (1.0 + boost) * (1.0 + 0.035 * squeeze) * (1.0 + 0.01 * spark) * (1.0 + knocking);
@@ -316,12 +331,12 @@ public final class EnginePower {
             this.goodFor = Math.max(0.0, strong * (1.0 + boost) / presses - 1.0) * perShare();
             this.worstRpm = at;
             this.peakRpm = bestAt;
-            this.burn = burns * (1.0 - 0.015 * squeeze) * managed.burns();
-            this.heat = Math.max(0.5, warms) * managed.runsHot();
+            this.burn = burns * (1.0 - 0.015 * squeeze) * (managed == null ? 1.0 : managed.burns()) * (1.0 + 0.06 * mixture) * (fuel == null ? 1.0 : fuel.burns);
+            this.heat = Math.max(0.5, warms) * (managed == null ? 1.0 : managed.runsHot());
         }
         this.horsepower = part == null ? 0.0 : power(peakRpm);
         this.wear = wears * (1.0 + 20.0 * Math.max(0.0, strain - 1.0) + 8.0 * Math.max(0.0, knock - 1.0) + 10.0 * Math.max(0.0, redline / Math.max(1.0, safeRevs) - 1.0));
-        this.spread = turbo != null ? spreadBuilt() : !built || electric ? 1.0 : spread(flat, fall, redline / peak) / spread(FLAT, 1.0 / ((1.0 - FLAT) * (3.0 - FLAT)), STOCK_REVS);
+        this.spread = (turbo != null ? spreadBuilt() : !built || electric ? 1.0 : spread(flat, fall, redline / peak) / spread(FLAT, 1.0 / ((1.0 - FLAT) * (3.0 - FLAT)), STOCK_REVS)) * spreadFed();
     }
 
     /** What a blower's set to, against how it came: by the dial on it, or by a computer that sees to that. */
@@ -348,10 +363,10 @@ public final class EnginePower {
         if (electric) {
             return most * Math.min(1.0, r / corner); // all its torque from nothing, then all its power
         }
-        return most * shape(r, flat, fall) * (managed == null ? 1.0 : tunedAt(rpm));
+        return most * shape(r, flat, fall) * (managed == null && fuel == null ? 1.0 : tunedAt(rpm));
     }
 
-    // ---- with a computer running it, at each speed it turns ----
+    // ---- with a computer running it, or something built by hand feeding it, at each speed it turns ----
 
     /** How much of its boost is up at {@code rpm} with the pedal down, as a row of the maps. */
     public double loadAt(double rpm) {
@@ -363,19 +378,25 @@ public final class EnginePower {
         return safeRevs <= 0.0 ? 0.0 : rpm / safeRevs;
     }
 
-    /** Steps richer than the factory had it at {@code rpm}, with the pedal down. */
+    /** How many steps too rich carburetors that somebody's built make it with the pedal half way, which is what's to be seen on its plugs; 0 with anything else. */
+    public double cruises() {
+        return fuel == null || !fuel.carbureted ? 0.0 : richAt(redline * 0.5);
+    }
+
+    /** Steps richer than the factory had it at {@code rpm}, with the pedal down. (There's nothing a computer can do about what goes down a carburetor.) */
     public double richAt(double rpm) {
-        return managed == null ? 0.0 : managed.fuel(mapAt(rpm), loadAt(rpm));
+        double set = managed == null || fuel != null && fuel.carbureted ? mixture : managed.fuel(mapAt(rpm), loadAt(rpm));
+        return fuel == null ? managed == null ? 0.0 : set : set + fuel.richAt(rpm);
     }
 
     private double knockAt(double rpm, double early) {
-        return Double.isNaN(coolSpark) ? 0.0 : Math.max(0.0, coolSpark + (0.8 * boost * hot + backs) * blown(rpm / peak) + 0.035 * early - 0.05 * richAt(rpm) + (managed == null ? 0.0 : managed.knocks(mapAt(rpm), loadAt(rpm))));
+        return Double.isNaN(coolSpark) ? 0.0 : Math.max(0.0, coolSpark + (0.8 * boost * hot + backs) * blown(rpm / peak) + 0.035 * early - 0.05 * richAt(rpm) + (managed == null ? 0.0 : managed.knocks(mapAt(rpm), loadAt(rpm))) - (fuel == null ? 0.0 : fuel.cools));
     }
 
     /** Degrees earlier than the factory had it at {@code rpm}, less what the computer's taken back if it's one that does. */
     public double earlyAt(double rpm) {
         if (managed == null) {
-            return 0.0;
+            return fuel == null ? 0.0 : spark;
         }
         double early = managed.spark(mapAt(rpm), loadAt(rpm));
         return managed.saved(early, knockAt(rpm, early));
@@ -383,7 +404,7 @@ public final class EnginePower {
 
     /** How near to knocking it is at {@code rpm}: over 1, it is. */
     public double knockAt(double rpm) {
-        return managed == null ? knock : knockAt(rpm, earlyAt(rpm));
+        return managed == null && fuel == null ? knock : knockAt(rpm, earlyAt(rpm));
     }
 
     /** What presses on everything in it at {@code rpm}, against an ordinary engine with no boost. */
@@ -391,10 +412,15 @@ public final class EnginePower {
         return (1.0 + boost * blown(rpm / peak)) * (1.0 + 0.035 * squeezed) * (1.0 + 0.01 * Math.max(-10.0, earlyAt(rpm))) * (1.0 + Math.max(0.0, knockAt(rpm) - 1.0));
     }
 
-    /** What the maps make of it at {@code rpm}, against what the factory's do. Past what its valves can follow, less and less. */
+    /** What the maps make of it at {@code rpm}, against what the factory's do; and what gets by its carburetor. Past what its valves can follow, less and less. */
     private double tunedAt(double rpm) {
         double revs = mapAt(rpm);
-        return managed.makes(revs, loadAt(rpm), earlyAt(rpm), richAt(rpm)) * (1.0 - 0.6 * Math.min(1.0, Math.max(0.0, knockAt(rpm) - 1.0))) * Math.max(0.3, 1.0 - 1.5 * Math.max(0.0, revs - 1.0));
+        return (managed == null ? dialed(spark, richAt(rpm)) : managed.makes(revs, loadAt(rpm), earlyAt(rpm), richAt(rpm))) * (fuel == null ? 1.0 : fuel.letsAt(rpm)) * (1.0 - 0.6 * Math.min(1.0, Math.max(0.0, knockAt(rpm) - 1.0))) * Math.max(0.3, 1.0 - 1.5 * Math.max(0.0, revs - 1.0));
+    }
+
+    /** What it makes with its spark so many degrees early, and so many steps rich, with nobody but whoever's got the screwdriver to see to that. */
+    private static double dialed(double early, double rich) {
+        return (1.0 + 0.012 * early - 0.001 * early * early) * Math.max(0.1, 1.0 + 0.016 * rich - 0.008 * rich * rich);
     }
 
     /** The boost there is at {@code rpm}, as a share of what's asked for. */
@@ -409,7 +435,7 @@ public final class EnginePower {
     @Nullable
     public Risk risk() {
         Risk worst = isOverstrained() ? new Risk(strain - BREAKS, weakest, Cause.PRESSURE, worstRpm) : null;
-        if (managed == null) {
+        if (managed == null && fuel == null) {
             return worst;
         }
         if (worst != null) {
@@ -524,6 +550,19 @@ public final class EnginePower {
             plainMost = Math.max(plainMost, would);
         }
         return most <= 0.0 || plain <= 0.0 ? 1.0 : Mth.clamp(sum / most / (plain / plainMost), 0.4, 1.4);
+    }
+
+    /** How well what's been built to feed it does that low down, where it's driven, against how well it does it at its best. */
+    private double spreadFed() {
+        if (fuel == null) {
+            return 1.0;
+        }
+        double sum = 0.0;
+        for (int i = 0; i < 12; i++) {
+            double rpm = redline * (0.25 + 0.06 * i);
+            sum += fuel.letsAt(rpm) * dialed(0.0, managed == null || fuel.carbureted ? richAt(rpm) : fuel.richAt(rpm)) / 12.0;
+        }
+        return Mth.clamp(sum / Math.max(0.2, fuel.letsAt(peakRpm) * dialed(0.0, managed == null || fuel.carbureted ? richAt(peakRpm) : fuel.richAt(peakRpm))), 0.6, 1.25);
     }
 
     /** Whether something in it's about to break, worked hard. */
