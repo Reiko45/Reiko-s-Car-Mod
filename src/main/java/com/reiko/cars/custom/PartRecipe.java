@@ -84,7 +84,7 @@ public final class PartRecipe implements Recipe<RecipeInput> {
     public Side side() {
         CustomPart part = CustomPartItem.of(result);
         if (part != null) {
-            return part.isFarm() ? Side.TRACTORS : part.isToyOnly() ? Side.TOYS : part.isBike() ? Side.MOTORCYCLES : Side.CARS;
+            return part.isFarm() ? Side.TRACTORS : part.isToyOnly() ? Side.TOYS : part.isBike() || Engines.isForBikes(part) ? Side.MOTORCYCLES : Side.CARS;
         }
         if (result.getItem() instanceof TrailerItem trailer) {
             return trailer.trailerType().isImplement() ? Side.TRACTORS : Side.CARS;
@@ -97,6 +97,9 @@ public final class PartRecipe implements Recipe<RecipeInput> {
     @org.jetbrains.annotations.Nullable
     public PartKind.Group page(Side side) {
         CustomPart part = CustomPartItem.of(result);
+        if ((side == Side.MOTORCYCLES || side == Side.TOYS) && part != null && part.group() == PartKind.Group.ENGINE && Engines.goesInBikes(part)) {
+            return PartKind.Group.ENGINE; // (most of what goes in their engines goes in cars' as well)
+        }
         return side() == side ? group() : side == Side.TOYS && part != null && part.isToy() ? part.toyGroup() : null;
     }
 

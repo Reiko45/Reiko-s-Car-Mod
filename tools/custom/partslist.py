@@ -1304,7 +1304,7 @@ KINDS = {
 
 # What isn't made at the Parts Bench: at a machine of its own, to somebody's own design.
 BY_HAND = ("rim_handmade", "tire_handmade", "brake_handmade", "headers_handmade", "lights_handmade", "taillights_handmade", "dash_handmade",
-           "wheel_handmade", "shifter_handmade")
+           "wheel_handmade", "shifter_handmade", "block_handmade")
 
 
 def kind(id):
@@ -1355,6 +1355,13 @@ CAR_NAMES |= bikeslist.CAR_NAMES
 PARTS |= bikeslist.PARTS
 KINDS |= {k: (kind, None) for k, kind in bikeslist.KINDS.items()}
 KIND_NAMES |= {"bike_" + k: name for k, name in bikeslist.KIND_NAMES.items()} | {k: bikeslist.KIND_NAMES[k] for k in ("pegs", "kickstand")}
+
+# And their engines, built up by hand; and blocks people cast themselves.
+import enginelist
+
+PARTS |= enginelist.PARTS
+KINDS |= enginelist.KINDS
+KIND_NAMES |= {"barrels": "Cylinder Barrels"}
 
 # And quads, karts, buggies and snowmobiles, which share some of a motorcycle's parts.
 import toyslist

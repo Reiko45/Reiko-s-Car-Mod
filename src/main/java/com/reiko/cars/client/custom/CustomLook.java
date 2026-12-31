@@ -191,6 +191,7 @@ public final class CustomLook {
             List<Integer> key = new ArrayList<>();
             key.add(-1);
             key.add(seen(engine));
+            key.add(engine.part().design() == null ? 0 : engine.part().design().hashCode()); // (one that somebody's cast)
             key.add(engine.plating() == null ? 0 : engine.plating().look().hashCode());
             add(key, engine.inside());
             look = made(key, () -> Layout.of(engine), Rust.CLEAN);

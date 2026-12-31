@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:block_party",
+  "display": {
+    "icon": {
+      "id": "reikocars:barrels_iron"
+    },
+    "title": {
+      "translate": "advancements.reikocars.half_pint.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.half_pint.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bike_engine_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "bike_engine_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bike_engine_builder"
+    ]
+  ]
+}

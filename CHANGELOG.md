@@ -3,6 +3,21 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.96.0
+
+- **Cast your own engine block.** At an **Engine Foundry** you choose how many cylinders there are, how they're set out, how wide and how long they are, what it's made of and how thick its walls are.
+  - From one cylinder to a **V16**, with straight-fives, straight-eights, V4s, V10s, flat twins and flat-sixes, which no factory here makes. Six metals, from plain iron to iron with a scrap of netherite in it. Eight sorts can be diesels.
+  - The screen shows it to scale as you draw, with its power curve, its weight, how much boost it holds and which frames it fits. **Hear It** revs it up before you've paid for it.
+  - **Melt, pour and bore** it by hand. How well that's done, and your rank in the machine shop, decide how good it is, and it's signed with your name.
+  - It goes on an Engine Stand after that, and takes the same parts as any other engine. Too much boost for its metal, and the block cracks.
+  - Twelve designs to start from, and codes (`RKC1-...`) to send one to a friend.
+- **Motorcycle engines by hand.** Eight cases and an electric motor's housing go on the Engine Stand, from a lawnmower's to an inline four, and take a car engine's parts, only smaller.
+  - New parts for them: four sets of **cylinder barrels** (iron, aluminum, big-bore and plated) and three of **reeds**, for the two-stroke, which has no camshaft, valves or oil pan.
+  - One that comes in one piece works as it always has, and can be opened up on the stand.
+- **Long engines** fit in cars with a long enough hood, even when they're longer than anything that comes with those. (That's for cast ones. The rest fit where they did.)
+- Eight finished cars and motorcycles in the creative menu and the planner's Ideas: Sweet Sixteen, Long Story, Shoebox, High Five, Earthshaker, Hornets' Nest, Ton Up and Ring-Ding.
+- Seven advancements (from Off to a Solid Start to Ring-a-Ding) and two entries in the Car Manual.
+
 ## 1.95.0
 
 - **Steering wheels and shifters of your own.** Craft a **Carving Bench** and make either one for a custom car. There are twenty to start from.

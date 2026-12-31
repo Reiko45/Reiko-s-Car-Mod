@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:block_party",
+  "display": {
+    "icon": {
+      "id": "reikocars:engine_foundry"
+    },
+    "title": {
+      "translate": "advancements.reikocars.solid_start.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.solid_start.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_block": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_block"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_block"
+    ]
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reikocars:item/part/block_hub_motor"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reikocars:built": 1
+      },
+      "model": "reikocars:item/block_hub_motor_built"
+    }
+  ]
+}

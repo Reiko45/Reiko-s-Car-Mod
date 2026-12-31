@@ -1995,5 +1995,32 @@
       }
     ],
     "subtitle": "subtitles.reikocars.grips.stitch"
+  },
+  "casting.shakeout": {
+    "sounds": [
+      {
+        "name": "reikocars:casting_shakeout",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.reikocars.casting.shakeout"
+  },
+  "casting.bore": {
+    "sounds": [
+      {
+        "name": "reikocars:casting_bore",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.casting.bore"
+  },
+  "casting.chatter": {
+    "sounds": [
+      {
+        "name": "reikocars:casting_chatter",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.casting.chatter"
   }
 }

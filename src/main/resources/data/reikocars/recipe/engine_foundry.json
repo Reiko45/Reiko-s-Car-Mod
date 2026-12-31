@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "B": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "S": {
+      "tag": "minecraft:sand"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    },
+    "C": {
+      "item": "minecraft:cauldron"
+    },
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "R": {
+      "item": "minecraft:bricks"
+    }
+  },
+  "pattern": [
+    "ICI",
+    "FBD",
+    "RSR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "reikocars:engine_foundry"
+  }
+}

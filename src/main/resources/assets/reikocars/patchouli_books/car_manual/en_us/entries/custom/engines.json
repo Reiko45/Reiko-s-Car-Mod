@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "An engine from the bench comes in one piece, and it's fine. One you build yourself, on an $(item)Engine Stand$(), can be a lot more: 14 $(l)blocks$(), and about 50 parts to go in them.$(br2)Make a block and the parts at the $(l:custom/parts_bench)Parts Bench$(/l), on the engine page. A rotary and a diesel take a few parts of their own."
+      "text": "An engine from the bench comes in one piece, and it's fine. One you build yourself, on an $(item)Engine Stand$(), can be a lot more: 14 $(l)blocks$(), and about 50 parts to go in them.$(br2)Make a block and the parts at the $(l:custom/parts_bench)Parts Bench$(/l), on the engine page, or $(l:custom/cast_block)cast a block yourself$(/l). $(l:custom/bike_engines)Motorcycle engines$(/l) go together here too."
     },
     {
       "type": "patchouli:crafting",

@@ -3,6 +3,8 @@ package com.reiko.cars.service;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.reiko.cars.casting.BlockDesign;
+import com.reiko.cars.casting.Stretch;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomParts;
 import java.util.HashMap;
@@ -43,7 +45,26 @@ public record EngineSpots(List<float[]> plugs, List<float[]> coils, @Nullable fl
     /** {@code engine}'s, or null if it's one that burns nothing. */
     @Nullable
     public static EngineSpots of(@Nullable CustomPart engine) {
+        if (engine != null && engine.design() instanceof BlockDesign cast) {
+            return CAST.computeIfAbsent(cast.stretch().of("cast_" + cast.family()), name -> {
+                EngineSpots drawn = ALL.get(Stretch.plain(name));
+                Stretch by = Stretch.in(name);
+                return new EngineSpots(drawn.plugs.stream().map(at -> moved(at, by)).toList(), drawn.coils.stream().map(at -> moved(at, by)).toList(),
+                        drawn.belt == null ? null : moved(drawn.belt, by), moved(drawn.filter, by), moved(drawn.filler, by), moved(drawn.dipstick, by), moved(drawn.drain, by));
+            });
+        }
         return engine == null ? null : ALL.get(engine.id());
+    }
+
+    private static final Map<String, EngineSpots> CAST = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Where {@code at} is on one that's been cast to somebody's own size. (Which way it faces is as good as the same.) */
+    private static float[] moved(float[] at, Stretch by) {
+        float[] out = at.clone();
+        out[0] = at[0] * by.x();
+        out[1] = by.up(at[1]);
+        out[2] = at[2] * by.z();
+        return out;
     }
 
     public int cylinders() {

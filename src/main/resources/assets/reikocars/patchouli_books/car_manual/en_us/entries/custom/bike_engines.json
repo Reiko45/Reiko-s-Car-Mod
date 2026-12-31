@@ -1,0 +1,28 @@
+{
+  "name": "Motorcycle Engines",
+  "icon": "reikocars:barrels_big",
+  "category": "reikocars:custom",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Motorcycle engines can be built by hand too, on an $(item)Engine Stand$(), like $(l:custom/engines)a car's$(/l). There are $(l)8 cases$(), from a lawnmower's to an inline four. Find them on the engine page of the $(l:custom/parts_bench)Parts Bench$(/l), under $(l)Motorcycles$().$(br2)With stock parts they're as strong as the ones that come in one piece."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bike_engine_stand.png"
+      ],
+      "border": true,
+      "text": "A parallel twin, nearly done."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Barrels$() are the cylinders. They go on after the rods and pistons. $(l)Aluminum$() ones are light and run cool, $(l)big-bore$() ones make a bigger engine, and $(l)plated$() ones are the strongest and rev the most.$(br2)The rest is what goes in a car's engine: crank, rods, pistons, gaskets, heads and cam."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)A two-stroke$() has no cam, no valves and no oil pan. It takes $(l)reeds$() instead: steel, fiberglass or carbon.$(br2)$(l)An electric$() bike motor takes windings, a rotor and an inverter, like a car's.$(br2)You can also $(l:custom/cast_block)cast a motorcycle's block$(/l). Its cylinders are part of it, so it takes no barrels."
+    }
+  ]
+}

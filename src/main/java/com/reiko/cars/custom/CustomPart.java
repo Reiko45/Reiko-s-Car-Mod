@@ -252,6 +252,9 @@ public record CustomPart(int index, String id, PartKind kind, float mass, List<F
         if (isToyOnly()) {
             return toyGroup();
         }
+        if (isBike() && isBlock()) {
+            return PartKind.Group.ENGINE;
+        }
         if (isBike()) {
             return kind.group == PartKind.Group.EXTERIOR || kind == PartKind.SEATS || kind == PartKind.TANK && !isPack() ? PartKind.Group.BIKE_BODY : PartKind.Group.BIKE;
         }

@@ -578,7 +578,7 @@ public final class BuildStats {
             } else if (fitted.part().isCase()) {
                 Engines.problems(fitted).forEach(problem -> out.add(new Problem(Component.translatable("custom.reikocars.in_case", problem.where(), fitted.part().displayName()), slot, problem.reason())));
             } else if (slot == PartSlot.ENGINE) {
-                Engines.problems(fitted).forEach(problem -> out.add(new Problem(problem.slot().displayName(), problem.slot(), Reason.UNFINISHED)));
+                Engines.problems(fitted).forEach(problem -> out.add(new Problem(Engines.slotName(fitted.part(), problem.slot()), problem.slot(), Reason.UNFINISHED)));
             }
         }
         Fitted computer = build.get(PartSlot.ENGINE_COMPUTER);

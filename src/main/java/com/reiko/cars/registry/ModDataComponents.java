@@ -275,6 +275,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<com.reiko.cars.grips.GripDesign>> GRIP_DESIGN = COMPONENTS.registerComponentType("grip_design",
             builder -> builder.persistent(com.reiko.cars.grips.GripDesign.CODEC).networkSynchronized(com.reiko.cars.grips.GripDesign.STREAM_CODEC).cacheEncoding());
 
+    /** What somebody's drawn up for an engine block they've cast; missing means a plain one. */
+    public static final Supplier<DataComponentType<com.reiko.cars.casting.BlockDesign>> BLOCK_DESIGN = COMPONENTS.registerComponentType("block_design",
+            builder -> builder.persistent(com.reiko.cars.casting.BlockDesign.CODEC).networkSynchronized(com.reiko.cars.casting.BlockDesign.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

@@ -651,8 +651,28 @@ public final class FrameKind {
         return fitted != null && was != null && fitted.part() == was.part() && fitted.color() == was.color() && fitted.rust() == Rust.CLEAN && fitted.grade() != Grade.JUNK;
     }
 
+    /** How much room an engine wants in front of it and behind it, for its fan and its bellhousing. */
+    private static final float SPARE = 1.1F;
+
+    /** Whether there's room for {@code engine}, by its size; and if somebody's cast it, and it's only too long for one that size, there is if the hood's long enough. */
+    public boolean hasRoomFor(CustomPart engine) {
+        return engine.stat("size") <= bay || !bike && !farm && engine.design() instanceof com.reiko.cars.casting.BlockDesign cast && cast.isSound() && cast.roomAcross() <= bay
+                && cast.size().half() <= longest();
+    }
+
+    /** Half as long as the longest engine that goes between the radiator and the firewall, in the layout's pixels: nothing, if it isn't there that it goes. */
+    private float longest() {
+        List<Place> engine = places("engine");
+        List<Place> radiator = places("radiator");
+        if (rearEngine || engine.isEmpty() || radiator.isEmpty()) {
+            return 0.0F;
+        }
+        float at = engine.getFirst().z();
+        return Math.min(at - radiator.getFirst().z(), cowl - at) - SPARE;
+    }
+
     public static EngineSize engine(CustomPart engine) {
-        return ENGINES.get(engine.id());
+        return engine.design() instanceof com.reiko.cars.casting.BlockDesign cast ? cast.size() : ENGINES.get(engine.id());
     }
 
     /** Where the parts of the place called {@code name} go: a slot's id, or one of the few others in the file. */

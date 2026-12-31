@@ -40,9 +40,9 @@ public record Operation(String id, Machine machine, Look look) {
         return Component.translatable("machining.reikocars." + id);
     }
 
-    /** Whether {@code part} can be made by hand: what comes in grades does, but for an engine in one piece, which is made of parts that do. */
+    /** Whether {@code part} can be made by hand: what comes in grades does, but for a car's engine in one piece, which is made of parts that do. */
     public static boolean makes(CustomPart part) {
-        return part.kind().graded && (part.kind() != PartKind.ENGINE || part.isBlock() || !Engines.opens(part) || Engines.isMotor(part));
+        return part.kind().graded && (part.kind() != PartKind.ENGINE || part.isBlock() || !Engines.opens(part) || Engines.isMotor(part) || part.isBike());
     }
 
     /** The same for a motorcycle's, or null for those that are made as a car's are. */
@@ -84,6 +84,7 @@ public record Operation(String id, Machine machine, Look look) {
             case SHOCKS -> List.of(lathe("tubes", Look.TURN), mill("valving", Look.PORT));
             case BRAKE, TRAILER_BRAKES -> List.of(lathe("disc", Look.FACE), mill("vents", Look.CURVE));
             case CRANKSHAFT -> List.of(lathe("journals", Look.TURN), lathe("throws", Look.TURN), mill("keyway", Look.SLOT));
+            case BARRELS -> List.of(lathe("barrel", Look.TURN), mill("fins", Look.TEETH), mill("cylinders", Look.BORE));
             case RODS -> List.of(mill("beams", Look.CURVE), mill("big_ends", Look.BORE));
             case PISTONS -> part.stat("rotary") > 0.0F ? List.of(mill("flanks", Look.CURVE), mill("bearings", Look.BORE))
                     : List.of(lathe("skirts", Look.TURN), lathe("grooves", Look.TEETH), mill("reliefs", Look.PORT));

@@ -26,6 +26,11 @@ public final class ExhaustNote {
     @Nullable
     public final EngineVoice voice;
 
+    /** What an engine sounds like that's not in anything, with whatever {@code build} has bolted to it. */
+    public static ExhaustNote onStand(Build build) {
+        return new ExhaustNote(null, build, new EnginePower(build.get(PartSlot.ENGINE), build), false);
+    }
+
     /** {@code open} is whether the valve in its muffler is, if it has one. */
     ExhaustNote(FrameKind frame, Build build, EnginePower power, boolean open) {
         Fitted engine = build.get(PartSlot.ENGINE);
@@ -118,6 +123,15 @@ public final class ExhaustNote {
             case "parallel_twin" -> Firing.PARALLEL_TWIN;
             case "vtwin", "big_vtwin" -> Firing.V_TWIN;
             case "triple" -> Firing.TRIPLE;
+            case "i2" -> Firing.PARALLEL_TWIN;
+            case "i5", "diesel_i5" -> Firing.I5;
+            case "i8" -> Firing.I8;
+            case "v4" -> Firing.V4;
+            case "v10", "diesel_v10" -> Firing.V10;
+            case "v16" -> Firing.V16;
+            case "flat2" -> Firing.FLAT_TWIN;
+            case "flat6" -> Firing.FLAT6;
+            case "diesel_v6" -> Firing.V6;
             default -> switch ((int) engine.stat("cylinders", 4.0F)) {
                 case 1 -> Firing.SINGLE;
                 case 2 -> Firing.V_TWIN;

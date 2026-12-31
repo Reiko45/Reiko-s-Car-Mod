@@ -27,13 +27,13 @@ public enum HeaderLayout {
     @Nullable
     public static HeaderLayout of(String family) {
         return switch (family) {
-            case "i3" -> I3;
+            case "i3", "diesel_i3" -> I3;
             case "i4", "diesel_i4" -> I4;
             case "i6", "diesel_i6", "big_six" -> I6;
             case "flat4" -> FLAT4;
-            case "v6", "flathead" -> V6; // (the middle two cylinders of a flathead's side have one port between them)
-            case "v8", "big_v8", "long_v8", "screamer" -> V8;
-            case "v12" -> V12;
+            case "v6", "diesel_v6", "flathead" -> V6; // (the middle two cylinders of a flathead's side have one port between them)
+            case "v8", "diesel_v8", "big_v8", "long_v8", "screamer" -> V8;
+            case "v12", "diesel_v12" -> V12;
             case "rotary" -> ROTARY;
             default -> null;
         };

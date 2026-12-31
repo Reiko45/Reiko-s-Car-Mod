@@ -38,12 +38,14 @@ public final class CustomPartItem extends Item {
     /** What {@code stack} was made to, if somebody designed it themselves. */
     @org.jetbrains.annotations.Nullable
     private static PartDesign design(ItemStack stack) {
-        PartDesign lamps = stack.get(ModDataComponents.LAMP_DESIGN.get());
-        PartDesign brake = stack.get(ModDataComponents.BRAKE_DESIGN.get());
-        PartDesign dash = stack.get(ModDataComponents.DASH_DESIGN.get());
-        PartDesign headers = stack.get(ModDataComponents.HEADER_DESIGN.get());
-        PartDesign grip = stack.get(ModDataComponents.GRIP_DESIGN.get());
-        return lamps != null ? lamps : brake != null ? brake : dash != null ? dash : headers != null ? headers : grip != null ? grip : stack.get(ModDataComponents.WHEEL_DESIGN.get());
+        for (var made : List.of(ModDataComponents.LAMP_DESIGN, ModDataComponents.BRAKE_DESIGN, ModDataComponents.DASH_DESIGN, ModDataComponents.HEADER_DESIGN, ModDataComponents.GRIP_DESIGN,
+                ModDataComponents.BLOCK_DESIGN, ModDataComponents.WHEEL_DESIGN)) {
+            PartDesign design = (PartDesign) stack.get(made.get());
+            if (design != null) {
+                return design;
+            }
+        }
+        return null;
     }
 
     /** One of {@code part}, new; made to its design, if it has one. */
@@ -62,6 +64,8 @@ public final class CustomPartItem extends Item {
                 stack.set(ModDataComponents.HEADER_DESIGN.get(), headers);
             } else if (part.design() instanceof com.reiko.cars.grips.GripDesign grip) {
                 stack.set(ModDataComponents.GRIP_DESIGN.get(), grip);
+            } else if (part.design() instanceof com.reiko.cars.casting.BlockDesign block) {
+                stack.set(ModDataComponents.BLOCK_DESIGN.get(), block);
             }
         }
         return stack;

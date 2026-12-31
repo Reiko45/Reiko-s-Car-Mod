@@ -15,6 +15,9 @@ import com.reiko.cars.grips.Choice;
 import com.reiko.cars.grips.GripDesign;
 import com.reiko.cars.grips.GripPreset;
 import com.reiko.cars.grips.Stuff;
+import com.reiko.cars.casting.BlockDesign;
+import com.reiko.cars.casting.BlockLayout;
+import com.reiko.cars.casting.BlockPreset;
 import com.reiko.cars.headers.HeaderDesign;
 import com.reiko.cars.headers.HeaderLayout;
 import com.reiko.cars.car.CarItem;
@@ -92,6 +95,7 @@ public final class Examples {
     private static final List<Wild> AXLED = new ArrayList<>();
     private static final List<Wild> TOGETHER = new ArrayList<>();
     private static final List<Wild> PIPED = new ArrayList<>();
+    private static final List<Wild> CAST = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
     private static final List<Wild> ASSISTED = new ArrayList<>();
     private static final List<Wild> OWN = new ArrayList<>();
@@ -564,6 +568,36 @@ public final class Examples {
                         + "taillights_smoked bumper_rear_sport skirts_sport spoiler_gt mirror_door rim_ten_spoke#C9A24B tire_all_terrain seat_rally wheel_sport dash_digital shifter_short gauges_pillar "
                         + "trim=suede/plain/1D1F24/1F4FA8/C9A24B",
                 HeaderDesign.Preset.RUMBLER, 0);
+        // Engines somebody's poured themselves, in four cars and two motorcycles; and two motorcycles more, with a bought block and everything else picked by hand.
+        cast("sweet_sixteen", CarType.CRUISER_FRAME, 0x5B1A2E, "intake_triple radiator_race pump_high_flow battery_heavy transmission_auto8 exhaust_dual tips_fishtail suspension_air brake_ceramic front_retro "
+                        + "grille_waterfall lights_quad bumper_front_chrome hood_louvered fenders_pontoon door_two_tone windshield_split roof_vinyl rear_notchback taillights_fin bumper_rear_chrome skirts_boards "
+                        + "mirror_chrome rim_wire#C9A24B tire_whitewall seat_leather wheel_wood dash_engine_turned shifter_column gauges_brass charm_pearl trim=leather/buttons/5B1A2E/8A4E26/C9A24B",
+                poured(BlockPreset.SIXTEEN.design, Grade.SPORT, 0xB08347, "crank_forged heads_aluminum cam_torque covers_finned oil_pan_deep timing_gears"));
+        cast("long_story", CarType.ROADSTER_FRAME, 0x23303F, "intake_stock radiator_large pump_high_flow transmission_manual6 exhaust_side tips_fishtail suspension_coilover front_oval grille_waterfall lights_round "
+                        + "bumper_front_chrome hood_louvered fenders_sweep door_retro windshield_split roof_open rear_boat taillights_round bumper_rear_chrome skirts_boards mirror_chrome rim_wire tire_whitewall "
+                        + "seat_leather wheel_wood dash_wood shifter_lever gauges_nixie trim=leather/pleats/7A2E1E/7A2E1E/E8D8B8",
+                poured(new BlockDesign(BlockLayout.I8, false, 84, 96, BlockDesign.Metal.ALUMINUM, BlockDesign.Walls.ORDINARY), Grade.SPORT, 0xB4B9C1, "crank_forged heads_aluminum cam_torque covers_finned"));
+        cast("shoebox", CarType.MICRO_FRAME, 0xF2C9B0, "exhaust_stock front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_two_tone windshield_clear roof_soft rear_round taillights_round "
+                        + "bumper_rear_chrome skirts_boards mirror_chrome rim_hubcap tire_whitewall shifter_lever charm_beads trim=plaid/plain/B0563A/F2C9B0/FFF6E8",
+                poured(BlockPreset.SHOEBOX.design, Grade.STOCK, 0xB4B9C1, "crank_light heads_aluminum"));
+        cast("high_five", CarType.MIDSIZE_FRAME, 0xE6E8EA, "turbo_single intake_cold_air pump_high_flow radiator_race battery_heavy exhaust_straight tips_cannon transmission_manual6 drive_all diff_limited suspension_coilover "
+                        + "steering_quick brake_sport front_boxy grille_mesh lights_rally bumper_front_sport hood_vented fenders_flared door_plain windshield_tinted roof_scoop rear_wagon taillights_block bumper_rear_sport "
+                        + "skirts_sport spoiler_lip mirror_door rim_ten_spoke#F0F0EA tire_all_terrain seat_rally wheel_sport dash_digital shifter_short gauges_pillar trim=suede/plain/2A2C31/E6E8EA/C8202E",
+                poured(new BlockDesign(BlockLayout.I5, false, 90, 86, BlockDesign.Metal.TOUGH_IRON, BlockDesign.Walls.THICK), Grade.SPORT, 0xC8202E,
+                        "crank_forged rods_forged pistons_forged gasket_copper heads_four_valve cam_sport valves_dual timing_chain covers_tall oil_pan_deep"));
+        cast("earthshaker", CarType.CHOPPER_FRAME, 0x1C2A24, "fork_springer clamps_chrome bars_ape clocks_single lamp_bates mudguard_bobbed tank_teardrop saddle_spring tail_bobbed brakelight_tombstone intake_teardrop "
+                        + "ignition_points pipes_drag pump_bike rim_bike_wire tire_bike_whitewall pegs_forward mirror_bike_round panel_oil_tank",
+                poured(BlockPreset.HEARTBEAT.design, Grade.SPORT, 0x555A61, "crank_forged rods_forged heads_iron cam_torque covers_chrome flywheel_heavy"));
+        cast("hornets_nest", CarType.SUPERBIKE_FRAME, 0xF2B21B, "fork_upside_down clamps_billet swingarm_race bars_clip_on clocks_digital lamp_led mudguard_sport tank_sport saddle_sport tail_cowl brakelight_led gearbox_race "
+                        + "intake_ram_air ignition_mapped pipes_race chain_gold sprocket_short rim_bike_race#24272C tire_bike_sport brake_bike_radial pegs_rearset battery_bike_lithium pump_bike fairing_race "
+                        + "radiator_bike_large mirror_bike_sport",
+                poured(BlockPreset.HORNET.design, Grade.SPORT, 0x9C9380, "crank_light rods_titanium pistons_high gasket_steel heads_four_valve cam_sport valves_titanium timing_gears covers_coil flywheel_light"));
+        cast("ton_up", CarType.CAFE_FRAME, 0x3A3F47, "clamps_billet bars_clubman clocks_twin lamp_round mudguard_blade tank_cafe saddle_cafe tail_loop brakelight_round intake_trumpets pipes_fishtail pegs_rearset panel_number "
+                        + "mirror_bike_bar_end rim_bike_wire",
+                engine("block_parallel_twin", Grade.SPORT, 0x9FA4AB, "barrels_big crank_light rods_forged pistons_high heads_four_valve cam_sport valves_dual covers_finned flywheel_light"));
+        cast("ring_ding", CarType.MOTOCROSS_FRAME, 0x2FA84F, "fork_long_travel clamps_billet swingarm_long_travel bars_motocross clocks_digital fairing_number mudguard_motocross tank_motocross saddle_motocross tail_motocross "
+                        + "brakelight_led intake_pods pipes_chamber chain_gold sprocket_short tire_bike_knobby pegs_serrated battery_bike_lithium radiator_bike guard_skid_plate panel_shrouds",
+                engine("block_two_stroke", Grade.RACE, 0x24272C, "barrels_plated reeds_carbon crank_light pistons_race heads_aluminum"));
         blown("early_bird", CarType.COMPACT_FRAME, 0xF3C53C, "intake_cold_air pump_high_flow radiator_large exhaust_dual tips_chrome transmission_manual6 suspension_coilover steering_quick brake_sport "
                         + "front_round grille_mesh lights_round bumper_front_sport hood_vented fenders_flared door_plain windshield_tinted roof_hard rear_notchback taillights_round bumper_rear_sport "
                         + "skirts_sport spoiler_lip mirror_door rim_mesh#2A2C31 tire_sport seat_sport wheel_sport dash_digital shifter_short gauges_pillar trim=plaid/plain/2A2C31/F3C53C/F0F0EA",
@@ -1020,6 +1054,24 @@ public final class Examples {
         Build build = build(type, color, parts);
         Fitted headers = Fitted.tight(CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(bends, build.part(PartSlot.ENGINE))));
         PIPED.add(new Wild(id, type, color, build.with(PartSlot.HEADERS, coat == 0 ? headers : headers.withColor(coat)), Wiring.NONE));
+    }
+
+    /** One with an engine of {@code design}, which somebody's cast. */
+    private static Fitted poured(BlockDesign design, Grade grade, int color, String parts) {
+        return Engines.with(CustomParts.get(BlockDesign.PART).with(design), grade, parts(parts).toArray(CustomPart[]::new)).withColor(color);
+    }
+
+    private static void cast(String id, CarType type, int color, String parts, Fitted engine) {
+        CAST.add(new Wild(id, type, color, build(type, color, parts).with(PartSlot.ENGINE, engine), Wiring.NONE));
+    }
+
+    /** With engines that were cast by hand, or are a motorcycle's and were built by hand: sixteen cylinders, eight in a row, two in a shoebox, five and a turbo, and four on two wheels. */
+    public static List<Wild> cast() {
+        return List.copyOf(CAST);
+    }
+
+    public static Wild cast(String id) {
+        return CAST.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Three with exhaust headers somebody bent and welded: tangled, howling, and lopsided on purpose. */

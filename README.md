@@ -39,6 +39,8 @@ own **dashboard** at a **Dashboard Bench**, every gauge, switch, vent and screen
 has **six or eight wheels**, and steer with all of them: round in a tight circle, off at an angle like a crab, or straight sideways into a parking
 space. Bend and weld your own **exhaust headers** at a **Header Bench**, where how long the pipes are and which way they go change the power and the
 sound. Carve, wrap and stitch your own **steering wheels and shifters** at a **Carving Bench**, with buttons that work.
+Or go right back to the start, and **cast the engine block** yourself at an **Engine Foundry**: pick how many cylinders it has, how they're set out
+and how big they are, melt the metal, pour it and bore it.
 
 Or start from nothing: at a **Frame Table** you draw **a frame of your own**, tube by tube, for a body as long, low, wide or tall as you like, test how much it twists, then cut the
 tubes and weld every joint.
@@ -1157,7 +1159,8 @@ part on a car, but every bike part goes on every bike frame, so put ape hangers 
 - **Everything else custom cars do** works on bikes too: grades, dyes and the [Paint Booth](#the-paint-booth),
   [liveries](#liveries), which follow the shape of the tank and the fairing, blueprints, the [Dyno](#the-dyno) (one block of
   rollers is enough), selling, hand-made parts from the machine shop, and rust: some of the wrecks in junkyards, barns and ditches are
-  bikes. Bike engines come in one piece, though, and don't go on an Engine Stand.
+  bikes.
+- **Engines built by hand:** bike engines come in one piece, or go together on an Engine Stand: see [Motorcycle engines](#motorcycle-engines).
 
 ### Off-road toys
 
@@ -2111,7 +2114,8 @@ pickup, delivery van, mail van, ice cream truck and ambulance, and the electric 
 
 An engine from the Parts Bench comes in one piece. One you build yourself starts as a bare **block** and can end up as
 anything: 14 blocks and 50 parts to go in them, on the bench's **Engine** page, and 3 housings and 13 parts for [electric
-motors](#electric-and-hybrid-builds), on the Electric one.
+motors](#electric-and-hybrid-builds), on the Electric one. [Motorcycle engines](#motorcycle-engines) have 8 cases, a motor housing and 7 parts of their
+own. And if no block suits you, [cast one yourself](#casting-your-own-engine-block).
 
 1. Craft an **Engine Stand** and right-click it with a block.
 2. Parts go in by hand, as on a car: hold one and look at the engine, right-click where the green ghost is, and do its bolts
@@ -2152,6 +2156,60 @@ flywheel. Diesels take pistons of their own.)
   rusty parts in it, to brush clean one by one, or all at once in the car.
 
 Engines in cars from before 1.46.0 are as they were.
+
+### Motorcycle engines
+
+Motorcycles' engines still come in one piece, and now they can be built up on an [Engine Stand](#building-an-engine) too. They start as a bare **case**, from the bench's engine page behind **Motorcycles**. With stock parts in it, an engine is
+just as strong as the same one in one piece. They go in anything a one-piece bike engine goes in: motorcycles and [off-road toys](#off-road-toys).
+
+| Parts | |
+| --- | --- |
+| Cases | Lawnmower Engine Case, Two-Stroke Case, Big Single Case, Parallel Twin Case, V-Twin Case, Big V-Twin Case, Inline-Triple Case, Inline-Four Case, and a Bike Motor Housing for an electric one |
+| Cylinder Barrels | Iron Barrels, Aluminum Barrels, Big-Bore Barrels, Plated Barrels |
+| Reeds | Steel Reeds, Fiberglass Reeds, Carbon Reeds |
+
+- **Barrels** are the cylinders. They go on once the crank, rods and pistons are in. Aluminum ones are lighter and run cooler, big-bore ones make the engine 14% bigger, and plated ones take the most and rev the highest. Air-cooled
+  engines have fins on theirs.
+- **The rest is a car engine's:** the same cranks, rods, pistons, gaskets, heads, camshafts, valvetrains, timing sets, covers, pans and flywheels, which come out smaller, lighter and cheaper to turn.
+- **A two-stroke** has no valves, so it takes no camshaft, valvetrain, timing set, covers or oil pan. It takes **reeds** instead, which let the mixture in: carbon ones make the most, all at once and near the top.
+- **An electric one** takes windings, a rotor and an inverter, like a car's motor.
+- **An engine in one piece** can go on the stand, and opens up into its case and stock parts.
+
+Two finished motorcycles in the creative menu have them: Ton Up, a café racer with a big-bore parallel twin (126 hp), and Ring-Ding, a motocross bike with a two-stroke (93 hp).
+
+### Casting your own engine block
+
+At an **Engine Foundry** you draw up an engine block of your own, pour it and bore it. It goes on an [Engine Stand](#building-an-engine) after that and takes the same parts as any other.
+
+| Pick | What it does |
+| --- | --- |
+| Type | **In a row**, **in a V**, **lying flat**, or a **motorcycle's** |
+| Cylinders | 2, 3, 4, 5, 6 or 8 in a row; 4, 6, 8, 10, 12 or 16 in a V; 2, 4 or 6 lying flat; a motorcycle's single, parallel twin, V-twin, triple or inline four |
+| Runs on | **Gasoline**, or **diesel** for the sorts there are diesels of. Diesels are thicker, heavier and slower, and pull harder |
+| Bore | How wide each cylinder is. A wide one makes a big engine that still revs, and a longer one |
+| Stroke | How far each piston goes. A long one pulls harder and revs less, and makes a taller engine |
+| Metal | **Iron** is cheap and easy to pour. **Tough iron** takes 30% more boost. **Aluminum** is half the weight and runs cooler, and takes a bit less. **Magnesium** is about a third of the weight, and cracks first. **Bronze** is for looks. **Netherite-laced** iron takes 80% more than plain |
+| Walls | **Thin** ones are light, **thick** ones take a fifth more boost |
+
+- **As you draw**, the bench shows the block, or a whole engine made from it, to scale. Drag it to turn it. The curve is what it makes with stock parts, and below it are its weight, the boost it holds and **which frames it fits**. Point at
+  that for their names.
+- **Hear It** revs it up. A V10 howls, a flat twin putters and a straight-five sounds like nothing else.
+- **Twelve designs** to start from, from an Everyday Four to a V16. **Copy** gives a code for yours (`RKC1-...`) to share.
+- **Long engines** go where there's room for them: a straight-eight or a V16 fits any frame with a long enough hood, from a Cruiser to a Hot Rod, though it's longer than any engine those come with.
+
+**Casting it** takes three steps, about half a minute in all.
+
+1. **Melt** the metal: hold to burn, until the needle's in the green, and press **Pour**. Too cold and it won't fill the corners, too hot and it burns the sand.
+2. **Pour** it: move the mouse up to pour faster and down to slow. The mold wants it at its own pace, so stay in the green, and stop at the yellow line. Aluminum and magnesium are fussier than iron, and so are thin walls.
+3. **Bore** the cylinders, once it's cool: hold to cut, set how fast with the mouse, and let go at the yellow line.
+
+A steady hand makes a better block, as far as your rank in [the machine shop](#the-machine-shop) allows, and it's signed with your name if you like. If you leave before anything's poured, you get the metal back.
+
+Everything else works on it too: headers, carburetors, turbos, superchargers, the [Dyno](#the-dyno), the [Paint Booth](#the-paint-booth), plating, and the [Build Planner](#the-build-planner), which offers the twelve designs. Its cylinders are part of it on a
+motorcycle's, so it takes no barrels. Too much boost for its metal, and the **block cracks**: then it's scrap, and the rest of the engine isn't.
+
+**Six finished cars and motorcycles** in the creative menu have one: Sweet Sixteen (a cruiser with a bronze V16, 861 hp), Long Story (a roadster with a straight-eight), Shoebox (a tiny car with a flat twin), High Five (a wagon with
+five cylinders and a turbo), Earthshaker (a chopper) and Hornets' Nest (a superbike).
 
 ### Building a gearbox
 
@@ -3892,7 +3950,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 303 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 310 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -4015,6 +4073,13 @@ before it (or the one before that) is done.
 | Back From the Dead (goal) | Restore a wreck; 50 experience | Pick-a-Part |
 | Best in Show (challenge) | Take a restored wreck to class A or better; 100 experience | Back From the Dead |
 | Block Party (goal) | Put an engine together on an Engine Stand | Some Assembly Required |
+| Half-Pint (goal) | Put a motorcycle engine together on an Engine Stand | Block Party |
+| Ring-a-Ding | Put a two-stroke engine together on an Engine Stand | Half-Pint |
+| Off to a Solid Start (goal) | Cast an engine block of your own at an Engine Foundry | Block Party |
+| Home-Brewed Horsepower (goal) | Drive a car or a motorcycle with an engine that was cast by hand; 25 experience | Off to a Solid Start |
+| Sweet Sixteen (goal) | Cast a V16; 25 experience | Off to a Solid Start |
+| Nether Say Die (goal) | Cast an engine block with netherite in it; 25 experience | Off to a Solid Start |
+| Cracked Up | Give an engine that was cast by hand so much boost that its block cracks | Off to a Solid Start |
 | Threw a Rod | Ask more of an engine than what's in it can take, and blow it up | Block Party |
 | A Box of Cogs (goal) | Put a gearbox together on an Engine Stand | Some Assembly Required |
 | All the Way Back (goal) | Put a gearbox, a driveline and an axle together yourself; 50 experience | A Box of Cogs |
@@ -4262,6 +4327,7 @@ optional `min`, so a datapack can add its own.
 | Ceramic Coating | glass bottle, 2 nether quartz, amethyst shard, slimeball |
 | Microfiber Cloth | 3 string and cyan dye in a square |
 | Header Bench | lever, blaze rod, iron ingot on top, blast furnace, iron block, iron ingot across the middle, planks, crafting table, planks along the bottom |
+| Engine Foundry | iron ingot, cauldron, iron ingot on top, blast furnace, iron block, diamond across the middle, bricks, sand, bricks along the bottom |
 | Brake Bench | iron ingot, grindstone, iron ingot on top, redstone, iron block, redstone across the middle, planks, crafting table, planks along the bottom |
 | Dashboard Bench | glass, leather, redstone on top, iron ingot, redstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Carving Bench | leather, string, iron gear on top, iron ingot, log, iron ingot across the middle, planks, crafting table, planks along the bottom |
@@ -4808,6 +4874,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=care       # polished cars beside plain ones, wax and coating drying, rain beading up, each tool at work by hand (or care:shine,film,beads,hands,kinds,guide)
 ./gradlew runClient -Pshowcase=axles      # axles held up to a frame, all eight of them from underneath, a lift axle going up, cars turning on the spot, crabbing and parking sideways, the finished cars (or axles:cars,fit,frames,lift,turn,park,crab,hero)
 ./gradlew runClient -Pshowcase=headers    # the Header Bench and its screens, bending and welding a set, all there are to start from, three cars that have them, and them on bare engines, with a turbo or without (or headers:bench,screens,make,wall,cars,engines,turbo)
+./gradlew runClient -Pshowcase=casting    # the Engine Foundry and its screens, casting and boring a block, every sort of block there is on a wall, motorcycle engines on their stands, and the finished cars and motorcycles that have them (or casting:foundry,screens,make,makebig,wall,stands,cars,bikes; about a minute)
 ./gradlew runClient -Pshowcase=brakes     # the Brake Bench and its screens, making a brake and truing one up, eight brakes, three cars that have them, discs glowing at dusk, the balance and wheels locking (or brakes:bench,make,true,wall,cars,glow,hero,balance,drive)
 ./gradlew runClient -Pshowcase=ownboard   # the Dashboard Bench and its screens, sawing one out and wiring it up, all eleven to start from, from the driver's seat of nine cars, switches, vents and gloveboxes by hand, at night, driving, and three cars that have them (or ownboard:bench,screen,make,wall,slots,seats,hands,night,cars,drive)
 ./gradlew runClient -Pshowcase=grips      # the Carving Bench and its screens, a wheel and a shifter made by hand, all twenty to start from, from the driver's seat of eight cars, the horn and buttons by hand, and three cars that have them (or grips:bench,screens,make,knob,wall,close,cars,seats,hands,toys)
@@ -5036,6 +5103,7 @@ src/main/java/com/reiko/cars/
 ├── composite/            body parts of cloth and resin: what one's made of (Composite, Fiber, Weave), which can be (Moldable), the mold and what's lying in it (Mold), the two machines (CompositeShop, CompositeMenu), and what's done by hand (HandJob: Rolling on a Bed, Baking, Trimming)
 ├── axles/                axles past the second: which there are, which wheels turn and drive (Axles), the ways of steering with all of them (SteerMode), how each wheel looks (Wheels); where there's room for one is custom/AxleRoom, and the arches custom/WheelArches
 ├── grips/                steering wheels and shifters of players' own: what's drawn (GripDesign, with a Choice for everything there is to pick, Stuff and Covering for what it's made of and wrapped in, GripPreset to start from), its shape and colors (GripForm, GripShapes, GripPaint, made as they're needed), making them (GripWork: run on the client, and again on the server from what the hand did), and what a driver's looking at (GripAim)
+├── casting/              engine blocks people cast themselves: what's drawn and what that makes (BlockDesign, BlockLayout, BlockPreset), melting, pouring and boring it (BlockWork), the Engine Foundry and its menu, and how a block's shape is stretched to its size (Stretch)
 ├── headers/              exhaust headers of players' own: what's drawn (HeaderDesign, HeaderPlan), which way that makes the pipes go and what's in their way (HeaderRoute, Flank), making them longer or even (HeaderFit), what they do to an engine (HeaderFlow), their shape (HeaderShapes, made as it's needed), and making them (HeaderWork: run on the client, and again on the server from what was done; HeaderMenu); custom/HeaderPipes puts them on a car
 ├── brakes/               brakes of players' own: what's drawn (BrakeDesign) and its shape (BrakeShapes, made as it's needed), making one (BrakeWork: run on the client, and again on the server from what was done; BrakeMenu), how hot they are and what that does (CarBrakes, on whichever side drives the car; Disc and Stopping have nothing of the game in them), and discs that aren't flat any more (Warp)
 ├── glass/                lights and glass of players' own: the shape of either (Outline, Shears), what's drawn (LampDesign with its LampCells, PaneDesign with its PaneArt) and what there is to start from (LampPreset, PanePreset), lights' shapes (LampShapes, made as they're needed) and when each lamp's lit (LampDesign.lit, by its tag and a LampState), what's been done to a part's windows (Glazing) and doing it (Glazier), the two benches (GlassMenu) and the hand work at them (Tracing: run on the client, and again on the server from what was done). custom/GlassMesh cuts the windows into a part's mesh, and custom/WindowFitting says where one can go; client/glass has the screens, holding a pane up to a car, and the glow
@@ -5121,6 +5189,7 @@ tools/shining/            writes the names, texts and recipes of the plating mac
 tools/composite/          writes the names, texts, recipes and block states of the Layup Table, the Autoclave, the cloths and the Patch Kit, and draws their icons (assets.py); their sounds are tools/sounds/composites.py, and the machines' models tools/models/compositeshop.py
 tools/axles/              writes the words about more axles and steering with all wheels (assets.py); the parts are in tools/custom/axlelist.py, and their shapes in tools/models/custom_axles.py
 tools/grips/              writes the Carving Bench's names, texts, recipe and block states (assets.py); the parts are in tools/custom/partslist.py, their shapes are made by grips/GripShapes.java, and the sounds are in tools/sounds/grips.py
+tools/casting/            writes the Engine Foundry's names, texts, recipe and block states (assets.py)
 tools/headers/            writes the Header Bench's names, texts, recipe and block states (assets.py), and finds the bends there are to start from (Ready.java, which writes headers/HeaderReady.java); the part is in tools/custom/headerlist.py, its shape is made by headers/HeaderShapes.java, and the sounds are in tools/sounds/headers.py
 tools/brakes/             writes the Brake Bench's names, texts, recipe and block states (assets.py); the parts that set the balance are in tools/custom/brakelist.py, their shapes in tools/models/custom_brakes.py, and the sounds in tools/sounds/brakes.py
 tools/glass/              writes the Lamp Bench's and the Glass Bench's names, texts, recipes and block states, and draws the suction cups (assets.py); their sounds are tools/sounds/glass.py, and tools/models/custom_lamps.py measures where each frame has room for lights (data/reikocars/custom/lamps.json)

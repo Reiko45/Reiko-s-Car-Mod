@@ -97,6 +97,7 @@ FARM_VIEWS = {"exhaust": (-60, 8), "door": (-104, 6), "seat": (-36, 20), "dash":
 # What's on a block in the picture of one that's been built up.
 BUILT = ("oil_pan_stock", "heads_iron", "timing_chain", "flywheel_stock", "covers_chrome")
 BUILT_ROTARY = ("oil_pan_stock", "ports_side", "flywheel_stock")
+BUILT_TWO_STROKE = ("barrels_aluminum", "heads_aluminum", "flywheel_stock")
 BUILT_ELECTRIC = ("windings_round", "rotor_magnet", "inverter_silicon", "jacket_water")
 
 # And what's on a gearbox's, a driveline's and an axle's.
@@ -174,8 +175,11 @@ def built(id):
         parts = BUILT_CASES[kind] + (("transfer_chain" if id == "driveline_all" else "transfer_gear",) if P.PARTS[id][3].get("both") else ())
         return custom.together([(load(id), (0, 0, 0))] + [(load(k, size if os.path.exists(RES + "custom/%s/%s.mesh" % (k, size)) else "one"), (0, 0, 0)) for k in parts])
     family = id[6:]
+    bike = P.PARTS[id][3].get("bike")
+    if family == "handmade":
+        family = "v8"
     pieces = [load(id)]
-    for part in BUILT_ROTARY if family == "rotary" else BUILT_ELECTRIC if family.startswith("electric") else BUILT:
+    for part in BUILT_ROTARY if family == "rotary" else BUILT_ELECTRIC if family.startswith("electric") or family == "hub_motor" else BUILT_TWO_STROKE if family == "two_stroke" else ("barrels_aluminum",) + BUILT if bike else BUILT:
         pieces.append(load(part, family if os.path.exists(RES + "custom/%s/%s.mesh" % (part, family)) else "one"))
     return custom.together([(m, (0, 0, 0)) for m in pieces])
 

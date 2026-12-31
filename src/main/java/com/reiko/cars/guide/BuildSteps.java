@@ -314,6 +314,7 @@ public final class BuildSteps {
             case WheelDesign.TIRE -> ModBlocks.TIRE_PRESS.get();
             case BrakeDesign.PART -> ModBlocks.BRAKE_BENCH.get();
             case HeaderDesign.PART -> ModBlocks.HEADER_BENCH.get();
+            case com.reiko.cars.casting.BlockDesign.PART -> ModBlocks.ENGINE_FOUNDRY.get();
             case DashDesign.PART -> ModBlocks.DASH_BENCH.get();
             case GripDesign.WHEEL, GripDesign.KNOB -> ModBlocks.CARVING_BENCH.get();
             case LampDesign.HEADLIGHTS, LampDesign.TAILLIGHTS -> ModBlocks.LAMP_BENCH.get();

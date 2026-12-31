@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:solid_start",
+  "display": {
+    "icon": {
+      "id": "minecraft:cracked_stone_bricks"
+    },
+    "title": {
+      "translate": "advancements.reikocars.cracked_up.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.cracked_up.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cracked_block": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "cracked_block"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cracked_block"
+    ]
+  ]
+}

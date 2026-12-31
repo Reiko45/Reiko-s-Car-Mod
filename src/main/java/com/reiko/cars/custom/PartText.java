@@ -38,6 +38,9 @@ public final class PartText {
             if (block.isBlock() && !Engines.isMotor(block)) {
                 out.add(Component.translatable("part_stat.reikocars.block", String.format(Locale.ROOT, "%.1f", block.stat("litres")),
                         (int) block.stat("cylinders")).withStyle(ChatFormatting.DARK_AQUA));
+                if (block.design() instanceof com.reiko.cars.casting.BlockDesign cast) {
+                    out.add(Component.translatable("part_stat.reikocars.bore_and_stroke", cast.bore(), cast.stroke(), cast.walls().displayName()).withStyle(ChatFormatting.DARK_AQUA));
+                }
             }
             stats(block, engine.grade(), engine.rust(), engine.craft().level()).forEach(line -> out.add(line.copy().withStyle(ChatFormatting.DARK_AQUA)));
         }
@@ -47,7 +50,7 @@ public final class PartText {
         if (!left.isEmpty()) {
             MutableComponent names = Component.empty();
             for (int i = 0; i < Math.min(3, left.size()); i++) {
-                names.append(i == 0 ? "" : ", ").append(left.get(i).slot().displayName());
+                names.append(i == 0 ? "" : ", ").append(Engines.slotName(engine.part(), left.get(i).slot()));
             }
             out.add(Component.translatable(left.size() > 3 ? "custom.reikocars.engine_needs_more" : "custom.reikocars.engine_needs", names, left.size() - 3)
                     .withStyle(ChatFormatting.GOLD));

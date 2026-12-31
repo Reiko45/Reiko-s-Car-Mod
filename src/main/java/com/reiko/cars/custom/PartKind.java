@@ -249,7 +249,9 @@ public enum PartKind {
     /** An axle more than the two a car comes with: see the axles package. */
     EXTRA_AXLE(Group.MECHANICAL, 4, true),
     // Pipes that are bent and welded by hand, from the engine to the exhaust: see the headers package.
-    HEADERS(Group.MECHANICAL, 4, true);
+    HEADERS(Group.MECHANICAL, 4, true),
+    /** What a motorcycle engine's pistons go up and down in, one for each, bolted to its case: a car's are holes in the block. */
+    BARRELS(Group.ENGINE, 4, true);
 
     /** The Parts Bench's pages. */
     public enum Group {

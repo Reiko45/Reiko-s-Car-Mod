@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.Nullable;
 
-/** Draws rims, tires, brakes and exhaust headers of people's own, and wheels that have been put together, as items and in the machines that make them. */
+/** Draws rims, tires, brakes, exhaust headers and engine blocks of people's own, and wheels that have been put together, as items and in the machines that make them. */
 public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
     /** What the items' extensions hand out. (It can't be made until the game's further on.) */
     public static final IClientItemExtensions EXTENSIONS = new IClientItemExtensions() {
@@ -49,6 +49,13 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
     public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         CustomPart part = CustomPartItem.of(stack);
         if (part == null) {
+            return;
+        }
+        if (part.isBlock()) { // (an engine that somebody's cast, with whatever's in it)
+            pose.pushPose();
+            pose.translate(0.5F, 0.5F, 0.5F);
+            com.reiko.cars.client.casting.CastingView.item(CustomPartItem.fitted(stack, 0), pose, buffers, light, overlay);
+            pose.popPose();
             return;
         }
         Fitted tire = Mounting.tire(stack);

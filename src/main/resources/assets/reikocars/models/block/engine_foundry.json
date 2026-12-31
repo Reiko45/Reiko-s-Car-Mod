@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/engine_foundry",
+    "particle": "reikocars:block/engine_foundry"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.62,
+        0.0
+      ],
+      "scale": [
+        0.487,
+        0.487,
+        0.487
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.05,
+        -0.03
+      ],
+      "scale": [
+        0.194,
+        0.194,
+        0.194
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        -2.16,
+        -0.08
+      ],
+      "scale": [
+        0.444,
+        0.444,
+        0.444
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        -0.04,
+        2.17,
+        -1.38
+      ],
+      "scale": [
+        0.291,
+        0.291,
+        0.291
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        -0.04,
+        -1.51,
+        -0.04
+      ],
+      "scale": [
+        0.311,
+        0.311,
+        0.311
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0.04,
+        -1.51,
+        0.04
+      ],
+      "scale": [
+        0.311,
+        0.311,
+        0.311
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/engine_foundry.obj",
+  "render_type": "minecraft:cutout"
+}
