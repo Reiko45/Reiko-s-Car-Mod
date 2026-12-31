@@ -34,7 +34,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Fitting it in: the muffler goes where the pipes end, so side pipes and stacks carry theirs in plain sight. The panel says what it all adds up to, such as $(l)loud, choppy V8$(), and how loud.$(br2)A $(l:custom/dyno)Dyno$(/l) shows it too, and has a dial for how tightly a muffler's packed. Loud pipes carry further."
+      "text": "Fitting it in: the muffler goes where the pipes end, so side pipes and stacks carry theirs in plain sight. The panel says what it all adds up to, such as $(l)loud, choppy V8$(), and how loud.$(br2)A $(l:custom/dyno)Dyno$(/l) shows it too, and has a dial for how tightly a muffler's packed. Loud pipes carry further.$(br2)Or $(l:custom/own_muffler)build your own$(/l), room by room."
     }
   ]
 }

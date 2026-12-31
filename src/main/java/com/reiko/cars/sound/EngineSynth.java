@@ -43,7 +43,7 @@ public final class EngineSynth {
     public static short[] loop(EngineVoice voice, double rpm) {
         EngineSynth synth = new EngineSynth(voice, rpm, SECONDS, Math.round(rpm));
         synth.fire(1.0);
-        return synth.finish(0.17 + 0.05 * synth.high());
+        return synth.finish((0.17 + 0.05 * synth.high()) * synth.level());
     }
 
     /** The engine slowing the car down with the pedal up: next to nothing burning, and what's left going off in the pipe. */
@@ -51,7 +51,12 @@ public final class EngineSynth {
         EngineSynth synth = new EngineSynth(voice, voice.redline() * 0.62, OVERRUN_SECONDS, 7L);
         synth.fire(0.22);
         synth.pops();
-        return synth.finish(0.12);
+        return synth.finish(0.12 * synth.level());
+    }
+
+    /** How much louder it is just now than most of the time, for what a muffler of somebody's own keeps in of just these notes. */
+    private double level() {
+        return voice.through() == null ? 1.0 : voice.through().level(voice.firing().beats(), rpm, voice.redline());
     }
 
     private double high() {
@@ -222,10 +227,15 @@ public final class EngineSynth {
         for (int i = 0; i < length; i++) {
             sound[i] = in[i] / level + hiss[i] * gas * (0.25 + 0.75 * blowing[i] / most) * 1.6;
         }
-        // Chambers: what's gone round one of them comes out late, and takes some of what's coming straight through with it.
-        double chamber = 0.55 * (1.0 - open) + 0.35 * voice.chop();
-        sound = plus(sound, chamber, 0.0031);
-        sound = plus(sound, -0.6 * chamber, 0.0052);
+        if (voice.through() != null) { // room by room, just as they were built
+            sound = voice.through().heard(sound);
+            open = 1.0;
+        } else {
+            // Chambers: what's gone round one of them comes out late, and takes some of what's coming straight through with it.
+            double chamber = 0.55 * (1.0 - open) + 0.35 * voice.chop();
+            sound = plus(sound, chamber, 0.0031);
+            sound = plus(sound, -0.6 * chamber, 0.0052);
+        }
         // The packing soaks up the top.
         double top = (420.0 + 6000.0 * Math.pow(open, 1.7)) * (1.0 - 0.45 * voice.deep()) + 0.05 * rpm;
         sound = lowPassed(sound, top);

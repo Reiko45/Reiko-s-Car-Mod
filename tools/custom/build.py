@@ -96,7 +96,7 @@ def main():
         if P.kind(id) == "rim":  # with a tire on it, it's drawn as it is
             model["overrides"] = [{"predicate": {"reikocars:mounted": 1}, "model": "reikocars:item/mounted_wheel"}]
         if id in P.BY_HAND:
-            model = {"parent": "reikocars:item/" + ("cast_engine" if id == "block_handmade" else "mounted_wheel" if P.kind(id) in ("rim", "tire", "brake", "headers", "tank") or id == "bars_handmade" else "own_glass")}
+            model = {"parent": "reikocars:item/" + ("cast_engine" if id == "block_handmade" else "mounted_wheel" if P.kind(id) in ("rim", "tire", "brake", "headers", "tank", "muffler") or id == "bars_handmade" else "own_glass")}
         if id.startswith("block_"):  # with all its parts in it, it looks like an engine, and it's called one
             if id not in P.BY_HAND:  # (one that somebody's cast is drawn as it is)
                 write("assets/reikocars/models/item/%s_built.json" % id, item_model(id + "_built"))
@@ -112,7 +112,7 @@ def main():
     for k, name in P.KIND_NAMES.items():
         names["part_kind.reikocars." + k] = name
     names |= {"part_kind.reikocars.battery_pack": "Battery Packs", "part_kind.reikocars.electric_motor": "Electric Motors"}  # (kinds of tank and engine: see CustomPart)
-    write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id) or id in ("rim_handmade", "brake_handmade", "headers_handmade", "tank_handmade", "bars_handmade", "lights_handmade", "taillights_handmade", "dash_handmade", "block_handmade", *bodykitlist.PARTS)]})
+    write("data/minecraft/tags/item/dyeable.json", {"values": ["reikocars:" + id for id in P.PARTS if painted(id) or id in ("rim_handmade", "brake_handmade", "headers_handmade", "tank_handmade", "bars_handmade", "lights_handmade", "taillights_handmade", "dash_handmade", "block_handmade", "muffler_handmade", *bodykitlist.PARTS)]})
     write("data/reikocars/tags/item/scrappable.json", {"values": ["reikocars:" + id for id, part in P.PARTS.items() if scrappable(id, part[2])]})
     # All of a kind together, whatever order the table has them in: that's how the bench lists them.
     kinds = list(dict.fromkeys(part["kind"] for part in table))

@@ -117,6 +117,7 @@ public final class Examples {
     private static final List<Wild> AXLED = new ArrayList<>();
     private static final List<Wild> TOGETHER = new ArrayList<>();
     private static final List<Wild> PIPED = new ArrayList<>();
+    private static final List<Wild> MUFFLED = new ArrayList<>();
     private static final List<Wild> CAST = new ArrayList<>();
     private static final List<Wild> FARM = new ArrayList<>();
     private static final List<Wild> ASSISTED = new ArrayList<>();
@@ -618,6 +619,25 @@ public final class Examples {
                         + "taillights_smoked bumper_rear_sport skirts_sport spoiler_gt mirror_door rim_ten_spoke#C9A24B tire_all_terrain seat_rally wheel_sport dash_digital shifter_short gauges_pillar "
                         + "trim=suede/plain/1D1F24/1F4FA8/C9A24B",
                 HeaderDesign.Preset.RUMBLER, 0);
+        // Four on mufflers somebody's made: one you can't hear, one that only looks mean, one that sings while it climbs, and one with two voices.
+        muffled("quiet_please", CarType.CRUISER_FRAME, 0x2F4A3C, "engine_v8 intake_stock transmission_auto8 radiator_large pump_high_flow exhaust_stock tips_chrome suspension_air brake_disc front_retro "
+                        + "grille_waterfall lights_quad bumper_front_chrome hood_flat fenders_smooth door_two_tone windshield_tinted roof_vinyl rear_notchback taillights_tall bumper_rear_chrome skirts_plain "
+                        + "mirror_chrome rim_wire tire_whitewall seat_leather wheel_wood dash_wood shifter_column gauges_triple trim=leather/buttons/7A4A2A/7A4A2A/E9DCC3",
+                com.reiko.cars.mufflers.MufflerPreset.LIBRARY, 0);
+        muffled("sheep_in_wolfs_clothing", CarType.SPORT_FRAME, 0x24262B, "engine_v12 intake_stacks transmission_sequential radiator_race pump_high_flow battery_heavy exhaust_titanium tips_titanium "
+                        + "diff_locking suspension_coilover brake_ceramic front_shark grille_mesh lights_slant bumper_front_split hood_vented fenders_flared door_sculpted windshield_tinted roof_hard "
+                        + "rear_fastback taillights_bar bumper_rear_sport skirts_sport spoiler_gt mirror_race rim_forged tire_slick seat_race wheel_sport dash_digital shifter_short gauges_pillar "
+                        + "trim=cloth/plain/F0EBDD/F0EBDD/24262B",
+                com.reiko.cars.mufflers.MufflerPreset.SHEEPISH, 0xF0EBDD);
+        muffled("kettles_on", CarType.HAULER_FRAME, 0x3C7FB8, "engine_diesel_i6 transmission_heavy radiator_large pump_mechanical drive_four exhaust_stacks suspension_heavy front_boxy grille_billet "
+                        + "lights_quad bumper_front_steel hood_louvered fenders_flared door_two_tone windshield_visor roof_hard rear_flatbed taillights_trailer bumper_rear_steel skirts_steps mirror_truck "
+                        + "roofext_horns rim_steel tire_all_terrain tank_long_range seat_captain shifter_truck trim=plaid/plain/3C7FB8/E8E4DA/E8E4DA",
+                com.reiko.cars.mufflers.MufflerPreset.TEAKETTLE, 0);
+        muffled("dawn_and_midnight", CarType.ROADSTER_FRAME, 0x2A2C5A, "engine_v8 intake_triple transmission_manual6 radiator_race pump_high_flow exhaust_x_pipe tips_cannon diff_limited suspension_coilover "
+                        + "steering_quick brake_sport front_shark grille_bars lights_round bumper_front_sport hood_scoop fenders_smooth door_sculpted windshield_clear roof_open rear_fastback "
+                        + "taillights_round bumper_rear_sport skirts_plain mirror_chrome rim_muscle tire_sport seat_leather wheel_wood dash_wood shifter_pistol gauges_triple "
+                        + "trim=leather/pleats/E07A3A/E07A3A/2A2C5A",
+                com.reiko.cars.mufflers.MufflerPreset.TWO_FACED, 0xE07A3A);
         // Engines somebody's poured themselves, in four cars and two motorcycles; and two motorcycles more, with a bought block and everything else picked by hand.
         cast("sweet_sixteen", CarType.CRUISER_FRAME, 0x5B1A2E, "intake_triple radiator_race pump_high_flow battery_heavy transmission_auto8 exhaust_dual tips_fishtail suspension_air brake_ceramic front_retro "
                         + "grille_waterfall lights_quad bumper_front_chrome hood_louvered fenders_pontoon door_two_tone windshield_split roof_vinyl rear_notchback taillights_fin bumper_rear_chrome skirts_boards "
@@ -1354,6 +1374,19 @@ public final class Examples {
         Build build = build(type, color, parts);
         Fitted headers = Fitted.tight(CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(bends, build.part(PartSlot.ENGINE))));
         PIPED.add(new Wild(id, type, color, build.with(PartSlot.HEADERS, coat == 0 ? headers : headers.withColor(coat)), Wiring.NONE));
+    }
+
+    /** One with a muffler (or two) made by hand from {@code start} for whichever engine it has, and painted {@code coat} if that isn't 0. */
+    private static void muffled(String id, CarType type, int color, String parts, com.reiko.cars.mufflers.MufflerPreset start, int coat) {
+        Build build = build(type, color, parts);
+        com.reiko.cars.mufflers.MufflerDesign design = MufflerPipes.ready(start, build);
+        Fitted muffler = Fitted.tight(CustomParts.get(com.reiko.cars.mufflers.MufflerDesign.PART).with(coat == 0 ? design : design.withFinish(com.reiko.cars.mufflers.MufflerDesign.Finish.PAINTED)));
+        MUFFLED.add(new Wild(id, type, color, build.with(PartSlot.MUFFLER, coat == 0 ? muffler : muffler.withColor(coat)), Wiring.NONE));
+    }
+
+    /** On mufflers made by hand, four ways: one you can't hear, one that only looks mean, one that whistles, and one with a valve in. */
+    public static List<Wild> muffled() {
+        return List.copyOf(MUFFLED);
     }
 
     /** One with an engine of {@code design}, which somebody's cast. */

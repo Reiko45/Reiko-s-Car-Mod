@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:pipe_down",
+  "display": {
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancements.reikocars.drone_gone.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.drone_gone.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "no_drone": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "no_drone"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "no_drone"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "all": "reikocars:block/muffler_bench_lit",
+    "particle": "reikocars:block/muffler_bench_lit"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.99,
+        0.0
+      ],
+      "scale": [
+        0.489,
+        0.489,
+        0.489
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.15,
+        0.0
+      ],
+      "scale": [
+        0.207,
+        0.207,
+        0.207
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.94,
+        0.0
+      ],
+      "scale": [
+        0.472,
+        0.472,
+        0.472
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.17,
+        -1.23
+      ],
+      "scale": [
+        0.31,
+        0.31,
+        0.31
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.36,
+        0.0
+      ],
+      "scale": [
+        0.331,
+        0.331,
+        0.331
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -1.36,
+        0.0
+      ],
+      "scale": [
+        0.331,
+        0.331,
+        0.331
+      ]
+    }
+  },
+  "loader": "neoforge:obj",
+  "model": "reikocars:models/block/muffler_bench_lit.obj",
+  "render_type": "minecraft:cutout"
+}

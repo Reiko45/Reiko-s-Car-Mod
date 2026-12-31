@@ -18,11 +18,13 @@ public final class Places {
     public enum What {
         PLUG, COIL, BELT, OIL_FILTER, AIR_FILTER, FILLER, DIPSTICK, DRAIN, PADS,
         /** (One for each {@link Fault}, which is its {@code index}.) */
-        FAULT;
+        FAULT,
+        /** A muffler that somebody's made, with packing in. */
+        MUFFLER;
 
         /** Whether it's worked on from under the car, where a hood's nothing to do with it. */
         boolean isUnder() {
-            return this == DRAIN || this == OIL_FILTER;
+            return this == DRAIN || this == OIL_FILTER || this == MUFFLER;
         }
     }
 
@@ -68,6 +70,9 @@ public final class Places {
                 float[] hub = layout.hub(wheel);
                 out.add(new Place(What.PADS, wheel, new Vec3(hub[0], hub[1], hub[2]), new Vec3(hub[0] < 0.0F ? -1.0 : 1.0, 0.0, 0.0)));
             }
+        }
+        if (com.reiko.cars.custom.MufflerPipes.isPacked(car.build())) {
+            part(out, layout, PartSlot.MUFFLER, What.MUFFLER, 0, 0.5F);
         }
         CustomPart engine = car.build().part(PartSlot.ENGINE);
         EngineSpots spots = EngineSpots.of(engine);

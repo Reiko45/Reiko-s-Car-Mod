@@ -191,6 +191,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> KEY_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.KEY_BENCH);
     public static final DeferredItem<BlockItem> BODY_KIT_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.BODY_KIT_BENCH);
     public static final DeferredItem<BlockItem> HEADER_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.HEADER_BENCH);
+    public static final DeferredItem<BlockItem> MUFFLER_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.MUFFLER_BENCH);
     public static final DeferredItem<BlockItem> CARVING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.CARVING_BENCH);
     public static final DeferredItem<BlockItem> ENGINE_FOUNDRY = ITEMS.registerSimpleBlockItem(ModBlocks.ENGINE_FOUNDRY);
     public static final DeferredItem<BlockItem> MOTORCYCLE_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.MOTORCYCLE_BENCH);
@@ -329,6 +330,9 @@ public final class ModItems {
             () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.OIL_FILTER, new Item.Properties().stacksTo(16)));
     public static final DeferredItem<com.reiko.cars.service.ServiceItem> AIR_FILTER = ITEMS.register("air_filter",
             () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.AIR_FILTER, new Item.Properties().stacksTo(16)));
+    /** What goes round the pipe in a muffler that somebody's made, once what's in there has burnt out. */
+    public static final DeferredItem<com.reiko.cars.service.ServiceItem> MUFFLER_PACKING = ITEMS.register("muffler_packing",
+            () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.PACKING, new Item.Properties().stacksTo(16)));
     /** Goes under an engine to catch its old oil. */
     public static final DeferredItem<com.reiko.cars.service.ServiceItem> DRAIN_PAN = ITEMS.register("drain_pan",
             () -> new com.reiko.cars.service.ServiceItem(com.reiko.cars.service.ServiceItem.Kind.PAN, new Item.Properties().stacksTo(16)));

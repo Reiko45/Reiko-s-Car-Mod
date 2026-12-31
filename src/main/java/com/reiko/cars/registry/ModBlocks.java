@@ -145,6 +145,9 @@ public final class ModBlocks {
     /** Where exhaust headers are drawn up, bent and welded. */
     public static final DeferredBlock<com.reiko.cars.headers.HeaderBenchBlock> HEADER_BENCH = BLOCKS.register("header_bench",
             () -> new com.reiko.cars.headers.HeaderBenchBlock(wheelTool(MapColor.COLOR_CYAN).lightLevel(state -> state.getValue(com.reiko.cars.headers.HeaderBenchBlock.LIT) ? 12 : 0)));
+    /** Where mufflers are drawn up, punched, packed and rolled shut. */
+    public static final DeferredBlock<com.reiko.cars.mufflers.MufflerBenchBlock> MUFFLER_BENCH = BLOCKS.register("muffler_bench",
+            () -> new com.reiko.cars.mufflers.MufflerBenchBlock(wheelTool(MapColor.COLOR_RED).lightLevel(state -> state.getValue(com.reiko.cars.mufflers.MufflerBenchBlock.LIT) ? 12 : 0)));
     /** Where gas tanks and handlebars for motorcycles are drawn up and made. */
     public static final DeferredBlock<com.reiko.cars.bikeparts.BikeBenchBlock> MOTORCYCLE_BENCH = BLOCKS.register("motorcycle_bench",
             () -> new com.reiko.cars.bikeparts.BikeBenchBlock(wheelTool(MapColor.COLOR_ORANGE).lightLevel(state -> state.getValue(com.reiko.cars.bikeparts.BikeBenchBlock.LIT) ? 12 : 0)));

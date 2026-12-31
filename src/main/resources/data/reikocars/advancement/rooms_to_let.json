@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:pipe_down",
+  "display": {
+    "icon": {
+      "id": "reikocars:muffler_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.rooms_to_let.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.rooms_to_let.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "empty_rooms": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "empty_rooms"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "empty_rooms"
+    ]
+  ]
+}

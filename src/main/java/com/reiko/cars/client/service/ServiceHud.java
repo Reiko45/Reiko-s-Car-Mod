@@ -123,7 +123,7 @@ public final class ServiceHud {
         }
         switch (place.what()) {
             // (Any of these shows its wear to whoever has a look at it.)
-            case BELT, OIL_FILTER, AIR_FILTER, PADS -> {
+            case BELT, OIL_FILTER, AIR_FILTER, PADS, MUFFLER -> {
                 if (place.what() == What.BELT && left <= 0.0F) {
                     HandTools.add(lines, font, widest, text("belt_gone"), HandTools.BAD);
                 } else if (kind != ServiceItem.Kind.SCAN_TOOL) {

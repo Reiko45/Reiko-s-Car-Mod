@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
 public final class ServiceItem extends Item {
     /** What it's for. */
     public enum Kind {
-        SCAN_TOOL, SOCKET_WRENCH, PLUG, GLOW_PLUG, BELT, OIL_FILTER, AIR_FILTER, PAN, COIL, FAULT_PART, OIL, PADS;
+        SCAN_TOOL, SOCKET_WRENCH, PLUG, GLOW_PLUG, BELT, OIL_FILTER, AIR_FILTER, PAN, COIL, FAULT_PART, OIL, PADS, PACKING;
 
         public boolean isTool() {
             return this == SCAN_TOOL || this == SOCKET_WRENCH;

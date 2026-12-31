@@ -1455,7 +1455,7 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** What its engine sounds like now, with the valve in its muffler as it is. */
     public ExhaustNote note() {
-        return isValveOpen() ? stats().openNote : stats().note;
+        return isValveOpen() ? stats().openNote : stats().note(MufflerPipes.burnt(build(), service()));
     }
 
     private com.reiko.cars.sound.EngineVoice voice;

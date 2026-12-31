@@ -1,0 +1,40 @@
+{
+  "name": "What Rooms Do",
+  "icon": "reikocars:muffler_handmade",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Empty:$() sound bounces around and cancels itself out. Takes the most out of low notes, and chops up the beat$(li)$(l)Packed:$() soaks up high notes, and hardly slows the gas$(li)$(l)Resonator:$() swallows one note, and leaves the rest$(li)$(l)Turnaround:$() there, back, and there again. Very quiet, but the engine has to push"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/muffler_shapes.png"
+      ],
+      "border": true,
+      "text": "Nine of the ten to start from."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)The curve$() shows what stays inside, from low notes to high ones. Yellow lines are the notes your engine makes out on the road.$(br2)$(l)Too much drone?$() Give it a resonator, and tune it until its bump sits on the first yellow line. More holes make it swallow a higher note, a longer room a lower one."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/muffler_curve.png"
+      ],
+      "border": true,
+      "text": "The bump on the left is right on the drone."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Bore:$() a wide pipe lets a big engine breathe, but lets more sound out.$(br2)$(l)Size:$() bigger rooms keep in more of the low notes.$(br2)$(l)Metal:$() titanium rings, and carbon fiber takes the edge off.$(br2)$(l)Extra:$() a whistle, or a valve that lets everything out past the muffler: $(k:key.reikocars.valve) opens it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Packing:$()$(li)$(l)Fiberglass$() lasts about 60,000 blocks$(li)$(l)Steel wool$() 400,000, but it has to be packed tight$(li)$(l)Basalt$() 200,000, and it's heavy$(li)$(l)Sheep's wool$() 14,000$(br2)A thin muffler is quietest packed tight, and a fat one packed loosely."
+    }
+  ]
+}

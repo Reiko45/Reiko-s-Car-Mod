@@ -140,6 +140,12 @@ public final class Servicing {
             if (car.build().has(PartSlot.INTAKE)) {
                 is = is.withAirFilter((float) (is.airFilter() - (blocks + 4.0 * dusty) * (1.0 - snorkels()) * rate / AIR_FILTER_LIFE));
             }
+            if (com.reiko.cars.custom.MufflerPipes.isPacked(car.build()) && is.packing() > 0.0F) {
+                is = is.withPacking((float) (is.packing() - com.reiko.cars.custom.MufflerPipes.burns(car.build(), blocks, strained) * rate * uneven(41)));
+                if (is.packing() <= 0.0F) {
+                    tell(Component.translatable("service.reikocars.burnt_out"));
+                }
+            }
             if (spots != null && spots.belt() != null && is.belt() > 0.0F) {
                 is = is.withBelt((float) (is.belt() - blocks * rate * (blown ? 1.5 : 1.0) * uneven(40) / BELT_LIFE));
                 if (is.belt() <= 0.0F) {

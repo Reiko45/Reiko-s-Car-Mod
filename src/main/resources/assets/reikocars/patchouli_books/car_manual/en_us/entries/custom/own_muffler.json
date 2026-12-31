@@ -1,0 +1,48 @@
+{
+  "name": "Mufflers of Your Own",
+  "icon": "reikocars:muffler_bench",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Muffler Bench$() you build a muffler from the inside out, and set your own exhaust sound.$(br2)It's drawn cut open. $(l)Click$() a room to choose it, $(l)drag$() a wall to move it, and scroll over a room to tune it. $(l)+$() puts a wall in, $(l)-$() takes one out. Ten are ready to start from."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:muffler_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_muffler.png"
+      ],
+      "border": true,
+      "text": "Two resonators, and packing between."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Hear It$() revs the engine up with it on. Change something, and you hear it$(li)$(l)Look$() turns to the outside$(li)$(l)Copy$() and $(l)Paste$() share designs$(br2)It bolts on under any custom car, truck or bus, where the exhaust ends: one for each pipe, or up on the stacks. See $(l:custom/exhaust_notes)Exhaust Notes$(/l) for the ones that come in one piece."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/muffler_making.png"
+      ],
+      "border": true,
+      "text": "Click just as the ring comes under it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Making one:$()$(li)$(l)Punch$() each hole on its chalk ring$(li)$(l)Knock$() in the walls and the packing: hold $(k:key.attack) to raise the mallet, and let go to hit. Down to the green line, and no further$(li)$(l)Roll$() the end shut: hold to lean on it, let go to ease off$(br2)A bad seam leaks. Good work lets the engine breathe better, too."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:muffler_packing"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Packing burns out$() as you drive, and the car gets louder. Boost burns it sooner. Look at the muffler under it with $(item)Muffler Packing$() in your hand, and hold $(k:key.use) to pack it again. On a lift it's quicker.$(br2)What you packed it with to begin with is what it's like again."
+    }
+  ]
+}

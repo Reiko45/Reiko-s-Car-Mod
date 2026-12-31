@@ -304,6 +304,10 @@ CROPS = {
     'header_bench': ('headers_make_3', 60, 52, 792, 400),
     'header_shapes': ('headers_six', 144, 70, 710, 410),
     'headers_on': ('headers_bare_snake_charmer_2', 200, 120, 620, 430),
+    'own_muffler': ('mufflers_inside_drone_killer', 60, 52, 452, 294),  # -Pshowcase=mufflers:screens,make,wall -PwindowSize=854x480
+    'muffler_making': ('mufflers_make_2', 60, 52, 792, 400),
+    'muffler_shapes': ('mufflers_nine', 160, 70, 700, 430),
+    'muffler_curve': ('mufflers_curve', 460, 297, 792, 371),
     'own_brakes': ('brakes_wall', 205, 68, 660, 270),  # -Pshowcase=brakes:wall,make,glow,drive -PwindowSize=854x480
     'brake_bench': ('brakes_make_1', 64, 48, 436, 302),
     'dash_bench': ('ownboard_screen_5try', 40, 0, 440, 400),  # -Pshowcase=ownboard:screen,make,seats -PwindowSize=854x480

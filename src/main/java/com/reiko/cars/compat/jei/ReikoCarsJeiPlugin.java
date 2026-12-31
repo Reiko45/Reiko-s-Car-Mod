@@ -80,6 +80,8 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
         for (CustomPart part : CustomParts.ALL) {
             if (part.id().equals(com.reiko.cars.bikeparts.TankDesign.PART) || part.id().equals(com.reiko.cars.bikeparts.BarsDesign.PART)) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.BIKE_PART_DESIGN.get()));
+            } else if (part.id().equals(com.reiko.cars.mufflers.MufflerDesign.PART)) {
+                registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.MUFFLER_DESIGN.get()));
             } else if (part.id().equals(com.reiko.cars.headers.HeaderDesign.PART)) {
                 registration.registerSubtypeInterpreter(ModItems.customPart(part), new Subtype(ModDataComponents.HEADER_DESIGN.get()));
             } else if (part.id().equals(com.reiko.cars.casting.BlockDesign.PART)) {
@@ -157,6 +159,7 @@ public final class ReikoCarsJeiPlugin implements IModPlugin {
                 ModBlocks.BODY_KIT_BENCH, ModItems.customPart(CustomParts.get("grille_handmade")), ModItems.customPart(CustomParts.get("bumper_front_handmade")),
                 ModItems.customPart(CustomParts.get("bumper_rear_handmade")), ModItems.customPart(CustomParts.get("spoiler_handmade")),
                 ModBlocks.HEADER_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.headers.HeaderDesign.PART)),
+                ModBlocks.MUFFLER_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.mufflers.MufflerDesign.PART)), ModItems.MUFFLER_PACKING,
                 ModBlocks.KEY_BENCH, ModItems.CAR_KEY,
                 ModBlocks.CARVING_BENCH, ModItems.customPart(CustomParts.get(com.reiko.cars.grips.GripDesign.WHEEL)), ModItems.customPart(CustomParts.get(com.reiko.cars.grips.GripDesign.KNOB)),
                 ModBlocks.ENGINE_FOUNDRY, ModItems.customPart(CustomParts.get(com.reiko.cars.casting.BlockDesign.PART)),

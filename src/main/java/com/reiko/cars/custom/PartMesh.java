@@ -373,6 +373,9 @@ public final class PartMesh {
             if (part.startsWith(com.reiko.cars.headers.HeaderDesign.LETTER, part.indexOf('#') + 1)) {
                 return com.reiko.cars.headers.HeaderShapes.of(part, model);
             }
+            if (part.startsWith(com.reiko.cars.mufflers.MufflerDesign.LETTER, part.indexOf('#') + 1)) {
+                return com.reiko.cars.mufflers.MufflerShapes.of(part, model);
+            }
             if (part.startsWith(com.reiko.cars.grips.GripDesign.LETTER, part.indexOf('#') + 1)) {
                 return com.reiko.cars.grips.GripShapes.of(part, model);
             }

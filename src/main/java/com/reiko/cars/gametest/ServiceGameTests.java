@@ -152,6 +152,7 @@ public final class ServiceGameTests {
             case DIPSTICK -> ModItems.SCAN_TOOL.get();
             case DRAIN -> ModItems.DRAIN_PAN.get();
             case PADS -> ModItems.BRAKE_PADS.get();
+            case MUFFLER -> ModItems.MUFFLER_PACKING.get();
             case FAULT -> place.fault().item() == null ? ModItems.SCAN_TOOL.get() : place.fault().item();
         }, 4);
     }
@@ -591,7 +592,7 @@ public final class ServiceGameTests {
                 wrong.add("live." + reading.id());
             }
         }
-        check(helper, wrong.isEmpty() && count == 17, count + " things, and wrong: " + wrong);
+        check(helper, wrong.isEmpty() && count == 18, count + " things, and wrong: " + wrong);
         check(helper, new ItemStack(ModItems.USED_OIL.get()).getBurnTime(null) == 800, "used oil burns");
         helper.succeed();
     }
