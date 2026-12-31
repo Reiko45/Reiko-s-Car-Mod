@@ -581,6 +581,13 @@ public final class GripScreen extends ShopScreenBase<GripMenu> {
         return new float[] {on.x, on.y};
     }
 
+    /** Where to click for the first row's arrow, and for a spoke straight up from the middle. */
+    public double[][] toClick() {
+        frame();
+        Vector3f spoke = view.onScreen(0.0F, GripForm.radius(design) * 0.6F, -GripForm.dish(design) * 0.6F);
+        return new double[][] {{leftPos + ROWS_X + ROWS_WIDTH - 5, topPos + ROWS_Y + ROW / 2.0}, {spoke.x, spoke.y}};
+    }
+
     /** Has the colors laid out for {@code choice}. */
     public void pick(Choice choice) {
         int row = rows().indexOf(choice);
@@ -767,12 +774,10 @@ public final class GripScreen extends ShopScreenBase<GripMenu> {
             picking = null;
             return true;
         }
-        if (super.mouseClicked(mouseX, mouseY, button)) {
-            return true;
-        }
-        setFocused(null);
+        // (These before the buttons: a screen with slots says it's taken every click there is.)
         int row = rowAt(mouseX, mouseY);
         if (row >= 0 && button <= 1) {
+            setFocused(null);
             Choice choice = rows().get(row);
             boolean left = mouseX - leftPos < VALUE_X + 10;
             boolean right = mouseX - leftPos >= ROWS_X + ROWS_WIDTH - 10;
@@ -787,6 +792,7 @@ public final class GripScreen extends ShopScreenBase<GripMenu> {
             return true;
         }
         if (overView(mouseX, mouseY) && button <= 1) {
+            setFocused(null);
             int dot = button == 0 ? dotAt(mouseX, mouseY) : -1;
             int spoke = button == 0 ? spokeAt(mouseX, mouseY) : -1;
             int zone = zoneAt(mouseX, mouseY);
@@ -805,7 +811,11 @@ public final class GripScreen extends ShopScreenBase<GripMenu> {
             }
             return true;
         }
-        return false;
+        if (!super.mouseClicked(mouseX, mouseY, button)) {
+            setFocused(null);
+            return false;
+        }
+        return true;
     }
 
     @Override

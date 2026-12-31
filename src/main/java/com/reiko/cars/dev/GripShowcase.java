@@ -161,6 +161,15 @@ final class GripShowcase {
             screen.mouseReleased(at[0] - 14.0, at[1] + 9.0, 0);
             DevShowcase.hover(mc, 1.0, 1.0);
         });
+        at(t + 72, mc -> {
+            GripScreen screen = (GripScreen) mc.screen;
+            for (double[] on : screen.toClick()) {
+                String was = screen.design().toString();
+                boolean took = screen.mouseClicked(on[0], on[1], 0);
+                screen.mouseReleased(on[0], on[1], 0);
+                said("clicks at " + (int) on[0] + ", " + (int) on[1] + ": " + took + ", changed " + !was.equals(screen.design().toString()));
+            }
+        });
         String[] keys = {"undo", "look", "copy", "paste", "knob", "copy", "wheel", "paste"};
         for (int i = 0; i < keys.length; i++) {
             String key = keys[i];

@@ -551,17 +551,16 @@ public final class GripWork {
         float shake = off * (ShapeMaker.hash(steps, 3, 11) - 0.5F) * 2.0F;
         switch (stage()) {
             case CARVE -> {
-                // Along it and back, a bit further in each time.
+                // Along it and back, never much under what's there, nor under the line.
                 int pass = 34;
                 float t = here % (2 * pass) / (float) pass;
                 float along = t < 1.0F ? t : 2.0F - t;
-                float most = 0.0F;
-                for (float each : left) {
-                    most = Math.max(most, each);
+                float least = SHALLOWEST;
+                for (int i = Math.max(0, (int) (along * CELLS) - 2); i <= Math.min(CELLS - 1, (int) (along * CELLS) + 2); i++) {
+                    least = Math.min(least, left[i]);
                 }
-                float to = Math.max(0.0F, 1.0F - (here / pass + 1) * sort.bites * 0.55F);
-                float deep = most <= DONE ? 0.3F : to + shake;
-                return new int[] {across(most > DONE && pause == 0, along), up(false, (deep - DEEPEST) / (SHALLOWEST - DEEPEST))};
+                float deep = Math.max(0.0F, least - sort.bites * 0.5F) + shake;
+                return new int[] {across(!isCarved() && pause == 0, along), up(false, (deep - DEEPEST) / (SHALLOWEST - DEEPEST))};
             }
             case OIL -> {
                 // Wherever there's least of it.
