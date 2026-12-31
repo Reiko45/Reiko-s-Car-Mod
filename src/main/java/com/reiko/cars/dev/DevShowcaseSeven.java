@@ -34,7 +34,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 
-/** DEV ONLY: where headers, fuel systems, superchargers, dashboards, more axles, the planner and the first build meet: {@code ./gradlew runClient -Pshowcase=seven:hero}, or seat, plan, guide. */
+/** DEV ONLY: where headers, fuel systems, superchargers, dashboards, more axles, the planner and the first build meet: {@code ./gradlew runClient -Pshowcase=seven:hero}, or seat, plan, guide, lineup. */
 final class DevShowcaseSeven {
     private static final Examples.Wild CAR = Examples.together().getFirst();
 
@@ -57,6 +57,7 @@ final class DevShowcaseSeven {
                 case "hero" -> hero(t);
                 case "seat" -> seat(t);
                 case "plan" -> plan(t);
+                case "lineup" -> lineup(t);
                 default -> guide(t);
             };
         }
@@ -103,6 +104,28 @@ final class DevShowcaseSeven {
             server(mc, player -> mine[0].discard());
         });
         return t + 86;
+    }
+
+    /** One of each, side by side: headers, a fuel system, a supercharger, a dashboard, eight wheels, and all of it at once. */
+    private static int lineup(int t) {
+        List<Examples.Wild> all = List.of(Examples.axled("eight_legs"), Examples.piped().getFirst(), Examples.fed().getFirst(), CAR, Examples.driven("blowhard"), Examples.dashed().getFirst(), Examples.axled("six_shooter"));
+        at(t, mc -> {
+            mc.options.fov().set(40);
+            server(mc, player -> {
+                for (int i = 0; i < all.size(); i++) {
+                    Examples.Wild one = all.get(i);
+                    CustomCar car = custom(player.serverLevel(), one.type(), one.build(), 40.0 + (i - 3) * 3.6, Math.abs(i - 3) * -0.9, 0.0F);
+                    car.setColor(one.color());
+                    car.setOwner(player);
+                }
+            });
+            aim(mc, 40.0, -59.2, -0.8, 2.5, 5.6, 21.0);
+        });
+        snap(t + 70, "lineup");
+        at(t + 71, mc -> aim(mc, 40.0, -59.2, 0.0, -11.0, 3.6, 13.0));
+        snap(t + 90, "lineup_left");
+        at(t + 92, mc -> mc.options.fov().set(70));
+        return t + 94;
     }
 
     /** At the wheel: what's on its dashboard, and what that says with a foot down. */
