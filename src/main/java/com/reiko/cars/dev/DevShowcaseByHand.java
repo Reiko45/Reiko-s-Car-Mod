@@ -11,6 +11,7 @@ import com.reiko.cars.custom.Blueprint;
 import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.Examples;
+import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.guide.BuildSteps;
 import com.reiko.cars.guide.FirstBuilds;
@@ -159,7 +160,7 @@ final class DevShowcaseByHand {
         for (PartSlot slot : List.of(PartSlot.ENGINE, PartSlot.GRILLE, PartSlot.SPOILER, PartSlot.STEERING_WHEEL, PartSlot.SHIFTER, PartSlot.NITROUS, PartSlot.RADIATOR)) {
             t = screen(t, slot.name().toLowerCase(java.util.Locale.ROOT), screen -> {
                 screen.show(slot, null);
-                PlannerScreen.held = Planner.ready(CAR.build(), slot.kind).stream().reduce((a, b) -> b).orElse(null);
+                PlannerScreen.held = Planner.ready(CAR.build(), slot.kind).stream().filter(part -> FrameKind.of(CAR.type()).takes(slot, part)).reduce((a, b) -> b).orElse(null);
             });
         }
         at(t, mc -> {

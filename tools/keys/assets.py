@@ -37,6 +37,7 @@ WORDS = [
     ("item.reikocars.car_key.sticks", "Roughly cut: it sticks a little before it turns"),
     ("hud.reikocars.valet", "Valet: %s"),
     ("hud.reikocars.valet_far", "Valet: turn back"),
+    ("hud.reikocars.nitrous_valet", "Nitrous: not on this key"),
     ("log.reikocars.valet", "%3$s took it out on a valet key (%2$s)"),
     # ---- what's said about keys out in the world ----
     ("key.reikocars.sticks", "The key sticks a little..."),
@@ -169,7 +170,7 @@ WORDS = [
         ("pace", "Top speed", "How fast the car goes for whoever has this key"),
         ("far", "How far", "How far they can take it from where the car is parked now. Past that it slows to a crawl until they turn back, and you get a message."),
         ("time", "How long", "How much time they have. The clock starts when they first start the car."),
-        ("power", "Power", "How much of the engine's power they get"),
+        ("power", "Power", "How much of the engine's power they get. With less than all of it, they can't use the nitrous either"),
         ("trunk", "Trunk", "Whether they can open the trunk and the glovebox"),
         ("riders", "Passengers", "Whether they can take anybody along"),
     ]),

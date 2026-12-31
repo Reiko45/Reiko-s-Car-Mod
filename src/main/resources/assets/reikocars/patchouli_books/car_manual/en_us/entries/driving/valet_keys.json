@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "To lend somebody your car, cut them a $(l)valet key$() on the $(l)Limits$() tab of a $(l:driving/own_keys)Key Bench$(/l). You decide:$(li)how fast it goes and how much power it has$(li)how far they can take it, and how long they have$(li)the trunk and passengers$(li)whose key it is"
+      "text": "To lend somebody your car, cut them a $(l)valet key$() on the $(l)Limits$() tab of a $(l:driving/own_keys)Key Bench$(/l). You decide:$(li)how fast it goes$(li)how much power it has (and nitrous only with all of it)$(li)how far they can take it, and how long they have$(li)the trunk and passengers$(li)whose key it is"
     },
     {
       "type": "patchouli:image",

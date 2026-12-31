@@ -773,14 +773,19 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
 
     /** The driver's nitrous key went down, or up. */
     public void holdNitrous(boolean held) {
-        nitrousHeld = held;
-        spraying.hold(held, true);
+        nitrousHeld = held && lendsNitrous();
+        spraying.hold(nitrousHeld, true);
     }
 
     /** It went down with no foot on the gas: that's to clear the lines, on a car that can. */
     public void purgeNitrous() {
-        nitrousHeld = true;
-        spraying.hold(true, false);
+        nitrousHeld = lendsNitrous();
+        spraying.hold(nitrousHeld, false);
+    }
+
+    /** Whether whoever's driving may use any: not on a valet key that keeps some of the engine's power from them, as that'd be more of it than it has. */
+    public boolean lendsNitrous() {
+        return valets().power() >= 1.0;
     }
 
     /** What its nitrous is doing, if somebody built that. */

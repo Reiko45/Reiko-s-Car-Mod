@@ -530,7 +530,7 @@ public final class CarHud implements LayeredDraw.Layer {
                 hints.add(new Hint(doing == null ? stands : Component.empty().append(stands).append("  ").append(doing), spraying.isFiring() ? spraying.isSpinning() ? 0xFFFFB74D : 0xFF42A5F5
                         : pressed(spraying.psi())));
             }
-            hints.add(custom.nitrous() > 0.0F ? new Hint(Component.translatable(spraying.isOwn() && custom.stats().spray.purges ? "hud.reikocars.nitrous.purge" : "hud.reikocars.nitrous", ReikoCarsClient.NITROUS.getTranslatedKeyMessage()),
+            hints.add(!custom.lendsNitrous() ? new Hint(Component.translatable("hud.reikocars.nitrous_valet"), 0xC0FFFFFF) : custom.nitrous() > 0.0F ? new Hint(Component.translatable(spraying.isOwn() && custom.stats().spray.purges ? "hud.reikocars.nitrous.purge" : "hud.reikocars.nitrous", ReikoCarsClient.NITROUS.getTranslatedKeyMessage()),
                     custom.isBoosting() ? 0xFF42A5F5 : 0xC0FFFFFF) : new Hint(Component.translatable("hud.reikocars.nitrous_empty"), 0xC0FFFFFF));
         }
         if (driving && car instanceof com.reiko.cars.custom.CustomCar truck) {

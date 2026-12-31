@@ -12937,7 +12937,7 @@
   "gui.reikocars.key.row.time": "How long",
   "gui.reikocars.key.row.time.hint": "How much time they have. The clock starts when they first start the car.",
   "gui.reikocars.key.row.power": "Power",
-  "gui.reikocars.key.row.power.hint": "How much of the engine's power they get",
+  "gui.reikocars.key.row.power.hint": "How much of the engine's power they get. With less than all of it, they can't use the nitrous either",
   "gui.reikocars.key.row.trunk": "Trunk",
   "gui.reikocars.key.row.trunk.hint": "Whether they can open the trunk and the glovebox",
   "gui.reikocars.key.row.riders": "Passengers",
@@ -14447,5 +14447,6 @@
   "advancements.reikocars.meltdown.description": "Break an engine with nitrous",
   "gui.reikocars.nitrous_kit.controller": "Controller",
   "gui.reikocars.nitrous_kit.jets": "Jets",
-  "plan.reikocars.idea.sum_of_its_parts": "Sum of Its Parts"
+  "plan.reikocars.idea.sum_of_its_parts": "Sum of Its Parts",
+  "hud.reikocars.nitrous_valet": "Nitrous: not on this key"
 }

@@ -261,7 +261,7 @@ entry('driving', 'own_keys', 'Your Own Keys', 'reikocars:key_bench', [
 ], sort=1)
 
 entry('driving', 'valet_keys', 'Valet Keys', 'reikocars:car_key', [
-    text('To lend somebody your car, cut them a $(l)valet key$() on the $(l)Limits$() tab of a ' + L('driving/own_keys', 'Key Bench') + '. You decide:$(li)how fast it goes and how much power it has$(li)how far they can take it, and '
+    text('To lend somebody your car, cut them a $(l)valet key$() on the $(l)Limits$() tab of a ' + L('driving/own_keys', 'Key Bench') + '. You decide:$(li)how fast it goes$(li)how much power it has (and nitrous only with all of it)$(li)how far they can take it, and '
          'how long they have$(li)the trunk and passengers$(li)whose key it is'),
     image('valet_limits', 'Off to the store and back.'),
     text('$(l)Too far:$() the car slows to a crawl until they turn back, and you\'re told where it is.$(br2)$(l)Time\'s up:$() it won\'t start any more. The clock starts when they first start it.$(br2)It can\'t cut keys, change '

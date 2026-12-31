@@ -315,7 +315,8 @@ trailers within 64 blocks, and design the fob that goes with it. The key turns r
 - Sneak and right-click the air with it, and **its own fob** comes up. Click its buttons.
 - You see it in your hand, on the Key Rack, and **in the ignition** of a custom car while you drive, with the keychain swinging. Copy a design's code to share it.
 
-**Valet keys** are for lending a car. On the **Limits** tab, say how fast it goes for them, how much of its power they get, how far they can take it, how long
+**Valet keys** are for lending a car. On the **Limits** tab, say how fast it goes for them, how much of its power they get (with less than all of it, no nitrous
+either), how far they can take it, how long
 they have, whether they can open the trunk or take passengers, and whose name is on it.
 
 - Past the distance the car slows to a crawl until they turn back, and you get a message that says where it is. When the time's up, it stops starting.
