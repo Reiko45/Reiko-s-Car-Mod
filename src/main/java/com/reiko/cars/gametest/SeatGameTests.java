@@ -358,7 +358,8 @@ public final class SeatGameTests {
             for (CustomPart roof : CustomParts.ALL) {
                 if (roof.kind() == PartSlot.ROOF.kind && !roof.id().equals("roof_open") && !roof.id().equals("roof_targa") && frame.takes(PartSlot.ROOF, roof)) {
                     float high = top(Layout.of(frame, whole.with(PartSlot.ROOF, Fitted.tight(roof))), PartSlot.ROOF, roof);
-                    if (high > usual + 1.0F && high < top + 1.5F) {
+                    // (The lining's a good bit lower than the metal, and some of them have an antenna on top besides.)
+                    if (high > usual + 1.0F && high < top + 1.8F) {
                         over += type.id() + " with " + roof.id() + ": " + top + " of " + high + "; ";
                     }
                 }

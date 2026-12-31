@@ -27,8 +27,9 @@ public final class SeatForm {
     private SeatForm() {
     }
 
+    /** (The tallest there is has to stay under the lining of the lowest roof there is, a roadster's.) */
     static float tall(int value) {
-        return 9.2F + 0.55F * value;
+        return 9.2F + 0.48F * value;
     }
 
     public static float tall(SeatDesign design) {
