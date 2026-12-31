@@ -1025,6 +1025,34 @@ entry('custom', 'header_shapes', 'What Pipes Do', 'reikocars:headers_handmade', 
          'cooler. Ceramic takes any color. Bare pipes turn blue and gold where they\'re hot.'),
 ], sort=2)
 
+entry('custom', 'own_muffler', 'Mufflers of Your Own', 'reikocars:muffler_bench', [
+    text(f'At a {I("muffler_bench")} you build a muffler from the inside out, and set your own exhaust sound.$(br2)It\'s drawn cut open. $(l)Click$() a room to choose it, $(l)drag$() a wall to move it, and scroll over a room to tune it. '
+         '$(l)+$() puts a wall in, $(l)-$() takes one out. Ten are ready to start from.'),
+    craft('muffler_bench'),
+    image('own_muffler', 'Two resonators, and packing between.'),
+    text('$(li)$(l)Hear It$() revs the engine up with it on. Change something, and you hear it$(li)$(l)Look$() turns to the outside$(li)$(l)Copy$() and $(l)Paste$() share designs$(br2)It bolts on under any custom car, truck or bus, where the '
+         'exhaust ends: one for each pipe, or up on the stacks. See ' + L('custom/exhaust_notes', 'Exhaust Notes') + ' for the ones that come in one piece.'),
+    image('muffler_making', 'Click just as the ring comes under it.'),
+    text(f'$(l)Making one:$()$(li)$(l)Punch$() each hole on its chalk ring$(li)$(l)Knock$() in the walls and the packing: hold {ATTACK} to raise the mallet, and let go to hit. Down to the green line, and no further$(li)$(l)Roll$() the '
+         'end shut: hold to lean on it, let go to ease off$(br2)A bad seam leaks. Good work lets the engine breathe better, too.'),
+    craft('muffler_packing'),
+    text(f'$(l)Packing burns out$() as you drive, and the car gets louder. Boost burns it sooner. Look at the muffler under it with {I("muffler_packing")} in your hand, and hold {USE} to pack it again. On a lift it\'s quicker.$(br2)What you '
+         'packed it with to begin with is what it\'s like again.'),
+], sort=5)
+
+entry('custom', 'muffler_rooms', 'What Rooms Do', 'reikocars:muffler_handmade', [
+    text('$(li)$(l)Empty:$() sound bounces around and cancels itself out. Takes the most out of low notes, and chops up the beat$(li)$(l)Packed:$() soaks up high notes, and hardly slows the gas$(li)$(l)Resonator:$() swallows one note, and '
+         'leaves the rest$(li)$(l)Turnaround:$() there, back, and there again. Very quiet, but the engine has to push'),
+    image('muffler_shapes', 'Nine of the ten to start from.'),
+    text('$(l)The curve$() shows what stays inside, from low notes to high ones. Yellow lines are the notes your engine makes out on the road.$(br2)$(l)Too much drone?$() Give it a resonator, and tune it until its bump sits on the first yellow '
+         'line. More holes make it swallow a higher note, a longer room a lower one.'),
+    image('muffler_curve', 'The bump on the left is right on the drone.'),
+    text('$(l)Bore:$() a wide pipe lets a big engine breathe, but lets more sound out.$(br2)$(l)Size:$() bigger rooms keep in more of the low notes.$(br2)$(l)Metal:$() titanium rings, and carbon fiber takes the edge off.$(br2)$(l)Extra:$() a whistle, '
+         f'or a valve that lets everything out past the muffler: {K("valve")} opens it.'),
+    text('$(l)Packing:$()$(li)$(l)Fiberglass$() lasts about 60,000 blocks$(li)$(l)Steel wool$() 400,000, but it has to be packed tight$(li)$(l)Basalt$() 200,000, and it\'s heavy$(li)$(l)Sheep\'s wool$() 14,000$(br2)A thin muffler is quietest '
+         'packed tight, and a fat one packed loosely.'),
+], sort=5)
+
 entry('custom', 'hot_brakes', 'Hot Brakes', 'reikocars:bias_knob', [
     text('Every stop makes $(l)brakes of your own$() hotter. They glow, then smoke and $(l)fade$(): you stop less and less. Drive on, and they cool.$(br2)Keep going and the disc $(l)warps$(). The pedal shakes. Cold water '
          f'on a red hot iron disc does it too. Hold the brake at a {I("brake_bench")} to turn it flat again.'),
@@ -1575,7 +1603,7 @@ entry('custom', 'exhaust_notes', 'Exhaust Notes', 'reikocars:muffler_chambered',
     image('exhaust_zoomies', 'Zoomies on a hot rod.'),
     text('Fitting it in: the muffler goes where the pipes end, so side pipes and stacks carry theirs in plain sight. The panel says what it all adds up to, '
          'such as $(l)loud, choppy V8$(), and how loud.$(br2)A ' + L('custom/dyno', 'Dyno') + ' shows it too, and has a dial for how tightly a muffler\'s '
-         'packed. Loud pipes carry further.'),
+         'packed. Loud pipes carry further.$(br2)Or ' + L('custom/own_muffler', 'build your own') + ', room by room.'),
 ], sort=5)
 
 entry('custom', 'looks', 'Bodywork and Paint', 'reikocars:hood_scoop', [
@@ -1673,7 +1701,7 @@ entry('custom', 'planner', 'The Build Planner', 'minecraft:spyglass', [
     image('planner', 'A turbo: more power, a little more weight, and a shorter range.'),
     text('Pick a place on the car, then point at a part: it\'s on the car, with what it changes in green or red. Click to keep it. A part brings along what it needs, takes off what\'s in its way, or says why it won\'t '
          'go.$(br2)$(l)Finish it$() fills in what the car still needs to drive.'),
-    text('Headers that suit your engine, dashboards, engine blocks, steering wheels, grilles, bumpers, spoilers, gas tanks and handlebars are there to try as well, before you make your own.$(br2)$(l)The frame:$() $(l)+$() and $(l)-$() make it longer or shorter. An ' + L('custom/more_axles', 'extra axle') + ' finds a place clear '
+    text('Headers and mufflers that suit your engine, dashboards, engine blocks, steering wheels, grilles, bumpers, spoilers, gas tanks and handlebars are there to try as well, before you make your own.$(br2)$(l)The frame:$() $(l)+$() and $(l)-$() make it longer or shorter. An ' + L('custom/more_axles', 'extra axle') + ' finds a place clear '
          'of the rest by itself, and makes the frame as long as that takes.'),
     text('$(l)Shopping List$() counts what\'s still to make, and what that takes.$(li)$(l)Draw it$(): on a blank ' + L('custom/blueprints', 'blueprint') + '$(li)$(l)Copy code$(): for a friend$(li)$(l)Build it$(): be '
          'walked through building it, as with ' + L('custom/first_build', 'your first') + '$(br2)Drag to turn the car, scroll to zoom. Your last 60 plans are kept.'),

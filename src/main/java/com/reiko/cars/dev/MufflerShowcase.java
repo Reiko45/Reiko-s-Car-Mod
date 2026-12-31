@@ -18,6 +18,7 @@ import com.reiko.cars.mufflers.MufflerPreset;
 import com.reiko.cars.mufflers.MufflerWork;
 import com.reiko.cars.registry.ModBlocks;
 import com.reiko.cars.registry.ModItems;
+import com.reiko.cars.sound.Muffling.Kind;
 import java.util.List;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -29,7 +30,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** DEV ONLY: mufflers made by hand: {@code ./gradlew runClient -Pshowcase=mufflers:bench}, or screens, use, make, wall, fit, cars. */
+/** DEV ONLY: mufflers made by hand: {@code ./gradlew runClient -Pshowcase=mufflers:bench}, or screens, use, make, wall, fit, repack, guide, cars. */
 final class MufflerShowcase {
     private static final BlockPos BENCH = new BlockPos(0, -60, 0);
 
@@ -46,7 +47,7 @@ final class MufflerShowcase {
             });
         });
         int t = 24;
-        for (String one : only.isEmpty() ? List.of("bench", "screens", "use", "make", "wall", "fit", "cars") : only) {
+        for (String one : only.isEmpty() ? List.of("bench", "screens", "use", "make", "wall", "fit", "repack", "cars") : only) {
             t = switch (one) {
                 case "bench" -> bench(t);
                 case "screens" -> screens(t);
@@ -54,6 +55,8 @@ final class MufflerShowcase {
                 case "make" -> make(t);
                 case "wall" -> wall(t);
                 case "fit" -> fit(t);
+                case "repack" -> repack(t);
+                case "guide" -> guide(t);
                 default -> cars(t);
             };
         }
@@ -124,9 +127,16 @@ final class MufflerShowcase {
             at(t + 21 + i * 14, mc -> ((MufflerScreen) mc.screen).look(true, 130.0F, 20.0F));
             snap(t + 26 + i * 14, "outside_" + presets[i].name().toLowerCase(java.util.Locale.ROOT));
         }
-        int end = t + 20 + presets.length * 14;
-        at(end, mc -> mc.player.closeContainer());
-        return end + 4;
+        // One whose first room swallows just what a V8 drones at.
+        int end = t + 14 + presets.length * 14;
+        at(end, mc -> {
+            MufflerScreen screen = (MufflerScreen) mc.screen;
+            screen.show(MufflerPreset.BULLET.design.withShell(MufflerDesign.Shell.OVAL).withSize(9, 5).withRooms(List.of(new MufflerDesign.Room(Kind.RESONATOR, 14, 1), new MufflerDesign.Room(Kind.PACKED, 12, 1))), part("engine_v8"), 1, 0);
+            screen.look(false, 130.0F, 20.0F);
+        });
+        snap(end + 6, "curve");
+        at(end + 8, mc -> mc.player.closeContainer());
+        return end + 12;
     }
 
     /** Somebody at it: a wall's dragged, rooms are added and taken away, and every button's pressed. */
@@ -262,7 +272,7 @@ final class MufflerShowcase {
             aim(mc, 20.0, -59.0, 61.0, 0.0, 0.0, 4.4);
         });
         at(t + 23, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
-        at(t + 25, mc -> DevShowcase.hover(mc, mc.getWindow().getGuiScaledWidth() / 2.0 - 70.0, mc.getWindow().getGuiScaledHeight() / 2.0 + 67.0));
+        at(t + 25, mc -> DevShowcase.hover(mc, mc.getWindow().getGuiScaledWidth() / 2.0 - 8.0, mc.getWindow().getGuiScaledHeight() / 2.0 + 52.0));
         snap(t + 31, "carried");
         at(t + 32, mc -> mc.player.closeContainer());
         snap(t + 41, "in_hand");
@@ -364,6 +374,55 @@ final class MufflerShowcase {
         }
         at(t + 20 + 16 * 12, mc -> mc.options.fov().set(70));
         return t + 21 + 16 * 12;
+    }
+
+    /** A muffler whose packing's all gone, and somebody putting in more. */
+    private static int repack(int t) {
+        at(t, mc -> {
+            mc.options.hideGui = false;
+            aim(mc, 40.0, -59.6, 38.0, 1.4, 0.6, -2.6);
+            server(mc, player -> {
+                Examples.Wild each = Examples.muffled().get(1);
+                var car = custom(player.serverLevel(), each.type(), each.build(), 40.0, 40.0, 0.0F);
+                car.setColor(each.color());
+                car.setService(car.service().withPacking(0.0F));
+                player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(ModItems.MUFFLER_PACKING.get(), 4));
+                player.getInventory().selected = 0;
+            });
+            mc.player.getInventory().selected = 0;
+        });
+        at(t + 12, mc -> {
+            Vec3 at = mufflerOf(mc, 40.0, 40.0);
+            aim(mc, at.x, at.y, at.z, 0.9, 1.1, -2.2);
+            said("sounds, burnt out: " + car(mc).note().loudness);
+        });
+        snap(t + 24, "repack_before");
+        at(t + 25, mc -> mc.options.keyUse.setDown(true));
+        snap(t + 60, "repack_halfway");
+        at(t + 110, mc -> mc.options.keyUse.setDown(false));
+        snap(t + 114, "repack_after");
+        at(t + 115, mc -> said("and packed again: " + car(mc).note().loudness + ", " + car(mc).service().packing()));
+        at(t + 116, mc -> server(mc, player -> player.getInventory().clearContent()));
+        return t + 118;
+    }
+
+    private static com.reiko.cars.custom.CustomCar car(Minecraft mc) {
+        return mc.level.getEntitiesOfClass(com.reiko.cars.custom.CustomCar.class, new net.minecraft.world.phys.AABB(37, -64, 37, 43, -50, 43)).getFirst();
+    }
+
+    /** The two entries there are in the Car Manual. */
+    private static int guide(int t) {
+        int now = t;
+        for (String entry : List.of("own_muffler", "muffler_rooms")) {
+            for (int spread = 0; spread < 4; spread++) {
+                int from = spread * 2;
+                at(now, mc -> vazkii.patchouli.api.PatchouliAPI.get().openBookEntry(com.reiko.cars.ReikoCars.id("car_manual"), com.reiko.cars.ReikoCars.id("custom/" + entry), from));
+                snap(now + 6, "guide_" + entry + "_" + spread);
+                now += 8;
+            }
+        }
+        at(now, mc -> mc.setScreen(null));
+        return now + 2;
     }
 
     private static Vec3 mufflerOf(Minecraft mc, double x, double z) {

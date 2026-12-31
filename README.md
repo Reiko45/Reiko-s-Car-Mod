@@ -2658,8 +2658,8 @@ has one to five rooms, and each does something else to the sound:
 no further, because it won't come back. Then **roll the end shut**: hold to lean on the roller, let go to ease off, and keep the dot in the green. Round ones are the easiest to roll. A bad seam leaks sound, and good work is worth a
 little more power; how good yours can get goes by your rank in [the machine shop](#the-machine-shop).
 
-**Packing burns out** as you drive, sooner with a turbo or a supercharger blowing hard, and the car gets louder bit by bit. **Muffler Packing** puts that right: lie down beside the car and hold it on the muffler, which is quicker
-with the car up on a lift. Whatever you packed it with to begin with is what it's like again. Mufflers that come in one piece never burn out, and sound just as they always have.
+**Packing burns out** as you drive, sooner with a turbo or a supercharger blowing hard, and the car gets louder bit by bit. **Muffler Packing** puts that right: look at the muffler under the car with it in your hand, and hold the use key. It's
+quicker with the car up on a lift. Whatever you packed it with to begin with is what it's like again. Mufflers that come in one piece never burn out, and sound just as they always have.
 
 **Four finished cars** in the creative menu have them: a green Cruiser you can hardly hear, a black Sport with a V12 stuffed with sheep's wool, a Hauler with a whistle on each chimney, and a Roadster that's quiet until you open its valve.
 
