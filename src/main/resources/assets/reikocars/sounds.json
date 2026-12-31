@@ -2463,5 +2463,59 @@
       }
     ],
     "subtitle": "subtitles.reikocars.hand.weld"
+  },
+  "cages.pump": {
+    "sounds": [
+      {
+        "name": "reikocars:cage_pump",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.cages.pump"
+  },
+  "cages.creak": {
+    "sounds": [
+      {
+        "name": "reikocars:cage_creak",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.cages.creak"
+  },
+  "cages.saw": {
+    "sounds": [
+      {
+        "name": "reikocars:cage_saw",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.cages.saw"
+  },
+  "cages.grab": {
+    "sounds": [
+      {
+        "name": "reikocars:cage_grab",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.cages.grab"
+  },
+  "cages.weld": {
+    "sounds": [
+      {
+        "name": "reikocars:cage_weld",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.cages.weld"
+  },
+  "cages.clink": {
+    "sounds": [
+      {
+        "name": "reikocars:cage_clink",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.cages.clink"
   }
 }

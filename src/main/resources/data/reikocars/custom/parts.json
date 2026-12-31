@@ -702,6 +702,7 @@
 {"id": "cage_full", "kind": "cage", "mass": 38, "value": [5.25, 10.5, 40.5, 120.5], "stats": {"armor": 0.24, "turn": 0.02, "paint": 13510692}},
 {"id": "cage_rally", "kind": "cage", "mass": 46, "value": [11.05, 22.1, 82.1, 242.1], "stats": {"armor": 0.3, "turn": 0.03, "paint": 15264236}},
 {"id": "cage_show", "kind": "cage", "mass": 42, "value": [8.69, 17.38, 77.38, 237.38], "stats": {"armor": 0.22, "turn": 0.02}, "cover": ["leather", "plain", 9313826, 9313826, 15263454]},
+{"id": "cage_handmade", "kind": "cage", "mass": 45, "value": [7.25, 14.5, 74.5, 154.5], "stats": {"armor": 0.26, "turn": 0.02, "paint": 13183530}},
 {"id": "guard_engine", "kind": "cage", "mass": 5, "value": [4, 6, 36, 116], "stats": {"armor": 0.14, "bike": 1}},
 {"id": "guard_highway", "kind": "cage", "mass": 7, "value": [4, 8, 38, 118], "stats": {"armor": 0.16, "bike": 1}},
 {"id": "guard_skid_plate", "kind": "cage", "mass": 4, "value": [4, 6, 36, 116], "stats": {"armor": 0.1, "rough": 0.08, "bike": 1}},

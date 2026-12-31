@@ -1115,6 +1115,29 @@ entry('custom', 'own_seats', 'Seats by Hand', 'reikocars:seat_bench', [
     text('They go where any other seats would, in custom cars, trucks and buses. A bench leaves a gap for a shifter on the floor.$(br2)Karts, buggies, motorcycles and tractors keep their own.$(br2)$(l)Copy$() and $(l)Paste$() share designs.'),
 ], sort=2)
 
+entry('custom', 'own_cages', 'Roll Cages by Hand', 'reikocars:cage_bench', [
+    text(f'At a {I("cage_bench")} you draw a roll cage right inside the cabin it\'s for, and make it. Park a custom car next to the bench, and it\'s measured for that one. Start from one of twelve, or from what you\'re holding.$(br2)The gray '
+         'shapes are people. Bars can\'t go through them, or through the wheel.'),
+    craft('cage_bench'),
+    image('own_cages', 'Red bars bend first.'),
+    text('$(li)$(l)Move:$() drag a joint, or pull a bend into the middle of a bar$(li)$(l)Bar:$() drag from one place to another to weld in a brace$(li)$(l)Erase:$() click what should go$(br2)Click a bar to pick it. It can be a thick '
+         '$(l)main bar$() or a thin $(l)brace$(), on one side or both. Look from the side, the top or the front to put things just so.'),
+    image('cage_rally', 'Rally Cage, from the side.'),
+    text('$(l)Four bars$() show how much it keeps off in a crash: from ahead, the side, behind, and when the car rolls. Point at one to see which bars do the work.$(br)$(li)Bars across the $(l)doors$() for the sides$(li)Braces down to the back '
+         'for behind$(li)Hoops and a cross for the roof'),
+    text('$(l)Steel$() is cheap and heavy. $(l)Chromoly$() is twice as strong, so thinner bars will do. $(l)Alloy$() weighs a third as much, but wants thick bars.$(br2)On the $(l)Finish$() page, paint it or chrome it. $(l)Padding$() is kinder to '
+         'heads, and $(l)nets$() keep arms in when something hits the side.'),
+    image('cage_bend', 'It springs back a little.'),
+    text('$(l)Making it:$()$(li)$(l)Bend:$() click with the mark over the die, then pump up to the green line. Go a little past it: tubes spring back$(li)$(l)Notch:$() tip the saw to the green line, click, then hold and let up to keep it from '
+         'grabbing$(li)$(l)Weld:$() hold on a joint till its ring is full'),
+    image('cage_weld', 'Keep the dot in the middle.'),
+    text('Every weld $(l)pulls the cage$() to its own side. Do one across from it next, or it all comes out crooked.$(br2)A steady hand makes a better one, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop')
+         + ' lets you. The better it\'s made, the more it keeps off.'),
+    image('cage_gilded', 'Gilded Cage, from the creative menu.'),
+    text('It goes in custom cars, trucks and buses, where any roll cage does. In a cabin it wasn\'t bent for it\'s a little weaker, as it has to be cut to fit.$(br2)Good roof bars also stand up to $(l)monster trucks$().$(br2)$(l)Copy$() and '
+         '$(l)Paste$() share designs.'),
+], sort=2)
+
 entry('custom', 'own_speaker_box', 'Your Own Speaker Box', 'reikocars:speaker_bench', [
     text(f'At a {I("speaker_bench")} you draw a subwoofer box that fits your trunk, and build it. Start from one of ten, or from what you\'re holding.$(br)$(li)$(l)Shape:$() size and wood$(li)$(l)Cones:$() one to eight speakers'
          '$(li)$(l)Tune:$() what the air does$(li)$(l)Looks:$() carpet, lights'),

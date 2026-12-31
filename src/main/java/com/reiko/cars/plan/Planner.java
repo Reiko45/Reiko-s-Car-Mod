@@ -360,6 +360,16 @@ public final class Planner {
 
     // ---- what's drawn up already ----
 
+    /** The same, for a car on that frame: roll cages come measured for its cabin. */
+    public static List<CustomPart> ready(FrameKind frame, Build build, PartKind kind) {
+        com.reiko.cars.cage.CageRoom room = kind == PartKind.CAGE ? com.reiko.cars.cage.CageRoom.of(frame) : null;
+        return room == null ? ready(build, kind) : cages(room);
+    }
+
+    private static List<CustomPart> cages(com.reiko.cars.cage.CageRoom room) {
+        return java.util.Arrays.stream(com.reiko.cars.cage.CagePreset.values()).map(preset -> CustomParts.get(com.reiko.cars.cage.CageDesign.PART).with(preset.design(room))).toList();
+    }
+
     /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers and mufflers for its engine, dashboards, seats, steering wheels, shift knobs, speaker boxes, grilles, bumpers and spoilers, springs, shocks and forks, gas tanks and handlebars for motorcycles, and coils, rotors and battery modules. */
     public static List<CustomPart> ready(Build build, PartKind kind) {
         CustomPart engine = build.part(PartSlot.ENGINE);
@@ -377,6 +387,9 @@ public final class Planner {
             // (cars have no place for handlebars, and motorcycles none for steering wheels: that's up to the frame)
             return kind == PartKind.SHIFTER ? grips : java.util.stream.Stream.concat(grips.stream(),
                     java.util.Arrays.stream(BarsDesign.Preset.values()).map(preset -> CustomParts.get(BarsDesign.PART).with(preset.design))).toList();
+        }
+        if (kind == PartKind.CAGE) {
+            return cages(com.reiko.cars.cage.CageRoom.LIST.get(com.reiko.cars.cage.Pick.CABIN.usual));
         }
         if (kind == PartKind.SEATS) {
             return SeatPreset.ALL.stream().map(preset -> CustomParts.get(SeatDesign.PART).with(preset.design)).toList();

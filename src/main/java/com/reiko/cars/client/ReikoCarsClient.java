@@ -348,6 +348,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.CARVING_BENCH.get(), com.reiko.cars.client.grips.GripScreen::new);
         event.register(ModMenus.SPRING_BENCH.get(), com.reiko.cars.client.springs.SpringScreen::new);
         event.register(ModMenus.SEAT_BENCH.get(), com.reiko.cars.client.seats.SeatScreen::new);
+        event.register(ModMenus.CAGE_BENCH.get(), com.reiko.cars.client.cage.CageScreen::new);
         event.register(ModMenus.SPEAKER_BENCH.get(), com.reiko.cars.client.speaker.BoxScreen::new);
         event.register(ModMenus.ENGINE_FOUNDRY.get(), com.reiko.cars.client.casting.CastingScreen::new);
         event.register(ModMenus.HAND_BENCH.get(), com.reiko.cars.client.electric.hand.HandBenchScreen::new);
@@ -484,6 +485,8 @@ public final class ReikoCarsClient {
                 event.registerItem(com.reiko.cars.client.grips.GripItemRenderer.EXTENSIONS, ModItems.customPart(part));
             } else if (part.design() instanceof com.reiko.cars.seats.SeatDesign) {
                 event.registerItem(com.reiko.cars.client.seats.SeatItemRenderer.EXTENSIONS, ModItems.customPart(part));
+            } else if (part.design() instanceof com.reiko.cars.cage.CageDesign) {
+                event.registerItem(com.reiko.cars.client.cage.CageItemRenderer.EXTENSIONS, ModItems.customPart(part));
             } else if (part.design() instanceof com.reiko.cars.speaker.BoxDesign) {
                 event.registerItem(com.reiko.cars.client.speaker.BoxItemRenderer.EXTENSIONS, ModItems.customPart(part));
             } else if (part.design() instanceof com.reiko.cars.bodykit.KitDesign) {

@@ -413,6 +413,9 @@ public final class PartMesh {
             if (part.startsWith(com.reiko.cars.seats.SeatDesign.LETTER, part.indexOf('#') + 1)) {
                 return com.reiko.cars.seats.SeatShapes.of(part, model);
             }
+            if (part.startsWith(com.reiko.cars.cage.CageDesign.LETTER, part.indexOf('#') + 1)) {
+                return com.reiko.cars.cage.CageShapes.of(part, model);
+            }
             if (part.startsWith(com.reiko.cars.casting.BlockDesign.LETTER, part.indexOf('#') + 1)) {
                 com.reiko.cars.casting.BlockDesign block = com.reiko.cars.casting.BlockDesign.of(part.substring(part.indexOf('#') + 1));
                 return of(com.reiko.cars.casting.BlockDesign.PART, block == null ? "one" : block.stretch().of(block.family()));

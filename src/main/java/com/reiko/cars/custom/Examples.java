@@ -40,6 +40,7 @@ import com.reiko.cars.paint.PaintFinish;
 import com.reiko.cars.registry.ModDataComponents;
 import com.reiko.cars.registry.ModItems;
 import com.reiko.cars.seats.Pick;
+import com.reiko.cars.cage.CagePreset;
 import com.reiko.cars.seats.SeatDesign;
 import com.reiko.cars.seats.SeatPreset;
 import com.reiko.cars.interior.Fabric;
@@ -127,6 +128,7 @@ public final class Examples {
     private static final List<Wild> HELD = new ArrayList<>();
     private static final List<Wild> SPRUNG = new ArrayList<>();
     private static final List<Wild> SEATED = new ArrayList<>();
+    private static final List<Wild> BARRED = new ArrayList<>();
     private static final List<Wild> LOUD = new ArrayList<>();
     private static final List<Wild> KITTED = new ArrayList<>();
     private static final List<Wild> SHAPED = new ArrayList<>();
@@ -604,6 +606,18 @@ public final class Examples {
         seated("seat_of_power", CarType.LIMO_FRAME, 0x2B1140, "stretch=24 engine_v8 intake_carburetors pump_high_flow radiator_large battery_heavy transmission_auto8 suspension_air front_boxy grille_waterfall lights_quad bumper_front_chrome "
                         + "hood_flat fenders_smooth door_plain windshield_tinted roof_hard rear_notchback taillights_fin bumper_rear_chrome skirts_boards mirror_chrome rim_forged#D2A548 tire_sport wheel_wood dash_wood "
                         + "shifter_column charm_disco underglow_neon#8A3FD0 tank_long_range trim=velvet/buttons/4A1A6E/5E2688/E8C050", SeatPreset.THRONE.design);
+        // Three with bars somebody bent: one for something that sings, one for swinging from, and one that's all bones.
+        caged("gilded_cage", CarType.CRUISER_FRAME, 0x7A1430, "engine_v8 pump_high_flow radiator_large battery_heavy exhaust_dual tips_chrome transmission_auto3 suspension_lowered front_retro grille_waterfall lights_quad "
+                        + "bumper_front_chrome hood_flat fenders_smooth door_plain windshield_clear roof_open rear_notchback taillights_fin bumper_rear_chrome skirts_plain mirror_chrome rim_wire tire_thin_white "
+                        + "seat_tuck wheel_banjo dash_wood shifter_column charm_beads trim=velvet/buttons/7A1430/7A1430/E8C050",
+                CagePreset.BIRDCAGE, design -> design.painted(0xD9A92E).named("Gilded"), com.reiko.cars.plating.Plating.POLISHED.withMetal(com.reiko.cars.plating.Plating.Metal.GOLD, com.reiko.cars.plating.Plating.Sheen.MIRROR, 100));
+        caged("monkey_bars", CarType.OFF_ROAD_FRAME, 0x2C6FD6, "engine_v6 transmission_heavy radiator_large drive_four diff_locking suspension_lift front_round grille_split lights_round bumper_front_tube hood_flat "
+                        + "fenders_wide door_tube windshield_low roof_open rear_bed taillights_round bumper_rear_tube skirts_rock mirror_race rim_beadlock#F2C21C tire_mud seat_bomber wheel_sport shifter_truck gauges_under winch_rope",
+                CagePreset.MONKEY_BARS, design -> design, null);
+        caged("rib_cage", CarType.HOT_ROD_FRAME, 0x17181B, "engine_big_v8 supercharger_roots intake_stacks pump_high_flow radiator_race ignition_race battery_heavy exhaust_zoomies transmission_sequential diff_limited "
+                        + "front_retro grille_bars lights_round bumper_front_tube hood_cutout fenders_cycle door_tube windshield_low roof_open rear_tube taillights_round bumper_rear_tube skirts_plain mirror_race "
+                        + "rim_muscle#F1EADB tire_slick seat_lowback wheel_chain dash_race shifter_skull trim=leather/pleats/1D1E22/1D1E22/F1EADB",
+                CagePreset.RIBS, design -> design.with(com.reiko.cars.cage.Pick.SIZE, 3), null);
         // Four to be heard coming: one to look into, one that's a room full of speakers, one for slow songs, and one that's mostly a box with a truck under it.
         loud("trunk_show", CarType.LOWRIDER_FRAME, Paint.of(0x5B1E8C, PaintFinish.CANDY, null), "engine_v8 radiator_large transmission_auto3 exhaust_dual battery_heavy alternator_high suspension_lowered front_boulevard "
                         + "grille_tooth lights_quad bumper_front_bullet hood_peaked fenders_skirted door_two_tone windshield_clear roof_hard rear_notchback taillights_triple bumper_rear_chrome mirror_chrome "
@@ -1753,6 +1767,22 @@ public final class Examples {
 
     public static Wild seated(String id) {
         return SEATED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    /** One with a roll cage somebody bent, for its cabin; plated, if there's a {@code plating}. */
+    private static void caged(String id, CarType type, int color, String parts, CagePreset preset, java.util.function.UnaryOperator<com.reiko.cars.cage.CageDesign> own, @org.jetbrains.annotations.Nullable com.reiko.cars.plating.Plating plating) {
+        CustomPart cage = CustomParts.get(com.reiko.cars.cage.CageDesign.PART).with(own.apply(preset.design(com.reiko.cars.cage.CageRoom.of(FrameKind.of(type)))));
+        Fitted fitted = Fitted.tight(cage);
+        BARRED.add(new Wild(id, type, color, build(type, color, parts).with(PartSlot.ROLL_CAGE, plating == null ? fitted : fitted.withPlating(plating)), Wiring.NONE));
+    }
+
+    /** Three with cages somebody bent and welded: a gold one for a songbird, one with rungs, and one that's all ribs. */
+    public static List<Wild> caged() {
+        return List.copyOf(BARRED);
+    }
+
+    public static Wild caged(String id) {
+        return BARRED.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Three to sit in: one for going to dinner in, one for after that, and one for getting home the other way. */

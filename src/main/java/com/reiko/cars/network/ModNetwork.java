@@ -181,6 +181,11 @@ public final class ModNetwork {
                 menu.act(player, payload);
             }
         });
+        registrar.playToServer(CageMakingPayload.TYPE, CageMakingPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.cage.CageMenu menu) {
+                menu.act(player, payload);
+            }
+        });
         registrar.playToServer(BoxMakingPayload.TYPE, BoxMakingPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.speaker.BoxMenu menu) {
                 menu.act(player, payload);

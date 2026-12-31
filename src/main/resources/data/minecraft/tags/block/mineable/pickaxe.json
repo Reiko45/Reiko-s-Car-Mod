@@ -85,6 +85,7 @@
     "reikocars:seat_bench",
     "reikocars:speaker_bench",
     "reikocars:winding_bench",
-    "reikocars:cell_bench"
+    "reikocars:cell_bench",
+    "reikocars:cage_bench"
   ]
 }

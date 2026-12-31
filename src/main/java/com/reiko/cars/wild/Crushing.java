@@ -238,6 +238,9 @@ public final class Crushing {
             float roof = car.condition().damage().roof();
             double flat = roof;
             double most = Math.min(1.0, strength + 0.15);
+            if (car instanceof com.reiko.cars.custom.CustomCar custom && custom.stats().cage != null) {
+                most *= 1.0 - 0.65 * custom.stats().cage.guard(com.reiko.cars.cage.CageTest.Hit.ROOF); // (it stands on the bars over their heads)
+            }
             if (roof < WEIGHT * strength) {
                 flat = Math.min(WEIGHT * strength, flat + SINKS * wheels * 0.5);
             }

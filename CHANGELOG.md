@@ -3,6 +3,20 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.108.0
+
+- **Bend and weld your own roll cage.** At the new **Cage Bench** you draw one bar by bar, right inside the cabin of the car that's standing next to it.
+  - **Draw it.** Drag its joints, pull bends into bars, drag out new braces, and take out what you don't want. Main bars or thin braces, on one side or both. What's welded to a bar moves along with it.
+  - **See what it'd stand.** Every bar is colored by how near it is to bending, and four gauges show how much of a crash it keeps off from ahead, from the side, from behind and when the car rolls. Bars can't go through people or the
+    steering wheel: they're in there too.
+  - **Finish it.** Steel, chromoly or alloy, five sizes, four thicknesses, plates in the corners, paint or chrome, padding in any fabric and color, and window nets.
+  - **Make it by hand.** Line up each bend and pump the bender a little past the angle, because tubes spring back. Tip the hole saw to match and cut the notches. Then weld it from side to side, so the heat doesn't pull it crooked.
+  - Twelve to start from, for all fourteen cabins from a micro car's to a coach's, and codes to share them (`RCC1-...`).
+- **It matters where you're hit.** With a cage of your own, a crash is only kept off where there are bars in the way. Door bars keep a door from coming in, good ones over your head stand up to a **monster truck**, bare bars near a head hurt
+  more, and padding and nets help. Ready-made cages are just as good all round as they were.
+- **Three finished cars** in the creative menu and the planner's Ideas have one: Gilded Cage, a Cruiser with a birdcage plated in gold; Monkey Bars, with rungs over the seats; and Rib Cage, a hot rod that's all bones.
+- Five advancements (from Raising the Bar to Cage Match) and an entry in the Car Manual.
+
 ## 1.107.0
 
 - **Draw your own trailer.** The Frame Table does trailers now: set **Kind** to Trailer, and draw its **edge** from above and its **floor** and **roof** from the side, as straight or as round as you like.

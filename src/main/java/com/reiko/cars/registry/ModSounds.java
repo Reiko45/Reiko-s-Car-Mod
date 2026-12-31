@@ -308,6 +308,13 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SEAT_STRETCH = register("seats.stretch");
     public static final Supplier<SoundEvent> SEAT_CLIP = register("seats.clip");
     public static final Supplier<SoundEvent> SEAT_TEAR = register("seats.tear");
+    // Somebody making a roll cage: a hydraulic bender's pump, and its tube creaking; a hole saw, and it grabbing; a welding torch; and a tube that's slid home.
+    public static final Supplier<SoundEvent> CAGE_PUMP = register("cages.pump");
+    public static final Supplier<SoundEvent> CAGE_CREAK = register("cages.creak");
+    public static final Supplier<SoundEvent> CAGE_SAW = register("cages.saw");
+    public static final Supplier<SoundEvent> CAGE_GRAB = register("cages.grab");
+    public static final Supplier<SoundEvent> CAGE_WELD = register("cages.weld");
+    public static final Supplier<SoundEvent> CAGE_CLINK = register("cages.clink");
     // Building speaker boxes: a jigsaw, glue, a drill, a screw that's home and one that's stripped; a port being cut, and blown over; air getting out, and stopped.
     public static final Supplier<SoundEvent> SPEAKER_SAW = register("speaker.saw");
     public static final Supplier<SoundEvent> SPEAKER_GLUE = register("speaker.glue");

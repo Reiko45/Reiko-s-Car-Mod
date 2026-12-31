@@ -450,7 +450,7 @@ public final class PlannerScreen extends Screen {
         switch (shelf) {
             case IDEAS -> {
                 for (List<Examples.Wild> each : List.of(Examples.rods(), Examples.wild(), Examples.own(), Examples.drawn(), Examples.weathered(), Examples.wired(), Examples.duty(), Examples.electric(), Examples.homes(),
-                        Examples.trips(), Examples.service(), Examples.geared(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.sprayed(), Examples.cooled(), Examples.piped(), Examples.muffled(), Examples.cast(), Examples.wound(), Examples.dashed(), Examples.held(), Examples.sprung(), Examples.seated(), Examples.loud(), Examples.kitted(), Examples.shaped(), Examples.axled(), Examples.together(), Examples.setUp(), Examples.braked(), Examples.light(), Examples.assisted(), Examples.handmade(), Examples.farm())) {
+                        Examples.trips(), Examples.service(), Examples.geared(), Examples.blown(), Examples.driven(), Examples.fed(), Examples.sprayed(), Examples.cooled(), Examples.piped(), Examples.muffled(), Examples.cast(), Examples.wound(), Examples.dashed(), Examples.held(), Examples.sprung(), Examples.seated(), Examples.caged(), Examples.loud(), Examples.kitted(), Examples.shaped(), Examples.axled(), Examples.together(), Examples.setUp(), Examples.braked(), Examples.light(), Examples.assisted(), Examples.handmade(), Examples.farm())) {
                     each.forEach(idea -> {
                         String key = "plan.reikocars.idea." + idea.id();
                         String name = net.minecraft.client.resources.language.I18n.exists(key) ? net.minecraft.client.resources.language.I18n.get(key) : "";
@@ -691,7 +691,7 @@ public final class PlannerScreen extends Screen {
                 all.add(part);
             }
         }
-        all.addAll(Planner.ready(plan.build(), kind()));
+        all.addAll(Planner.ready(frame, plan.build(), kind()));
         CustomParts.of(kind()).stream().filter(makeable::contains).forEach(all::add);
         if (pick.in != null) {
             Fitted engine = plan.build().get(pick.slot);

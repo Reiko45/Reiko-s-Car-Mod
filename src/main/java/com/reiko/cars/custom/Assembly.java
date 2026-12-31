@@ -230,6 +230,12 @@ public final class Assembly {
                     return Component.translatable("custom.reikocars.only_hand_built", part.displayName(), build.part(PartSlot.BOOST).displayName());
                 }
             }
+            case ROLL_CAGE -> {
+                com.reiko.cars.cage.CageFit cage = com.reiko.cars.cage.CageFit.of(frame, fitted);
+                if (cage != null && !cage.goesIn()) {
+                    return Component.translatable("custom.reikocars.cage_through", part.displayName());
+                }
+            }
             case MUFFLER -> {
                 if (build.part(PartSlot.EXHAUST).stat("short") > 0.0F) {
                     return Component.translatable("custom.reikocars.no_muffler", build.part(PartSlot.EXHAUST).displayName());

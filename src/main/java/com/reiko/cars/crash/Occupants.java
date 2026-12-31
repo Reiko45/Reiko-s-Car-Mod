@@ -79,13 +79,18 @@ public final class Occupants {
             boolean inFront = front && (seat == 0 || seat == 1 && Airbags.isBeside(car));
             double hurt = hurt(impact, angle, belt, belt.compareTo(Belt.THREE_POINT) >= 0 ? Belt.takes(car) : 0.0, bag) * much;
             Vec3 at = car.seatOffset(seat);
+            com.reiko.cars.cage.CageFit cage = car instanceof CustomCar custom ? custom.stats().cage : null;
             if (!front && at.x * Math.sin(angle) > 0.0) {
-                hurt *= 1.25; // (it's their door that's coming in)
+                // (It's their door that's coming in: unless there are bars across it that stop it.)
+                hurt *= cage == null ? 1.25 : 1.25 - 0.25 * cage.guard(com.reiko.cars.cage.CageTest.Hit.SIDE);
+            }
+            if (cage != null && cage.design().is(com.reiko.cars.cage.Pick.NETS) && Math.abs(Math.sin(angle)) > 0.7) {
+                hurt *= 0.92; // (a net keeps their arms in)
             }
             if (car instanceof CustomCar custom) {
                 // A car too stiff to fold up passes more of it on; and a cage's bars are hard, for a head that can reach them.
-                hurt *= 1.0 + 0.3 * Mth.clamp(1.0 - custom.stats().crashShare, 0.0, 1.0);
-                hurt *= custom.build().has(PartSlot.ROLL_CAGE) && belt != Belt.HARNESS ? 1.15 : 1.0;
+                hurt *= 1.0 + 0.3 * Mth.clamp(1.0 - custom.stats().crashShare(angle), 0.0, 1.0);
+                hurt *= belt == Belt.HARNESS ? 1.0 : cage != null ? cage.bump() : custom.build().has(PartSlot.ROLL_CAGE) ? 1.15 : 1.0;
             }
             boolean thrown = false;
             if (CarsConfig.get(CarsConfig.CRASH_EJECTS)) {
@@ -106,6 +111,9 @@ public final class Occupants {
             }
             if (rider instanceof ServerPlayer player && rider.isAlive() && impact > 0.9 && belt != Belt.NONE) {
                 CarAdvancements.award(player, "saved_by_the_belt");
+            }
+            if (cage != null && cage.guard(com.reiko.cars.cage.CageTest.Hit.at(angle)) >= 0.6F && impact > 0.9 && rider instanceof ServerPlayer player && rider.isAlive()) {
+                CarAdvancements.award(player, "saved_by_the_cage");
             }
         }
     }
