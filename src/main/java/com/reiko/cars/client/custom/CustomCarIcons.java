@@ -131,6 +131,7 @@ public final class CustomCarIcons {
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(draw(key)));
             ICONS.put(key, id);
         }
+        WANTED.clear(); // what's still on the screen asks again: what's gone from it needn't be drawn
         Iterator<ResourceLocation> oldest = ICONS.values().iterator();
         while (ICONS.size() > KEPT) {
             Minecraft.getInstance().getTextureManager().release(oldest.next());

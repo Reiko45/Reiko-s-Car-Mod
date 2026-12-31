@@ -48,13 +48,17 @@ final class DevShowcasePlan {
     }
 
     private static int snap(int time, String name, Consumer<PlannerScreen> first) {
+        return snap(time, 9, name, first);
+    }
+
+    private static int snap(int time, int wait, String name, Consumer<PlannerScreen> first) {
         at(time, mc -> {
             mc.getToasts().clear();
             mc.gui.getChat().clearMessages(false);
             first.accept((PlannerScreen) mc.screen);
         });
-        at(time + 9, mc -> shot(mc, "plan_" + name));
-        return time + 10;
+        at(time + wait, mc -> shot(mc, "plan_" + name));
+        return time + wait + 1;
     }
 
     private static Blueprint plan(Examples.Wild one) {
@@ -63,9 +67,9 @@ final class DevShowcasePlan {
 
     private static int start(int t) {
         at(t, mc -> PlannerScreen.open(null));
-        t = snap(t + 1, "start_cars", screen -> screen.showStart("CARS", false));
-        t = snap(t, "start_bare", screen -> screen.showStart("CARS", true));
-        t = snap(t, "start_ideas", screen -> screen.showStart("IDEAS", false));
+        t = snap(t + 1, 60, "start_cars", screen -> screen.showStart("CARS", false));
+        t = snap(t, 60, "start_bare", screen -> screen.showStart("CARS", true));
+        t = snap(t, 170, "start_ideas", screen -> screen.showStart("IDEAS", false));
         return snap(t, "start_mine", screen -> screen.showStart("MINE", false));
     }
 

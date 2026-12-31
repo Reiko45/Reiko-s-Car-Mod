@@ -1263,10 +1263,17 @@ public final class PlannerScreen extends Screen {
                 graphics.renderOutline(cx, cy, CARD - 2, CARD_HEIGHT - 2, GOLD);
             }
             PlanPicture.icon(graphics, card.plan.frame(), card.plan.build(), card.plan.color(), card.plan.livery(), cx + 9, cy - 4, 44);
-            List<FormattedText> name = font.getSplitter().splitLines(card.name, CARD - 5, net.minecraft.network.chat.Style.EMPTY);
+            // a word too long for the card is written smaller, not broken in two
+            int longest = java.util.Arrays.stream(card.name.getString().split(" ")).mapToInt(font::width).max().orElse(0);
+            float size = Math.max(0.6F, Math.min(1.0F, (CARD - 5.0F) / Math.max(1, longest)));
+            List<FormattedText> name = font.getSplitter().splitLines(card.name, (int) Math.ceil((CARD - 5) / size), net.minecraft.network.chat.Style.EMPTY);
             for (int line = 0; line < Math.min(2, name.size()); line++) {
                 FormattedCharSequence text = net.minecraft.locale.Language.getInstance().getVisualOrder(name.get(line));
-                graphics.drawString(font, text, cx + (CARD - 1 - font.width(text)) / 2, cy + CARD_HEIGHT - (name.size() == 1 ? 16 : 21) + line * 9, 0xFFFFFFFF, false);
+                graphics.pose().pushPose();
+                graphics.pose().translate(cx + (CARD - 1 - font.width(text) * size) / 2, cy + CARD_HEIGHT - (name.size() == 1 ? 16 : 21) + line * 9 + (1 - size) * 4, 0.0F);
+                graphics.pose().scale(size, size, 1.0F);
+                graphics.drawString(font, text, 0, 0, 0xFFFFFFFF, false);
+                graphics.pose().popPose();
             }
         }
         graphics.disableScissor();
