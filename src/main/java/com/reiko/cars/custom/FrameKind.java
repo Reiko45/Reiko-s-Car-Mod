@@ -143,6 +143,8 @@ public final class FrameKind {
     /** How a motorcycle's ordinary frame stands, for one of somebody's own to start from; and what's made of that on one of those. Null on anything else. */
     @Nullable
     final BikeStance.Base stance;
+    /** How long a tank there's room for on a motorcycle's backbone, in pixels; 0 for anything else. */
+    public final float backbone;
     @Nullable
     public final BikeShell bikeShell;
     /** Where a design's joints are measured back from: the cowl, or on a motorcycle, the front of its gearbox. */
@@ -281,6 +283,7 @@ public final class FrameKind {
         this.neck = bike ? floats(json.get("neck")) : new float[2];
         this.pivot = bike ? floats(json.get("pivot")) : new float[2];
         this.stance = json.has("stance") ? BikeStance.Base.read(json) : null;
+        this.backbone = json.has("stance") ? json.getAsJsonObject("stance").get("tank").getAsFloat() : 0.0F;
         this.bikeShell = null;
         this.origin = cowl;
         List<float[]> seats = new ArrayList<>();
@@ -355,6 +358,7 @@ public final class FrameKind {
         this.neck = new float[2];
         this.pivot = new float[2];
         this.stance = null;
+        this.backbone = 0.0F;
         this.bikeShell = null;
         this.origin = cowl;
         this.single = false;
@@ -431,6 +435,7 @@ public final class FrameKind {
         this.doors = 0;
         this.seats = this.upright = is.hips;
         this.roof = seats.getFirst()[1] + 12.0F;
+        this.backbone = is.tank();
         places.putAll(shell.places());
         tips.putAll(shell.pipes(base.tips));
         this.single = base.single;
@@ -500,6 +505,7 @@ public final class FrameKind {
         this.neck = new float[2];
         this.pivot = new float[2];
         this.stance = null;
+        this.backbone = 0.0F;
         this.bikeShell = null;
         this.origin = cowl;
         this.single = rear.single;
@@ -820,6 +826,9 @@ public final class FrameKind {
                 // (Where these go depends on what's there already.)
                 case INTAKE, BOOST, IGNITION, ALTERNATOR, TAILLIGHTS -> true;
                 case MIRRORS -> toy != Toy.KART;
+                case CHARGE_PORT -> backbone > 0.0F;
+                case PACK_MANAGER, PACK_COOLER -> BikePack.room(backbone) > 0;
+                case MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5, MODULE_6 -> PartSlot.MODULES.indexOf(slot) < BikePack.room(backbone);
                 default -> !places(slot.id()).isEmpty();
             };
         }
@@ -886,13 +895,18 @@ public final class FrameKind {
      * on motorcycles, and a fork doesn't go at the back.
      */
     public boolean takes(PartSlot slot, CustomPart part) {
-        return has(slot) && slot.kind == part.kind() && (bike == part.isBike() || takesWheel(part)) && (farm ? part.isFarm() || part.isForTractors() : !part.isFarm()) && unfit(part) == null
+        return has(slot) && slot.kind == part.kind() && (bike == part.isBike() || takesWheel(part) || takesPack(part)) && (farm ? part.isFarm() || part.isForTractors() : !part.isFarm()) && unfit(part) == null
                 && !((bike || farm) && slot.kind == PartKind.SUSPENSION && (part.isFork() || part.id().startsWith("farm_axle_")) != (slot == PartSlot.FRONT_SUSPENSION));
     }
 
     /** Whether {@code part} is a steering wheel of somebody's own, and this a kart or a buggy: one of those takes any there is. */
     boolean takesWheel(CustomPart part) {
         return toy != null && !toy.isAstride() && part.id().equals(com.reiko.cars.grips.GripDesign.WHEEL);
+    }
+
+    /** Whether {@code part} is something of a car's battery, and this a motorcycle there's room for that on. */
+    boolean takesPack(CustomPart part) {
+        return backbone > 0.0F && BikePack.isShared(part);
     }
 
     /** Why {@code part} would never go on this frame, though there's a place on it for ones like it; or null if it might. */
@@ -907,6 +921,9 @@ public final class FrameKind {
         }
         if (bike && part.isToyOnly()) {
             return Component.translatable("custom.reikocars.for_toys", part.displayName());
+        }
+        if (backbone > 0.0F && part.stat("spine") > backbone) {
+            return Component.translatable("custom.reikocars.short_backbone", part.displayName());
         }
         if (bare && (part.isTurboCore() || part.isBlowerCase())) {
             return Component.translatable("custom.reikocars.no_room_for_pipes", part.displayName());

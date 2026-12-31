@@ -100,6 +100,9 @@ public final class PartRecipe implements Recipe<RecipeInput> {
         if ((side == Side.MOTORCYCLES || side == Side.TOYS) && part != null && part.group() == PartKind.Group.ENGINE && Engines.goesInBikes(part)) {
             return PartKind.Group.ENGINE; // (most of what goes in their engines goes in cars' as well)
         }
+        if (side == Side.MOTORCYCLES && part != null && BikePack.isShared(part)) {
+            return PartKind.Group.BIKE; // (and so does what goes in their batteries)
+        }
         return side() == side ? group() : side == Side.TOYS && part != null && part.isToy() ? part.toyGroup() : null;
     }
 

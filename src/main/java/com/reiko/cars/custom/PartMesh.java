@@ -420,6 +420,9 @@ public final class PartMesh {
             if (part.startsWith(com.reiko.cars.springs.SpringDesign.COIL, part.indexOf('#') + 1) || part.startsWith(com.reiko.cars.springs.SpringDesign.OIL, part.indexOf('#') + 1)) {
                 return com.reiko.cars.springs.SpringShapes.of(part, model);
             }
+            if (part.startsWith(com.reiko.cars.electric.hand.HandDesign.COILS, part.indexOf('#') + 1) || part.startsWith(com.reiko.cars.electric.hand.HandDesign.CELLS, part.indexOf('#') + 1)) {
+                return com.reiko.cars.electric.hand.HandShapes.of(part, model);
+            }
             if (part.startsWith(com.reiko.cars.bodykit.KitDesign.LETTER, part.indexOf('#') + 1)) {
                 return com.reiko.cars.bodykit.KitShapes.of(part, model);
             }

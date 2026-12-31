@@ -300,6 +300,14 @@ CROPS = {
     'foundry_bore': ('casting_make_5', 60, 52, 792, 400),
     'cast_v16': ('casting_engine_sweet_sixteen', 190, 90, 640, 400),
     'bike_engine_stand': ('casting_stand_4', 250, 40, 620, 410),
+    'winding_screen': ('hand_screen_winding_bench_2', 48, 20, 804, 460),  # -Pshowcase=hand:screens,wind,cells,stands,bikes -PwindowSize=854x480
+    'winding_wind': ('hand_wind_2', 60, 52, 792, 400),
+    'winding_motor': ('hand_stand_2', 180, 110, 550, 480),
+    'cell_screen': ('hand_screen_cell_bench_1', 48, 20, 804, 460),
+    'cell_roll': ('hand_cells_1', 60, 52, 792, 400),
+    'cell_weld': ('hand_cells_3', 60, 52, 792, 400),
+    'bike_battery': ('hand_near_current_affair', 300, 0, 780, 480),
+    'bike_volts': ('hand_car_no_smoking', 250, 20, 680, 400),
     'own_headers': ('headers_screen_2', 60, 52, 452, 294),  # -Pshowcase=headers:screens,make,wall,cars -PwindowSize=854x480
     'header_bench': ('headers_make_3', 60, 52, 792, 400),
     'header_shapes': ('headers_six', 144, 70, 710, 410),

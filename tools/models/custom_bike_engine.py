@@ -69,8 +69,9 @@ class Hub(V.Motor):
 
 
 HUB = Hub("hub_motor", ((-2.3, 2.2),), B.ENGINES["engine_hub_motor"].crank[0], 2.3, (5.3, 2.0, -2.1, 2.1), 2.4, ALU, (126, 130, 140))
+HUB_DUAL = Hub("hub_dual", ((-3.5, 3.2),), B.ENGINES["engine_hub_dual"].crank[0], 2.4, (5.45, 3.2, -2.2, 2.2), 2.6, ALU, (104, 108, 118))
 VARIANTS = {"bikes": FAMILIES, "bikes_four": {k: f for k, f in FAMILIES.items() if f.strokes == 4}, "bikes_two": {k: f for k, f in FAMILIES.items() if f.strokes == 2}, "bikes_cast": CASTABLE,
-            "bikes_motor": {"hub_motor": HUB}}
+            "bikes_motor": {"hub_motor": HUB, "hub_dual": HUB_DUAL}}
 
 
 # ---------------------------------------------------------------- the case
@@ -356,18 +357,25 @@ def oil_pan(m, f, kind):
 
 # ---------------------------------------------------------------- a motor across the frame
 
-def hub(m):
-    f = HUB
+def hub(m, f=HUB):
     m.bend = f.bend
-    y, r, (z0, z1) = f.y, f.r, f.cans[0]
-    P.tube(m, "trim", (0, y, z0), (0, y, z1), r, M.on(M.brushed((126, 130, 140), 0.06, edged=False), fins((126, 130, 140))), 16, "motor", "hubcan", r0=r - 0.35)
+    y, r, (z0, z1), c = f.y, f.r, f.cans[0], f.colour
+    P.tube(m, "trim", (0, y, z0), (0, y, z1), r, M.on(M.brushed(c, 0.06, edged=False), fins(c)), 16, "motor", "hubcan", r0=r - 0.35)
     P.roundel(m, "trim", (0, y, z0 + 1.0), 2, -1, r - 0.3, V.DARK, "motor_inside", "hubin")
     P.tube(m, "trim", (0, y, z1 - 0.2), (0, y, z1 + 0.4), r + 0.12, ALU, 16, "motor_end", "hubend")
     P.tube(m, "trim", (0, y, z1 + 0.4), (0, y, z1 + 0.6), 1.0, HV, 10, "motor_hub", "hubnose")
     P.tube(m, "trim", (0, y, z0 - 0.12), (0, y, z0 + 0.35), r + 0.12, ALU, 16, "motor_lip", "hublip", r0=r - 0.35)
-    m.box("trim", -2.3, 0, -1.8, 1.4, 1.0, 1.8, ALU, name="motor_mount")
-    m.box("trim", -2.4, 0.8, -2.2, -1.2, 5.0, 2.2, ALU, name="motor_mount")
-    m.box("trim", -2.2, 5.0, -2.0, 2.0, 5.3, 2.0, ALU, name="motor_shelf")
+    if f is HUB_DUAL:  # a band round its middle, where one winding ends and the other starts
+        P.tube(m, "trim", (0, y, -0.45), (0, y, 0.25), r + 0.12, V.COPPER, 16, "motor_band", "hubband", r0=r - 0.05)
+    h = 1.8 if f is HUB else 2.4
+    top = f.box[0]
+    m.box("trim", -2.3, 0, -h, 1.4, 1.0, h, ALU, name="motor_mount")
+    m.box("trim", -2.4, 0.8, -h - 0.4, -1.2, top - 0.3, h + 0.4, ALU, name="motor_mount")
+    m.box("trim", -2.2, top - 0.3, -f.box[1], 2.0, top, f.box[1], ALU, name="motor_shelf")
+
+
+def hub_dual(m):
+    hub(m, HUB_DUAL)
 
 
 # ---------------------------------------------------------------- by themselves, for their icons
@@ -408,7 +416,7 @@ FITS = {id: "bikes_cast" if id == "block_handmade" else "bikes_four" if id.start
         if id.startswith(("crank_", "rods_", "pistons_", "gasket_", "heads_") + FOUR) and "diesel" not in id and id != "crank_eccentric" or id == "block_handmade"} | {k: "bikes" for k in E.PARTS if k.startswith("flywheel_")}
 PARTS = {id: (E.PARTS[id][0] + "+" + fits, also(id, *E.PARTS[id])) for id, fits in FITS.items()}
 PARTS |= {"block_" + f.id: ("one", lambda m, f=f: block(m, f)) for f in FAMILIES.values()}
-PARTS |= {"block_hub_motor": ("one", hub)}
+PARTS |= {"block_hub_motor": ("one", hub), "block_hub_dual": ("one", hub_dual)}
 PARTS |= {"barrels_" + k: ("bikes", lambda m, f=None, k=k: barrels(m, f, k) if f is not None else show_barrels(m, k)) for k in ("iron", "aluminum", "big", "plated")}
 PARTS |= {"reeds_" + k: ("bikes_two", lambda m, f=None, c=c: reeds(m, f, c) if f is not None else show_reeds(m, c)) for k, c in REEDS.items()}
 PARTS |= {id: (kind + "+bikes_motor", fn) for id, (kind, fn) in V.PARTS.items() if kind == "motor"}

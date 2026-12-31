@@ -31,6 +31,7 @@ PARTS = {
     "block_triple": block("Inline-Triple Case", "triple", 24, "6 iron, 1 iron_gear", .27, 0x3A3C42, "Three in a row across the frame. Its barrels have water round them, so it needs a radiator."),
     "block_inline_four": block("Inline-Four Case", "inline_four", 26, "7 iron, 1 gold_gear", .285, 0xB4B8BE, "Four little holes, and a very long way to the redline. Needs a big radiator."),
     "block_hub_motor": block("Bike Motor Housing", "hub_motor", 15, "4 iron, 1 copper", .33, 0xB4B8BE, "A can that lies across the frame. Windings, a rotor and an inverter go in by hand.", up=4, down=3, housing=1),
+    "block_hub_dual": block("Big Bike Motor Housing", "hub_dual", 26, "6 iron, 2 copper", .5, 0x888C96, "The same, but as wide as an inline four. Whatever goes in it does twice as much.", up=4, down=3, housing=1),
     "barrels_iron": ("Iron Barrels", 30, "3 iron", dict(strong=1.65), "Cast iron, with fins if there's no water to go round them. For motorcycle engines."),
     "barrels_aluminum": ("Aluminum Barrels", 17, "3 iron, 2 copper", dict(strong=1.8, cool=.05), "Lighter, and they get rid of their heat quicker. For motorcycle engines."),
     "barrels_big": ("Big-Bore Barrels", 26, "4 iron, 1 gold", dict(strong=1.6, bore=.14, revs=-.03), "Black, with polished fins, and as wide inside as they dare. More engine on the same case. For motorcycle engines."),

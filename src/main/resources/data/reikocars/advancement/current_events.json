@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:cell_by_cell",
+  "display": {
+    "icon": {
+      "id": "reikocars:engine_hub_dual"
+    },
+    "title": {
+      "translate": "advancements.reikocars.current_events.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.current_events.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "drove_own_electric": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "drove_own_electric"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "drove_own_electric"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

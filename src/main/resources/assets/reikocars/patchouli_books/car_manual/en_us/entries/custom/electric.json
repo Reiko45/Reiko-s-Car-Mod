@@ -18,7 +18,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Modules:$()$(li)$(l)Lead-acid:$() cheap and very heavy$(li)$(l)Nickel:$() light$(li)$(l)Iron-phosphate:$() charges fast for its price$(li)$(l)Lithium:$() goes far$(li)$(l)Race:$() all the power there is, not for long$(li)$(l)Solid-state:$() the best at nearly everything$(br2)More of them go further, and give more horsepower too."
+      "text": "$(l)Modules:$()$(li)$(l)Lead-acid:$() cheap and very heavy$(li)$(l)Nickel:$() light$(li)$(l)Iron-phosphate:$() charges fast for its price$(li)$(l)Lithium:$() goes far$(li)$(l)Race:$() all the power there is, not for long$(li)$(l)Solid-state:$() the best at nearly everything$(br2)More of them go further, and give more horsepower. Or $(l:custom/own_cells)make your own$(/l)."
     },
     {
       "type": "patchouli:text",
@@ -34,7 +34,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Motors$() can be built on an $(l:custom/engines)Engine Stand$(/l): a housing, windings, a rotor and an inverter, and cooling if you want it.$(br2)Hairpin windings make the most power. A carbon rotor spins faster. A carbide inverter goes further, and brakes harder.$(br2)The $(l:custom/dyno)Dyno$(/l) can give it more $(l)current$(), as far as it'll stand."
+      "text": "$(l)Motors$() can be built on an $(l:custom/engines)Engine Stand$(/l): a housing, windings, a rotor and an inverter, and cooling if you want it.$(br2)Hairpin windings make the most power, or you can $(l:custom/own_motors)wind your own$(/l). A carbon rotor spins faster. A carbide inverter goes further.$(br2)The $(l:custom/dyno)Dyno$(/l) can give it more $(l)current$(), as far as it'll stand."
     }
   ]
 }

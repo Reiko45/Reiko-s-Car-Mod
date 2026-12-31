@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:batteries_included",
+  "display": {
+    "icon": {
+      "id": "reikocars:cell_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.cell_by_cell.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.cell_by_cell.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_cells": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_cells"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_cells"
+    ]
+  ]
+}

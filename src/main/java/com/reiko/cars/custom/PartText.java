@@ -648,6 +648,9 @@ public final class PartText {
     private static void electric(List<Component> out, CustomPart part, float good) {
         if (part.stat("modules") > 0) {
             line(out, "modules", (int) part.stat("modules"));
+            if (part.stat("spine") > 0) {
+                line(out, part.stat("spine") > 6.0F ? "long_backbone" : "backbone");
+            }
         }
         if (part.stat("store") > 0) {
             line(out, "pack", String.format(Locale.ROOT, "%,d", Math.round(part.stat("store") * good * 1000) * 10));
@@ -679,8 +682,8 @@ public final class PartText {
         if (part.stat("solar") > 0) {
             line(out, "solar", String.format(Locale.ROOT, "%.1f", part.stat("solar")));
         }
-        if (part.stat("corner") != 0) {
-            line(out, "corner");
+        if (Math.abs(part.stat("corner")) >= 0.04F) {
+            line(out, part.stat("corner") > 0 ? "corner_up" : "corner");
         }
         share(out, "regen", part.stat("regen"));
     }

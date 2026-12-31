@@ -350,6 +350,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.SEAT_BENCH.get(), com.reiko.cars.client.seats.SeatScreen::new);
         event.register(ModMenus.SPEAKER_BENCH.get(), com.reiko.cars.client.speaker.BoxScreen::new);
         event.register(ModMenus.ENGINE_FOUNDRY.get(), com.reiko.cars.client.casting.CastingScreen::new);
+        event.register(ModMenus.HAND_BENCH.get(), com.reiko.cars.client.electric.hand.HandBenchScreen::new);
         event.register(ModMenus.MOTORCYCLE_BENCH.get(), com.reiko.cars.client.bikeparts.BikeBenchScreen::new);
         event.<com.reiko.cars.glass.GlassMenu, com.reiko.cars.client.glass.GlassScreen<?>>register(ModMenus.GLASS_SHOP.get(), com.reiko.cars.client.glass.GlassScreen::of);
         event.<com.reiko.cars.composite.CompositeMenu, com.reiko.cars.client.composite.CompositeScreen>register(ModMenus.COMPOSITES.get(), com.reiko.cars.client.composite.CompositeScreen::of);

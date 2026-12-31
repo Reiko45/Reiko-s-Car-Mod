@@ -186,6 +186,7 @@ public final class ModNetwork {
                 menu.act(player, payload);
             }
         });
+        registrar.playToServer(HandBenchPayload.TYPE, HandBenchPayload.STREAM_CODEC, ModNetwork::handleHandBench);
     }
 
     private static void handleBusStop(BusStopActionPayload payload, IPayloadContext context) {
@@ -930,6 +931,12 @@ public final class ModNetwork {
 
     private static void handleCasting(CastingPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.casting.CastingMenu menu) {
+            menu.act(player, payload);
+        }
+    }
+
+    private static void handleHandBench(HandBenchPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof com.reiko.cars.electric.hand.HandBenchMenu menu) {
             menu.act(player, payload);
         }
     }

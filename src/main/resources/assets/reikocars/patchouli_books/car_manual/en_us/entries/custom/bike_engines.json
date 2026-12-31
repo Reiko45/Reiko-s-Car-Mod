@@ -22,7 +22,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)A two-stroke$() has no cam, no valves and no oil pan. It takes $(l)reeds$() instead: steel, fiberglass or carbon.$(br2)$(l)An electric$() bike motor takes windings, a rotor and an inverter, like a car's.$(br2)You can also $(l:custom/cast_block)cast a motorcycle's block$(/l). Its cylinders are part of it, so it takes no barrels."
+      "text": "$(l)A two-stroke$() has no cam, no valves and no oil pan. It takes $(l)reeds$() instead: steel, fiberglass or carbon.$(br2)$(l)An electric$() bike motor takes windings, a rotor and an inverter, like a car's: $(l:custom/bike_electric)more here$(/l).$(br2)You can also $(l:custom/cast_block)cast a motorcycle's block$(/l). Its cylinders are part of it, so it takes no barrels."
     }
   ]
 }

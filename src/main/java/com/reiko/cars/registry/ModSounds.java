@@ -322,6 +322,12 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> CASTING_SHAKEOUT = register("casting.shakeout");
     public static final Supplier<SoundEvent> CASTING_BORE = register("casting.bore");
     public static final Supplier<SoundEvent> CASTING_CHATTER = register("casting.chatter");
+    // Winding motors and making batteries: a crank with wire going on, a magnet that's gone home; foil going on a roll, a cell being filled, and a spot welder.
+    public static final Supplier<SoundEvent> HAND_WIND = register("hand.wind");
+    public static final Supplier<SoundEvent> HAND_MAGNET = register("hand.magnet");
+    public static final Supplier<SoundEvent> HAND_ROLL = register("hand.roll");
+    public static final Supplier<SoundEvent> HAND_FILL = register("hand.fill");
+    public static final Supplier<SoundEvent> HAND_WELD = register("hand.weld");
     // Making wheels: a burner, metal and steam while they last; a bead going over or popping out, air going in, out, and all at once.
     public static final Supplier<SoundEvent> WHEEL_BURNER = register("wheels.burner");
     public static final Supplier<SoundEvent> WHEEL_POUR = register("wheels.pour");

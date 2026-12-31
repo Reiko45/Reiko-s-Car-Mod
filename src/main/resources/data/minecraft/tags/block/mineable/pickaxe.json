@@ -83,6 +83,8 @@
     "reikocars:muffler_bench",
     "reikocars:spring_bench",
     "reikocars:seat_bench",
-    "reikocars:speaker_bench"
+    "reikocars:speaker_bench",
+    "reikocars:winding_bench",
+    "reikocars:cell_bench"
   ]
 }

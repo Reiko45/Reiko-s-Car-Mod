@@ -6,6 +6,10 @@ import com.reiko.cars.bodykit.KitDesign;
 import com.reiko.cars.brakes.BrakeDesign;
 import com.reiko.cars.casting.BlockDesign;
 import com.reiko.cars.dashboard.DashDesign;
+import com.reiko.cars.electric.hand.CellDesign;
+import com.reiko.cars.electric.hand.HandDesign;
+import com.reiko.cars.electric.hand.RotorDesign;
+import com.reiko.cars.electric.hand.StatorDesign;
 import com.reiko.cars.glass.LampDesign;
 import com.reiko.cars.grips.GripDesign;
 import com.reiko.cars.headers.HeaderDesign;
@@ -30,7 +34,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * What somebody's drawn up for a part they make themselves: a rim, a tire ({@link WheelDesign}), a pair of lights ({@link LampDesign}), a brake ({@link BrakeDesign}),
  * a dashboard ({@link DashDesign}), a set of exhaust headers ({@link HeaderDesign}), a muffler ({@link MufflerDesign}), an engine block ({@link BlockDesign}), a steering wheel or a shift knob ({@link GripDesign}), a speaker box ({@link BoxDesign}),
- * a car's seats ({@link SeatDesign}), a grille, a bumper or a spoiler ({@link KitDesign}), a pair of springs or shocks or a motorcycle's fork ({@link SpringDesign}), or a motorcycle's gas tank or handlebars ({@link com.reiko.cars.bikeparts.BikePartDesign}).
+ * a car's seats ({@link SeatDesign}), a grille, a bumper or a spoiler ({@link KitDesign}), a pair of springs or shocks or a motorcycle's fork ({@link SpringDesign}), a motorcycle's gas tank or handlebars ({@link com.reiko.cars.bikeparts.BikePartDesign}), or an electric motor's
+ * coils, its rotor or a battery module ({@link HandDesign}).
  * It's part of the {@link CustomPart} it's of, so whatever asks a part for its numbers gets what this one's come to, and wherever a part's
  * kept, its design is too.
  */
@@ -70,6 +75,7 @@ public interface PartDesign {
                 : code.startsWith(BlockDesign.LETTER) ? BlockDesign.of(code)
                 : code.startsWith(MufflerDesign.LETTER) ? MufflerDesign.of(code)
                 : code.startsWith(SeatDesign.LETTER) ? SeatDesign.of(code)
+                : code.startsWith(HandDesign.COILS) || code.startsWith(HandDesign.CELLS) ? HandDesign.of(code)
                 : code.startsWith(KitDesign.LETTER) ? KitDesign.of(code)
                 : SpringDesign.isOne(code) ? SpringDesign.of(code) : WheelDesign.of(code);
     }
@@ -101,6 +107,9 @@ public interface PartDesign {
             case SeatDesign.PART -> SeatDesign.PLAIN;
             case TankDesign.PART -> TankDesign.plain();
             case BarsDesign.PART -> BarsDesign.plain();
+            case StatorDesign.PART -> StatorDesign.PLAIN;
+            case RotorDesign.PART -> RotorDesign.PLAIN;
+            case CellDesign.PART -> CellDesign.PLAIN;
             default -> null;
         };
     }

@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:opposites_attract",
+  "display": {
+    "icon": {
+      "id": "minecraft:lodestone"
+    },
+    "title": {
+      "translate": "advancements.reikocars.animal_magnetism.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.animal_magnetism.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "animal_magnetism": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "animal_magnetism"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "animal_magnetism"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

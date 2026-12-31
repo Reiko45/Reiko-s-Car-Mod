@@ -2418,5 +2418,50 @@
       }
     ],
     "subtitle": "subtitles.reikocars.speaker.stop"
+  },
+  "hand.wind": {
+    "sounds": [
+      {
+        "name": "reikocars:hand_wind",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.hand.wind"
+  },
+  "hand.magnet": {
+    "sounds": [
+      {
+        "name": "reikocars:hand_magnet",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.hand.magnet"
+  },
+  "hand.roll": {
+    "sounds": [
+      {
+        "name": "reikocars:hand_roll",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.hand.roll"
+  },
+  "hand.fill": {
+    "sounds": [
+      {
+        "name": "reikocars:hand_fill",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.hand.fill"
+  },
+  "hand.weld": {
+    "sounds": [
+      {
+        "name": "reikocars:hand_weld",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.hand.weld"
   }
 }

@@ -37,6 +37,8 @@ import java.util.UUID;
  * {@code blower_belt} (snapped one), {@code seized_rotors} and {@code cheap_insurance} (a burst panel went); {@code carb_builder}, {@code injection_builder} and {@code pump_builder}
  * (on a stand), {@code made_to_measure} (anything on a Fuel Bench), {@code dead_even} (a set of injectors), {@code not_a_drop} (a tank), {@code three_tans} (jets that are right) and
  * {@code own_fuel} (drove on all of it); {@code own_block} (cast one), {@code sweet_sixteen}, {@code nether_block}, {@code drove_own_block} and {@code cracked_block};
+ * {@code own_coils} and {@code no_room_to_spare} (flat wire, packed that full), {@code opposites_attract} (a rotor) and {@code animal_magnetism} (with lodestone), {@code own_cells} and
+ * {@code production_run} (six good ones at once), {@code bike_pack_builder} and {@code drove_own_electric} (on nothing but those);
  * {@code bike_engine_builder} and {@code two_stroke_builder} (on a stand); {@code bottle_builder} and {@code stage_builder} (on a stand), {@code proof_tested} (a bottle, to the mark), {@code own_nitrous}, {@code three_stages}, {@code big_shot}
  * and {@code purged} (used what they'd built), {@code nitrous_cough}, {@code nitrous_melt} and {@code bottle_pops} (used too much of it, too lean or too hot); {@code radiator_builder} and {@code waterpump_builder} (on a stand), {@code fine_solder} (all eight tubes), {@code fanless_boil} (in traffic),
  * {@code burst_hose}, {@code own_cooling} (drove on all of it), {@code oil_cooled} (with nothing but air and that), {@code cool_desert} and {@code cool_thousand} (flat out, for 40 seconds);

@@ -22,6 +22,9 @@ import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.dashboard.DashDesign;
 import com.reiko.cars.dashboard.DashPreset;
+import com.reiko.cars.electric.hand.CellPreset;
+import com.reiko.cars.electric.hand.CoilPreset;
+import com.reiko.cars.electric.hand.HandDesign;
 import com.reiko.cars.grips.GripDesign;
 import com.reiko.cars.grips.GripPreset;
 import com.reiko.cars.headers.HeaderDesign;
@@ -357,7 +360,7 @@ public final class Planner {
 
     // ---- what's drawn up already ----
 
-    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers and mufflers for its engine, dashboards, seats, steering wheels, shift knobs, speaker boxes, grilles, bumpers and spoilers, springs, shocks and forks, and gas tanks and handlebars for motorcycles. */
+    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers and mufflers for its engine, dashboards, seats, steering wheels, shift knobs, speaker boxes, grilles, bumpers and spoilers, springs, shocks and forks, gas tanks and handlebars for motorcycles, and coils, rotors and battery modules. */
     public static List<CustomPart> ready(Build build, PartKind kind) {
         CustomPart engine = build.part(PartSlot.ENGINE);
         if (kind == PartKind.HEADERS && engine != null && HeaderPipes.layout(engine) != null) {
@@ -384,6 +387,12 @@ public final class Planner {
         if (kind == PartKind.ENGINE) {
             return java.util.Arrays.stream(BlockPreset.values()).map(preset -> CustomParts.get(BlockDesign.PART).with(preset.design)).toList();
         }
+        if (kind == PartKind.STATOR || kind == PartKind.ROTOR) {
+            return java.util.Arrays.stream(CoilPreset.values()).map(preset -> preset.design.made()).filter(part -> part.kind() == kind).toList();
+        }
+        if (kind == PartKind.PACK_MODULE) {
+            return java.util.Arrays.stream(CellPreset.values()).map(preset -> preset.design.made()).toList();
+        }
         List<CustomPart> kit = java.util.Arrays.stream(com.reiko.cars.bodykit.KitPreset.values()).map(preset -> CustomParts.get(preset.what.part).with(preset.design)).filter(part -> part.kind() == kind).toList();
         if (!kit.isEmpty()) {
             return kit;
@@ -398,13 +407,16 @@ public final class Planner {
                 .map(preset -> CustomParts.get(DashDesign.PART).with(preset.design)).toList();
     }
 
-    /** What {@code part} is called: and if it's a set of headers, a muffler, an engine block, a gas tank or handlebars that were drawn up already, which. */
+    /** What {@code part} is called: and if it's a set of headers, a muffler, an engine block, a gas tank, handlebars or something electric that was drawn up already, which. */
     public static Component name(Build build, CustomPart part) {
         if (part.design() instanceof BlockDesign design && BlockPreset.of(design) != null) {
             return Component.translatable("plan.reikocars.ready", BlockPreset.of(design).displayName(), part.displayName());
         }
         if (part.design() instanceof SeatDesign design && SeatPreset.of(design) != null) {
             return Component.translatable("plan.reikocars.ready", SeatPreset.of(design).displayName(), part.displayName());
+        }
+        if (part.design() instanceof HandDesign made && (CoilPreset.of(made) != null || CellPreset.of(made) != null)) {
+            return Component.translatable("plan.reikocars.ready", CoilPreset.of(made) != null ? CoilPreset.of(made).displayName() : CellPreset.of(made).displayName(), part.displayName());
         }
         for (TankDesign.Preset each : part.design() instanceof TankDesign ? TankDesign.Preset.values() : new TankDesign.Preset[0]) {
             if (each.design.equals(part.design())) {
@@ -696,9 +708,10 @@ public final class Planner {
                     }
                 }
                 wanted.putIfAbsent(slot, usual(frame, build, slot, part));
-                Build now = build;
-                Try fixed = put(new Frame(frame), wanted, build, need -> everyday(frame, minding(now, wanted, need), need));
+                Build now = slot == PartSlot.FUEL_TANK && part.stat("modules") <= 0.0F ? emptied(build) : build;
+                Try fixed = put(new Frame(frame), wanted, now, need -> everyday(frame, minding(now, wanted, need), need));
                 if (fixed.clean() && !wants(frame, fixed.build).contains(slot) && !(slot == PartSlot.DRIVETRAIN && !wants(frame, build).containsAll(wants(frame, fixed.build)))) {
+                    build.slots().stream().filter(other -> !now.has(other)).map(build::get).forEach(dropped::add);
                     build = fixed.build;
                     wanted.values().forEach(added::add);
                     added.addAll(fixed.added);
@@ -708,6 +721,14 @@ public final class Planner {
             }
         }
         return new Try(build, List.copyOf(added), dropped, null);
+    }
+
+    /** {@code build} without anything that goes in a battery case: what's to go where that is has no room for it. */
+    private static Build emptied(Build build) {
+        for (PartSlot slot : build.slots()) {
+            build = slot.kind == PartKind.PACK_MODULE || slot.kind == PartKind.PACK_MANAGER || slot.kind == PartKind.PACK_COOLER ? build.without(slot) : build;
+        }
+        return build;
     }
 
     private static Build filled(Build inside, Build stock) {

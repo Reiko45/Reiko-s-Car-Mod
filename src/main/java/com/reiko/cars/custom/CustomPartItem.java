@@ -41,7 +41,7 @@ public final class CustomPartItem extends Item {
     @org.jetbrains.annotations.Nullable
     private static PartDesign design(ItemStack stack) {
         for (var made : List.of(ModDataComponents.SPRING_DESIGN, ModDataComponents.KIT_DESIGN, ModDataComponents.LAMP_DESIGN, ModDataComponents.BRAKE_DESIGN, ModDataComponents.DASH_DESIGN, ModDataComponents.HEADER_DESIGN, ModDataComponents.GRIP_DESIGN, ModDataComponents.MUFFLER_DESIGN, ModDataComponents.BOX_DESIGN,
-                ModDataComponents.BLOCK_DESIGN, ModDataComponents.BIKE_PART_DESIGN, ModDataComponents.WHEEL_DESIGN, ModDataComponents.SEAT_DESIGN)) {
+                ModDataComponents.BLOCK_DESIGN, ModDataComponents.BIKE_PART_DESIGN, ModDataComponents.ELECTRIC_DESIGN, ModDataComponents.WHEEL_DESIGN, ModDataComponents.SEAT_DESIGN)) {
             PartDesign design = (PartDesign) stack.get(made.get());
             if (design != null) {
                 return design;
@@ -76,6 +76,8 @@ public final class CustomPartItem extends Item {
                 stack.set(ModDataComponents.BOX_DESIGN.get(), box);
             } else if (part.design() instanceof com.reiko.cars.casting.BlockDesign block) {
                 stack.set(ModDataComponents.BLOCK_DESIGN.get(), block);
+            } else if (part.design() instanceof com.reiko.cars.electric.hand.HandDesign made) {
+                stack.set(ModDataComponents.ELECTRIC_DESIGN.get(), made);
             } else if (part.design() instanceof com.reiko.cars.bodykit.KitDesign kit) {
                 stack.set(ModDataComponents.KIT_DESIGN.get(), kit);
             } else if (part.design() instanceof com.reiko.cars.seats.SeatDesign seats) {
@@ -346,7 +348,7 @@ public final class CustomPartItem extends Item {
         if (charge != null) {
             tooltip.add(Component.translatable("item.reikocars.part.charge", Math.round(charge * 100)).withStyle(ChatFormatting.GRAY));
         }
-        tooltip.add(Component.translatable(part.isToyOnly() ? "item.reikocars.part.fits_toy" : part.isBike() ? "item.reikocars.part.fits_bike" : "item.reikocars.part.fits", part.kindName()).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable(part.isToyOnly() ? "item.reikocars.part.fits_toy" : part.isBike() ? "item.reikocars.part.fits_bike" : BikePack.isShared(part) ? "item.reikocars.part.fits_both" : "item.reikocars.part.fits", part.kindName()).withStyle(ChatFormatting.DARK_GRAY));
         if (part.takesParts() ? !isBuilt(stack) : part.group() == PartKind.Group.ENGINE || part.kind().goesInCase()) {
             tooltip.add(Component.translatable(part.isCase() ? "item.reikocars.part.case_on_stand" : part.group() == PartKind.Group.GEARS ? "item.reikocars.part.in_case" : part.group() == PartKind.Group.BLOWER ? "item.reikocars.part.in_blower" : part.group() == PartKind.Group.FUEL ? "item.reikocars.part.in_fuel" : part.group() == PartKind.Group.NITROUS ? "item.reikocars.part.in_nitrous" : part.group() == PartKind.Group.COOLING ? "item.reikocars.part.in_cooling" : part.kind().goesInCase() ? "item.reikocars.part.in_turbo" : "item.reikocars.part.on_stand")
                     .withStyle(ChatFormatting.DARK_GRAY));

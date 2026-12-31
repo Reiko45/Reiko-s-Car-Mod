@@ -215,7 +215,14 @@ def cooler_chiller(m):
 
 # ---------------------------------------------------------------- charge ports: zero's on the panel, and it faces left
 
-def socket(m, r, rim, pins, fast):
+def back(m, bike):
+    """What holds a port to what it's let into: a motorcycle hasn't as much behind it."""
+    m.box("trim", 0.3, -0.7, -0.6, 1.5 if bike else 2.6, 0.9, 0.6, BLACK, name="port_back")
+    if not bike:
+        m.box("trim", 2.2, -0.3, -0.35, 4.4, 0.4, 0.35, GREY, name="port_bracket")
+
+
+def socket(m, r, rim, pins, fast, bike=None):
     """A round hole with a rim, and pins in it; and under that, a pair of fat ones. Behind it, what holds it to the car."""
     h = 1.0 if fast else 0.0
     P.tube(m, "trim", (0.3, h * 0.55, 0), (-0.22, h * 0.55, 0), r, rim, 12, "port_rim", "portrim%s" % r)
@@ -223,21 +230,20 @@ def socket(m, r, rim, pins, fast):
     if fast:
         m.box("trim", -0.22, -1.35, -0.95, 0.3, -0.3, 0.95, rim, name="port_dc")
         m.box("trim", -0.26, -1.18, -0.78, -0.2, -0.47, 0.78, M.on(DARK, M.dots((214, 186, 108), [(0.27, 0.5), (0.73, 0.5)], 0.2)), name="port_dc_face")
-    m.box("trim", 0.3, -0.7, -0.6, 2.6, 0.9, 0.6, BLACK, name="port_back")
-    m.box("trim", 2.2, -0.3, -0.35, 4.4, 0.4, 0.35, GREY, name="port_bracket")
+    back(m, bike)
 
 
 SEVEN = [(0.36, 0.3), (0.64, 0.3), (0.24, 0.52), (0.5, 0.54), (0.76, 0.52), (0.36, 0.75), (0.64, 0.75)]
 
 
-def port_home(m):
-    socket(m, 1.0, M.steel, SEVEN, False)
+def port_home(m, bike=None):
+    socket(m, 1.0, M.steel, SEVEN, False, bike)
     m.box("trim", -0.28, -0.8, -1.35, 0.0, 0.8, -1.05, GREY, name="port_hinge")
     m.box("trim", -0.2, -1.05, -3.3, -0.04, 1.05, -1.3, M.flat((210, 213, 218), 0.05), name="port_door")
 
 
-def port_fast(m):
-    socket(m, 1.05, BLACK, SEVEN, True)
+def port_fast(m, bike=None):
+    socket(m, 1.05, BLACK, SEVEN, True, bike)
     m.box("trim", -0.28, -1.0, -1.4, 0.0, 1.2, -1.1, GREY, name="port_hinge")
     m.box("trim", -0.2, -1.45, -3.7, -0.04, 1.7, -1.35, BLACK, name="port_door")
 
@@ -245,14 +251,13 @@ def port_fast(m):
 RING = 1.25  # the ring of light's middle, round the port: HomeChargerRenderer draws it
 
 
-def port_ring(m):
+def port_ring(m, bike=None):
     P.tube(m, "trim", (0.3, 0.1, 0), (-0.14, 0.1, 0), RING + 0.32, BLACK, 16, "port_bezel", "portbez")
     P.tube(m, "trim", (0.3, 0.1, 0), (-0.2, 0.1, 0), RING + 0.13, M.flat((186, 196, 206), 0.02), 16, "port_ring", "portring")
     P.tube(m, "trim", (0.3, 0.1, 0), (-0.24, 0.1, 0), RING - 0.13, BLACK, 16, "port_bezel", "portbez2")
     P.roundel(m, "trim", (-0.27, 0.5, 0), 0, -1, 0.62, M.on(DARK, M.dots((206, 176, 98), SEVEN, 0.1)), "port_face", "portface_ring")
     m.box("trim", -0.3, -0.78, -0.62, -0.22, -0.26, 0.62, M.on(DARK, M.dots((214, 186, 108), [(0.27, 0.5), (0.73, 0.5)], 0.2)), name="port_dc_face")
-    m.box("trim", 0.3, -0.7, -0.6, 2.6, 0.9, 0.6, BLACK, name="port_back")
-    m.box("trim", 2.2, -0.3, -0.35, 4.4, 0.4, 0.35, GREY, name="port_bracket")
+    back(m, bike)
 
 
 # ---------------------------------------------------------------- what makes a hybrid

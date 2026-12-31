@@ -34,7 +34,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Electric:$() an electric bike motor, a bike battery pack where the tank goes, and a single-speed drive.$(br2)Paint, $(l:custom/blueprints)blueprints$(/l), the Dyno, the machine shop and dealerships work as they do for cars, and some of the $(l:custom/junkyards)wrecks$(/l) out there are bikes."
+      "text": "$(l:custom/bike_electric)Electric$(/l) ones have a motor, a battery where the tank goes, and a single-speed drive.$(br2)Paint, $(l:custom/blueprints)blueprints$(/l), the Dyno, the machine shop and dealerships work as they do for cars, and some of the $(l:custom/junkyards)wrecks$(/l) out there are bikes."
     },
     {
       "type": "patchouli:image",

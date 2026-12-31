@@ -44,7 +44,8 @@ sound, and choose the rooms, the packing and the pipe inside your own **mufflers
 Weld the frame of your own **seats** at a **Seat Bench**, carve the foam, and stretch a cover over them that you've sewn yourself. Build a **speaker box** at a **Speaker Bench** that fills
 your trunk to the last inch, and tune its port to the note you want to feel in your seat.
 Or go right back to the start, and **cast the engine block** yourself at an **Engine Foundry**: pick how many cylinders it has, how they're set out
-and how big they are, melt the metal, pour it and bore it. And when that's still not enough, roll your own **nitrous** bottles at a **Nitrous Bench**, drill the jets, and
+and how big they are, melt the metal, pour it and bore it. Or do without: wind your own **electric motor** at a **Winding Bench**, coil by coil and magnet by
+magnet, and roll the **battery cells** for it at a **Cell Bench**. And when that's still not enough, roll your own **nitrous** bottles at a **Nitrous Bench**, drill the jets, and
 spray up to three stages of it.
 
 Or start from nothing: at a **Frame Table** you draw **a frame of your own**, tube by tube, for a body as long, low, wide or tall as you like, test how much it twists, then cut the
@@ -69,9 +70,9 @@ A **Car Lift** raises a car to work underneath it, and an **Engine Hoist** swing
 cars can be changed too: open the hood of a minivan, drop in a V8, and put it on other springs, rims and tires. That's a **restomod**.
 
 **Custom motorcycles** go together the same way, from **8 frames** (chopper, bobber, touring bike, superbike, café racer, dirt
-bike, adventure bike and mini bike) and 177 parts of their own: raked-out forks, ape hangers, sissy bars, drag pipes, race
+bike, adventure bike and mini bike) and 181 parts of their own: raked-out forks, ape hangers, sissy bars, drag pipes, race
 fairings and knobbly tires, in any mix. They lean, and pull wheelies. Or [draw your own](#motorcycles-of-your-own), from the frame up: how far
-the fork leans, every tube, the **gas tank** and the **handlebars**.
+the fork leans, every tube, the **gas tank** and the **handlebars**. **Electric** ones wear their battery where the tank would be, a module at a time.
 
 **Off-road toys** are built that way as well: **quads**, **go-karts**, **dune buggies** and **snowmobiles**, from 9 frames and 136 parts. Climb dunes on
 scoop tires, take a kart round a track with an inch under it, and ride a snowmobile over deep snow, or if you're quick, over a lake.
@@ -910,8 +911,8 @@ the button is grayed out and JEI marks the missing parts in red.
 
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
-are 23 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), with frames, gas tanks and handlebars [you draw yourself](#motorcycles-of-your-own), 6 frames and 64 parts for
-[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, exhaust headers [you bend yourself](#headers-of-your-own), mufflers [you build yourself](#mufflers-of-your-own), steering wheels and shifters [you carve yourself](#steering-wheels-and-shifters-of-your-own), seats [you weld and cover yourself](#seats-of-your-own), speaker boxes [you build yourself](#speaker-boxes-of-your-own), 34 for
+are 23 frames and 614 parts, 8 more frames and 181 more parts for [motorcycles](#custom-motorcycles), with frames, gas tanks and handlebars [you draw yourself](#motorcycles-of-your-own), 6 frames and 64 parts for
+[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, exhaust headers [you bend yourself](#headers-of-your-own), mufflers [you build yourself](#mufflers-of-your-own), steering wheels and shifters [you carve yourself](#steering-wheels-and-shifters-of-your-own), seats [you weld and cover yourself](#seats-of-your-own), speaker boxes [you build yourself](#speaker-boxes-of-your-own), coils, rotors and battery cells [you make yourself](#motors-and-battery-cells-of-your-own), 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 23 that make [a workshop on wheels](#mobile-workshops), 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 35 for [turbos](#building-a-turbo), 33 for [superchargers](#building-a-supercharger), 59 for [fuel systems](#building-a-fuel-system), 34 for [cooling systems](#building-a-cooling-system), 3 [engine computers](#engine-computers), 11 for [more axles and steering with all of them](#more-axles-and-steering-with-all-of-them), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
 
@@ -1116,7 +1117,7 @@ Or [draw a frame of your own](#motorcycles-of-your-own).
 
 | Parts | |
 | --- | --- |
-| Bike Engines | Lawnmower Engine, Two-Stroke Single, Big Single, Parallel Twin, V-Twin Engine, Big V-Twin Engine, Inline-Triple Engine, Screaming Inline Four, Electric Bike Motor |
+| Bike Engines | Lawnmower Engine, Two-Stroke Single, Big Single, Parallel Twin, V-Twin Engine, Big V-Twin Engine, Inline-Triple Engine, Screaming Inline Four, Electric Bike Motor, Big Electric Bike Motor |
 | Bike Intakes | Airbox, Teardrop Air Cleaner, Pod Filters, Bell Mouths, Ram-Air Ducts |
 | Bike Turbos | Bike Turbo |
 | Bike Ignitions | Points Ignition, CDI Box, Mapped ECU |
@@ -1124,7 +1125,7 @@ Or [draw a frame of your own](#motorcycles-of-your-own).
 | Bike Radiators | Bike Radiator, Large Bike Radiator, Oil Cooler |
 | Bike Batteries | Bike Battery, Lithium Bike Battery |
 | Bike Nitrous | Bike Nitrous Kit |
-| Bike Tanks and Battery Packs | Teardrop Tank, Peanut Tank, Fat Bob Tank, Coffin Tank, Café Racer Tank, Superbike Tank, Motocross Tank, Jerrycan Tank, Bike Battery Pack, Large Bike Battery Pack |
+| Bike Tanks and Battery Packs | Teardrop Tank, Peanut Tank, Fat Bob Tank, Coffin Tank, Café Racer Tank, Superbike Tank, Motocross Tank, Jerrycan Tank, Bike Battery Pack, Large Bike Battery Pack, Two-Module Bike Case, Four-Module Bike Case, Six-Module Bike Case |
 | Bike Fuel Pumps | Petcock, Bike Fuel Pump |
 | Bike Gearboxes | 4-Speed Bike Gearbox, 5-Speed Bike Gearbox, 6-Speed Bike Gearbox, Race Bike Gearbox, Single-Speed Bike Drive |
 | Chains and Belts | Drive Chain, Gold Race Chain, Belt Drive |
@@ -1169,7 +1170,7 @@ Or [draw a frame of your own](#motorcycles-of-your-own).
 - **The kickstand** isn't needed, but without a Kickstand or a Center Stand the bike lies down on its side when you get off.
 - **A passenger** fits on the frames with two seats, unless the saddle's made for one.
 - **Luggage** goes on behind: leather saddlebags, a top box or a bedroll hold 9 stacks, hard saddlebags and panniers 18.
-- **Electric:** an Electric Bike Motor, a bike battery pack in place of the tank, and a Single-Speed Bike Drive.
+- **Electric:** a bike motor, a battery in place of the tank, and a Single-Speed Bike Drive: see [Electric motorcycles](#electric-motorcycles).
 - **Everything else custom cars do** works on bikes too: grades, dyes and the [Paint Booth](#the-paint-booth),
   [liveries](#liveries), which follow the shape of the tank and the fairing, blueprints, the [Dyno](#the-dyno) (one block of
   rollers is enough), selling, hand-made parts from the machine shop, and rust: some of the wrecks in junkyards, barns and ditches are
@@ -2256,7 +2257,7 @@ pickup, delivery van, mail van, ice cream truck and ambulance, and the electric 
 
 An engine from the Parts Bench comes in one piece. One you build yourself starts as a bare **block** and can end up as
 anything: 14 blocks and 50 parts to go in them, on the bench's **Engine** page, and 3 housings and 13 parts for [electric
-motors](#electric-and-hybrid-builds), on the Electric one. [Motorcycle engines](#motorcycle-engines) have 8 cases, a motor housing and 7 parts of their
+motors](#electric-and-hybrid-builds), on the Electric one. [Motorcycle engines](#motorcycle-engines) have 8 cases, 2 motor housings and 7 parts of their
 own. And if no block suits you, [cast one yourself](#casting-your-own-engine-block).
 
 1. Craft an **Engine Stand** and right-click it with a block.
@@ -2306,7 +2307,7 @@ just as strong as the same one in one piece. They go in anything a one-piece bik
 
 | Parts | |
 | --- | --- |
-| Cases | Lawnmower Engine Case, Two-Stroke Case, Big Single Case, Parallel Twin Case, V-Twin Case, Big V-Twin Case, Inline-Triple Case, Inline-Four Case, and a Bike Motor Housing for an electric one |
+| Cases | Lawnmower Engine Case, Two-Stroke Case, Big Single Case, Parallel Twin Case, V-Twin Case, Big V-Twin Case, Inline-Triple Case, Inline-Four Case, and a Bike Motor Housing and a Big Bike Motor Housing for electric ones |
 | Cylinder Barrels | Iron Barrels, Aluminum Barrels, Big-Bore Barrels, Plated Barrels |
 | Reeds | Steel Reeds, Fiberglass Reeds, Carbon Reeds |
 
@@ -2314,7 +2315,7 @@ just as strong as the same one in one piece. They go in anything a one-piece bik
   engines have fins on theirs.
 - **The rest is a car engine's:** the same cranks, rods, pistons, gaskets, heads, camshafts, valvetrains, timing sets, covers, pans and flywheels, which come out smaller, lighter and cheaper to turn.
 - **A two-stroke** has no valves, so it takes no camshaft, valvetrain, timing set, covers or oil pan. It takes **reeds** instead, which let the mixture in: carbon ones make the most, all at once and near the top.
-- **An electric one** takes windings, a rotor and an inverter, like a car's motor.
+- **An electric one** takes windings, a rotor and an inverter, like a car's motor. You can [wind it yourself](#motors-and-battery-cells-of-your-own).
 - **An engine in one piece** can go on the stand, and opens up into its case and stock parts.
 
 Two finished motorcycles in the creative menu have them: Ton Up, a café racer with a big-bore parallel twin (126 hp), and Ring-Ding, a motocross bike with a two-stroke (93 hp).
@@ -2731,6 +2732,8 @@ up: put in a **battery case**, fill it with **modules** one at a time, and add a
 - **Motors** can be built [on an Engine Stand](#building-an-engine): a **housing** (one, two or three motors), then the **windings**, a **rotor**, an **inverter** and, if you
   like, cooling. With stock parts it's the same as the one in one piece. A carbon-sleeved rotor spins half as fast again, axial windings pull harder from a stop, and a
   carbide inverter wastes less and brakes harder. Too much for it, and it burns out.
+- **Or make it all yourself:** the coils, the rotor and the modules. See [Motors and battery cells of your own](#motors-and-battery-cells-of-your-own).
+- **Motorcycles** can have a battery that's built up, too: see [Electric motorcycles](#electric-motorcycles).
 
 **Hybrids** have an engine, a gearbox and a tank like any car, and an electric motor and a **hybrid pack** besides.
 
@@ -2782,6 +2785,71 @@ A [Charging Station](#electric-cars-and-charging-stations) still fills any of th
 
 Three finished cars in the creative menu show what there is: the **Silent Runner** (all electric, with everything in it built by hand), the **Plug-In Wagon** and the
 **Long Way Round** (a truck with a range extender and twelve modules).
+
+### Motors and battery cells of your own
+
+At a **Winding Bench** you make the two halves of an electric motor: the **coils**, which stand still, and the **rotor**, which turns inside them. At a **Cell Bench** you make **battery modules**. They go wherever the ones from the Parts Bench
+go: in any motor housing on an [Engine Stand](#building-an-engine), and in any battery case, in a car, a truck or a [motorcycle](#electric-motorcycles).
+
+| Coils | What it does |
+| --- | --- |
+| Teeth | How many coils there are, from 12 to 48. More pull harder from low down, and leave less room for wire |
+| Turns | How often the wire goes round each. Many pull harder low down, few rev higher |
+| Wire | How thick it is, and **round** or **flat**. Fuller slots make more power, and flat wire fills them best |
+| Metal | **Copper**; **aluminum**, which is light and carries less; or **gold**, which is easy to wind |
+| Joined | In a **star**, which pulls, or a **delta**, which revs |
+
+| Rotor | What it does |
+| --- | --- |
+| Magnets | **Iron** ones are cheap, **strong** ones are what good motors have, and **lodestone** is stronger still. **Copper bars** do without |
+| Poles | How many magnets there are, from 4 to 16. Many pull harder low down, few rev higher |
+| Thickness | Thick ones pull and brake harder, and weigh more, so it can't spin as fast |
+| Gap | How far they are from the coils. Close pulls harder; too close, and it can't spin as fast |
+| Sleeve | What stops them flying off: glue, **steel** bands, or **carbon** fiber for the most revs |
+
+| Cells | What it does |
+| --- | --- |
+| Positive | **Iron** charges fast for little, **nickel** is good at everything, **lapis** holds the most, and **blaze** gives it all at once |
+| Negative | **Graphite** is plain, **silicon** holds more, and **amethyst** holds the most and weighs the least, and charges slowly |
+| Cells | **Round** ones stay cool, **pouches** are light and pack tightly, and **bricks** are a bit of both |
+| Size, coating | Big cells and a thick coating hold more. Small ones and a thin one give more, and charge faster |
+| Gap, straps | Room between them keeps them cool. Thicker copper between them lets more through |
+
+- **As you draw**, the bench shows what you're making and what it comes to: a motor's curve beside one with stock parts, or what a module holds, gives and takes beside a Lithium Module. Point at anything to read what it does.
+- **Eighteen designs** to start from. **Copy** gives a code for yours to share: `RKQ1-...` for coils and rotors, `RKX1-...` for cells.
+
+**Making coils** takes about half a minute. **Wind** them: hold to turn the crank, set how tight the wire is with the mouse, stay in the green and let go at the yellow line; it runs on a little. Then **bake** the varnish: hold to burn, and keep
+the needle in the green till it's hard.
+
+**Making a rotor:** magnets jump at the steel, so **hold each one back** with the mouse and let it down gently, or it chips. Red and blue take turns, and one that's the wrong way round wants **turning over**. Copper bars have to be squeezed in just
+right instead. Then the glue's baked, or the steel sleeve's shrunk on.
+
+**Making cells:** **roll** the foils up edge to edge, **fill** the cell to the line, wait while the foil soaks some up and top it up, and **weld** the straps on one after another, letting go while each is in the green. You do that once, and as many
+modules as you've got the materials for, up to twelve, come out just like it.
+
+A steady hand makes better ones, as far as your rank in [the machine shop](#the-machine-shop) allows, and they're signed with your name if you like. The [Build Planner](#the-build-planner) offers the ready designs.
+
+Two finished cars in the creative menu are made with nothing else: the **Charge Account** (a little old car, 183 hp) and the **Cordless** (a roadster, 546 hp).
+
+### Electric motorcycles
+
+An electric motorcycle takes a **motor**, a **Single-Speed Bike Drive** and a **battery** where the tank would be. The two bike battery packs are sealed, and just work. Or build one up: a **battery case** on the backbone, with the same
+**modules**, **pack managers** and **coolers** in it that [cars have](#electric-and-hybrid-builds).
+
+| Case | Goes on |
+| --- | --- |
+| Two-Module Bike Case | Anything but a mini bike |
+| Four-Module Bike Case, Six-Module Bike Case | Anything but a mini bike or a dirt bike: they need a longer backbone |
+
+- **A frame [you've drawn](#motorcycles-of-your-own)** takes whatever its backbone has room for.
+- **It's all on show:** four modules stand in a row under a painted lid, and with six, there's one hung down either side.
+- **Weight:** a car's modules are heavy on two wheels. Two Race Modules leap away; six Lithium Modules go 6,000 blocks, and take a while to get going.
+- **Motors:** the Electric Bike Motor makes 82 hp and the **Big Electric Bike Motor** 164. They fit quads, buggies and snowmobiles too, and each can be [built up on an Engine Stand](#motorcycle-engines) from a housing, with [your own coils and magnets](#motors-and-battery-cells-of-your-own).
+- **One gear** does it all, so the sprocket matters: a Small Sprocket for speed, a Big Sprocket for leaping away.
+- **Charge ports** go on its right side, and the plug of a [Home Charger](#charging-at-home) goes in. A Charging Station works as well. **Slowing down** charges it too, as hard as **Page Up** and **Page Down** say.
+
+Four finished ones are in the creative menu and the planner's Ideas, with everything electric about them made by hand: **No Smoking** (a superbike, 229 hp and 76 mph), **Current Affair** (a café racer), **Loose Wire** (a dirt bike) and
+**No Hurry** (a touring bike that goes 6,900 blocks on a charge).
 
 ### The dyno
 
@@ -4381,7 +4449,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 372 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 380 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -4696,10 +4764,18 @@ before it (or the one before that) is done.
 | Vanishing Act (goal) | Lose something that was after you in a smoke screen | Live Wire |
 | Mission Control (goal) | Have ten working circuits in one car; 50 experience | Live Wire |
 | Batteries Included (goal) | Get a custom car running on a battery pack you filled a module at a time | Some Assembly Required |
+| Cell by Cell (goal) | Roll, fill and weld a battery module yourself at a Cell Bench | Batteries Included |
+| Production Run (goal) | Make six battery modules in one go, and make them well; 25 experience | Cell by Cell |
+| Current Events (challenge) | Drive on nothing but coils, a rotor and battery modules that were all made by hand; 100 experience | Cell by Cell |
+| Plug and Play (goal) | Get a custom motorcycle running on a battery pack you filled a module at a time | On Two Wheels |
 | Something for Nothing | Put 2,000 MJ back in the pack by slowing down | Batteries Included |
 | Range Anxiety | Run an electric custom car flat on the way somewhere | Batteries Included |
 | Sneaking Out (goal) | Drive a hybrid 300 blocks without waking its engine | Some Assembly Required |
 | Wound Up | Put an electric motor together on an Engine Stand | Block Party |
+| Going in Circles (goal) | Wind the coils of an electric motor yourself at a Winding Bench | Wound Up |
+| No Room to Spare (goal) | Pack the slots of a stator with flat wire until 70% is metal, and do it neatly; 25 experience | Going in Circles |
+| Opposites Attract (goal) | Make a rotor of your own at a Winding Bench | Wound Up |
+| Animal Magnetism (goal) | Make a rotor with lodestone magnets; 25 experience | Opposites Attract |
 | Snail Mail (goal) | Put a turbo together on an Engine Stand | Block Party |
 | Cut to Fit | Cut a turbo wheel to a size of your own on a Turbo Bench | Snail Mail |
 | Not a Wobble (challenge) | Balance a turbo wheel as well as anybody could; 50 experience | Cut to Fit |
@@ -4831,6 +4907,8 @@ optional `min`, so a datapack can add its own.
 | Muffler Bench | wool, piston, iron ingot on top, smooth stone, iron block, smooth stone across the middle, planks, crafting table, planks along the bottom |
 | Muffler Packing ×2 | three glass blocks over three string |
 | Engine Foundry | iron ingot, cauldron, iron ingot on top, blast furnace, iron block, diamond across the middle, bricks, sand, bricks along the bottom |
+| Winding Bench | copper ingot, copper block, copper ingot on top, iron gear, crafting table, iron gear across the middle, iron ingot, redstone block, iron ingot along the bottom |
+| Cell Bench | copper ingot, paper, copper ingot on top, brewing stand, crafting table, nether quartz across the middle, iron ingot, redstone, iron ingot along the bottom |
 | Brake Bench | iron ingot, grindstone, iron ingot on top, redstone, iron block, redstone across the middle, planks, crafting table, planks along the bottom |
 | Body Kit Bench | shears, blaze powder, iron ingot on top, iron ingot, anvil, iron ingot across the middle, planks, crafting table, planks along the bottom |
 | Dashboard Bench | glass, leather, redstone on top, iron ingot, redstone, iron ingot across the middle, planks, crafting table, planks along the bottom |
@@ -5393,6 +5471,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=headers    # the Header Bench and its screens, bending and welding a set, all there are to start from, three cars that have them, and them on bare engines, with a turbo or without (or headers:bench,screens,make,wall,cars,engines,turbo)
 ./gradlew runClient -Pshowcase=mufflers   # the Muffler Bench and its screens, all ten to start from inside and out, making one, a wall of them, and four cars that have them (or mufflers:bench,screens,use,make,wall,cars)
 ./gradlew runClient -Pshowcase=casting    # the Engine Foundry and its screens, casting and boring a block, every sort of block there is on a wall, motorcycle engines on their stands, and the finished cars and motorcycles that have them (or casting:foundry,screens,make,makebig,wall,stands,cars,bikes; about a minute)
+./gradlew runClient -Pshowcase=hand       # the Winding Bench and the Cell Bench and their screens, winding coils, setting magnets and copper bars, making a cell, all eighteen to start from, motors on their stands, and the finished cars and motorcycles that have them (or hand:benches,screens,wind,windflat,magnets,bars,cells,bags,wall,stands,bikes,cars,drawn,toys,plan,guide; about three minutes)
 ./gradlew runClient -Pshowcase=brakes     # the Brake Bench and its screens, making a brake and truing one up, eight brakes, three cars that have them, discs glowing at dusk, the balance and wheels locking (or brakes:bench,make,true,wall,cars,glow,hero,balance,drive)
 ./gradlew runClient -Pshowcase=ownboard   # the Dashboard Bench and its screens, sawing one out and wiring it up, all eleven to start from, from the driver's seat of nine cars, switches, vents and gloveboxes by hand, at night, driving, and three cars that have them (or ownboard:bench,screen,make,wall,slots,seats,hands,night,cars,drive)
 ./gradlew runClient -Pshowcase=grips      # the Carving Bench and its screens, a wheel and a shifter made by hand, all twenty to start from, from the driver's seat of eight cars, the horn and buttons by hand, and three cars that have them (or grips:bench,screens,make,knob,wall,close,cars,seats,hands,toys)
@@ -5632,6 +5711,7 @@ src/main/java/com/reiko/cars/
 ├── grips/                steering wheels and shifters of players' own: what's drawn (GripDesign, with a Choice for everything there is to pick, Stuff and Covering for what it's made of and wrapped in, GripPreset to start from), its shape and colors (GripForm, GripShapes, GripPaint, made as they're needed), making them (GripWork: run on the client, and again on the server from what the hand did), and what a driver's looking at (GripAim)
 ├── seats/                seats of players' own: what's drawn (SeatDesign, with a Pick for everything there is to pick, Tube and Foam for what it's made of, SeatPreset to start from), its shape and colors (SeatForm, SeatShapes, SeatPaint, made as they're needed) and making them (SeatWork: run on the client, and again on the server from what the hand did). What they're covered in is interior/Sewn
 ├── speaker/              speaker boxes of players' own: what's drawn (BoxDesign, with a BoxChoice for everything there is to pick, BoxWood and Woofer for what it's made of, BoxPreset to start from), where everything goes on its front (Arranger, BoxThing), what it sounds like (BoxTuning works out how loud it is at every note, BoxTone is what it does to a song), its shape and colors (BoxShapes, BoxPaint, made as they're needed), and building one (BoxWork: run on the client, and again on the server from what the hand did). Where one goes in a trunk is custom/Trunk; client/speaker has the bench's screen, the cut through the trunk, the curve and Hear It
+├── electric/hand/        electric motors' coils and rotors, and battery modules, of players' own: what's drawn (HandDesign: StatorDesign, RotorDesign, CellDesign; CoilPreset and CellPreset to start from), their shapes (HandShapes, made as they're needed), making them (HandWork: StatorWork, RotorWork, CellWork: run on the client, and again on the server from what the hand did), and the two benches; client/electric/hand has the screen. Where a battery goes on a motorcycle is custom/BikePack
 ├── casting/              engine blocks people cast themselves: what's drawn and what that makes (BlockDesign, BlockLayout, BlockPreset), melting, pouring and boring it (BlockWork), the Engine Foundry and its menu, and how a block's shape is stretched to its size (Stretch)
 ├── headers/              exhaust headers of players' own: what's drawn (HeaderDesign, HeaderPlan), which way that makes the pipes go and what's in their way (HeaderRoute, Flank), making them longer or even (HeaderFit), what they do to an engine (HeaderFlow), their shape (HeaderShapes, made as it's needed), and making them (HeaderWork: run on the client, and again on the server from what was done; HeaderMenu); custom/HeaderPipes puts them on a car
 ├── mufflers/             mufflers of players' own: what's drawn (MufflerDesign, MufflerPreset to start from), what that does to an engine (MufflerFlow; how it sounds is in sound/Muffling, room by room), its shape (MufflerShapes, made as it's needed), and making one (MufflerWork: run on the client, and again on the server from what was done; MufflerMenu); custom/MufflerPipes puts them on a car, and burns out their packing
@@ -5729,6 +5809,7 @@ tools/axles/              writes the words about more axles and steering with al
 tools/grips/              writes the Carving Bench's names, texts, recipe and block states (assets.py); the parts are in tools/custom/partslist.py, their shapes are made by grips/GripShapes.java, and the sounds are in tools/sounds/grips.py
 tools/seats/              writes the Seat Bench's names, texts, recipe and block states (assets.py); the part is in tools/custom/partslist.py, its shape is made by seats/SeatShapes.java, and the sounds are in tools/sounds/seats.py
 tools/speaker/            writes the Speaker Bench's names, texts, recipe and block states (assets.py); the part is in tools/custom/partslist.py, its shape is made by speaker/BoxShapes.java, the bench is tools/models/speakerbench.py, and the sounds are in tools/sounds/speaker.py
+tools/electric/hand.py    writes the Winding Bench's and the Cell Bench's names, texts, recipes and block states; their shapes are in tools/models/handbenches.py, their sounds in tools/sounds/hand.py, and what goes on an electric motorcycle in tools/models/bike_electric.py
 tools/casting/            writes the Engine Foundry's names, texts, recipe and block states (assets.py)
 tools/headers/            writes the Header Bench's names, texts, recipe and block states (assets.py), and finds the bends there are to start from (Ready.java, which writes headers/HeaderReady.java); the part is in tools/custom/headerlist.py, its shape is made by headers/HeaderShapes.java, and the sounds are in tools/sounds/headers.py
 tools/mufflers/           writes the Muffler Bench's names, texts, recipe and block states, and the packing's icon (assets.py); the part is in tools/custom/mufflerlist.py, its shape is made by mufflers/MufflerShapes.java, and the sounds are in tools/sounds/mufflers.py

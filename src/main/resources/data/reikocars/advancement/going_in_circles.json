@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:wound_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:winding_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.going_in_circles.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.going_in_circles.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_coils": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_coils"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_coils"
+    ]
+  ]
+}

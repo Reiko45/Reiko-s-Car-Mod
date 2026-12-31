@@ -172,6 +172,14 @@ public final class ModBlocks {
     public static final DeferredBlock<com.reiko.cars.casting.EngineFoundryBlock> ENGINE_FOUNDRY = BLOCKS.register("engine_foundry",
             () -> new com.reiko.cars.casting.EngineFoundryBlock(wheelTool(MapColor.COLOR_ORANGE).lightLevel(state -> state.getValue(com.reiko.cars.casting.EngineFoundryBlock.LIT) ? 14 : 0)));
 
+    /** Where an electric motor's coils are wound and its magnets set; and where battery cells are made. */
+    public static final DeferredBlock<com.reiko.cars.electric.hand.HandBenchBlock> WINDING_BENCH = handBench(com.reiko.cars.electric.hand.HandBench.WINDING, MapColor.COLOR_ORANGE);
+    public static final DeferredBlock<com.reiko.cars.electric.hand.HandBenchBlock> CELL_BENCH = handBench(com.reiko.cars.electric.hand.HandBench.CELL, MapColor.COLOR_CYAN);
+
+    private static DeferredBlock<com.reiko.cars.electric.hand.HandBenchBlock> handBench(com.reiko.cars.electric.hand.HandBench bench, MapColor color) {
+        return BLOCKS.register(bench.id, () -> new com.reiko.cars.electric.hand.HandBenchBlock(bench, wheelTool(color).lightLevel(state -> state.getValue(com.reiko.cars.electric.hand.HandBenchBlock.LIT) ? 11 : 0)));
+    }
+
     /** Where rims of somebody's own are cast, and tires pressed; where the two are put together; and where that's balanced. */
     public static final DeferredBlock<com.reiko.cars.wheels.WheelShopBlock> WHEEL_FOUNDRY = BLOCKS.register("wheel_foundry",
             () -> new com.reiko.cars.wheels.WheelShopBlock(com.reiko.cars.wheels.WheelShop.FOUNDRY, wheelTool(MapColor.COLOR_ORANGE)
