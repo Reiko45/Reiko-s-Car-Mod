@@ -593,6 +593,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
             }
             if (stats.pack != null && stats.pack.isBuilt()) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "pack_builder");
+                if (carType().isBike()) {
+                    com.reiko.cars.advancement.CarAdvancements.award(builder, "bike_pack_builder");
+                }
             }
             if (stats.axles.count > 0) {
                 com.reiko.cars.advancement.CarAdvancements.reach(builder, "extra_axles", stats.axles.count);
@@ -3528,6 +3531,9 @@ public class CustomCar extends CarEntity implements Workpiece, com.reiko.cars.tr
         supply.tick(blocks, running && !electricDrive.isSilent());
         if (running && blocks > 0.08 && tickCount % 20 == 0 && build().part(PartSlot.ENGINE) != null && build().part(PartSlot.ENGINE).design() != null) {
             com.reiko.cars.advancement.CarAdvancements.award(driver(), "drove_own_block");
+        }
+        if (running && blocks > 0.08 && tickCount % 20 == 10 && isElectric() && com.reiko.cars.electric.hand.HandDesign.isAllOf(build())) {
+            com.reiko.cars.advancement.CarAdvancements.award(driver(), "drove_own_electric");
         }
         circuit.tick(blocks, running && !electricDrive.isSilent());
         warmUp(stats, running && !electricDrive.isSilent(), boosting, blocks);

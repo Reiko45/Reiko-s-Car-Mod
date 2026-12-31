@@ -15389,5 +15389,21 @@
   "plan.reikocars.idea.loose_wire": "Loose Wire",
   "plan.reikocars.idea.no_hurry": "No Hurry",
   "plan.reikocars.idea.charge_account": "Charge Account",
-  "plan.reikocars.idea.cordless": "Cordless"
+  "plan.reikocars.idea.cordless": "Cordless",
+  "advancements.reikocars.going_in_circles.title": "Going in Circles",
+  "advancements.reikocars.going_in_circles.description": "Wind the coils of an electric motor yourself at a Winding Bench",
+  "advancements.reikocars.no_room_to_spare.title": "No Room to Spare",
+  "advancements.reikocars.no_room_to_spare.description": "Pack the slots of a stator with flat wire until 70% is metal, and do it neatly",
+  "advancements.reikocars.opposites_attract.title": "Opposites Attract",
+  "advancements.reikocars.opposites_attract.description": "Make a rotor of your own at a Winding Bench",
+  "advancements.reikocars.animal_magnetism.title": "Animal Magnetism",
+  "advancements.reikocars.animal_magnetism.description": "Make a rotor with lodestone magnets",
+  "advancements.reikocars.cell_by_cell.title": "Cell by Cell",
+  "advancements.reikocars.cell_by_cell.description": "Roll, fill and weld a battery module yourself at a Cell Bench",
+  "advancements.reikocars.production_run.title": "Production Run",
+  "advancements.reikocars.production_run.description": "Make six battery modules in one go, and make them well",
+  "advancements.reikocars.plug_and_play.title": "Plug and Play",
+  "advancements.reikocars.plug_and_play.description": "Get a custom motorcycle running on a battery pack you filled a module at a time",
+  "advancements.reikocars.current_events.title": "Current Events",
+  "advancements.reikocars.current_events.description": "Drive on nothing but coils, a rotor and battery modules that were all made by hand"
 }

@@ -635,16 +635,16 @@ public final class Examples {
                         + "brakelight_led intake_pods pipes_chamber chain_gold sprocket_short tire_bike_knobby pegs_serrated battery_bike_lithium radiator_bike guard_skid_plate panel_shrouds",
                 engine("block_two_stroke", Grade.RACE, 0x24272C, "barrels_plated reeds_carbon crank_light pistons_race heads_aluminum"));
         // Electric motorcycles with a battery somebody's put together, and two cars; their coils, their rotors and their cells are all made by hand.
-        wound("no_smoking", CarType.SUPERBIKE_FRAME, 0xE9EDF0, "fork_upside_down clamps_billet swingarm_race bars_clip_on clocks_digital lamp_led mudguard_sport pack_bike_six bms_race cooler_plate port_ring saddle_sport "
-                        + "tail_cowl brakelight_led chain_gold sprocket_short rim_bike_race#1E2126 tire_bike_sport brake_bike_radial pegs_rearset fairing_race mirror_bike_sport underglow_bike_neon#3AF0D0",
+        wound("no_smoking", CarType.SUPERBIKE_FRAME, 0xE9EDF0, "fork_upside_down clamps_billet swingarm_race bars_clip_on clocks_digital lamp_led mudguard_sport gearbox_single pack_bike_six bms_race cooler_plate port_ring saddle_sport "
+                        + "tail_cowl brakelight_led chain_gold sprocket_tall rim_bike_race#1E2126 tire_bike_sport brake_bike_radial pegs_rearset fairing_race mirror_bike_sport underglow_bike_neon#3AF0D0",
                 "block_hub_dual", Grade.RACE, 0x1E2126, "inverter_carbide jacket_oil", CoilPreset.SQUARE_DEAL, CoilPreset.HOLD_TIGHT, CellPreset.SHORT_FUSE);
-        wound("current_affair", CarType.CAFE_FRAME, 0x8C2F39, "clamps_billet bars_clubman clocks_twin lamp_round mudguard_blade pack_bike_four bms_smart cooler_fan port_home saddle_cafe tail_loop brakelight_round pegs_rearset "
+        wound("current_affair", CarType.CAFE_FRAME, 0x8C2F39, "clamps_billet bars_clubman clocks_twin lamp_round mudguard_blade gearbox_single pack_bike_four bms_smart cooler_fan port_home saddle_cafe tail_loop brakelight_round pegs_rearset "
                         + "panel_number mirror_bike_bar_end rim_bike_wire tire_bike_sport",
                 "block_hub_motor", Grade.SPORT, 0xC9A24B, "inverter_silicon jacket_fins", CoilPreset.GILDED, CoilPreset.EVERY_OTHER, CellPreset.EVERYDAY);
-        wound("loose_wire", CarType.MOTOCROSS_FRAME, 0xF26B1D, "fork_long_travel clamps_billet swingarm_long_travel bars_motocross clocks_digital fairing_number mudguard_motocross pack_bike_two bms_basic cooler_fan port_home "
+        wound("loose_wire", CarType.MOTOCROSS_FRAME, 0xF26B1D, "fork_long_travel clamps_billet swingarm_long_travel bars_motocross clocks_digital fairing_number mudguard_motocross gearbox_single pack_bike_two bms_basic cooler_fan port_home "
                         + "saddle_motocross tail_motocross brakelight_led chain_gold sprocket_short tire_bike_knobby pegs_serrated guard_skid_plate panel_shrouds",
                 "block_hub_motor", Grade.SPORT, 0x24272C, "inverter_silicon jacket_fins", CoilPreset.STUMP_PULLER, CoilPreset.BEAR_HUG, CellPreset.COFFEE_BREAK);
-        wound("no_hurry", CarType.TOURER_FRAME, 0x2E5E6B, "clamps_chrome bars_pullback clocks_twin lamp_round mudguard_classic pack_bike_six bms_smart cooler_plate port_fast saddle_touring tail_stretched brakelight_cat_eye "
+        wound("no_hurry", CarType.TOURER_FRAME, 0x2E5E6B, "clamps_chrome bars_pullback clocks_twin lamp_round mudguard_classic gearbox_single pack_bike_six bms_smart cooler_plate port_fast saddle_touring tail_stretched brakelight_cat_eye "
                         + "belt_drive rim_bike_mag tire_bike_whitewall brake_bike_twin pegs_floorboards fairing_batwing bags_hard bags_top_box guard_highway panel_oval mirror_bike_teardrop",
                 "block_hub_dual", Grade.STOCK, 0xD8DCE0, "inverter_silicon jacket_water", CoilPreset.STREET, CoilPreset.EVERY_OTHER, CellPreset.LONG_WAY_ROUND);
         wound("charge_account", CarType.COMPACT_FRAME, 0x9BC4B2, "transmission_single pack_tray bms_smart cooler_fan port_home front_bug grille_closed lights_round bumper_front_chrome hood_flat fenders_pontoon door_two_tone "

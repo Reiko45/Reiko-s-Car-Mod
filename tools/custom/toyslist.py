@@ -180,7 +180,7 @@ PARTS = {id: (name, kg, cost, {**stats, "bike": 1, "toy": 1}, line) for id, (nam
 # What they share with motorcycles, and which of them it goes on.
 SHARED = {id: 0 for id in (
     "engine_mower", "engine_two_stroke", "engine_thumper", "engine_parallel_twin", "engine_vtwin", "engine_big_vtwin", "engine_triple", "engine_inline_four", "engine_hub_motor",
-    "intake_airbox", "intake_teardrop", "intake_pods", "intake_trumpets", "intake_ram_air", "turbo_bike", "ignition_points", "ignition_cdi", "ignition_mapped", "stator_stock", "stator_high",
+    "engine_hub_dual", "intake_airbox", "intake_teardrop", "intake_pods", "intake_trumpets", "intake_ram_air", "turbo_bike", "ignition_points", "ignition_cdi", "ignition_mapped", "stator_stock", "stator_high",
     "radiator_bike", "radiator_bike_large", "radiator_oil", "battery_bike", "battery_bike_lithium", "nitrous_bike", "pump_petcock", "pump_bike",
     "gearbox_4", "gearbox_5", "gearbox_6", "gearbox_race", "gearbox_single", "sprocket_standard", "sprocket_short", "sprocket_tall",
     "clocks_single", "clocks_twin", "clocks_digital", "clocks_race", "brakelight_round", "brakelight_tombstone", "brakelight_cat_eye", "brakelight_led", "brakelight_twin",

@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:on_two_wheels",
+  "display": {
+    "icon": {
+      "id": "reikocars:pack_bike_four"
+    },
+    "title": {
+      "translate": "advancements.reikocars.plug_and_play.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.plug_and_play.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bike_pack_builder": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "bike_pack_builder"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bike_pack_builder"
+    ]
+  ]
+}

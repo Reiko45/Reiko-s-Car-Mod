@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:wound_up",
+  "display": {
+    "icon": {
+      "id": "reikocars:rotor_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.opposites_attract.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.opposites_attract.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "opposites_attract": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "opposites_attract"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "opposites_attract"
+    ]
+  ]
+}

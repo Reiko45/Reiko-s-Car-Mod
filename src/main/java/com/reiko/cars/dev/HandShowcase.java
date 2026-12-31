@@ -7,6 +7,11 @@ import static com.reiko.cars.dev.DevShowcase.server;
 import static com.reiko.cars.dev.DevShowcase.shot;
 
 import com.reiko.cars.client.electric.hand.HandBenchScreen;
+import com.reiko.cars.client.plan.PlannerScreen;
+import com.reiko.cars.custom.Assembly;
+import com.reiko.cars.custom.Blueprint;
+import com.reiko.cars.custom.Build;
+import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
 import com.reiko.cars.custom.CustomParts;
 import com.reiko.cars.custom.EngineStandBlock;
@@ -14,6 +19,7 @@ import com.reiko.cars.custom.EngineStandBlockEntity;
 import com.reiko.cars.custom.Engines;
 import com.reiko.cars.custom.Examples;
 import com.reiko.cars.custom.Fitted;
+import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
 import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.electric.hand.CellPreset;
@@ -24,7 +30,9 @@ import com.reiko.cars.electric.hand.HandDesign;
 import com.reiko.cars.electric.hand.HandWork;
 import com.reiko.cars.electric.hand.RotorWork;
 import com.reiko.cars.electric.hand.StatorWork;
+import com.reiko.cars.plan.Planner;
 import com.reiko.cars.registry.ModBlocks;
+import com.reiko.cars.tuning.Livery;
 import java.util.List;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -38,7 +46,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** DEV ONLY: motors wound and batteries made by hand: {@code ./gradlew runClient -Pshowcase=hand:benches}, or screens, wind, magnets, bars, cells, wall, stands, bikes, cars. */
+/** DEV ONLY: motors wound and batteries made by hand: {@code ./gradlew runClient -Pshowcase=hand:benches}, or screens, wind, magnets, bars, cells, wall, stands, bikes, cars, drawn, plan, guide. */
 final class HandShowcase {
     private static final BlockPos WINDING = new BlockPos(0, -60, 0);
     private static final BlockPos CELL = new BlockPos(2, -60, 0);
@@ -71,6 +79,9 @@ final class HandShowcase {
                 case "wall" -> wall(t);
                 case "bikes" -> finished(t, true);
                 case "cars" -> finished(t, false);
+                case "drawn" -> drawn(t);
+                case "plan" -> plan(t);
+                case "guide" -> guide(t);
                 default -> stands(t);
             };
         }
@@ -286,5 +297,86 @@ final class HandShowcase {
         }
         at(t + 25 + all.size() * 50, mc -> mc.options.fov().set(70));
         return t + 26 + all.size() * 50;
+    }
+
+    /** On motorcycles somebody's drawn: whatever case there's room for, with a big motor if that fits. */
+    private static int drawn(int t) {
+        List<Examples.Wild> all = Examples.drawn();
+        at(t, mc -> {
+            mc.options.hideGui = true;
+            aim(mc, 40.0, -59.35, 120.0, 3.6, 1.1, 6.0);
+            server(mc, player -> {
+                for (int i = 0; i < all.size(); i++) {
+                    Examples.Wild each = all.get(i);
+                    custom(player.serverLevel(), each.type(), electric(each), 40.0 + i * 14.0, 120.0, 0.0F).setColor(each.color());
+                }
+            });
+        });
+        for (int i = 0; i < all.size(); i++) {
+            double x = 40.0 + i * 14.0;
+            int now = t + 24 + i * 26;
+            at(now, mc -> {
+                mc.options.fov().set(38);
+                aim(mc, x, -59.5, 120.2, 2.4, 0.7, 0.8);
+            });
+            snap(now + 12, "drawn_" + all.get(i).id());
+            at(now + 13, mc -> aim(mc, x, -59.35, 120.0, -2.2, 0.5, 0.2));
+            snap(now + 24, "drawn_" + all.get(i).id() + "_far");
+        }
+        at(t + 25 + all.size() * 26, mc -> mc.options.fov().set(70));
+        return t + 26 + all.size() * 26;
+    }
+
+    /** {@code bike} with its engine and its tank out, and a motor and a battery in. */
+    private static Build electric(Examples.Wild bike) {
+        FrameKind frame = Planner.frame(bike.type(), bike.build());
+        Build build = bike.build();
+        for (PartSlot slot : List.of(PartSlot.INTAKE, PartSlot.IGNITION, PartSlot.ALTERNATOR, PartSlot.BATTERY, PartSlot.FUEL_PUMP, PartSlot.EXHAUST, PartSlot.RADIATOR)) {
+            build = build.without(slot);
+        }
+        Fitted big = Engines.stock(CustomParts.get("block_hub_dual"), Grade.STOCK);
+        build = build.with(PartSlot.ENGINE, Assembly.refusal(frame, build.without(PartSlot.ENGINE), PartSlot.ENGINE, big) == null ? big : Engines.stock(CustomParts.get("block_hub_motor"), Grade.STOCK))
+                .with(PartSlot.TRANSMISSION, Fitted.tight(CustomParts.get("gearbox_single")));
+        List<CustomPart> cases = java.util.stream.Stream.of("pack_bike_six", "pack_bike_two", "pack_bike").map(CustomParts::get).filter(part -> frame.takes(PartSlot.FUEL_TANK, part)).toList();
+        com.reiko.cars.ReikoCars.LOGGER.info("[hand] {} has a backbone {} long: {} and {}", bike.id(), frame.backbone, cases.getFirst().id(), build.part(PartSlot.ENGINE).id());
+        build = build.with(PartSlot.FUEL_TANK, Fitted.tight(cases.getFirst()).withColor(bike.color())).with(PartSlot.CHARGE_PORT, Fitted.tight(CustomParts.get("port_home")));
+        for (PartSlot slot : PartSlot.MODULES.subList(0, (int) cases.getFirst().stat("modules"))) {
+            build = build.with(slot, Fitted.tight(CellPreset.EVERYDAY.design.made())).with(PartSlot.PACK_MANAGER, Fitted.tight(CustomParts.get("bms_smart")))
+                    .with(PartSlot.PACK_COOLER, Fitted.tight(CustomParts.get("cooler_fan")));
+        }
+        return build;
+    }
+
+    /** What the planner has to pick from. */
+    private static int plan(int t) {
+        Examples.Wild bike = Examples.wound("current_affair");
+        at(t, mc -> {
+            mc.options.hideGui = false;
+            DevShowcase.hover(mc, 2.0, 2.0);
+            PlannerScreen.look(false, 215.0F, 20.0F);
+            PlannerScreen.open(null, new Blueprint("Current Affair", "", bike.type(), bike.build(), bike.color(), Livery.PLAIN), null);
+        });
+        t++;
+        for (PartSlot slot : List.of(PartSlot.ENGINE, PartSlot.FUEL_TANK, PartSlot.MODULE_1, PartSlot.CHARGE_PORT)) {
+            at(t, mc -> ((PlannerScreen) mc.screen).show(slot, null));
+            snap(t + 8, "plan_" + slot.id());
+            t += 10;
+        }
+        at(t, mc -> mc.setScreen(null));
+        return t + 2;
+    }
+
+    /** What the Car Manual says of all this. */
+    private static int guide(int t) {
+        for (String entry : List.of("own_motors", "own_cells", "bike_electric")) {
+            for (int page = 0; page < (entry.equals("bike_electric") ? 6 : entry.equals("own_cells") ? 8 : 10); page += 2) {
+                int from = page;
+                at(t, mc -> vazkii.patchouli.api.PatchouliAPI.get().openBookEntry(com.reiko.cars.ReikoCars.id("car_manual"), com.reiko.cars.ReikoCars.id("custom/" + entry), from));
+                snap(t + 8, "guide_" + entry + "_" + page);
+                t += 10;
+            }
+        }
+        at(t, mc -> mc.setScreen(null));
+        return t + 2;
     }
 }

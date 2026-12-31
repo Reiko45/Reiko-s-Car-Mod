@@ -155,7 +155,7 @@ public final class EngineGameTests {
         run(helper, () -> leave(helper, player), () -> {
             EngineStandBlockEntity stand = stand(helper, new BlockPos(4, 1, 4));
             player.moveTo(stand.middle().add(0.0, 0.0, 1.5));
-            check(helper, blocks().size() == 26, "a block for every engine, and a housing for every motor");
+            check(helper, blocks().size() == 27, "a block for every engine, and a housing for every motor");
             blocks().forEach(block -> buildUp(helper, player, stand, block));
         });
         leave(helper, player);
@@ -365,7 +365,7 @@ public final class EngineGameTests {
         check(helper, power(swapped(strong, "gasket_composite"), Build.EMPTY).weakest == PartSlot.GASKETS, "but not with paper gaskets");
         // Whatever's in it, it's worth more than its block; and no two parts of a kind are the same.
         List<CustomPart> inner = CustomParts.ALL.stream().filter(part -> part.group() == PartKind.Group.ENGINE && !part.isBlock()).toList();
-        check(helper, inner.size() == 70, "seventy parts to choose from: " + inner.size());
+        check(helper, inner.size() == 72, "seventy-two parts to choose from: " + inner.size());
         for (CustomPart one : inner) {
             for (CustomPart other : inner) {
                 check(helper, one == other || one.kind() != other.kind() || one.kind() == PartKind.COVERS || !one.stats().equals(other.stats()) || one.mass() != other.mass(),

@@ -1,0 +1,52 @@
+{
+  "name": "Cells of Your Own",
+  "icon": "reikocars:cell_bench",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Cell Bench$() you make $(l)battery modules$() of your own, for any battery case in $(l:custom/electric)a car$(/l) or on $(l:custom/bike_electric)a motorcycle$(/l).$(br2)You do one by hand, and as many as twelve come out just like it."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:cell_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cell_screen.png"
+      ],
+      "border": true,
+      "text": "The usual sort: good at everything."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)What's in them:$()$(li)$(l)Nickel$() does everything well$(li)$(l)Iron$() charges fast and costs little$(li)$(l)Lapis$() holds the most$(li)$(l)Blaze$() gives it all at once$(br2)On the other foil, $(l)graphite$() is plain, $(l)silicon$() holds more, and $(l)amethyst$() holds the most and is light."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)A thick $(l)coating$() goes far. A thin one gives more power and charges faster$(li)A $(l)gap$() between cells keeps them cool$(li)Thick $(l)straps$() let more power through$(br2)The bars show what it holds, gives and takes. The white line is a Lithium Module."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cell_roll.png"
+      ],
+      "border": true,
+      "text": "Edge to edge."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Roll:$() hold $(k:key.attack), and move the mouse to keep the colored foil in the middle.$(br2)$(l)Fill:$() up to the yellow line. The foil drinks some, so wait, and top it up.$(br2)$(l)Weld:$() hold to heat the strap, and let go in the green."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/cell_weld.png"
+      ],
+      "border": true,
+      "text": "Let go when it's green."
+    }
+  ]
+}

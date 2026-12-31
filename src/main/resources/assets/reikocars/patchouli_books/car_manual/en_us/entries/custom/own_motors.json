@@ -1,0 +1,56 @@
+{
+  "name": "Winding a Motor",
+  "icon": "reikocars:winding_bench",
+  "category": "reikocars:custom",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Winding Bench$() you make the two halves of an electric motor yourself: the $(l)coils$(), which stand still, and the $(l)rotor$(), which spins inside them.$(br2)Start from a ready-made design or draw your own. The curve shows what a motor makes with it, next to one with stock parts."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:winding_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/winding_screen.png"
+      ],
+      "border": true,
+      "text": "Flat wire, and hardly a gap."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Coils:$()$(li)More $(l)turns$() pull harder low down. Fewer rev higher$(li)Fill the slots: more $(l)metal$() makes more power$(li)$(l)Flat$() wire packs tighter than round, but it's stiff$(li)$(l)Aluminum$() is light, and $(l)gold$() is easy to wind$(br2)$(l)Copy$() and $(l)Paste$() share designs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Wind them:$() hold $(k:key.attack) to turn the crank. The mouse sets how tight you hold the wire. Stay in the green, and let go at the yellow line.$(br2)Then $(l)bake$() the varnish: hold to burn, and keep the needle in the green."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/winding_wind.png"
+      ],
+      "border": true,
+      "text": "Neat and tight."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Rotors:$()$(li)$(l)Strong$() magnets are what good motors have. $(l)Lodestone$() is stronger still$(li)$(l)Copper bars$() need no magnets$(li)$(l)Thicker$() ones pull more and spin slower$(li)A $(l)carbon$() sleeve lets it spin the fastest"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Set the magnets:$() they jump at the steel, so move the mouse up to hold them back, and let them down gently. Red and blue take turns. If one's wrong, $(l)turn it over$().$(br2)Both halves go in a motor housing on an $(l:custom/engines)Engine Stand$(/l), and a steady hand makes better ones."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/winding_motor.png"
+      ],
+      "border": true,
+      "text": "Gold wire, in a big housing."
+    }
+  ]
+}

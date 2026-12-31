@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:going_in_circles",
+  "display": {
+    "icon": {
+      "id": "minecraft:copper_ingot"
+    },
+    "title": {
+      "translate": "advancements.reikocars.no_room_to_spare.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.no_room_to_spare.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "no_room_to_spare": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "no_room_to_spare"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "no_room_to_spare"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

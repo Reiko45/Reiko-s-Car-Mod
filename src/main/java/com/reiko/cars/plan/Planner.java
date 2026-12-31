@@ -687,9 +687,10 @@ public final class Planner {
                     }
                 }
                 wanted.putIfAbsent(slot, usual(frame, build, slot, part));
-                Build now = build;
-                Try fixed = put(new Frame(frame), wanted, build, need -> everyday(frame, minding(now, wanted, need), need));
+                Build now = slot == PartSlot.FUEL_TANK && part.stat("modules") <= 0.0F ? emptied(build) : build;
+                Try fixed = put(new Frame(frame), wanted, now, need -> everyday(frame, minding(now, wanted, need), need));
                 if (fixed.clean() && !wants(frame, fixed.build).contains(slot) && !(slot == PartSlot.DRIVETRAIN && !wants(frame, build).containsAll(wants(frame, fixed.build)))) {
+                    build.slots().stream().filter(other -> !now.has(other)).map(build::get).forEach(dropped::add);
                     build = fixed.build;
                     wanted.values().forEach(added::add);
                     added.addAll(fixed.added);
@@ -699,6 +700,14 @@ public final class Planner {
             }
         }
         return new Try(build, List.copyOf(added), dropped, null);
+    }
+
+    /** {@code build} without anything that goes in a battery case: what's to go where that is has no room for it. */
+    private static Build emptied(Build build) {
+        for (PartSlot slot : build.slots()) {
+            build = slot.kind == PartKind.PACK_MODULE || slot.kind == PartKind.PACK_MANAGER || slot.kind == PartKind.PACK_COOLER ? build.without(slot) : build;
+        }
+        return build;
     }
 
     private static Build filled(Build inside, Build stock) {

@@ -1,0 +1,40 @@
+{
+  "name": "Electric Motorcycles",
+  "icon": "reikocars:pack_bike_four",
+  "category": "reikocars:custom",
+  "sortnum": 12,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "An electric motorcycle takes a $(l)bike motor$(), a $(l)single-speed drive$(), and a battery where the tank goes. Sealed packs just work.$(br2)Or build one up: a $(l)battery case$() sits on the backbone, and takes the same $(l)modules$(), managers and coolers as $(l:custom/electric)a car's$(/l)."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bike_battery.png"
+      ],
+      "border": true,
+      "text": "Four modules, and nothing to hide."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Cases:$()$(li)Two modules fit on everything but a mini bike$(li)Four or six need a longer backbone: not a dirt bike$(li)On $(l:custom/own_bikes)a frame you drew$(/l), it's as long as you made it$(br2)It needs a $(l)pack manager$(), like any battery that's built up."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Modules are heavy. Two good ones leap away. Six go a very long way.$(br2)The $(l)big motor$() makes twice the power of the small one. Both have a housing, so you can $(l:custom/own_motors)wind your own$(/l).$(br2)One gear does it all: a $(l)small sprocket$() goes faster, a $(l)big one$() pulls harder."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/bike_volts.png"
+      ],
+      "border": true,
+      "text": "No Smoking. It means it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Charging:$() fit a $(l)charge port$() on its right side, and plug it in $(l:custom/hybrids)at home$(/l) or at a charging station.$(br2)Slowing down charges it too. $(k:key.reikocars.regen_more) and $(k:key.reikocars.regen_less) set how hard.$(br2)A $(l)pack cooler$() under the backbone lets it charge faster."
+    }
+  ]
+}

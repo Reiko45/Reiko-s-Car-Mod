@@ -998,7 +998,7 @@ entry('custom', 'bike_engines', 'Motorcycle Engines', 'reikocars:barrels_big', [
     image('bike_engine_stand', 'A parallel twin, nearly done.'),
     text('$(l)Barrels$() are the cylinders. They go on after the rods and pistons. $(l)Aluminum$() ones are light and run cool, $(l)big-bore$() ones make a bigger engine, and $(l)plated$() ones are the strongest and rev the most.$(br2)'
          'The rest is what goes in a car\'s engine: crank, rods, pistons, gaskets, heads and cam.'),
-    text('$(l)A two-stroke$() has no cam, no valves and no oil pan. It takes $(l)reeds$() instead: steel, fiberglass or carbon.$(br2)$(l)An electric$() bike motor takes windings, a rotor and an inverter, like a car\'s.$(br2)You can also '
+    text('$(l)A two-stroke$() has no cam, no valves and no oil pan. It takes $(l)reeds$() instead: steel, fiberglass or carbon.$(br2)$(l)An electric$() bike motor takes windings, a rotor and an inverter, like a car\'s: ' + L('custom/bike_electric', 'more here') + '.$(br2)You can also '
          + L('custom/cast_block', 'cast a motorcycle\'s block') + '. Its cylinders are part of it, so it takes no barrels.'),
 ], sort=4)
 
@@ -1401,13 +1401,42 @@ entry('custom', 'electric', 'Packs and Motors', 'reikocars:pack_skateboard', [
     image('electric_pack', 'One of each. That needs a smart manager.'),
     text('$(l)Modules:$()$(li)$(l)Lead-acid:$() cheap and very heavy$(li)$(l)Nickel:$() light$(li)$(l)Iron-phosphate:$() charges fast for its price$(li)$(l)Lithium:$() goes '
          'far$(li)$(l)Race:$() all the power there is, not for long$(li)$(l)Solid-state:$() the best at nearly everything$(br2)More of them go further, and give more '
-         'horsepower too.'),
+         'horsepower. Or ' + L('custom/own_cells', 'make your own') + '.'),
     text('$(l)Managers:$() with a basic one, the worst module holds the rest back. A smart one lets you mix them. A race one gets a quarter more out of them.$(br2)$(l)Coolers:$() '
          'a pack that\'s kept cold charges up to two and a half times as fast.$(br2)If the pack\'s too weak for the motor, the panel says so.'),
     image('electric_motor', 'Copper, magnets and a tin of electronics.'),
     text('$(l)Motors$() can be built on an ' + L('custom/engines', 'Engine Stand') + ': a housing, windings, a rotor and an inverter, and cooling if you want it.$(br2)Hairpin windings '
-         'make the most power. A carbon rotor spins faster. A carbide inverter goes further, and brakes harder.$(br2)The ' + L('custom/dyno', 'Dyno') + ' can give it more $(l)current$(), '
+         'make the most power, or you can ' + L('custom/own_motors', 'wind your own') + '. A carbon rotor spins faster. A carbide inverter goes further.$(br2)The ' + L('custom/dyno', 'Dyno') + ' can give it more $(l)current$(), '
          'as far as it\'ll stand.'),
+], sort=5)
+
+entry('custom', 'own_motors', 'Winding a Motor', 'reikocars:winding_bench', [
+    text(f'At a {I("winding_bench")} you make the two halves of an electric motor yourself: the $(l)coils$(), which stand still, and the $(l)rotor$(), which spins inside them.$(br2)Start from a ready-made design or draw your own. '
+         'The curve shows what a motor makes with it, next to one with stock parts.'),
+    craft('winding_bench'),
+    image('winding_screen', 'Flat wire, and hardly a gap.'),
+    text('$(l)Coils:$()$(li)More $(l)turns$() pull harder low down. Fewer rev higher$(li)Fill the slots: more $(l)metal$() makes more power$(li)$(l)Flat$() wire packs tighter than round, but it\'s stiff$(li)$(l)Aluminum$() is light, and $(l)gold$() is '
+         'easy to wind$(br2)$(l)Copy$() and $(l)Paste$() share designs.'),
+    text(f'$(l)Wind them:$() hold {ATTACK} to turn the crank. The mouse sets how tight you hold the wire. Stay in the green, and let go at the yellow line.$(br2)Then $(l)bake$() the varnish: hold to burn, and keep the needle in the green.'),
+    image('winding_wind', 'Neat and tight.'),
+    text('$(l)Rotors:$()$(li)$(l)Strong$() magnets are what good motors have. $(l)Lodestone$() is stronger still$(li)$(l)Copper bars$() need no magnets$(li)$(l)Thicker$() ones pull more and spin slower$(li)A $(l)carbon$() sleeve lets it spin the fastest'),
+    text('$(l)Set the magnets:$() they jump at the steel, so move the mouse up to hold them back, and let them down gently. Red and blue take turns. If one\'s wrong, $(l)turn it over$().$(br2)Both halves go in a motor housing on an '
+         + L('custom/engines', 'Engine Stand') + ', and a steady hand makes better ones.'),
+    image('winding_motor', 'Gold wire, in a big housing.'),
+], sort=5)
+
+entry('custom', 'own_cells', 'Cells of Your Own', 'reikocars:cell_bench', [
+    text(f'At a {I("cell_bench")} you make $(l)battery modules$() of your own, for any battery case in ' + L('custom/electric', 'a car') + ' or on ' + L('custom/bike_electric', 'a motorcycle') + '.$(br2)You do one by hand, and '
+         'as many as twelve come out just like it.'),
+    craft('cell_bench'),
+    image('cell_screen', 'The usual sort: good at everything.'),
+    text('$(l)What\'s in them:$()$(li)$(l)Nickel$() does everything well$(li)$(l)Iron$() charges fast and costs little$(li)$(l)Lapis$() holds the most$(li)$(l)Blaze$() gives it all at once$(br2)On the other foil, $(l)graphite$() is plain, '
+         '$(l)silicon$() holds more, and $(l)amethyst$() holds the most and is light.'),
+    text('$(li)A thick $(l)coating$() goes far. A thin one gives more power and charges faster$(li)A $(l)gap$() between cells keeps them cool$(li)Thick $(l)straps$() let more power through$(br2)The bars show what it holds, gives and takes. '
+         'The white line is a Lithium Module.'),
+    image('cell_roll', 'Edge to edge.'),
+    text(f'$(l)Roll:$() hold {ATTACK}, and move the mouse to keep the colored foil in the middle.$(br2)$(l)Fill:$() up to the yellow line. The foil drinks some, so wait, and top it up.$(br2)$(l)Weld:$() hold to heat the strap, and let go in the green.'),
+    image('cell_weld', 'Let go when it\'s green.'),
 ], sort=5)
 
 entry('custom', 'hybrids', 'Hybrids and Charging', 'reikocars:home_charger', [
@@ -2361,10 +2390,23 @@ entry('custom', 'bike_parts', 'Motorcycle Parts', 'reikocars:engine_vtwin', [
          'reverse.$(br2)$(l)Luggage$() goes on behind: saddlebags, a top box, panniers or a bedroll, for one or two rows of storage.$(br2)$(l)Looks:$() '
          'sissy bars, side covers, guards, fenders, mirrors, lights and underglow.'),
     image('bike_livery', 'Stripes, flames and numbers follow the tank.'),
-    text('$(l)Electric:$() an electric bike motor, a bike battery pack where the tank goes, and a single-speed drive.$(br2)Paint, '
+    text(L('custom/bike_electric', 'Electric') + ' ones have a motor, a battery where the tank goes, and a single-speed drive.$(br2)Paint, '
          + L('custom/blueprints', 'blueprints') + ', the Dyno, the machine shop and dealerships work as they do for cars, and some of the '
          + L('custom/junkyards', 'wrecks') + ' out there are bikes.'),
     image('bike_wrecks', 'A few afternoons\' work.'),
+], sort=12)
+
+entry('custom', 'bike_electric', 'Electric Motorcycles', 'reikocars:pack_bike_four', [
+    text('An electric motorcycle takes a $(l)bike motor$(), a $(l)single-speed drive$(), and a battery where the tank goes. Sealed packs just work.$(br2)Or build one up: a $(l)battery case$() sits on the backbone, and takes the same $(l)modules$(), '
+         'managers and coolers as ' + L('custom/electric', 'a car\'s') + '.'),
+    image('bike_battery', 'Four modules, and nothing to hide.'),
+    text('$(l)Cases:$()$(li)Two modules fit on everything but a mini bike$(li)Four or six need a longer backbone: not a dirt bike$(li)On ' + L('custom/own_bikes', 'a frame you drew') + ', it\'s as long as you made it$(br2)It needs a $(l)pack manager$(), '
+         'like any battery that\'s built up.'),
+    text('Modules are heavy. Two good ones leap away. Six go a very long way.$(br2)The $(l)big motor$() makes twice the power of the small one. Both have a housing, so you can ' + L('custom/own_motors', 'wind your own') + '.$(br2)One gear does it all: a '
+         '$(l)small sprocket$() goes faster, a $(l)big one$() pulls harder.'),
+    image('bike_volts', 'No Smoking. It means it.'),
+    text(f'$(l)Charging:$() fit a $(l)charge port$() on its right side, and plug it in ' + L('custom/hybrids', 'at home') + ' or at a charging station.$(br2)Slowing down charges it too. ' + f'{K("regen_more")} and {K("regen_less")} set how hard.$(br2)A '
+         '$(l)pack cooler$() under the backbone lets it charge faster.'),
 ], sort=12)
 
 BIKE_TEXT = {

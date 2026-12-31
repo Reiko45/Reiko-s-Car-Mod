@@ -2,9 +2,12 @@ package com.reiko.cars.electric.hand;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.reiko.cars.custom.Build;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomParts;
+import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.PartDesign;
+import com.reiko.cars.custom.PartSlot;
 import com.reiko.cars.glass.ShareCode;
 import io.netty.buffer.ByteBuf;
 import java.util.Base64;
@@ -120,6 +123,14 @@ public sealed interface HandDesign extends PartDesign permits StatorDesign, Roto
             }
         }
         return true;
+    }
+
+    /** Whether everything in {@code build} that can be made at one of the benches was: its motor's coils and its rotor, and every module in its pack. */
+    static boolean isAllOf(Build build) {
+        Fitted motor = build.get(PartSlot.ENGINE);
+        CustomPart pack = build.part(PartSlot.FUEL_TANK);
+        return motor != null && pack != null && pack.stat("modules") > 0.0F && motor.inside().has(PartSlot.STATOR, StatorDesign.PART) && motor.inside().has(PartSlot.ROTOR, RotorDesign.PART)
+                && PartSlot.MODULES.stream().anyMatch(build::has) && PartSlot.MODULES.stream().allMatch(slot -> !build.has(slot) || build.has(slot, CellDesign.PART));
     }
 
     static float round(float value, float to) {

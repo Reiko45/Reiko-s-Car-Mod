@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:cell_by_cell",
+  "display": {
+    "icon": {
+      "id": "reikocars:module_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.production_run.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.production_run.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "production_run": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "production_run"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "production_run"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}
