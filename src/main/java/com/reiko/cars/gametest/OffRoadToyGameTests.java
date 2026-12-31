@@ -87,7 +87,7 @@ public final class OffRoadToyGameTests {
         return stats(type, Examples.of(type));
     }
 
-    /** Nine frames of four sorts; what's for one sort stays off the others, what's a motorcycle's goes on both or not at all, and a car's on none. */
+    /** Nine frames of four sorts; what's for one sort stays off the others, what's a motorcycle's goes on both or not at all, and a car's on none (but for a steering wheel of somebody's own). */
     @GameTest(template = EMPTY)
     public static void toyPartsStayOnToys(GameTestHelper helper) {
         check(helper, frames().size() == 9, "nine frames: " + frames());
@@ -96,8 +96,9 @@ public final class OffRoadToyGameTests {
             check(helper, frame.toy != null && !frame.isMotorcycle() && !type.isBike() && type.isLittle() && type.isSled() == (frame.toy == FrameKind.Toy.SLED), type.id() + " knows what it is");
             for (CustomPart part : CustomParts.ALL) {
                 boolean made = part.isToy() && (part.stat("fits") == 0.0F || ((int) part.stat("fits") & 1 << frame.toy.ordinal()) != 0);
+                boolean steers = part.id().equals(com.reiko.cars.grips.GripDesign.WHEEL) && !frame.toy.isAstride(); // (a steering wheel of somebody's own)
                 for (PartSlot slot : PartSlot.of(part.kind())) {
-                    if (!made && !slot.isInside()) {
+                    if (!made && !steers && !slot.isInside()) {
                         Component why = Assembly.refusal(frame, Build.EMPTY, slot, part);
                         check(helper, !frame.takes(slot, part) && why != null && !why.getString().contains("reikocars"), part.id() + " stays off the " + type.id() + ": " + why);
                     }

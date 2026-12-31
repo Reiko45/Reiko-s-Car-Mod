@@ -39,6 +39,11 @@ public final class FrameKind {
             return new Place(model, x, y, z, mirrored, turned, tilt, bend);
         }
 
+        /** The same, for another size of what goes there. */
+        Place as(String model) {
+            return new Place(model, x, y, z, mirrored, turned, tilt, bend);
+        }
+
         /** The shape {@code part} has here. */
         PartMesh mesh(String part) {
             return fitting(PartMesh.of(part, model));
@@ -748,13 +753,21 @@ public final class FrameKind {
      * on motorcycles, and a fork doesn't go at the back.
      */
     public boolean takes(PartSlot slot, CustomPart part) {
-        return has(slot) && slot.kind == part.kind() && bike == part.isBike() && (farm ? part.isFarm() || part.isForTractors() : !part.isFarm()) && unfit(part) == null
+        return has(slot) && slot.kind == part.kind() && (bike == part.isBike() || takesWheel(part)) && (farm ? part.isFarm() || part.isForTractors() : !part.isFarm()) && unfit(part) == null
                 && !((bike || farm) && slot.kind == PartKind.SUSPENSION && (part.isFork() || part.id().startsWith("farm_axle_")) != (slot == PartSlot.FRONT_SUSPENSION));
+    }
+
+    /** Whether {@code part} is a steering wheel of somebody's own, and this a kart or a buggy: one of those takes any there is. */
+    boolean takesWheel(CustomPart part) {
+        return toy != null && !toy.isAstride() && part.id().equals(com.reiko.cars.grips.GripDesign.WHEEL);
     }
 
     /** Why {@code part} would never go on this frame, though there's a place on it for ones like it; or null if it might. */
     @Nullable
     Component unfit(CustomPart part) {
+        if (takesWheel(part)) {
+            return null;
+        }
         if (toy != null) {
             int fits = (int) part.stat("fits");
             return !part.isToy() || fits != 0 && (fits & 1 << toy.ordinal()) == 0 ? Component.translatable("custom.reikocars.wrong_toy", part.displayName(), Component.translatable("custom.reikocars.toys." + toy.name().toLowerCase(java.util.Locale.ROOT))) : null;

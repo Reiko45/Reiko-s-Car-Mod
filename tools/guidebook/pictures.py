@@ -290,6 +290,9 @@ CROPS = {
     'valet_list': ('ownkeys_valet_list', 90, 54, 764, 426),
     'dash_wires': ('ownboard_make_2wire', 300, 20, 700, 420),
     'dash_seat': ('ownboard_seat_after_dark', 310, 70, 720, 480),
+    'own_grips': ('grips_screen_wheel_shape', 40, 38, 440, 322),  # -Pshowcase=grips:screens,make,seats -PwindowSize=854x480
+    'grip_wrap': ('grips_make_wheel_3wrap', 290, 60, 806, 424),
+    'grip_seat': ('grips_seat_white_knuckles', 200, 60, 760, 480),
     'hot_brakes': ('brakes_glow_bare_780', 310, 100, 540, 330),
     'brake_panel': ('brakes_drive_smoke', 4, 90, 304, 350),
     'axle_fit': ('axles_under_drive_steer_portal', 260, 90, 640, 330),  # -Pshowcase=axles:frames,cars,crab,park -PwindowSize=854x480

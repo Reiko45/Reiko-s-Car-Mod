@@ -1,6 +1,7 @@
 package com.reiko.cars.client.dashboard;
 
 import com.reiko.cars.assist.Cruise;
+import com.reiko.cars.client.grips.GripHands;
 import com.reiko.cars.client.wiring.PanelView;
 import com.reiko.cars.client.wiring.WiringClient;
 import com.reiko.cars.custom.CustomCar;
@@ -30,6 +31,7 @@ public final class DashHands {
     private static int aimed = DashMount.NONE;
     /** Whether the use key's still down from working something, so it isn't done over and over; and whether that's the washers, which go on till it's let go. */
     private static boolean worked;
+    private static boolean washes;
     private static int washing = -1;
     private static int washed;
 
@@ -41,7 +43,7 @@ public final class DashHands {
     /** Which of its dashboard's things somebody in {@code car} is looking at, from {@code eye} along {@code way}. */
     public static int aim(CustomCar car, Vec3 eye, Vec3 way) {
         DashMount mount = car.ownDash().mount();
-        if (mount == null) {
+        if (mount == null || GripHands.aim(car, eye, way) != GripHands.NOTHING) { // (what's on the steering wheel is in front of it)
             return DashMount.NONE;
         }
         PartPicker.Spot spot = car.spot();
@@ -73,11 +75,13 @@ public final class DashHands {
         CustomCar car = WiringClient.inFront(minecraft);
         if (!minecraft.options.keyUse.isDown()) {
             worked = false;
-            washing = -1;
+            washes = false;
         }
         aimed = car == null || minecraft.screen != null || !minecraft.options.getCameraType().isFirstPerson() ? DashMount.NONE : aim(car, minecraft.player.getEyePosition(), minecraft.player.getViewVector(1.0F));
-        if (car != null && washing >= 0 && ++washed % 5 == 0) {
-            InCar.push(car, washing);
+        if (car != null && washes && ++washed % 5 == 0) {
+            if (washing >= 0) {
+                InCar.push(car, washing);
+            }
             PacketDistributor.sendToServer(new ClimatePayload(ClimatePayload.SQUIRT));
         }
         if (minecraft.level != null && minecraft.player != null && !minecraft.isPaused()) {
@@ -116,10 +120,14 @@ public final class DashHands {
             PacketDistributor.sendToServer(new DashTouchPayload(index));
             return;
         }
-        Job job = thing.job();
-        Component cant = cant(minecraft, car, job);
         InCar.push(car, index);
         PacketDistributor.sendToServer(new DashTouchPayload(index)); // (for the click)
+        work(minecraft, car, thing.job(), index);
+    }
+
+    /** Does what a switch for {@code job} does, or says why not: {@code index} is which of the dashboard's things that is, or -1 for one that's somewhere else. */
+    public static void work(Minecraft minecraft, CustomCar car, Job job, int index) {
+        Component cant = cant(minecraft, car, job);
         if (cant != null) {
             minecraft.player.displayClientMessage(cant, true);
             return;
@@ -128,6 +136,7 @@ public final class DashHands {
             case WIPERS -> PacketDistributor.sendToServer(new ClimatePayload(ClimatePayload.WIPERS));
             case WASHERS -> {
                 PacketDistributor.sendToServer(new ClimatePayload(ClimatePayload.SQUIRT));
+                washes = true;
                 washing = index;
                 washed = 0;
             }
@@ -146,7 +155,7 @@ public final class DashHands {
 
     /** Why nothing would come of it, or null. */
     @Nullable
-    private static Component cant(Minecraft minecraft, CustomCar car, Job job) {
+    public static Component cant(Minecraft minecraft, CustomCar car, Job job) {
         if (!InCar.has(car, job, car.seatOf(minecraft.player))) {
             return Component.translatable("hud.reikocars.dash.none", job.displayName());
         }
@@ -173,14 +182,22 @@ public final class DashHands {
             name = thing.kind().displayName();
             does = Component.translatable("hud.reikocars.dash.open", key);
         } else {
-            Job job = thing.job();
-            Component cant = cant(minecraft, car, job);
-            InCar state = InCar.of(car, 0.0F);
-            name = job.displayName();
-            does = cant != null ? cant : Component.translatable(job == Job.WASHERS ? "hud.reikocars.switch.hold" : InCar.isPushed(job) || state == null ? "hud.reikocars.dash.push"
-                    : job == Job.WIPERS || job == Job.CLIMATE ? "hud.reikocars.dash.next" : state.isOn(job) ? "hud.reikocars.switch.off" : "hud.reikocars.switch.on", key);
-            color = cant != null ? 0xFFB0B8C0 : color;
+            drawHud(graphics, minecraft, car, thing.job());
+            return;
         }
+        drawHud(graphics, minecraft, name, does, color);
+    }
+
+    /** What it says for a switch that does {@code job}, and what'd come of using it. */
+    public static void drawHud(GuiGraphics graphics, Minecraft minecraft, CustomCar car, Job job) {
+        Component cant = cant(minecraft, car, job);
+        InCar state = InCar.of(car, 0.0F);
+        Component does = cant != null ? cant : Component.translatable(job == Job.WASHERS ? "hud.reikocars.switch.hold" : InCar.isPushed(job) || state == null ? "hud.reikocars.dash.push"
+                : job == Job.WIPERS || job == Job.CLIMATE ? "hud.reikocars.dash.next" : state.isOn(job) ? "hud.reikocars.switch.off" : "hud.reikocars.switch.on", minecraft.options.keyUse.getTranslatedKeyMessage());
+        drawHud(graphics, minecraft, job.displayName(), does, cant != null ? 0xFFB0B8C0 : 0xFF5BE37D);
+    }
+
+    private static void drawHud(GuiGraphics graphics, Minecraft minecraft, Component name, Component does, int color) {
         int x = graphics.guiWidth() / 2 + 12;
         int y = graphics.guiHeight() / 2 - 10;
         int wide = Math.max(minecraft.font.width(name), minecraft.font.width(does));

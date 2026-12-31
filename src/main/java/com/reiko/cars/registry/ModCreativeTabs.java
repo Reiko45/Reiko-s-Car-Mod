@@ -215,6 +215,10 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.HEADER_BENCH.get());
                 com.reiko.cars.headers.HeaderDesign.samples().forEach(design -> output.accept(
                         com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.headers.HeaderDesign.PART).with(design))));
+                output.accept(ModItems.CARVING_BENCH.get());
+                for (com.reiko.cars.grips.GripPreset preset : com.reiko.cars.grips.GripPreset.values()) {
+                    output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(preset.design.part()).with(preset.design)));
+                }
                 output.accept(ModItems.LAMP_BENCH.get());
                 output.accept(ModItems.GLASS_BENCH.get());
                 output.accept(ModItems.SUCTION_CUPS.get());
@@ -299,6 +303,7 @@ public final class ModCreativeTabs {
                 Examples.light().forEach(each -> output.accept(each.stack()));
                 Examples.braked().forEach(each -> output.accept(each.stack()));
                 Examples.dashed().forEach(each -> output.accept(each.stack()));
+                Examples.held().forEach(each -> output.accept(each.stack()));
                 Examples.axled().forEach(each -> output.accept(each.stack()));
                 Examples.together().forEach(each -> output.accept(each.stack()));
                 Examples.handmade().forEach(each -> output.accept(each.stack()));

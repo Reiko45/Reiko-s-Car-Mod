@@ -76,8 +76,11 @@ public final class MotorcycleGameTests {
             FrameKind frame = FrameKind.of(type);
             check(helper, frame.bike == type.isLittle() && frame.isMotorcycle() == type.isBike(), type.id() + " knows what it is");
             for (CustomPart part : CustomParts.ALL) {
+                // (But for a steering wheel of somebody's own, in what's steered with one.)
+                boolean steers = part.id().equals(com.reiko.cars.grips.GripDesign.WHEEL) && frame.toy != null && !frame.toy.isAstride();
+                check(helper, !steers || frame.takes(PartSlot.STEERING_WHEEL, part), "a " + type.id() + " takes a steering wheel of somebody's own");
                 for (PartSlot slot : PartSlot.of(part.kind())) {
-                    if (part.isBike() != frame.bike && !slot.isInside()) {
+                    if (part.isBike() != frame.bike && !slot.isInside() && !steers) {
                         check(helper, !frame.takes(slot, part) && Assembly.refusal(frame, Build.EMPTY, slot, part) != null, part.id() + " stays off the " + type.id());
                     }
                 }

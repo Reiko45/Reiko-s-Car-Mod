@@ -261,6 +261,12 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> HEADER_CLUNK = register("headers.clunk");
     public static final Supplier<SoundEvent> HEADER_TORCH = register("headers.torch");
     public static final Supplier<SoundEvent> HEADER_BURN = register("headers.burn");
+    // Making steering wheels and knobs: a chisel, and a lump coming off; a rag; hide pulled tight; and a stitch.
+    public static final Supplier<SoundEvent> GRIP_CARVE = register("grips.carve");
+    public static final Supplier<SoundEvent> GRIP_CHIP = register("grips.chip");
+    public static final Supplier<SoundEvent> GRIP_RUB = register("grips.rub");
+    public static final Supplier<SoundEvent> GRIP_WRAP = register("grips.wrap");
+    public static final Supplier<SoundEvent> GRIP_STITCH = register("grips.stitch");
     // Making wheels: a burner, metal and steam while they last; a bead going over or popping out, air going in, out, and all at once.
     public static final Supplier<SoundEvent> WHEEL_BURNER = register("wheels.burner");
     public static final Supplier<SoundEvent> WHEEL_POUR = register("wheels.pour");

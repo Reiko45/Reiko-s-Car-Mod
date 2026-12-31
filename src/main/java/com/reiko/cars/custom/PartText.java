@@ -338,6 +338,20 @@ public final class PartText {
                 line(out, headers.finish() == com.reiko.cars.headers.HeaderDesign.Finish.WRAP ? "header_wrap" : "header_ceramic");
             }
         }
+        if (part.design() instanceof com.reiko.cars.grips.GripDesign grip) {
+            line(out, grip.isWheel() ? "grip_wheel" : "grip_knob", grip.isWheel() ? com.reiko.cars.grips.GripForm.centimeters(grip.get(com.reiko.cars.grips.Choice.SIZE)) : grip.knobGrams(),
+                    grip.stuff().displayName());
+            for (int which = com.reiko.cars.grips.Choice.FIRST; which <= com.reiko.cars.grips.Choice.SECOND; which++) {
+                int over = which;
+                if (java.util.stream.IntStream.range(0, grip.zones()).anyMatch(zone -> grip.zone(zone) == over)) {
+                    line(out, "grip_wrapped", grip.covering(which).displayName(), grip.coverColor(which).displayName());
+                }
+            }
+            if (grip.sewn() > 0.0F) {
+                line(out, "grip_sewn", com.reiko.cars.grips.Choice.STITCH.says(grip.stitch()), grip.thread().displayName());
+            }
+            share(out, "grip_carries", -part.stat("heft"));
+        }
         if (part.kind() == PartKind.BRAKE_BALANCE) {
             line(out, "balance", (int) part.stat("up"));
             line(out, part.stat("knob") > 0 ? "balance_knob" : "balance_valve", Component.keybind("key.reikocars.brakes"));
@@ -362,8 +376,8 @@ public final class PartText {
         if (part.stat("speeds") > 0) {
             line(out, part.stat("sequential") > 0 ? "sequential" : "speeds", (int) part.stat("speeds"));
         }
-        if (part.kind() == PartKind.SHIFTER && part.stat("quick") > 0) {
-            line(out, "quick");
+        if ((part.kind() == PartKind.SHIFTER || part.kind() == PartKind.STEERING_WHEEL) && part.stat("quick") > 0) {
+            line(out, part.kind() == PartKind.SHIFTER ? "quick" : "grip_paddles");
         }
         if (part.stat("lamp") > 0) {
             line(out, "lamp");

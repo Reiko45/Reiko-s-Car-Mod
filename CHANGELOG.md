@@ -3,6 +3,19 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.95.0
+
+- **Steering wheels and shifters of your own.** Craft a **Carving Bench** and make either one for a custom car. There are twenty to start from.
+  - **Shape it:** drag the dots round the rim to make it round, square, flat at the bottom or a heart. Click on the wheel to put in spokes or take them out, up to all the way round. Leave the top open for a yoke, and choose how far the
+    middle sits back. A knob takes its shape from dots as well: round, square, eight-sided, fluted or twisted, upright or like a T.
+  - **19 materials:** eight woods, aluminum, black steel, brass, copper, carbon fiber, resin in any color, bone, marble, onyx, jade and amethyst.
+  - **8 wraps,** two at a time, wherever you click: leather, perforated or woven leather, suede, snakeskin, cord, rubber and fur. Five stitches, in any color of thread.
+  - **Make it by hand:** carve it down to the line, oil what stays bare, wrap it at a steady pull and sew up the seam. A steady hand makes a better one.
+  - **It does something.** Small wheels turn a car quicker, big ones suit trucks and buses, and it helps if it grips well. Short levers and paddles behind the wheel shift quicker. A heavy knob makes a worn gearbox grind less.
+  - **It works.** A wheel of your own turns as you steer. From the driver's seat, look at the middle of the wheel and right-click to honk. Up to four buttons on it do what you pick: signals, wipers, radio, cruise control and more.
+  - Put letters, an emblem, a horn button, a soft pad or a gear pattern on them, name them, sign them, and share them as codes.
+- Three finished cars in the creative menu (Old Flame, White Knuckles and Hands Full), five advancements (from Get a Grip to Heavy-Handed) and an entry in the Car Manual.
+
 ## 1.94.0
 
 - **Cut your own car keys.** At the new **Key Bench**, press the wheel into the blade notch by notch, let go at the line, and brush off the burrs. The better you cut it, the farther away it works.

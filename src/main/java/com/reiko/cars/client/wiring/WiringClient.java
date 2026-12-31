@@ -91,6 +91,10 @@ public final class WiringClient {
     /** On its panel, at its fuse box, or on a dashboard of somebody's own. */
     private static int aim(CustomCar car, LocalPlayer player) {
         int at = PanelView.aim(car, player.getEyePosition(), player.getViewVector(1.0F));
+        int grip = com.reiko.cars.client.grips.GripHands.aim(car, player.getEyePosition(), player.getViewVector(1.0F));
+        if (grip != com.reiko.cars.client.grips.GripHands.NOTHING) { // (a steering wheel of somebody's own is in front of the lot)
+            return com.reiko.cars.client.grips.GripHands.wire(car, grip);
+        }
         return at != PanelView.NOTHING ? at : com.reiko.cars.client.dashboard.DashHands.aimWire(car, player.getEyePosition(), player.getViewVector(1.0F));
     }
 
@@ -182,7 +186,7 @@ public final class WiringClient {
         boolean byHand = car.shiftsByHand();
         boolean backward = byHand ? car.gearbox().gear() < 0 : speed < -0.01 || input.down && speed < 0.02;
         boolean braking = input.jumping || (byHand ? input.down : input.down && speed > 0.02 || input.up && speed < -0.02);
-        int doing = (braking ? CarWiring.BRAKE : 0) | (backward ? CarWiring.REVERSE : 0) | (ReikoCarsClient.HORN.isDown() ? CarWiring.HORN : 0);
+        int doing = (braking ? CarWiring.BRAKE : 0) | (backward ? CarWiring.REVERSE : 0) | (ReikoCarsClient.HORN.isDown() || com.reiko.cars.client.grips.GripHands.isHonking() ? CarWiring.HORN : 0);
         if (car != toldCar || doing != told) {
             toldCar = car;
             told = doing;

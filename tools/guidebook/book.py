@@ -1024,6 +1024,21 @@ entry('custom', 'own_dashboard', 'Your Own Dashboard', 'reikocars:dash_bench', [
          'hardly clears the windshield. $(l)Body Paint$() takes the color you paint the part.'),
 ], sort=2)
 
+entry('custom', 'own_grips', 'Wheels and Shift Knobs', 'reikocars:carving_bench', [
+    text(f'At a {I("carving_bench")} you make a steering wheel or a shifter of your own. Start from one of twenty, then $(l)drag the dots$() to change its shape. Click on a wheel to put in $(l)spokes$() or take them out.$(br2)'
+         'Carve it from wood, metal, carbon fiber, resin, bone or stone, and put what you like in the middle.'),
+    craft('carving_bench'),
+    image('own_grips', 'Drag it round to see it from behind.'),
+    text('On the $(l)Wrap$() page, click a part to cover it: in leather, suede, snakeskin, fur and more, with a seam in any color.$(br2)$(l)Making it:$()$(li)$(l)Carve:$() down to the green line, a little at a time$(li)$(l)Oil$() what stays bare'
+         '$(li)$(l)Wrap:$() go round the ring at a steady pace$(li)$(l)Sew:$() start in the ringed hole, hold, and let go in the green'),
+    image('grip_wrap', 'Faster pulls harder.'),
+    text('$(l)Steering:$() small wheels turn a car quicker. Trucks and buses want a big one. It helps if it grips well: suede is best, fur the worst.$(br2)$(l)Shifting:$() short levers and $(l)paddles$() are quicker. A $(l)heavy knob$() '
+         'makes a worn gearbox grind less.$(br2)A steady hand makes a better one, as far as your rank in ' + L('custom/machine_shop', 'the Machine Shop') + ' lets you.'),
+    image('grip_seat', 'The buttons work.'),
+    text(f'They go where any other would, in custom cars. Karts, buggies and tractors only take the wheel.$(br2)From the driver\'s seat, look at the $(l)middle$() of the wheel and click {USE} to honk. Its $(l)buttons$() do what you picked: '
+         'signals, wipers, radio, cruise control and more.$(br2)$(l)Copy$() and $(l)Paste$() share designs.'),
+], sort=2)
+
 entry('custom', 'mechanical', 'Under the Hood', 'reikocars:engine_v8', [
     text('$(l)Engine:$() 17 to choose from, in five sizes, or ' + L('custom/engines', 'build your own') + '. It has to fit the frame\'s '
          'engine bay. A diesel burns diesel and needs no ignition.$(li)Good ' + L('custom/fuel_systems', 'intakes') + ', $(l)ignitions$() and $(l)exhausts$() add a little power. An engine will run without an '

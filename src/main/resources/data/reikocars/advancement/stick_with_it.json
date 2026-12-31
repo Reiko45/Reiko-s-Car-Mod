@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:get_a_grip",
+  "display": {
+    "icon": {
+      "id": "reikocars:shifter_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.stick_with_it.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.stick_with_it.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_knob": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_knob"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_knob"
+    ]
+  ]
+}

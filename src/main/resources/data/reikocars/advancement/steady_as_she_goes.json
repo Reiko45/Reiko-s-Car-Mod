@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:get_a_grip",
+  "display": {
+    "icon": {
+      "id": "reikocars:wheel_handmade"
+    },
+    "title": {
+      "translate": "advancements.reikocars.steady_as_she_goes.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.steady_as_she_goes.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "steady_hands": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "steady_hands"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "steady_hands"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

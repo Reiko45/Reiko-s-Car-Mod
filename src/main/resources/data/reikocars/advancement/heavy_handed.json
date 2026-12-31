@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:stick_with_it",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancements.reikocars.heavy_handed.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.heavy_handed.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "heavy_knob": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "heavy_knob"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "heavy_knob"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

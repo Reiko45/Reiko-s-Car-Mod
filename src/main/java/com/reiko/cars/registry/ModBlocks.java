@@ -142,6 +142,10 @@ public final class ModBlocks {
     public static final DeferredBlock<com.reiko.cars.headers.HeaderBenchBlock> HEADER_BENCH = BLOCKS.register("header_bench",
             () -> new com.reiko.cars.headers.HeaderBenchBlock(wheelTool(MapColor.COLOR_CYAN).lightLevel(state -> state.getValue(com.reiko.cars.headers.HeaderBenchBlock.LIT) ? 12 : 0)));
 
+    /** Where steering wheels and shift knobs are drawn up, carved, wrapped and stitched. */
+    public static final DeferredBlock<com.reiko.cars.grips.CarvingBenchBlock> CARVING_BENCH = BLOCKS.register("carving_bench",
+            () -> new com.reiko.cars.grips.CarvingBenchBlock(wheelTool(MapColor.COLOR_ORANGE).lightLevel(state -> state.getValue(com.reiko.cars.grips.CarvingBenchBlock.LIT) ? 9 : 0)));
+
     /** Where rims of somebody's own are cast, and tires pressed; where the two are put together; and where that's balanced. */
     public static final DeferredBlock<com.reiko.cars.wheels.WheelShopBlock> WHEEL_FOUNDRY = BLOCKS.register("wheel_foundry",
             () -> new com.reiko.cars.wheels.WheelShopBlock(com.reiko.cars.wheels.WheelShop.FOUNDRY, wheelTool(MapColor.COLOR_ORANGE)

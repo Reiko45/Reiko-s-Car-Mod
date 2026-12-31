@@ -73,6 +73,7 @@
     "reikocars:fuel_bench",
     "reikocars:dash_bench",
     "reikocars:header_bench",
-    "reikocars:key_bench"
+    "reikocars:key_bench",
+    "reikocars:carving_bench"
   ]
 }

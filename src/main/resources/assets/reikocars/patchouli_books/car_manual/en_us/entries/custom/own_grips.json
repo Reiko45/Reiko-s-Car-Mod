@@ -1,0 +1,52 @@
+{
+  "name": "Wheels and Shift Knobs",
+  "icon": "reikocars:carving_bench",
+  "category": "reikocars:custom",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "At a $(item)Carving Bench$() you make a steering wheel or a shifter of your own. Start from one of twenty, then $(l)drag the dots$() to change its shape. Click on a wheel to put in $(l)spokes$() or take them out.$(br2)Carve it from wood, metal, carbon fiber, resin, bone or stone, and put what you like in the middle."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "reikocars:carving_bench"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/own_grips.png"
+      ],
+      "border": true,
+      "text": "Drag it round to see it from behind."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "On the $(l)Wrap$() page, click a part to cover it: in leather, suede, snakeskin, fur and more, with a seam in any color.$(br2)$(l)Making it:$()$(li)$(l)Carve:$() down to the green line, a little at a time$(li)$(l)Oil$() what stays bare$(li)$(l)Wrap:$() go round the ring at a steady pace$(li)$(l)Sew:$() start in the ringed hole, hold, and let go in the green"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/grip_wrap.png"
+      ],
+      "border": true,
+      "text": "Faster pulls harder."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Steering:$() small wheels turn a car quicker. Trucks and buses want a big one. It helps if it grips well: suede is best, fur the worst.$(br2)$(l)Shifting:$() short levers and $(l)paddles$() are quicker. A $(l)heavy knob$() makes a worn gearbox grind less.$(br2)A steady hand makes a better one, as far as your rank in $(l:custom/machine_shop)the Machine Shop$(/l) lets you."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "reikocars:textures/gui/guide/grip_seat.png"
+      ],
+      "border": true,
+      "text": "The buttons work."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "They go where any other would, in custom cars. Karts, buggies and tractors only take the wheel.$(br2)From the driver's seat, look at the $(l)middle$() of the wheel and click $(k:key.use) to honk. Its $(l)buttons$() do what you picked: signals, wipers, radio, cruise control and more.$(br2)$(l)Copy$() and $(l)Paste$() share designs."
+    }
+  ]
+}

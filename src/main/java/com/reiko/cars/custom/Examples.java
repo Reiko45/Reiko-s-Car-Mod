@@ -11,6 +11,10 @@ import static com.reiko.cars.chassis.FrameTemplate.SPACE;
 import com.reiko.cars.blower.Blowers;
 import com.reiko.cars.blower.RotorCut;
 import com.reiko.cars.brakes.BrakeDesign;
+import com.reiko.cars.grips.Choice;
+import com.reiko.cars.grips.GripDesign;
+import com.reiko.cars.grips.GripPreset;
+import com.reiko.cars.grips.Stuff;
 import com.reiko.cars.headers.HeaderDesign;
 import com.reiko.cars.headers.HeaderLayout;
 import com.reiko.cars.car.CarItem;
@@ -84,6 +88,7 @@ public final class Examples {
     private static final List<Wild> SET_UP = new ArrayList<>();
     private static final List<Wild> BRAKED = new ArrayList<>();
     private static final List<Wild> DASHED = new ArrayList<>();
+    private static final List<Wild> HELD = new ArrayList<>();
     private static final List<Wild> AXLED = new ArrayList<>();
     private static final List<Wild> TOGETHER = new ArrayList<>();
     private static final List<Wild> PIPED = new ArrayList<>();
@@ -504,6 +509,22 @@ public final class Examples {
                 com.reiko.cars.dashboard.DashPreset.TRAIL_BOSS.design.draft().named("Long Way Home").done(),
                 List.of(circuit(Source.HORN_BUTTON, 11, Device.HORN), circuit(Source.SWITCH_1, 1, Device.LIGHTS), circuit(Source.SWITCH_2, 4, Device.LIGHT_BAR), circuit(Source.SWITCH_3, 0, Device.SMOKE)),
                 "Rocks", "Roof", "Fog");
+        held("old_flame", CarType.ROADSTER_FRAME, 0x8E1F2B, "engine_i6 transmission_manual4 radiator_large front_oval grille_waterfall lights_round bumper_front_chrome hood_louvered fenders_pontoon door_retro "
+                        + "windshield_split roof_open rear_boat taillights_round bumper_rear_chrome skirts_boards mirror_chrome exhaust_dual tips_fishtail rim_wire tire_whitewall seat_leather dash_wood gauges_nixie "
+                        + "trim=leather/pleats/7A4A2A/7A4A2A/F0E2C2",
+                GripPreset.GENTLEMAN.design.with(Choice.STUFF, Stuff.MAHOGANY).with(Choice.SPOKES_STUFF, Stuff.BRASS).with(Choice.EMBLEM, 1).named("Old Flame"),
+                GripPreset.OLD_TIMER.design.with(Choice.KNOB_STUFF, Stuff.MAHOGANY).with(Choice.LEVER, 4).named("Old Flame"));
+        held("white_knuckles", CarType.COMPACT_FRAME, 0xF2F3EE, "engine_i4 turbo_single intake_cold_air radiator_race pump_high_flow transmission_manual6 diff_limited suspension_coilover brake_sport "
+                        + "exhaust_titanium front_round grille_mesh lights_square bumper_front_split hood_scoop fenders_flared door_sculpted windshield_clear roof_hard rear_fastback taillights_round bumper_rear_sport "
+                        + "skirts_sport spoiler_lip mirror_race rim_mesh#E8B21C tire_sport drive_front seat_race cage_half trim=suede/ribs/1C1D21/1C1D21/E8B21C",
+                GripPreset.TRACK_DAY.design.with(Choice.COLOR_B, com.reiko.cars.dashboard.DashColor.YELLOW).with(Choice.THREAD, com.reiko.cars.dashboard.DashColor.YELLOW).with(Choice.HUB_COLOR, com.reiko.cars.dashboard.DashColor.BLACK)
+                        .with(Choice.JOB_1, com.reiko.cars.dashboard.Job.HAZARDS).named("White Knuckles"),
+                GripPreset.SHORT_THROW.design.with(Choice.KNOB_INK, com.reiko.cars.dashboard.DashColor.YELLOW).named("White Knuckles"));
+        held("hands_full", CarType.LONG_NOSE_FRAME, 0x2C5E4A, RIG + "engine_long_v8 exhaust_mitre_stacks front_rig grille_rig lights_pod bumper_front_texas hood_cleaners fenders_sweep door_rig windshield_visor roof_hard "
+                        + "cab_markers rear_deck sleeper_show taillights_rig bumper_rear_chrome skirts_rig mirror_west_coast rim_ten_hole#D4D8DE tank_saddle seat_air_ride dash_rig trim=leather/buttons/2C5E4A/2C5E4A/E3C98A",
+                GripPreset.LONG_HAUL.design.with(Choice.STUFF, Stuff.CHERRY).with(Choice.BUTTONS, 2).with(Choice.JOB_0, com.reiko.cars.dashboard.Job.HORN).with(Choice.JOB_1, com.reiko.cars.dashboard.Job.HAZARDS)
+                        .with(Choice.JOB_2, com.reiko.cars.dashboard.Job.CRUISE).with(Choice.JOB_3, com.reiko.cars.dashboard.Job.WIPERS).named("Hands Full"),
+                GripPreset.HEAVYWEIGHT.design.with(Choice.LEVER, 7).with(Choice.LEAN, 2).with(Choice.BOOT, Choice.BELLOWS).with(Choice.BASE, Choice.PLATE).named("Hands Full"));
         axled("six_shooter", CarType.PICKUP_FRAME, 0x8C3A1F, "stretch=16 xaxle_drive engine_big_v8 intake_cold_air pump_high_flow radiator_large battery_heavy exhaust_dual tips_chrome transmission_heavy drive_four diff_locking "
                 + "suspension_heavy brake_sport front_boxy grille_punched lights_quad bumper_front_steel hood_louvered fenders_flared door_two_tone windshield_visor roof_hard rear_bed taillights_block "
                 + "bumper_rear_steel skirts_steps mirror_truck roofext_lightbar rim_beadlock#C9CED6 tire_all_terrain seat_lowback shifter_truck charm_horseshoe tank_long_range trim=leather/pleats/3A2418/8C3A1F/E9D9B8");
@@ -1075,6 +1096,21 @@ public final class Examples {
     private static void dashed(String id, CarType type, int color, String parts, com.reiko.cars.dashboard.DashDesign dash, List<Circuit> circuits, String... names) {
         Build build = build(type, color, parts).with(PartSlot.DASHBOARD, Fitted.tight(CustomParts.get(com.reiko.cars.dashboard.DashDesign.PART).with(dash)).withColor(color));
         DASHED.add(new Wild(id, type, color, build, circuits.isEmpty() ? Wiring.NONE : new Wiring(circuits, 0, List.of(names))));
+    }
+
+    /** One with a steering wheel and a gear lever somebody carved. */
+    private static void held(String id, CarType type, int color, String parts, GripDesign wheel, GripDesign knob) {
+        Build build = build(type, color, parts).with(PartSlot.STEERING_WHEEL, Fitted.tight(CustomParts.get(GripDesign.WHEEL).with(wheel))).with(PartSlot.SHIFTER, Fitted.tight(CustomParts.get(GripDesign.KNOB).with(knob)));
+        HELD.add(new Wild(id, type, color, build, Wiring.NONE));
+    }
+
+    /** Three to hold on to: one for a Sunday, one for a track, and one that takes both arms. */
+    public static List<Wild> held() {
+        return List.copyOf(HELD);
+    }
+
+    public static Wild held(String id) {
+        return HELD.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
     }
 
     /** Three to sit in: one for going to dinner in, one for after that, and one for getting home the other way. */

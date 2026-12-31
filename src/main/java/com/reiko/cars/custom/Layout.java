@@ -1378,8 +1378,9 @@ public final class Layout {
     }
 
     private void all(List<Piece> out, PartSlot slot, Fitted fitted, String part, String places, Rides rides) {
+        boolean grip = fitted.part().design() instanceof com.reiko.cars.grips.GripDesign; // (a steering wheel of somebody's own leans as this one's column does)
         for (Place place : frame.places(places)) {
-            out.add(piece(slot, fitted, part, place, rides, 0, 0, 0));
+            out.add(grip ? piece(slot, fitted, fitted.part().shape(), place.as(com.reiko.cars.grips.GripShapes.model(frame)), rides, 0, 0, 0) : piece(slot, fitted, part, place, rides, 0, 0, 0));
         }
     }
 

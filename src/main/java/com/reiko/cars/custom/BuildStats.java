@@ -9,6 +9,8 @@ import com.reiko.cars.electric.PowerPack;
 import com.reiko.cars.fuel.FuelSystems;
 import com.reiko.cars.fuel.FuelText;
 import com.reiko.cars.gears.GearTrain;
+import com.reiko.cars.grips.GripDesign;
+import com.reiko.cars.grips.GripShapes;
 import com.reiko.cars.setup.Handling;
 import com.reiko.cars.tune.Harness;
 import com.reiko.cars.turbo.Plumbing;
@@ -19,6 +21,7 @@ import com.reiko.cars.wild.Tracks;
 import com.reiko.cars.wild.WildStats;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
@@ -174,7 +177,7 @@ public final class BuildStats {
         FrameKind frame = plain.shaped(build.work());
         this.frame = frame;
         boolean bike = frame.bike;
-        Sums sums = new Sums(build);
+        Sums sums = new Sums(build, frame);
         Fitted engine = build.get(PartSlot.ENGINE);
         CustomPart tankPart = build.part(PartSlot.FUEL_TANK);
         this.fuel = engine != null ? switch ((int) engine.part().stat("fuel")) {
@@ -337,8 +340,10 @@ public final class BuildStats {
         this.gears = shifts == null ? 0 : (int) shifts.part().stat("speeds");
         this.ratios = shifts == null ? 1 : this.gears > 0 ? this.gears : (int) shifts.part().stat("ratios", 1.0F);
         this.sequential = shifts != null && shifts.part().stat("sequential") > 0.0F;
-        this.balky = shifts == null || sequential ? 0.0 : (shifts.grade() == Grade.JUNK ? 0.08 : 0.0) + 0.04 * shifts.rust() + train.balky;
-        this.quick = train.quick || build.has(PartSlot.SHIFTER) && build.part(PartSlot.SHIFTER).stat("quick") > 0.0F;
+        this.balky = shifts == null || sequential ? 0.0 : ((shifts.grade() == Grade.JUNK ? 0.08 : 0.0) + 0.04 * shifts.rust() + train.balky)
+                * (build.has(PartSlot.SHIFTER) ? 1.0 - build.part(PartSlot.SHIFTER).stat("heft") : 1.0); // (a heavy knob goes in where a light one catches)
+        // (A steering wheel can have paddles on it.)
+        this.quick = train.quick || Stream.of(PartSlot.SHIFTER, PartSlot.STEERING_WHEEL).anyMatch(slot -> build.has(slot) && build.part(slot).stat("quick") > 0.0F);
         this.box = new Gearbox.Box(this.gears, sequential, balky, quick, train.steps(), train.dogs, train.grabs, train.hasBox() ? Math.max(0.0, 1.0 - train.clutch / Math.max(1.0, horsepower)) : 0.0,
                 this.engine.managed == null ? 0.0 : this.engine.managed.tune.launch() / 100.0);
         double brakes = 0.0;
@@ -449,7 +454,7 @@ public final class BuildStats {
             return shell <= 0.0 ? 0.0 : Mth.clamp(0.3 * stronger / shell, -0.15, 0.2);
         }
 
-        Sums(Build build) {
+        Sums(Build build, FrameKind frame) {
             for (PartSlot slot : build.slots()) {
                 Fitted fitted = build.get(slot);
                 CustomPart part = fitted.part();
@@ -468,7 +473,7 @@ public final class BuildStats {
                     grip += part.stat("grip") * (part.kind() == PartKind.SHOCKS ? 0.5 : 1.0);
                 }
                 if (part.kind() != PartKind.STEERING) {
-                    turn += part.stat("turn") * (isOneEnd(part) ? 0.5 : 1.0);
+                    turn += part.design() instanceof GripDesign grip && grip.isWheel() && GripShapes.model(frame).equals(GripShapes.TRUCK) ? grip.heavyTurn() : part.stat("turn") * (isOneEnd(part) ? 0.5 : 1.0);
                 }
                 if (part.kind() != PartKind.RADIATOR) {
                     cool += part.stat("cool");

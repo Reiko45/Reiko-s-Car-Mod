@@ -139,6 +139,8 @@ public final class ReikoCarsClient {
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.dash.DashClient::beforeFrame); // (after the backup camera, whose picture may go on it)
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.wiring.WiringClient::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.dashboard.DashHands::onUse);
+        NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.grips.GripHands::onUse);
+        com.reiko.cars.client.grips.GripLook.setup();
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.dash.DashClient::onUse);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.dash.DashClient::onScroll);
         NeoForge.EVENT_BUS.addListener(com.reiko.cars.client.dash.DashClient::onLoggingOut);
@@ -338,6 +340,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.DASH_BENCH.get(), com.reiko.cars.client.dashboard.DashScreen::new);
         event.register(ModMenus.KEY_BENCH.get(), com.reiko.cars.client.key.KeyScreen::new);
         event.register(ModMenus.HEADER_BENCH.get(), com.reiko.cars.client.headers.HeaderScreen::new);
+        event.register(ModMenus.CARVING_BENCH.get(), com.reiko.cars.client.grips.GripScreen::new);
         event.<com.reiko.cars.glass.GlassMenu, com.reiko.cars.client.glass.GlassScreen<?>>register(ModMenus.GLASS_SHOP.get(), com.reiko.cars.client.glass.GlassScreen::of);
         event.<com.reiko.cars.composite.CompositeMenu, com.reiko.cars.client.composite.CompositeScreen>register(ModMenus.COMPOSITES.get(), com.reiko.cars.client.composite.CompositeScreen::of);
         event.register(ModMenus.PAINT_BOOTH.get(), com.reiko.cars.client.paint.PaintBoothScreen::new);
@@ -427,6 +430,7 @@ public final class ReikoCarsClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("badge_hint"), com.reiko.cars.client.badge.BadgeHands::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("switches"), com.reiko.cars.client.wiring.SwitchHud::draw);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("own_dashboard"), com.reiko.cars.client.dashboard.DashHands::drawHud);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("own_wheel"), com.reiko.cars.client.grips.GripHands::drawHud);
         event.registerBelow(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("backup_camera"), com.reiko.cars.client.wiring.CameraView::drawHud);
         event.registerBelow(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("dash_screen"), com.reiko.cars.client.dash.DashHud::draw);
         event.registerBelow(VanillaGuiLayers.CROSSHAIR, ReikoCars.id("police_radar"), com.reiko.cars.client.emergency.RadarHud::draw);
@@ -465,6 +469,8 @@ public final class ReikoCarsClient {
                 event.registerItem(com.reiko.cars.client.glass.GlassItemRenderer.EXTENSIONS, ModItems.customPart(part));
             } else if (part.design() instanceof com.reiko.cars.dashboard.DashDesign) {
                 event.registerItem(com.reiko.cars.client.dashboard.DashItemRenderer.EXTENSIONS, ModItems.customPart(part));
+            } else if (part.design() instanceof com.reiko.cars.grips.GripDesign) {
+                event.registerItem(com.reiko.cars.client.grips.GripItemRenderer.EXTENSIONS, ModItems.customPart(part));
             } else if (part.isHandmade() || part.kind() == com.reiko.cars.custom.PartKind.RIM) {
                 event.registerItem(com.reiko.cars.client.wheels.WheelItemRenderer.EXTENSIONS, ModItems.customPart(part));
             }
@@ -616,6 +622,7 @@ public final class ReikoCarsClient {
         }
         com.reiko.cars.client.wiring.WiringClient.tick(minecraft);
         com.reiko.cars.client.dashboard.DashHands.tick(minecraft);
+        com.reiko.cars.client.grips.GripHands.tick(minecraft);
         com.reiko.cars.client.dash.DashClient.tick(minecraft);
         com.reiko.cars.client.offroad.OffRoadKeys.tick(minecraft);
         com.reiko.cars.client.axles.AxleKeys.tick(minecraft);
