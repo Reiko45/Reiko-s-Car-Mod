@@ -41,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
 public final class ServiceWork {
     /** Something to do, and how long it takes, in ticks. */
     public enum Does {
-        TAKE_PLUG(22), FIT_PLUG(20), COIL(24), BELT(60), OIL_FILTER(36), AIR_FILTER(30), PADS(60), PAN(8), LOOSEN(12), TIGHTEN(12), POUR(50), FAULT(30), PROBE(28);
+        TAKE_PLUG(22), FIT_PLUG(20), COIL(24), BELT(60), OIL_FILTER(36), AIR_FILTER(30), PADS(60), PAN(8), LOOSEN(12), TIGHTEN(12), POUR(50), FAULT(30), PROBE(28), REPACK(70);
 
         private final int ticks;
 
@@ -56,7 +56,7 @@ public final class ServiceWork {
         /** (It's quicker standing up under a car on a lift than lying under one on the ground, and with a truck full of tools near by.) */
         public int ticks(CustomCar car) {
             int takes = car.isOnLift() && switch (this) {
-                case PADS, LOOSEN, TIGHTEN, OIL_FILTER -> true;
+                case PADS, LOOSEN, TIGHTEN, OIL_FILTER, REPACK -> true;
                 default -> false;
             } ? ticks / 2 : ticks;
             return Math.max(2, Math.round(takes * (1.0F - com.reiko.cars.workshop.Workshop.helpFor(car).sooner())));
@@ -156,6 +156,7 @@ public final class ServiceWork {
             case FAULT_PART -> place.what() == What.FAULT && place.fault().item() == held.getItem();
             case OIL -> place.what() == What.FILLER;
             case PADS -> place.what() == What.PADS;
+            case PACKING -> place.what() == What.MUFFLER;
         };
     }
 
@@ -208,6 +209,7 @@ public final class ServiceWork {
             case FAULT_PART -> Does.FAULT;
             case OIL -> Does.POUR;
             case PADS -> Does.PADS;
+            case PACKING -> Does.REPACK;
         };
         no = switch (does) {
             case FIT_PLUG -> diesel != (kind == ServiceItem.Kind.GLOW_PLUG) ? no(diesel ? "wants_glow" : "wants_spark") : is.plug(place.index()).isIn() ? no("plug_in") : null;
@@ -215,6 +217,7 @@ public final class ServiceWork {
             case OIL_FILTER -> is.oilFilter() > 0.95F ? no("like_new") : null;
             case AIR_FILTER -> is.airFilter() > 0.95F ? no("like_new") : null;
             case PADS -> is.pad(place.index()) > 0.95F ? no("like_new") : null;
+            case REPACK -> is.packing() > 0.95F ? no("like_new") : null;
             case PAN -> is.hasPan() ? no("pan_there") : null;
             case POUR -> is.drain() == 0 ? no("drain_open") : car.condition().oil() > 0.95F ? no("oil_full") : held.getCount() < oil(car) && !player.hasInfiniteMaterials() ? no("more_oil", oil(car)) : null;
             default -> null;
@@ -249,6 +252,7 @@ public final class ServiceWork {
             case OIL_FILTER -> is.oilFilter();
             case AIR_FILTER -> is.airFilter();
             case PADS -> is.pad(place.index());
+            case MUFFLER -> is.packing();
             case FAULT -> is.has(place.fault()) ? 0.0F : 1.0F;
             case FILLER, DIPSTICK -> car.condition().oil();
             case DRAIN -> is.drain() / (float) Service.TIGHT;
@@ -296,7 +300,7 @@ public final class ServiceWork {
                     sound(car, job.place(), ModSounds.OIL_POUR.get(), 0.8F, 1.0F);
                 }
             }
-            case BELT, COIL, FAULT, AIR_FILTER -> {
+            case BELT, COIL, FAULT, AIR_FILTER, REPACK -> {
                 if (tick % 14 == 1) {
                     sound(car, job.place(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.5F, pitch);
                 }
@@ -393,6 +397,13 @@ public final class ServiceWork {
                 held.consume(1, player);
                 sound(car, place, SoundEvents.ANVIL_LAND, 0.2F, 1.8F);
                 done(player, car, car.carType().isBike() ? "pads" : i < 2 ? "front_pads" : "rear_pads", bad);
+            }
+            case REPACK -> {
+                car.setService(is.withPacking(1.0F));
+                held.consume(1, player);
+                sound(car, place, SoundEvents.WOOL_PLACE, 0.8F, 0.8F);
+                done(player, car, "packing", bad);
+                CarAdvancements.award(player, "repacked_muffler");
             }
             case PAN -> {
                 car.setService(is.withPan(0.0F));

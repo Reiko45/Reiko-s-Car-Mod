@@ -958,6 +958,9 @@ public final class Assembly {
             if (pipes != null && pipes.plan().turbo() && pipes.finish() == com.reiko.cars.headers.HeaderDesign.Finish.WRAP) {
                 com.reiko.cars.advancement.CarAdvancements.award(builder, "wrapped_turbo");
             }
+            if (MufflerPipes.isTunedToCruise(car.build())) {
+                com.reiko.cars.advancement.CarAdvancements.award(builder, "no_drone");
+            }
         }
         if (fitted.isTight()) {
             car.worked(player); // (a tire has no bolts to do up, and may well go on last)

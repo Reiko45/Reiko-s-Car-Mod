@@ -773,7 +773,7 @@ public final class Layout {
             case MUFFLER -> {
                 if (build.has(PartSlot.EXHAUST)) {
                     for (Place place : frame.mufflers(build.part(PartSlot.EXHAUST))) {
-                        out.add(piece(slot, fitted, part.id(), place, Rides.BODY, 0, 0, 0));
+                        out.add(piece(slot, fitted, part.shape(), place, Rides.BODY, 0, 0, 0));
                     }
                 }
             }

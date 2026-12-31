@@ -40,7 +40,7 @@ own **dashboard** at a **Dashboard Bench**, every gauge, switch, vent and screen
 has **six or eight wheels**, and steer with all of them: round in a tight circle, off at an angle like a crab, or straight sideways into a parking
 space. Keep it all cool with a **radiator, fan, water pump, hoses and oil cooler** you've sized and soldered at a **Cooling Bench** to match your engine's heat.
 Bend and weld your own **exhaust headers** at a **Header Bench**, where how long the pipes are and which way they go change the power and the
-sound. Carve, wrap and stitch your own **steering wheels and shifters** at a **Carving Bench**, with buttons that work.
+sound, and choose the rooms, the packing and the pipe inside your own **mufflers** at a **Muffler Bench** until it sounds just the way you like. Carve, wrap and stitch your own **steering wheels and shifters** at a **Carving Bench**, with buttons that work.
 Or go right back to the start, and **cast the engine block** yourself at an **Engine Foundry**: pick how many cylinders it has, how they're set out
 and how big they are, melt the metal, pour it and bore it. And when that's still not enough, roll your own **nitrous** bottles at a **Nitrous Bench**, drill the jets, and
 spray up to three stages of it.
@@ -909,7 +909,7 @@ the button is grayed out and JEI marks the missing parts in red.
 The cars at the Car Workbench come ready made. A **custom car** is one you put together yourself: start with a bare
 **frame** and bolt on every part by hand, out in the world. It drives as well, or as badly, as what you put in it. There
 are 23 frames and 614 parts, 8 more frames and 177 more parts for [motorcycles](#custom-motorcycles), with frames, gas tanks and handlebars [you draw yourself](#motorcycles-of-your-own), 6 frames and 64 parts for
-[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, exhaust headers [you bend yourself](#headers-of-your-own), steering wheels and shifters [you carve yourself](#steering-wheels-and-shifters-of-your-own), 34 for
+[trailers](#custom-trailers), 21 [add-ons for trucks](#truck-add-ons), 21 parts for [cars on tracks, afloat or jet-powered](#wild-builds), 29 to [wire up](#wiring-and-gadgets), 14 for [locking it up and for its dash screen](#alarms-and-locks), 9 that [help with the driving](#driver-assists), lights [you design yourself](#lights-of-your-own), brakes [you make yourself](#brakes-of-your-own) and 4 parts to set their balance, exhaust headers [you bend yourself](#headers-of-your-own), mufflers [you build yourself](#mufflers-of-your-own), steering wheels and shifters [you carve yourself](#steering-wheels-and-shifters-of-your-own), 34 for
 [police cars, fire engines, ambulances and tow trucks](#emergency-and-work-vehicles), 23 for [long trips](#expedition-rigs), 23 that make [a workshop on wheels](#mobile-workshops), 29 for
 [electric cars and hybrids](#electric-and-hybrid-builds), 57 for [gearboxes, drivelines and axles](#building-a-gearbox) you build yourself, 35 for [turbos](#building-a-turbo), 33 for [superchargers](#building-a-supercharger), 59 for [fuel systems](#building-a-fuel-system), 34 for [cooling systems](#building-a-cooling-system), 3 [engine computers](#engine-computers), 11 for [more axles and steering with all of them](#more-axles-and-steering-with-all-of-them), and 5 tractor frames, 3 for field tools and 127 parts for [farm machines](#tractors-and-farm-machines).
 
@@ -2625,6 +2625,46 @@ ones add more.
 
 **Three finished cars** in the creative menu have them: a black Hot Rod on a big-block with green snakes down each side, a cream Sport with a V12 and titanium pipes, and a blue Compact with a flat four that rumbles.
 
+### Mufflers of your own
+
+At a **Muffler Bench** you build a muffler from the inside out, and hear what that does to an engine as you go. It goes under any custom car, truck or bus, on any exhaust that takes a muffler: one on each pipe, or standing up on
+chimneys.
+
+The bench shows it cut open. **Click a room** to choose it, **drag a wall** to move it, drag the end to make the whole thing longer or shorter, and scroll over a room to tune it. **+** puts another wall in, and **-** takes one out. It
+has one to five rooms, and each does something else to the sound:
+
+| Room | What it does | Tuning it |
+| --- | --- | --- |
+| **Empty** | Sound bounces around in it and cancels itself out. Takes the most out of low notes, and gives a chopped-up beat | How far out of line the holes in its walls are: more is quieter and choppier, but harder to get through |
+| **Packed** | The pipe goes straight through it with holes in, and packing around it. Soaks up high notes, and hardly slows the gas | How tight it's packed: a thin muffler is quietest packed tight, and a fat one packed loosely |
+| **Resonator** | A closed room with a few holes into it. Swallows one note and leaves the rest alone | More holes make that a higher note, and a longer room a lower one |
+| **Turnaround** | The gas goes there, back, and there again. Very quiet, but the engine has to push | How far the pipes in it reach: longer ones keep in lower notes |
+
+| Pick | What it does |
+| --- | --- |
+| Shape and size | **Round**, **oval** or a **box**, 4 to 13 inches wide, 3 to 7 tall and 6 to 16 long. Bigger rooms keep in more of the low notes |
+| Bore | How wide the pipe through it is, 1 1/2 to 3 1/2 inches. A wide one lets the engine breathe, but lets more sound out |
+| Metal | **Aluminized** steel is cheap, heavy and easy to roll; **stainless** keeps its shine; **titanium** is half the weight and rings; **carbon fiber** weighs almost nothing and takes the edge off |
+| Finish | Brushed, polished, black, or painted in any color |
+| Packing | **Fiberglass** (lasts about 60,000 blocks), **steel wool** (400,000, but it has to be packed tight), **basalt** (200,000, and heavy) or **sheep's wool** (14,000) |
+| Extra | A **valve** that lets everything out past the muffler (**,** opens it as you drive), or a **whistle** |
+
+- **The curve** shows how much stays inside, from low notes on the left to high ones on the right. The yellow lines are the notes **your engine** makes out on the road. Put a resonator right on the first one, and the drone's gone.
+- Underneath it says how many decibels quieter it makes the engine, what it does to the power, and what it weighs. A meter behind the car says the same.
+- **Hear It** revs the engine up with it on. Change something while it runs, and you'll hear the change. **When New** and **Burned Out** show and play it both ways.
+- There are ten to start from: Everyday, Library, Two-Room, Four-Room, Bullet, Race, Drone Killer, Two-Faced, Sheepish and Teakettle. **Copy** gives a code for yours (`RKU1-...`) to share.
+
+**Making one** takes three steps. **Punch** the pipe: click or press space just as each chalk ring comes under the punch. **Knock** the walls and the packing in: hold to raise the mallet and let go to hit, down to the green line and
+no further, because it won't come back. Then **roll the end shut**: hold to lean on the roller, let go to ease off, and keep the dot in the green. Round ones are the easiest to roll. A bad seam leaks sound, and good work is worth a
+little more power; how good yours can get goes by your rank in [the machine shop](#the-machine-shop).
+
+**Packing burns out** as you drive, sooner with a turbo or a supercharger blowing hard, and the car gets louder bit by bit. **Muffler Packing** puts that right: lie down beside the car and hold it on the muffler, which is quicker
+with the car up on a lift. Whatever you packed it with to begin with is what it's like again. Mufflers that come in one piece never burn out, and sound just as they always have.
+
+**Four finished cars** in the creative menu have them: a green Cruiser you can hardly hear, a black Sport with a V12 stuffed with sheep's wool, a Hauler with a whistle on each chimney, and a Roadster that's quiet until you open its valve.
+
+They're not for motorcycles, off-road toys, tractors or ready-made cars.
+
 ### Electric and hybrid builds
 
 A custom car can run on electricity, or on both. Everything for that is on the Parts Bench's **Electric** page.
@@ -3018,7 +3058,8 @@ Every custom car's engine sound is its own, made by the game from what's in it, 
 - **The headers:** pipes [you've bent yourself](#headers-of-your-own) howl if they're all one length, and lope if they aren't.
 - **Turbos** whistle, and hiss when you lift off; **superchargers** whine. A turbo [built by hand](#building-a-turbo) whistles as fast as it's really spinning, and what it does when you lift goes by its blow-off valve. A supercharger [built by hand](#building-a-supercharger) whines as fast as its rotors go round, as loud as its gears are.
 - **The muffler** goes on where the pipes end, out by the sills for side pipes and on the chimneys for stacks. Quiet ones hold the engine
-  back a little; loud ones give some power. The **Valved Muffler** is both: **,** opens and shuts it as you drive.
+  back a little; loud ones give some power. The **Valved Muffler** is both: **,** opens and shuts it as you drive. One [you've built yourself](#mufflers-of-your-own)
+  sounds like what's in it, room by room.
 - **Revving:** hold **.** standing still, and let go. Loud exhausts pop and crackle when you lift off from high up.
 - The panel says what it all comes to ("loud, choppy V8") and how loud, and the **Dyno** does too, with a dial for how tightly a
   muffler's packed.
@@ -3322,7 +3363,7 @@ Try any part on any car before you make it. Press **Planner** at a Parts Bench, 
   right: power, weight, top speed, pickup, braking, cornering, range, price and class. Click to keep it.
 - **It knows what goes with what.** A part that needs another brings it along, and one that's in the way comes off; it says so
   both before and after. A part that can't go on says why.
-- **What you make by hand** can be tried first as well: [headers](#headers-of-your-own) that are drawn up for the engine you've planned (another engine, or a turbo, and they change along with it), ten
+- **What you make by hand** can be tried first as well: [headers](#headers-of-your-own) that are drawn up for the engine you've planned (another engine, or a turbo, and they change along with it), ten mufflers, ten
   [dashboards](#a-dashboard-of-your-own), engine blocks to cast, steering wheels and shifters, grilles, bumpers and spoilers, gas tanks and handlebars for motorcycles, and whatever you've made yourself and have on you.
 - **Two ideas to take apart:** **Sum of Its Parts** (a roadster, 879 hp) and **Own Two Hands** (a motorcycle) have hardly a thing on them you could buy. Cast engines, nitrous, cooling, a face and a tail, what's held on to, and
   the motorcycle's frame: it's all made by hand.
@@ -3356,7 +3397,7 @@ It goes by the car as it stands and by what you're carrying, so you can do thing
 plan: **Build it** on the planner's shopping list has it walk you through one of your own.
 
 For a plan of your own it knows the harder things too. What's built up from bare parts (an engine, a turbo, a supercharger, a carburetor, a gearbox) it shows going together **on the Engine Stand**. It says when to **cut** a frame, let
-Body Sections in, lower a roof and **weld** it all up. And what nobody can make for you, such as headers, a dashboard, a cast engine, a steering wheel, a grille, brakes, rims or tires, it sends you to the right bench for; any other that fits will do as well.
+Body Sections in, lower a roof and **weld** it all up. And what nobody can make for you, such as headers, a muffler, a dashboard, a cast engine, a steering wheel, a grille, brakes, rims or tires, it sends you to the right bench for; any other that fits will do as well.
 
 ### Blueprints
 
@@ -4152,7 +4193,7 @@ their five parts. `customCars.servicing` turns all of this off.
 
 ## Advancements
 
-The mod has its own tab of advancements (press **L**), 339 of them, from your first drive to winning a race. The tab
+The mod has its own tab of advancements (press **L**), 345 of them, from your first drive to winning a race. The tab
 appears the first time you drive; each branch follows one side of the mod, and an advancement shows once the one
 before it (or the one before that) is done.
 
@@ -4332,6 +4373,12 @@ before it (or the one before that) is done.
 | Potato, Potato | Make headers with one pipe 9 inches longer than another, just for the sound | Round the Bend |
 | Under Wraps | Put wrapped headers of your own between an engine and its turbo | Round the Bend |
 | In Full Song (goal) | Put a car on the Dyno whose own headers add 8% power or more; 50 experience | Round the Bend |
+| Pipe Down | Make a muffler of your own at a Muffler Bench | Some Assembly Required |
+| Library Voice (goal) | Make a muffler that keeps in 22 dB or more; 25 experience | Pipe Down |
+| Rooms to Let | Make a muffler with 4 empty rooms in it | Pipe Down |
+| Baa, Humbug | Pack a muffler with wool | Pipe Down |
+| Get Stuffed | Put fresh packing in a muffler of your own | Pipe Down |
+| Drone, Gone (goal) | Have a car with a muffler that swallows the very note its engine drones at on a long road; 50 experience | Pipe Down |
 | Get a Grip | Make a steering wheel of your own at a Carving Bench | Some Assembly Required |
 | Stick With It | Make a shifter of your own at a Carving Bench | Get a Grip |
 | Steady as She Goes (challenge) | Make a steering wheel or a shifter that comes out 95 out of 100 or better; 50 experience | Get a Grip |
@@ -4558,6 +4605,8 @@ optional `min`, so a datapack can add its own.
 | Ceramic Coating | glass bottle, 2 nether quartz, amethyst shard, slimeball |
 | Microfiber Cloth | 3 string and cyan dye in a square |
 | Header Bench | lever, blaze rod, iron ingot on top, blast furnace, iron block, iron ingot across the middle, planks, crafting table, planks along the bottom |
+| Muffler Bench | wool, piston, iron ingot on top, smooth stone, iron block, smooth stone across the middle, planks, crafting table, planks along the bottom |
+| Muffler Packing ×2 | three glass blocks over three string |
 | Engine Foundry | iron ingot, cauldron, iron ingot on top, blast furnace, iron block, diamond across the middle, bricks, sand, bricks along the bottom |
 | Brake Bench | iron ingot, grindstone, iron ingot on top, redstone, iron block, redstone across the middle, planks, crafting table, planks along the bottom |
 | Body Kit Bench | shears, blaze powder, iron ingot on top, iron ingot, anvil, iron ingot across the middle, planks, crafting table, planks along the bottom |
@@ -5047,7 +5096,7 @@ game test then checks there's no manual and no recipe for one).
 ```sh
 ./gradlew build             # build the jar into build/libs/
 ./gradlew runGameTestServer -Ptests=service,bodyshop  # only the in-game tests with one of these in their names
-./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, superchargers built by hand, fuel systems built by hand, cooling systems built by hand, exhaust headers made by hand, steering wheels and shifters made by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, motorcycles of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
+./gradlew runGameTestServer # run all the in-game tests (payments, pumps, pipes, fuel, diesel, locks, the workbench, semis, trailers, motorcycles, wear and repairs, crash damage, seat belts and airbags, panels shaped by hand, bodywork by hand, the road paver, the construction machines, custom cars, building engines and the dyno, gearboxes built by hand, turbos built by hand, superchargers built by hand, fuel systems built by hand, cooling systems built by hand, exhaust headers made by hand, mufflers made by hand, steering wheels and shifters made by hand, engine computers, the Car Lift and the Engine Hoist, restomods, shifting by hand, hydraulics, cutting and welding, frames of your own, motorcycles of your own, the Storage Lift, the Key Rack and the Logbook, semis and buses, moving parts, custom interiors, players' badges, drifting, going off the road, seasons, tire chains, windows and coolant, sound systems and exhausts, wiring, fuses and gadgets, cars that steer, park and drive themselves, police cars, fire engines, ambulances and tow trucks, trucks with a workshop on them, the machine shop, rims and tires made by hand, lights and glass of players' own, plating and engraving, clay, polish, wax and ceramic coating, springs, shocks, sway bars and lining wheels up, paint and the Paint Booth, junkyards and wrecks, tow trucks, mail, keys, fares, buying and selling, advancements), then exit
 ./gradlew runClient         # start a dev client
 ./gradlew runClient -Pshowcase  # build a test scene, buy fuel, drive, save screenshots to run/screenshots/, quit
 ./gradlew runClient -Pshowcase=workbench  # the same for the Car Workbench and its JEI pages
@@ -5113,6 +5162,7 @@ game test then checks there's no manual and no recipe for one).
 ./gradlew runClient -Pshowcase=care       # polished cars beside plain ones, wax and coating drying, rain beading up, each tool at work by hand (or care:shine,film,beads,hands,kinds,guide)
 ./gradlew runClient -Pshowcase=axles      # axles held up to a frame, all eight of them from underneath, a lift axle going up, cars turning on the spot, crabbing and parking sideways, the finished cars (or axles:cars,fit,frames,lift,turn,park,crab,hero)
 ./gradlew runClient -Pshowcase=headers    # the Header Bench and its screens, bending and welding a set, all there are to start from, three cars that have them, and them on bare engines, with a turbo or without (or headers:bench,screens,make,wall,cars,engines,turbo)
+./gradlew runClient -Pshowcase=mufflers   # the Muffler Bench and its screens, all ten to start from inside and out, making one, a wall of them, and four cars that have them (or mufflers:bench,screens,use,make,wall,cars)
 ./gradlew runClient -Pshowcase=casting    # the Engine Foundry and its screens, casting and boring a block, every sort of block there is on a wall, motorcycle engines on their stands, and the finished cars and motorcycles that have them (or casting:foundry,screens,make,makebig,wall,stands,cars,bikes; about a minute)
 ./gradlew runClient -Pshowcase=brakes     # the Brake Bench and its screens, making a brake and truing one up, eight brakes, three cars that have them, discs glowing at dusk, the balance and wheels locking (or brakes:bench,make,true,wall,cars,glow,hero,balance,drive)
 ./gradlew runClient -Pshowcase=ownboard   # the Dashboard Bench and its screens, sawing one out and wiring it up, all eleven to start from, from the driver's seat of nine cars, switches, vents and gloveboxes by hand, at night, driving, and three cars that have them (or ownboard:bench,screen,make,wall,slots,seats,hands,night,cars,drive)
@@ -5240,7 +5290,7 @@ of `car/CarType.java`.
 The block models are in `street.py` (signs, lights, the bus shelter, the mailbox and so on), `shops.py` (the pumps, the
 benches and the offices), `roadside.py` (the toll booth and gate, the car wash and the garage button), `junk.py` (crushed
 cars, scrap heaps, tire stacks and corrugated fence), `sewing.py` (the sewing machine), `garage.py` (the car lift and the engine hoist, in the pieces that move), `collection.py` (the storage lift and the key rack), `tuning.py` (the engine stand, the dyno and its rollers, the alignment rack and its turn plates) and
-`machining.py` (the lathe and the milling machine), `wheelshop.py` (the wheel foundry, the tire press, the tire machine and the wheel balancer), `frametable.py` (the frame table), `platingshop.py` (the buffing wheel, the plating tank and the engraver's bench), `glassbench.py` (the lamp bench and the glass bench), `brakebench.py` (the brake bench), `headerbench.py` (the header bench), `carvingbench.py` (the carving bench), `motorcyclebench.py` (the motorcycle bench); `doors.py` draws the garage doors' textures. What's drawn in code
+`machining.py` (the lathe and the milling machine), `wheelshop.py` (the wheel foundry, the tire press, the tire machine and the wheel balancer), `frametable.py` (the frame table), `platingshop.py` (the buffing wheel, the plating tank and the engraver's bench), `glassbench.py` (the lamp bench and the glass bench), `brakebench.py` (the brake bench), `headerbench.py` (the header bench), `mufflerbench.py` (the muffler bench), `carvingbench.py` (the carving bench), `motorcyclebench.py` (the motorcycle bench); `doors.py` draws the garage doors' textures. What's drawn in code
 has to match them: a pump is two blocks tall and faces north, its screen's face at z = 3, 19 to 26 pixels up, and its
 sign's face at z = 3, 28 to 32 up, because that's where the lit price and the fuel's name are drawn.
 
@@ -5349,6 +5399,7 @@ src/main/java/com/reiko/cars/
 ├── grips/                steering wheels and shifters of players' own: what's drawn (GripDesign, with a Choice for everything there is to pick, Stuff and Covering for what it's made of and wrapped in, GripPreset to start from), its shape and colors (GripForm, GripShapes, GripPaint, made as they're needed), making them (GripWork: run on the client, and again on the server from what the hand did), and what a driver's looking at (GripAim)
 ├── casting/              engine blocks people cast themselves: what's drawn and what that makes (BlockDesign, BlockLayout, BlockPreset), melting, pouring and boring it (BlockWork), the Engine Foundry and its menu, and how a block's shape is stretched to its size (Stretch)
 ├── headers/              exhaust headers of players' own: what's drawn (HeaderDesign, HeaderPlan), which way that makes the pipes go and what's in their way (HeaderRoute, Flank), making them longer or even (HeaderFit), what they do to an engine (HeaderFlow), their shape (HeaderShapes, made as it's needed), and making them (HeaderWork: run on the client, and again on the server from what was done; HeaderMenu); custom/HeaderPipes puts them on a car
+├── mufflers/             mufflers of players' own: what's drawn (MufflerDesign, MufflerPreset to start from), what that does to an engine (MufflerFlow; how it sounds is in sound/Muffling, room by room), its shape (MufflerShapes, made as it's needed), and making one (MufflerWork: run on the client, and again on the server from what was done; MufflerMenu); custom/MufflerPipes puts them on a car, and burns out their packing
 ├── brakes/               brakes of players' own: what's drawn (BrakeDesign) and its shape (BrakeShapes, made as it's needed), making one (BrakeWork: run on the client, and again on the server from what was done; BrakeMenu), how hot they are and what that does (CarBrakes, on whichever side drives the car; Disc and Stopping have nothing of the game in them), and discs that aren't flat any more (Warp)
 ├── glass/                lights and glass of players' own: the shape of either (Outline, Shears), what's drawn (LampDesign with its LampCells, PaneDesign with its PaneArt) and what there is to start from (LampPreset, PanePreset), lights' shapes (LampShapes, made as they're needed) and when each lamp's lit (LampDesign.lit, by its tag and a LampState), what's been done to a part's windows (Glazing) and doing it (Glazier), the two benches (GlassMenu) and the hand work at them (Tracing: run on the client, and again on the server from what was done). custom/GlassMesh cuts the windows into a part's mesh, and custom/WindowFitting says where one can go; client/glass has the screens, holding a pane up to a car, and the glow
 ├── offroad/              off the road: sinking into the ground and getting out of it (Bog, which has nothing of the game in it), what each kind of ground and tire is to it (Terrain, Tread), what's locked and geared (Drivetrain), TirePressure, a car's own share of it all, with climbing (Footing), how it leans on its wheels (Lean, on clients), what somebody beside it can do (Recovery), and the mud, boards and compressor
@@ -5441,6 +5492,7 @@ tools/axles/              writes the words about more axles and steering with al
 tools/grips/              writes the Carving Bench's names, texts, recipe and block states (assets.py); the parts are in tools/custom/partslist.py, their shapes are made by grips/GripShapes.java, and the sounds are in tools/sounds/grips.py
 tools/casting/            writes the Engine Foundry's names, texts, recipe and block states (assets.py)
 tools/headers/            writes the Header Bench's names, texts, recipe and block states (assets.py), and finds the bends there are to start from (Ready.java, which writes headers/HeaderReady.java); the part is in tools/custom/headerlist.py, its shape is made by headers/HeaderShapes.java, and the sounds are in tools/sounds/headers.py
+tools/mufflers/           writes the Muffler Bench's names, texts, recipe and block states, and the packing's icon (assets.py); the part is in tools/custom/mufflerlist.py, its shape is made by mufflers/MufflerShapes.java, and the sounds are in tools/sounds/mufflers.py
 tools/brakes/             writes the Brake Bench's names, texts, recipe and block states (assets.py); the parts that set the balance are in tools/custom/brakelist.py, their shapes in tools/models/custom_brakes.py, and the sounds in tools/sounds/brakes.py
 tools/glass/              writes the Lamp Bench's and the Glass Bench's names, texts, recipes and block states, and draws the suction cups (assets.py); their sounds are tools/sounds/glass.py, and tools/models/custom_lamps.py measures where each frame has room for lights (data/reikocars/custom/lamps.json)
 tools/climate/            draws the tire chains, the ice scraper, the coolant and the washer fluid, and writes their recipes (assets.py)

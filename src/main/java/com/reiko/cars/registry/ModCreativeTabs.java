@@ -131,6 +131,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.OXYGEN_SENSOR.get());
                 output.accept(ModItems.THERMOSTAT.get());
                 output.accept(ModItems.RELAY.get());
+                output.accept(ModItems.MUFFLER_PACKING.get());
                 output.accept(ModItems.DRAIN_PAN.get());
                 output.accept(ModItems.USED_OIL.get());
                 output.accept(ModItems.BODY_HAMMER.get());
@@ -226,6 +227,10 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.HEADER_BENCH.get());
                 com.reiko.cars.headers.HeaderDesign.samples().forEach(design -> output.accept(
                         com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.headers.HeaderDesign.PART).with(design))));
+                output.accept(ModItems.MUFFLER_BENCH.get());
+                for (com.reiko.cars.mufflers.MufflerPreset preset : com.reiko.cars.mufflers.MufflerPreset.values()) {
+                    output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(com.reiko.cars.mufflers.MufflerDesign.PART).with(preset.design)));
+                }
                 output.accept(ModItems.CARVING_BENCH.get());
                 for (com.reiko.cars.grips.GripPreset preset : com.reiko.cars.grips.GripPreset.values()) {
                     output.accept(com.reiko.cars.custom.CustomPartItem.fresh(com.reiko.cars.custom.CustomParts.get(preset.design.part()).with(preset.design)));
@@ -315,6 +320,7 @@ public final class ModCreativeTabs {
                 Examples.sprayed().forEach(each -> output.accept(each.stack()));
                 Examples.cooled().forEach(each -> output.accept(each.stack()));
                 Examples.piped().forEach(each -> output.accept(each.stack()));
+                Examples.muffled().forEach(each -> output.accept(each.stack()));
                 Examples.cast().forEach(each -> output.accept(each.stack()));
                 Examples.trips().forEach(each -> output.accept(each.stack()));
                 Examples.service().forEach(each -> output.accept(each.stack()));

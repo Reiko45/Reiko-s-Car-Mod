@@ -366,6 +366,14 @@ public final class PartText {
                 line(out, headers.finish() == com.reiko.cars.headers.HeaderDesign.Finish.WRAP ? "header_wrap" : "header_ceramic");
             }
         }
+        if (part.design() instanceof com.reiko.cars.mufflers.MufflerDesign muffler) {
+            line(out, "muffler_size", com.reiko.cars.mufflers.MufflerText.across(muffler), com.reiko.cars.mufflers.MufflerText.inches(muffler.length() / 2.0), com.reiko.cars.mufflers.MufflerText.inches(muffler.inches()));
+            line(out, "muffler_rooms." + muffler.rooms().size(), muffler.rooms().stream().map(room -> Component.translatable("mufflers.reikocars.room." + room.kind().name().toLowerCase(Locale.ROOT)))
+                    .reduce((a, b) -> Component.translatable("mufflers.reikocars.and", a, b)).orElseThrow());
+            if (muffler.isPacked()) {
+                line(out, "muffler_packing", muffler.packing().displayName());
+            }
+        }
         if (part.design() instanceof com.reiko.cars.grips.GripDesign grip) {
             line(out, grip.isWheel() ? "grip_wheel" : "grip_knob", grip.isWheel() ? com.reiko.cars.grips.GripForm.centimeters(grip.get(com.reiko.cars.grips.Choice.SIZE)) : grip.knobGrams(),
                     grip.stuff().displayName());
@@ -675,8 +683,12 @@ public final class PartText {
                 line(out, "no_muffler");
             }
         } else if (part.kind() == PartKind.MUFFLER) {
-            int hush = Math.round((1.0F - part.stat("hush")) * 100);
-            line(out, hush > 5 ? "quieter" : "barely", hush);
+            if (part.design() instanceof com.reiko.cars.mufflers.MufflerDesign muffler) {
+                line(out, "muffler_quiets", Math.round(muffler.quiets(com.reiko.cars.mufflers.MufflerDesign.BEATS, com.reiko.cars.mufflers.MufflerDesign.REDLINE, 0)));
+            } else {
+                int hush = Math.round((1.0F - part.stat("hush")) * 100);
+                line(out, hush > 5 ? "quieter" : "barely", hush);
+            }
             if (part.stat("valve") > 0) {
                 line(out, "valve");
             }

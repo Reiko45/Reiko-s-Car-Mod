@@ -9,6 +9,7 @@ import com.reiko.cars.dashboard.DashDesign;
 import com.reiko.cars.glass.LampDesign;
 import com.reiko.cars.grips.GripDesign;
 import com.reiko.cars.headers.HeaderDesign;
+import com.reiko.cars.mufflers.MufflerDesign;
 import com.reiko.cars.wheels.RimDesign;
 import com.reiko.cars.wheels.WheelDesign;
 import io.netty.buffer.ByteBuf;
@@ -24,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * What somebody's drawn up for a part they make themselves: a rim, a tire ({@link WheelDesign}), a pair of lights ({@link LampDesign}), a brake ({@link BrakeDesign}),
- * a dashboard ({@link DashDesign}), a set of exhaust headers ({@link HeaderDesign}), an engine block ({@link BlockDesign}), a steering wheel or a shift knob ({@link GripDesign}),
+ * a dashboard ({@link DashDesign}), a set of exhaust headers ({@link HeaderDesign}), a muffler ({@link MufflerDesign}), an engine block ({@link BlockDesign}), a steering wheel or a shift knob ({@link GripDesign}),
  * a grille, a bumper or a spoiler ({@link KitDesign}), or a motorcycle's gas tank or handlebars ({@link com.reiko.cars.bikeparts.BikePartDesign}).
  * It's part of the {@link CustomPart} it's of, so whatever asks a part for its numbers gets what this one's come to, and wherever a part's
  * kept, its design is too.
@@ -62,6 +63,7 @@ public interface PartDesign {
                 : code.startsWith(HeaderDesign.LETTER) ? HeaderDesign.of(code)
                 : code.startsWith(GripDesign.LETTER) ? GripDesign.of(code)
                 : code.startsWith(BlockDesign.LETTER) ? BlockDesign.of(code)
+                : code.startsWith(MufflerDesign.LETTER) ? MufflerDesign.of(code)
                 : code.startsWith(KitDesign.LETTER) ? KitDesign.of(code) : WheelDesign.of(code);
     }
 
@@ -80,6 +82,7 @@ public interface PartDesign {
             case BrakeDesign.PART -> BrakeDesign.PLAIN;
             case DashDesign.PART -> com.reiko.cars.dashboard.DashPreset.DAILY.design;
             case HeaderDesign.PART -> HeaderDesign.PLAIN;
+            case MufflerDesign.PART -> MufflerDesign.plain();
             case GripDesign.WHEEL -> GripDesign.plain(true);
             case GripDesign.KNOB -> GripDesign.plain(false);
             case BlockDesign.PART -> BlockDesign.PLAIN;

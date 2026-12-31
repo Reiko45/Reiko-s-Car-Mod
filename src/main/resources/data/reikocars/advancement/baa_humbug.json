@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:pipe_down",
+  "display": {
+    "icon": {
+      "id": "minecraft:white_wool"
+    },
+    "title": {
+      "translate": "advancements.reikocars.baa_humbug.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.baa_humbug.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "wool_muffler": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "wool_muffler"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wool_muffler"
+    ]
+  ]
+}

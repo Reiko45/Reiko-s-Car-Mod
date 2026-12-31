@@ -3,6 +3,21 @@
 Reiko's Car Mod, for Minecraft 1.21.1 (NeoForge). Needs BuildCraft Reborn 2.1.0+ and Reiko's Economy Mod 1.1.0+;
 JEI, Patchouli, Xaero's Minimap, Reiko's Terrain and Weather and Serene Seasons are optional.
 
+## 1.101.0
+
+- **Mufflers of your own.** At a **Muffler Bench** you build one from the inside out, and set your own exhaust sound. It's drawn cut open: drag its walls, and choose what each of its one to five rooms does.
+  - **Empty** rooms keep in low notes and give it a chopped-up beat. **Packed** ones soak up high notes. A **resonator** swallows one note and leaves the rest. A **turnaround** sends the gas there, back, and there again, for the quietest of all.
+  - Three shapes, any size that fits, nine widths of pipe, four metals, four finishes, four kinds of packing (one's off a sheep), and a valve or a whistle on the end if you want it.
+  - A curve shows how much stays inside, from low notes to high ones, with the notes your engine makes on the road marked on it. Put a resonator right on the drone and it's gone.
+  - **Hear It** plays your engine through it, and changes as you change it. The sound in the car is worked out from the same rooms, so no two are quite alike.
+  - A wide pipe lets a big engine breathe; a narrow one is quieter and costs a bit of power.
+  - **Making it** is done by hand: punch the pipe on its marks, knock the walls and the packing in, and roll the end shut.
+  - Ten to start from, from Library (you'd hardly know the engine was on) to Teakettle, and codes to share them (`RKU1-...`).
+- **Packing burns out** as you drive, and the car gets louder. Hold **Muffler Packing** on the muffler, under the car, to pack it again.
+- **Four finished cars** in the creative menu and the planner's Ideas: Quiet, Please; Sheep in Wolf's Clothing; Kettle's On; and Dawn and Midnight. The planner has all ten mufflers to try on, and Your First Build sends you to the bench.
+- Six advancements (from Pipe Down to Drone, Gone) and two entries in the Car Manual.
+- Mufflers that come in one piece sound and drive just as they did.
+
 ## 1.100.0
 
 - **Draw your own motorcycle.** The Frame Table does motorcycles now: set **Kind** to Bike on its Body page, and pick one of eight styles to start from.

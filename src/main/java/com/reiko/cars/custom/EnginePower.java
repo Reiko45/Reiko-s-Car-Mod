@@ -165,7 +165,7 @@ public final class EnginePower {
         this.plumbing = blower == null ? Plumbing.NONE : belted ? Blowers.plumbing(build) : Turbos.plumbing(build);
         double blown = blower == null || belted || Turbos.isBuilt(blower) || Turbos.leaks(build) ? 0.0 : blower.good("power") * turnedUp(blower, managed);
         this.blows = blower == null ? 0 : blower.part().is("supercharger_roots") ? 1 : blower.part().is("supercharger_centrifugal") ? 2 : 3;
-        this.extra = electric ? 0.0 : good(build, PartSlot.INTAKE) + good(build, PartSlot.IGNITION) + good(build, PartSlot.EXHAUST) + good(build, PartSlot.MUFFLER)
+        this.extra = electric ? 0.0 : good(build, PartSlot.INTAKE) + good(build, PartSlot.IGNITION) + good(build, PartSlot.EXHAUST) + MufflerPipes.power(build, part)
                 + (build.has(PartSlot.EXHAUST_TIPS) ? build.part(PartSlot.EXHAUST_TIPS).stat("power") : 0.0)
                 + (build.has(PartSlot.EXHAUST) || engine == null ? 0.0 : 0.02)
                 - (belted && !Blowers.isHead(blower.part()) && !Blowers.blows(build) ? Blowers.DEAD_WEIGHT : 0.0); // (it's in the way, if it isn't turning)

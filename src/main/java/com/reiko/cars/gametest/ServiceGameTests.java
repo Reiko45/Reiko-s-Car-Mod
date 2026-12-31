@@ -152,6 +152,7 @@ public final class ServiceGameTests {
             case DIPSTICK -> ModItems.SCAN_TOOL.get();
             case DRAIN -> ModItems.DRAIN_PAN.get();
             case PADS -> ModItems.BRAKE_PADS.get();
+            case MUFFLER -> ModItems.MUFFLER_PACKING.get();
             case FAULT -> place.fault().item() == null ? ModItems.SCAN_TOOL.get() : place.fault().item();
         }, 4);
     }

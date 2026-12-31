@@ -1,0 +1,31 @@
+{
+  "parent": "reikocars:some_assembly",
+  "display": {
+    "icon": {
+      "id": "reikocars:muffler_bench"
+    },
+    "title": {
+      "translate": "advancements.reikocars.pipe_down.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.pipe_down.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "own_muffler": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "own_muffler"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "own_muffler"
+    ]
+  ]
+}

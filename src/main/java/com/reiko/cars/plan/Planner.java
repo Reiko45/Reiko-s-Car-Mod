@@ -355,13 +355,16 @@ public final class Planner {
 
     // ---- what's drawn up already ----
 
-    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers for its engine, dashboards, steering wheels, shift knobs, grilles, bumpers and spoilers, and gas tanks and handlebars for motorcycles. */
+    /** Of what people draw up and make themselves, those that are there to begin with and that suit {@code build}: headers and mufflers for its engine, dashboards, steering wheels, shift knobs, grilles, bumpers and spoilers, and gas tanks and handlebars for motorcycles. */
     public static List<CustomPart> ready(Build build, PartKind kind) {
         CustomPart engine = build.part(PartSlot.ENGINE);
         if (kind == PartKind.HEADERS && engine != null && HeaderPipes.layout(engine) != null) {
             boolean turbo = HeaderPipes.isTurbo(build.part(PartSlot.BOOST));
             return java.util.Arrays.stream(HeaderDesign.Preset.values()).filter(preset -> (preset == HeaderDesign.Preset.TURBO) == turbo)
                     .map(preset -> CustomParts.get(HeaderDesign.PART).with(HeaderPipes.ready(preset, engine))).toList();
+        }
+        if (kind == PartKind.MUFFLER) {
+            return java.util.Arrays.stream(com.reiko.cars.mufflers.MufflerPreset.values()).map(preset -> CustomParts.get(com.reiko.cars.mufflers.MufflerDesign.PART).with(com.reiko.cars.custom.MufflerPipes.ready(preset, build))).toList();
         }
         if (kind == PartKind.STEERING_WHEEL || kind == PartKind.SHIFTER) {
             CustomPart plain = CustomParts.get(kind == PartKind.SHIFTER ? GripDesign.KNOB : GripDesign.WHEEL);
@@ -384,7 +387,7 @@ public final class Planner {
                 .map(preset -> CustomParts.get(DashDesign.PART).with(preset.design)).toList();
     }
 
-    /** What {@code part} is called: and if it's a set of headers, an engine block, a gas tank or handlebars that were drawn up already, which. */
+    /** What {@code part} is called: and if it's a set of headers, a muffler, an engine block, a gas tank or handlebars that were drawn up already, which. */
     public static Component name(Build build, CustomPart part) {
         if (part.design() instanceof BlockDesign design && BlockPreset.of(design) != null) {
             return Component.translatable("plan.reikocars.ready", BlockPreset.of(design).displayName(), part.displayName());
@@ -398,6 +401,10 @@ public final class Planner {
             if (each.design.equals(part.design())) {
                 return Component.translatable("plan.reikocars.ready", each.displayName(), part.displayName());
             }
+        }
+        com.reiko.cars.mufflers.MufflerPreset can = part.design() instanceof com.reiko.cars.mufflers.MufflerDesign design ? com.reiko.cars.custom.MufflerPipes.preset(design) : null;
+        if (can != null) {
+            return Component.translatable("plan.reikocars.ready", can.displayName(), part.displayName());
         }
         CustomPart engine = build.part(PartSlot.ENGINE);
         HeaderDesign.Preset preset = engine != null && part.design() instanceof HeaderDesign design ? HeaderPipes.preset(design, engine) : null;

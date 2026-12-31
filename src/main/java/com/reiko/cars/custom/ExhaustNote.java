@@ -17,6 +17,8 @@ public final class ExhaustNote {
     private static final double REACH = 24.0;
     private static final double LEAST = 14.0;
     private static final double MOST = 60.0;
+    /** How many decibels it is on a meter for each ten times as loud. */
+    public static final double METER = 62.0;
     /** How far it is through the headers an engine comes with, in meters. */
     private static final double ORDINARY = 0.45;
 
@@ -25,6 +27,10 @@ public final class ExhaustNote {
     /** Its voice, or null for a motor's: that hasn't one. */
     @Nullable
     public final EngineVoice voice;
+    /** The word for what a muffler of somebody's own makes of it, or null if there's none to say or there isn't one. */
+    @Nullable
+    private String like;
+    private boolean own;
 
     /** What an engine sounds like that's not in anything, with whatever {@code build} has bolted to it. */
     public static ExhaustNote onStand(Build build) {
@@ -33,6 +39,11 @@ public final class ExhaustNote {
 
     /** {@code open} is whether the valve in its muffler is, if it has one. */
     ExhaustNote(FrameKind frame, Build build, EnginePower power, boolean open) {
+        this(frame, build, power, open, 0);
+    }
+
+    /** The same with {@code burnt} of the packing in its muffler gone, of {@link com.reiko.cars.mufflers.MufflerDesign#STEPS}. */
+    ExhaustNote(FrameKind frame, Build build, EnginePower power, boolean open, int burnt) {
         Fitted engine = build.get(PartSlot.ENGINE);
         CustomPart exhaust = build.part(PartSlot.EXHAUST);
         CustomPart muffler = exhaust == null ? null : build.part(PartSlot.MUFFLER);
@@ -43,6 +54,7 @@ public final class ExhaustNote {
         double rasp = 0.95;
         double chop = 0.0;
         double whistle = 0.0;
+        com.reiko.cars.sound.Muffling through = null;
         if (exhaust != null) {
             loud = exhaust.stat("loud");
             free = exhaust.stat("free");
@@ -58,6 +70,16 @@ public final class ExhaustNote {
             rasp = valve ? 0.65 : muffler.stat("rasp") + 0.05 * packing + 0.35 * exhaust.stat("rasp");
             chop = valve ? 0.0 : muffler.stat("chop");
             whistle = valve ? 0.0 : muffler.stat("whistle");
+            if (!valve && muffler.design() instanceof com.reiko.cars.mufflers.MufflerDesign made) { // worked out for this very engine
+                int beats = engine == null || electric ? com.reiko.cars.mufflers.MufflerDesign.BEATS : firing(engine.part()).beats();
+                double leaks = 1.0 - Math.min(1.0, build.get(PartSlot.MUFFLER).quality()); // (through a bad seam, or a rusty one)
+                loud = exhaust.stat("bare") * made.hush(beats, power.redline > 0.0 ? power.redline : com.reiko.cars.mufflers.MufflerDesign.REDLINE, burnt) * (float) (1.0 + 0.2 * leaks);
+                deep = 0.4 * exhaust.stat("deep") + 0.25 * made.deep(burnt);
+                rasp = made.rasp(burnt) + 0.35 * exhaust.stat("rasp") + 0.3 * leaks;
+                through = made.inside(burnt);
+                own = true;
+                like = made.like(burnt);
+            }
         }
         loud *= 1.0F + (build.has(PartSlot.EXHAUST_TIPS) ? build.part(PartSlot.EXHAUST_TIPS).stat("loud") : 0.0F);
         if (electric) {
@@ -107,12 +129,12 @@ public final class ExhaustNote {
         double each = litres / Math.max(1.0, engine.part().stat("cylinders", firing.beats()));
         EngineVoice voice = new EngineVoice(firing, each, power.idle, power.redline, power.lope, free, Math.max(0.2, (exhaust == null ? 0.3 : exhaust.stat("pipe", 2.0F)) + longer),
                 exhaust == null ? 0.8 : exhaust.stat("split"), deep, rasp, chop, whistle, blows, power.boost,
-                (intake == null ? 0.9 : intake.part().isFuelCase() ? com.reiko.cars.fuel.FuelSystems.roars(intake) : intake.part().stat("roar", 0.2F)) * (diesel ? 0.4 : 1.0), diesel ? 1.0 : engine.part().stat("air") > 0.0F ? 0.4 : 0.15, 0, 0.0, 1.0, uneven);
+                (intake == null ? 0.9 : intake.part().isFuelCase() ? com.reiko.cars.fuel.FuelSystems.roars(intake) : intake.part().stat("roar", 0.2F)) * (diesel ? 0.4 : 1.0), diesel ? 1.0 : engine.part().stat("air") > 0.0F ? 0.4 : 0.15, 0, 0.0, 1.0, uneven, through);
         this.voice = charged && blows != Blower.NONE ? voice.humming(com.reiko.cars.blower.Blowers.hums(build), 0.45 + 0.95 * com.reiko.cars.blower.Blowers.whines(build)) : voice;
     }
 
     /** How {@code engine}'s cylinders fire. */
-    private static Firing firing(CustomPart engine) {
+    static Firing firing(CustomPart engine) {
         return switch (Engines.family(engine)) {
             case "i3" -> Firing.I3;
             case "flat4", "flat_four" -> Firing.FLAT4;
@@ -155,7 +177,7 @@ public final class ExhaustNote {
     }
 
     static int decibels(double loudness) {
-        return (int) Math.round(90.0 + 62.0 * Math.log10(Math.max(0.1, loudness)));
+        return (int) Math.round(90.0 + METER * Math.log10(Math.max(0.1, loudness)));
     }
 
     /** What it's like, in a few words: "loud, choppy V8 rumble". Null for a motor. */
@@ -167,7 +189,7 @@ public final class ExhaustNote {
         MutableComponent out = Component.empty();
         int words = 0;
         String how = loudness < 0.72F ? "hushed" : loudness < 0.95F ? "quiet" : loudness > 1.85F ? "deafening" : loudness > 1.4F ? "loud" : null;
-        String like = voice.whistle() > 0.3 ? "whistling" : voice.chop() > 0.3 ? "choppy" : voice.rasp() > 0.55 ? "raspy" : voice.deep() > 0.35 ? "deep" : voice.open() > 0.5 ? "open" : null;
+        String like = own ? this.like : voice.whistle() > 0.3 ? "whistling" : voice.chop() > 0.3 ? "choppy" : voice.rasp() > 0.55 ? "raspy" : voice.deep() > 0.35 ? "deep" : voice.open() > 0.5 ? "open" : null;
         for (String word : new String[] {how, voice.lope() > 0.3 ? "lumpy" : null, like}) {
             if (word != null && words < 2) {
                 out.append(words++ > 0 ? ", " : "").append(Component.translatable("custom.reikocars.note." + word));

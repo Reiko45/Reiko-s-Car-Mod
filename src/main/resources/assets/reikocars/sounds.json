@@ -2166,5 +2166,50 @@
       }
     ],
     "subtitle": "subtitles.reikocars.cooling.burst"
+  },
+  "mufflers.punch": {
+    "sounds": [
+      {
+        "name": "reikocars:muffler_punch",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.mufflers.punch"
+  },
+  "mufflers.miss": {
+    "sounds": [
+      {
+        "name": "reikocars:muffler_miss",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.mufflers.miss"
+  },
+  "mufflers.ram": {
+    "sounds": [
+      {
+        "name": "reikocars:muffler_ram",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.mufflers.ram"
+  },
+  "mufflers.roll": {
+    "sounds": [
+      {
+        "name": "reikocars:muffler_roll",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.mufflers.roll"
+  },
+  "mufflers.creak": {
+    "sounds": [
+      {
+        "name": "reikocars:muffler_creak",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.reikocars.mufflers.creak"
   }
 }

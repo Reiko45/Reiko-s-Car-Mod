@@ -170,6 +170,9 @@ public final class BuildStats {
     /** What its engine sounds like; and with the valve in its muffler open: the same thing if there isn't one. */
     public final ExhaustNote note;
     public final ExhaustNote openNote;
+    /** The same as the packing in its muffler burns out, a step at a time: made when they're asked for. */
+    private final ExhaustNote[] burnt = new ExhaustNote[com.reiko.cars.mufflers.MufflerDesign.STEPS + 1];
+    private final java.util.function.IntFunction<ExhaustNote> burns;
     /** What plays its radio. */
     public final SoundSystem sound;
     /** All of it in one number: about 100 for an ordinary finished car. */
@@ -442,11 +445,21 @@ public final class BuildStats {
                 * (float) Math.sqrt(electric ? spins : this.engine.redline / (1.1 * engine.part().stat("rpm", 6000.0F)));
         this.note = new ExhaustNote(frame, build, this.engine, false);
         this.openNote = stat(build, PartSlot.MUFFLER, "valve") > 0.0F ? new ExhaustNote(frame, build, this.engine, true) : note;
+        this.burnt[0] = note;
+        this.burns = burnt -> new ExhaustNote(frame, build, this.engine, false, burnt);
         this.loudness = note.loudness;
         this.sound = new SoundSystem(build);
         this.problems = problems(frame, build);
         this.score = problems.stream().anyMatch(problem -> problem.reason() == Reason.MISSING) ? 0
                 : frame.farm ? (int) Math.round(45.0 * topSpeed / 0.5 + 55.0 * Math.pow(drawbar / 110.0, 0.6)) : (int) Math.round(40.0 * topSpeed / 0.9 + 25.0 * acceleration / 0.012 + 15.0 * braking / 0.04 + 20.0 * turnRate / 4.0);
+    }
+
+    /** What its engine sounds like with {@code steps} of the packing in its muffler burnt out, of {@link com.reiko.cars.mufflers.MufflerDesign#STEPS}. */
+    public ExhaustNote note(int steps) {
+        if (burnt[steps] == null) {
+            burnt[steps] = burns.apply(steps);
+        }
+        return burnt[steps];
     }
 
     /** Whether {@code part} only sees to one end of a car, and there's another at the other. */

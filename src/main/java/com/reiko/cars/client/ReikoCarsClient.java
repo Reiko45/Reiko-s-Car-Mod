@@ -342,6 +342,7 @@ public final class ReikoCarsClient {
         event.register(ModMenus.DASH_BENCH.get(), com.reiko.cars.client.dashboard.DashScreen::new);
         event.register(ModMenus.KEY_BENCH.get(), com.reiko.cars.client.key.KeyScreen::new);
         event.register(ModMenus.BODY_KIT_BENCH.get(), com.reiko.cars.client.bodykit.KitScreen::new);
+        event.register(ModMenus.MUFFLER_BENCH.get(), com.reiko.cars.client.mufflers.MufflerScreen::new);
         event.register(ModMenus.HEADER_BENCH.get(), com.reiko.cars.client.headers.HeaderScreen::new);
         event.register(ModMenus.CARVING_BENCH.get(), com.reiko.cars.client.grips.GripScreen::new);
         event.register(ModMenus.ENGINE_FOUNDRY.get(), com.reiko.cars.client.casting.CastingScreen::new);

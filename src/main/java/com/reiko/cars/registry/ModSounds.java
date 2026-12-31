@@ -280,6 +280,12 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> HEADER_CLUNK = register("headers.clunk");
     public static final Supplier<SoundEvent> HEADER_TORCH = register("headers.torch");
     public static final Supplier<SoundEvent> HEADER_BURN = register("headers.burn");
+    // Making mufflers: the punch going through, and only hitting the bed; packing rammed home; and the roller on its way round, and creaking.
+    public static final Supplier<SoundEvent> MUFFLER_PUNCH = register("mufflers.punch");
+    public static final Supplier<SoundEvent> MUFFLER_MISS = register("mufflers.miss");
+    public static final Supplier<SoundEvent> MUFFLER_RAM = register("mufflers.ram");
+    public static final Supplier<SoundEvent> MUFFLER_ROLL = register("mufflers.roll");
+    public static final Supplier<SoundEvent> MUFFLER_CREAK = register("mufflers.creak");
     // Making steering wheels and knobs: a chisel, and a lump coming off; a rag; hide pulled tight; and a stitch.
     public static final Supplier<SoundEvent> GRIP_CARVE = register("grips.carve");
     public static final Supplier<SoundEvent> GRIP_CHIP = register("grips.chip");

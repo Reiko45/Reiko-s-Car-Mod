@@ -40,7 +40,7 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     /** A size that each sort comes in. */
     private static final java.util.function.Function<CustomPart, String> MODEL_OF = part -> part.kind() == PartKind.HEADERS ? com.reiko.cars.headers.HeaderShapes.MODEL
-            : part.kind() == PartKind.TANK ? com.reiko.cars.bikeparts.BikePartShapes.TANK : part.kind() == PartKind.STEERING_WHEEL ? com.reiko.cars.bikeparts.BikePartShapes.BARS : part.isToyOnly() ? "x48" : part.isBike() ? "x55" : MODEL;
+            : part.kind() == PartKind.MUFFLER ? com.reiko.cars.mufflers.MufflerShapes.BACK : part.kind() == PartKind.TANK ? com.reiko.cars.bikeparts.BikePartShapes.TANK : part.kind() == PartKind.STEERING_WHEEL ? com.reiko.cars.bikeparts.BikePartShapes.BARS : part.isToyOnly() ? "x48" : part.isBike() ? "x55" : MODEL;
 
     private WheelItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -68,7 +68,7 @@ public final class WheelItemRenderer extends BlockEntityWithoutLevelRenderer {
         } else if (part.kind() == PartKind.BRAKE) {
             scale *= 1.7F; // (and a brake smaller still)
         }
-        if (part.kind() == PartKind.HEADERS || part.kind() == PartKind.TANK || part.kind() == PartKind.STEERING_WHEEL) { // (long and low, and not about their own middle)
+        if (part.kind() == PartKind.HEADERS || part.kind() == PartKind.MUFFLER || part.kind() == PartKind.TANK || part.kind() == PartKind.STEERING_WHEEL) { // (long and low, and not about their own middle)
             PartMesh mesh = PartMesh.of(part.shape(), MODEL_OF.apply(part));
             float[] size = {mesh.max[0] - mesh.min[0], mesh.max[1] - mesh.min[1], mesh.max[2] - mesh.min[2]};
             scale = part.kind() == PartKind.STEERING_WHEEL ? 1.1F / Math.max(size[0] * 0.92F, size[1] * 1.2F) : 1.2F / Math.max(size[2] + size[0] * 0.5F, size[1] * 1.3F);

@@ -201,6 +201,13 @@ ADVANCEMENTS = [
     ('potato_potato', 'round_the_bend', 'minecraft:potato', 'Potato, Potato', 'Make headers with one pipe 9 inches longer than another, just for the sound', 'lopsided_pipes', 0, 'task', 0),
     ('under_wraps', 'round_the_bend', 'minecraft:string', 'Under Wraps', 'Put wrapped headers of your own between an engine and its turbo', 'wrapped_turbo', 0, 'task', 0),
     ('full_song', 'round_the_bend', 'reikocars:dyno', 'In Full Song', 'Put a car on the Dyno whose own headers add 8% power or more', 'full_song', 0, 'goal', 50),
+    # Mufflers of people's own.
+    ('pipe_down', 'some_assembly', 'reikocars:muffler_bench', 'Pipe Down', 'Make a muffler of your own at a Muffler Bench', 'own_muffler', 0, 'task', 0),
+    ('library_voice', 'pipe_down', 'minecraft:bookshelf', 'Library Voice', 'Make a muffler that keeps in 22 dB or more', 'quiet_muffler', 0, 'goal', 25),
+    ('rooms_to_let', 'pipe_down', 'reikocars:muffler_handmade', 'Rooms to Let', 'Make a muffler with 4 empty rooms in it', 'empty_rooms', 0, 'task', 0),
+    ('baa_humbug', 'pipe_down', 'minecraft:white_wool', 'Baa, Humbug', 'Pack a muffler with wool', 'wool_muffler', 0, 'task', 0),
+    ('get_stuffed', 'pipe_down', 'reikocars:muffler_packing', 'Get Stuffed', 'Put fresh packing in a muffler of your own', 'repacked_muffler', 0, 'task', 0),
+    ('drone_gone', 'pipe_down', 'minecraft:bell', 'Drone, Gone', 'Have a car with a muffler that swallows the very note its engine drones at on a long road', 'no_drone', 0, 'goal', 50),
     # Steering wheels and gear levers of people's own.
     ('get_a_grip', 'some_assembly', 'reikocars:carving_bench', 'Get a Grip', 'Make a steering wheel of your own at a Carving Bench', 'own_steering_wheel', 0, 'task', 0),
     ('stick_with_it', 'get_a_grip', 'reikocars:shifter_handmade', 'Stick With It', 'Make a shifter of your own at a Carving Bench', 'own_knob', 0, 'task', 0),

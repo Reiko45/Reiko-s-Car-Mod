@@ -1,0 +1,34 @@
+{
+  "parent": "reikocars:pipe_down",
+  "display": {
+    "icon": {
+      "id": "minecraft:bookshelf"
+    },
+    "title": {
+      "translate": "advancements.reikocars.library_voice.title"
+    },
+    "description": {
+      "translate": "advancements.reikocars.library_voice.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "quiet_muffler": {
+      "trigger": "reikocars:car",
+      "conditions": {
+        "event": "quiet_muffler"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "quiet_muffler"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}
