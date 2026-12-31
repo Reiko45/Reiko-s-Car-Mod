@@ -693,7 +693,7 @@ public final class HandTools {
     }
 
     /** Draws {@code fitted} where it goes on {@code car}, see-through and all one {@code argb}: for the first build's sake, with nothing in hand. */
-    public static void ghost(RenderLevelStageEvent event, CustomCar car, PartSlot slot, Fitted fitted, int argb) {
+    public static void ghost(RenderLevelStageEvent event, Workpiece car, PartSlot slot, Fitted fitted, int argb) {
         Layout layout = car.layout();
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         for (Piece piece : layout.pieces(slot, fitted)) {

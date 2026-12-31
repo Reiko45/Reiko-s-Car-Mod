@@ -6,6 +6,8 @@ import com.reiko.cars.client.GpsClient;
 import com.reiko.cars.client.custom.HandTools;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPartItem;
+import com.reiko.cars.custom.EngineStandBlockEntity;
+import com.reiko.cars.custom.Engines;
 import com.reiko.cars.custom.PartKind;
 import com.reiko.cars.custom.PartRecipe;
 import com.reiko.cars.custom.PartSlot;
@@ -245,6 +247,10 @@ public final class FirstBuildHud {
                 yield at.task().line((int) to.horizontalDistance(), Component.translatable("first_build.reikocars.way." + way(to)));
             }
             case FIT -> at.task().line(at.part().part().displayName(), use);
+            case STAND -> Component.translatable(at.needs().getFirst().met() ? "first_build.reikocars.stand.put" : "first_build.reikocars.stand", Engines.name(at.part()));
+            case MOUNT, FIT_IN -> at.task().line(at.part().part().displayName(), use);
+            case TIGHTEN_IN -> at.task().line(at.part().part().displayName(), use, at.part().bolts(), at.part().part().kind().bolts);
+            case TAKE_OFF -> at.task().line(Engines.name(at.part()), use, sneak);
             case TIGHTEN -> at.task().line(at.part().part().displayName(), use, at.part().bolts(), at.part().part().kind().bolts);
             case FUEL -> Component.translatable(car != null && car.isElectric() ? "first_build.reikocars.fuel.electric" : "first_build.reikocars.fuel", car == null ? "" : car.fuelType().displayName());
             case DRIVE -> at.task().line(BuildSteps.DRIVE, car == null ? 0 : (int) car.odometer());
@@ -293,6 +299,16 @@ public final class FirstBuildHud {
                 if (spot != null) {
                     arrow(event, spot.add(0.0, at.slot() == PartSlot.HOOD || at.slot() == PartSlot.ROOF ? 0.35 : 0.5, 0.0), time, at.task() == Task.FIT ? 0x8FD0FF : 0xFFB43C);
                 }
+            }
+            case MOUNT, FIT_IN, TIGHTEN_IN, TAKE_OFF -> {
+                if (!(minecraft.level.getBlockEntity(at.stand()) instanceof EngineStandBlockEntity stand)) {
+                    return;
+                }
+                if (at.task() == Task.FIT_IN && stand.engine() != null && !at.part().part().equals(CustomPartItem.of(player.getMainHandItem()))) {
+                    float beat = 0.6F + 0.2F * (float) Math.sin(time * 0.2);
+                    HandTools.ghost(event, stand, at.slot(), at.part().withBolts(0), (int) (beat * 255.0F) << 24 | 0x8FD0FF);
+                }
+                arrow(event, Vec3.atBottomCenterOf(at.stand()).add(0.0, stand.engine() == null ? 1.25 : 1.75, 0.0), time, at.task() == Task.FIT_IN ? 0x8FD0FF : 0xFFB43C);
             }
             case MEND, KEY, FUEL, DRIVE -> {
                 if (car != null && !car.isRemoved() && !car.hasPassenger(player)) {

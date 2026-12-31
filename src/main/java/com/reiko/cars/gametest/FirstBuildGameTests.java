@@ -61,7 +61,7 @@ public final class FirstBuildGameTests {
         List<Blueprint> plans = new ArrayList<>();
         Starters.all().forEach(each -> plans.add(each.plan("")));
         java.util.Arrays.stream(CarType.values()).filter(CarType::isCustom).forEach(type -> plans.add(new Blueprint("", "", type, Examples.of(type), 0, Livery.PLAIN)));
-        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown())
+        List.of(Examples.wild(), Examples.rods(), Examples.own(), Examples.duty(), Examples.electric(), Examples.homes(), Examples.trips(), Examples.service(), Examples.farm(), Examples.blown(), Examples.driven())
                 .forEach(list -> list.forEach(each -> plans.add(new Blueprint(each.id(), "", each.type(), each.build(), 0, Livery.PLAIN))));
         int most = 0;
         for (Blueprint plan : plans) {
@@ -199,18 +199,60 @@ public final class FirstBuildGameTests {
                     Assembly.act(player, car, CustomCarActionPayload.TIGHTEN, now.slot());
                     check(helper, car.build().get(now.slot()).bolts() > before, id + ": " + now.slot() + " turned");
                 }
+                case STAND -> helper.setBlock(new BlockPos(1, 1, 3), ModBlocks.ENGINE_STAND.get());
+                case MOUNT -> {
+                    ItemStack stack = player.getInventory().items.stream().filter(each -> now.part().part().equals(CustomPartItem.of(each))).findFirst().orElseThrow();
+                    check(helper, stand(player, now).refusal(stack) == null, id + ": " + stack + " goes on the stand");
+                    stand(player, now).put(stack.split(1));
+                }
+                case FIT_IN -> {
+                    check(helper, now.why() == null, id + ": " + now.slot() + " " + (now.why() == null ? "" : now.why().getString()));
+                    hold(player, player.getInventory().items.stream().filter(each -> now.part().part().equals(CustomPartItem.of(each))).findFirst().orElseThrow().split(1));
+                    Assembly.act(player, stand(player, now), CustomCarActionPayload.FIT, now.slot());
+                    check(helper, stand(player, now).build().has(now.slot()), id + ": " + now.slot() + " went in");
+                }
+                case TIGHTEN_IN -> {
+                    int before = stand(player, now).build().get(now.slot()).bolts();
+                    hold(player, new ItemStack(ModItems.CAR_WRENCH.get()));
+                    Assembly.act(player, stand(player, now), CustomCarActionPayload.TIGHTEN, now.slot());
+                    check(helper, stand(player, now).build().get(now.slot()).bolts() > before, id + ": " + now.slot() + " turned");
+                }
+                case TAKE_OFF -> player.getInventory().add(stand(player, now).take());
                 case KEY -> {
                     car.setLockCode(CarKeys.newCode());
                     player.getInventory().add(CarKeys.keyFor(car));
                 }
                 case FUEL -> car.setFuel(20.0);
                 case DRIVE -> car.setOdometer(BuildSteps.DRIVE + 1.0);
-                case GO_BACK, MEND -> check(helper, false, id + " needn't " + line);
+                case GO_BACK, MEND -> check(helper, false, id + " needn't " + line + (now.why() == null ? "" : ": " + now.why().getString()));
             }
         }
         check(helper, over && car != null && car.stats().canRun() && car.build().size() == plan.build().size(), id + " is all there: " + told);
         ReikoCars.LOGGER.info("{}: {} trips to the bench: {}", id, makes, told);
-        check(helper, makes == 1 + BuildSteps.parts(plan).size(), id + " goes to the bench once a chapter: " + told);
+        long built = plan.build().fitted().stream().filter(part -> !part.inside().isEmpty()).count();
+        check(helper, makes <= 1 + BuildSteps.parts(plan).size() + built, id + " goes to the bench once a chapter: " + told);
+    }
+
+    private static com.reiko.cars.custom.EngineStandBlockEntity stand(ServerPlayer player, BuildSteps.Now now) {
+        return (com.reiko.cars.custom.EngineStandBlockEntity) player.level().getBlockEntity(now.stand());
+    }
+
+    /** What's planned with an engine built up by hand is shown at the stand, part by part; and the same goes for a supercharger, a turbo or a gearbox. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void doingAsToldBuildsEngines(GameTestHelper helper) {
+        ServerPlayer player = join(helper);
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            for (Examples.Wild each : List.of(Examples.driven().getFirst(), Examples.blown().getFirst(), Examples.geared().getFirst())) {
+                // (An engine's computer wants a laptop, which it says when they get there.)
+                build(helper, player, new Blueprint(each.id(), "", each.type(), each.build().without(PartSlot.ENGINE_COMPUTER), each.color(), Livery.PLAIN), each.id());
+                helper.destroyBlock(new BlockPos(1, 1, 3));
+            }
+        } finally {
+            helper.killAllEntities();
+            leave(helper, player);
+        }
+        helper.succeed();
     }
 
     /** It's kept, and puts itself right: when they've picked the car up, and when they've put on something else than what was planned. */

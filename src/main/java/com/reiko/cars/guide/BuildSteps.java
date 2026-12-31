@@ -8,6 +8,8 @@ import com.reiko.cars.custom.BuildStats;
 import com.reiko.cars.custom.CustomCar;
 import com.reiko.cars.custom.CustomPart;
 import com.reiko.cars.custom.CustomPartItem;
+import com.reiko.cars.custom.EngineStandBlockEntity;
+import com.reiko.cars.custom.Engines;
 import com.reiko.cars.custom.Fitted;
 import com.reiko.cars.custom.FrameKind;
 import com.reiko.cars.custom.Grade;
@@ -78,6 +80,15 @@ public final class BuildSteps {
         /** Put on what's been made. */
         FIT,
         TIGHTEN,
+        /** Craft an Engine Stand, or put the one they have down: something that goes on is built up on one first. */
+        STAND,
+        /** Put what's to be built up on the stand. */
+        MOUNT,
+        /** Put a part in it, there. */
+        FIT_IN,
+        TIGHTEN_IN,
+        /** It's finished: take it off the stand. */
+        TAKE_OFF,
         /** Something else stops it: what they put on instead isn't enough. */
         MEND,
         KEY,
@@ -104,8 +115,12 @@ public final class BuildSteps {
      * @param slot  the place on the car it's about, if it's about one
      * @param part  what goes there
      * @param done  how much of the car's together: parts that are on and tight, of {@code of}
+     * @param stand the Engine Stand it's about, if it's not on the car that it's to be done: what's on that, then, is what {@code slot} is in
      */
-    public record Now(Task task, Chapter chapter, List<Need> needs, @Nullable PartSlot slot, @Nullable Fitted part, @Nullable Component why, int done, int of) {
+    public record Now(Task task, Chapter chapter, List<Need> needs, @Nullable PartSlot slot, @Nullable Fitted part, @Nullable Component why, int done, int of, @Nullable BlockPos stand) {
+        Now(Task task, Chapter chapter, List<Need> needs, @Nullable PartSlot slot, @Nullable Fitted part, @Nullable Component why, int done, int of) {
+            this(task, chapter, needs, slot, part, why, done, of, null);
+        }
     }
 
     /** One chapter's places, in an order that they'll go on in. */
@@ -202,6 +217,12 @@ public final class BuildSteps {
         int done = (int) plan.build().slots().stream().filter(slot -> on.has(slot) && on.get(slot).isTight()).count();
         for (Part part : parts(plan)) {
             List<PartSlot> open = part.slots.stream().filter(slot -> !on.has(slot) && car.frame().has(slot)).toList();
+            for (PartSlot slot : open) {
+                Now built = plan.build().get(slot).inside().isEmpty() ? null : buildUp(player, plan.build().get(slot), part.chapter, done, of);
+                if (built != null) {
+                    return built;
+                }
+            }
             if (!open.isEmpty()) {
                 List<Need> needs = needs(player, car.frame(), plan.build(), open);
                 if (needs.stream().anyMatch(need -> !need.met())) {
@@ -249,6 +270,89 @@ public final class BuildSteps {
             return new Now(Task.WRENCH, Chapter.START, List.of(need(player, new ItemStack(ModItems.CAR_WRENCH.get()), 1)), null, null, null, 0, of);
         }
         return new Now(Task.FRAME, Chapter.START, List.of(new Need(frame, 0, 1)), null, null, null, 0, of);
+    }
+
+    // ---- what's built up on a stand ----
+
+    /** What's next for {@code planned} (an engine, a gearbox, a turbo and so on, with parts of its own in it) to be ready to go on the car, or null if it is, and they have it on them. */
+    @Nullable
+    private static Now buildUp(Player player, Fitted planned, Chapter chapter, int done, int of) {
+        Fitted carried = null;
+        for (ItemStack stack : player.getInventory().items) {
+            CustomPart part = CustomPartItem.of(stack);
+            if (part != null && part.kind() == planned.part().kind()) {
+                Fitted is = CustomPartItem.fitted(stack, 0);
+                if (isReady(is, planned)) {
+                    return null;
+                }
+                carried = part.listed().equals(planned.part().listed()) ? is : carried;
+            }
+        }
+        EngineStandBlockEntity stand = stand(player, planned);
+        Fitted on = stand == null ? null : stand.engine();
+        BlockPos at = stand == null ? null : stand.getBlockPos();
+        if (on != null && isReady(on, planned)) {
+            return new Now(Task.TAKE_OFF, chapter, List.of(), null, on, null, done, of, at);
+        }
+        Fitted base = on != null ? on : carried;
+        List<PartSlot> missing = planned.inside().slots().stream().filter(slot -> base == null || !base.inside().has(slot)).toList();
+        Map<CustomPart, Integer> wanted = new LinkedHashMap<>();
+        if (base == null) {
+            wanted.put(planned.part().listed(), 1);
+        }
+        missing.forEach(slot -> wanted.merge(planned.inside().part(slot).listed(), 1, Integer::sum));
+        List<Need> needs = new ArrayList<>();
+        wanted.forEach((part, count) -> needs.add(new Need(CustomPartItem.stack(Fitted.tight(part).withColor(part.factoryColor())),
+                player.getInventory().items.stream().filter(stack -> CustomPartItem.of(stack) != null && CustomPartItem.of(stack).listed().equals(part)).mapToInt(ItemStack::getCount).sum(), count)));
+        needs.sort(Comparator.comparing(Need::met));
+        if (needs.stream().anyMatch(need -> !need.met())) {
+            return new Now(Task.MAKE, chapter, List.copyOf(needs), null, null, null, done, of);
+        }
+        if (stand == null) {
+            return new Now(Task.STAND, chapter, List.of(need(player, new ItemStack(ModBlocks.ENGINE_STAND.get()), 1)), null, planned, null, done, of);
+        }
+        if (on == null) {
+            return new Now(Task.MOUNT, chapter, List.of(), null, base == null ? planned : base, null, done, of, at);
+        }
+        // (Each is done up as soon as it's in: some of them are out of reach later on.)
+        PartSlot loose = on.inside().slots().stream().filter(slot -> !on.inside().get(slot).isTight()).min(Comparator.comparing(slot -> stand.hidden(slot) != null)).orElse(null);
+        if (loose != null) {
+            return hasWrench(player) ? new Now(Task.TIGHTEN_IN, chapter, List.of(), loose, on.inside().get(loose), null, done, of, at)
+                    : new Now(Task.WRENCH, chapter, List.of(need(player, new ItemStack(ModItems.CAR_WRENCH.get()), 1)), null, null, null, done, of);
+        }
+        PartSlot next = missing.stream().filter(slot -> stand.refusal(slot, planned.inside().get(slot)) == null).findFirst().orElse(missing.getFirst());
+        return new Now(Task.FIT_IN, chapter, List.of(), next, planned.inside().get(next), stand.refusal(next, planned.inside().get(next)), done, of, at);
+    }
+
+    /** Whether there's nothing left to do to {@code is}, for it to do for {@code planned}: it runs, or it's got all in it that was planned. */
+    private static boolean isReady(Fitted is, Fitted planned) {
+        return Engines.isFinished(is) || is.part().listed().equals(planned.part().listed())
+                && planned.inside().slots().stream().allMatch(slot -> is.inside().has(slot)) && is.inside().fitted().stream().allMatch(Fitted::isTight);
+    }
+
+    /** The Engine Stand by {@code player} with one like {@code planned} on it, or else one with nothing on it; or null. */
+    @Nullable
+    private static EngineStandBlockEntity stand(Player player, Fitted planned) {
+        EngineStandBlockEntity best = null;
+        BlockPos at = player.blockPosition();
+        for (int x = at.getX() - BENCH >> 4; x <= at.getX() + BENCH >> 4; x++) {
+            for (int z = at.getZ() - BENCH >> 4; z <= at.getZ() + BENCH >> 4; z++) {
+                if (!player.level().hasChunk(x, z)) {
+                    continue;
+                }
+                for (net.minecraft.world.level.block.entity.BlockEntity each : player.level().getChunk(x, z).getBlockEntities().values()) {
+                    if (each instanceof EngineStandBlockEntity stand && stand.getBlockPos().closerThan(at, BENCH) && (stand.engine() == null
+                            || stand.engine().part().listed().equals(planned.part().listed())) && (best == null || better(stand, best, at))) {
+                        best = stand;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean better(EngineStandBlockEntity stand, EngineStandBlockEntity than, BlockPos at) {
+        return (stand.engine() == null) != (than.engine() == null) ? stand.engine() != null : stand.getBlockPos().distSqr(at) < than.getBlockPos().distSqr(at);
     }
 
     @Nullable
@@ -322,6 +426,6 @@ public final class BuildSteps {
 
     /** The grade a plan's parts are made to: what its bench is to make them at. */
     static Grade grade(Build plan, CustomPart part) {
-        return plan.slots().stream().map(plan::get).filter(fitted -> fitted.part().listed().equals(part)).map(Fitted::grade).max(Comparator.naturalOrder()).orElse(Grade.STOCK);
+        return plan.slots().stream().map(plan::get).flatMap(fitted -> java.util.stream.Stream.concat(java.util.stream.Stream.of(fitted), fitted.inside().fitted().stream())).filter(fitted -> fitted.part().listed().equals(part)).map(Fitted::grade).max(Comparator.naturalOrder()).orElse(Grade.STOCK);
     }
 }
